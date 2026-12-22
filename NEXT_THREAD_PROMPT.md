@@ -1,0 +1,74 @@
+# NEXT THREAD — Light & Stone, after v5.14.0
+
+Read this first, then `HANDOVER.md` (newest sections at the bottom: **v5.14.0**, then v5.13.x and
+back). Everything lives on GitHub now — there is no zip.
+
+## Where everything is
+- Repo: `demanc983/Stone-and-Shadow` (old name `stone-and-shadow` still redirects).
+- **`main`** = the live game. GitHub Pages serves `index.html` from it. Only `index.html` is
+  committed there (plus README/DEPLOY/icon/manifest, untouched).
+- **`dev-tools`** branch = the whole toolchain: `game.js` (the source spliced into `index.html`),
+  every test suite, the headless-screenshot kit, `HANDOVER.md`, this file. It is never served.
+
+## Setup at the start of the thread
+```
+cd /home/claude && git clone https://github.com/demanc983/Stone-and-Shadow.git stone-and-shadow
+git clone -b dev-tools https://github.com/demanc983/Stone-and-Shadow.git ls/ls
+cd ls/ls && cmp <(python3 -c "import re;h=open('../../stone-and-shadow/index.html').read();print(re.search(r'<script>(\n.*?const GAME_VERSION.*?)</script>',h,re.S).group(1).strip())") <(python3 -c "print(open('game.js').read().strip())") && echo "game.js matches live"
+```
+If game.js does NOT match the live script, extract it from `main`'s `index.html` before editing.
+Playwright is global (`NODE_PATH=$(npm root -g)`); `npm i -g playwright && npx playwright install chromium` if missing.
+
+## Delivery, each batch
+1. Ask Christopher the version number (AskUserQuestion; recommend the next one) before setting
+   `GAME_VERSION` in `game.js`. Ask anything genuinely ambiguous at the same time.
+2. Implement, then run the pipeline (below), then splice into `index.html`, `build_tsx.js`,
+   `node --check engine_check.js`, headless boot (`node boot2.js` -> "Version: X", errors 0).
+3. Commit **`index.html` only** to `main` and push:
+   `git -c user.name="Claude" -c user.email="noreply@anthropic.com" commit -m "vX: ..."` then
+   `git -c push.negotiate=true push origin main`.
+4. Commit the toolchain (game.js, suites, HANDOVER.md, this file) to **`dev-tools`** and push.
+5. Send Christopher only `index.html`; say what changed and anything interpreted.
+
+## Ground rules that have been got wrong before
+- **Spoken dialogue only.** 14 words a page, 14 pages a box, both hard. A longer scene chains
+  with `hlDlgMore(pages, more)`.
+- **Port, don't rebuild** anything existing that must be preserved.
+- **Object positions ARE saved state** (saved by index). Append new objects at the END of a
+  builder; moving anything needs an `applySave` migration keyed on `_verLt(s.gv,'x')`.
+- **A tile painter cannot read `G.mapName`.**
+- **Every new or changed assertion gets a mutant; every mutant must be killed.** Testing per
+  batch is TARGETED (Christopher's choice): all suites + the new/re-aimed mutants via
+  `MUT_ONLY=i,j,...`; check anchors with `MUT_ANCHORS=1`; list indices with `MUT_LIST=1`.
+  Full mutation run (`./runmut.sh A 1` and `./runmut.sh B 2` in parallel) only at milestones.
+- When a design change breaks an old assertion, rewrite it against the new design with a
+  `RECONCILED (vX)` comment — never delete it.
+- **Visual or input reports: reproduce headlessly first** (`hs_make.js` + `hs_shot.js` +
+  `hs_scenes/`, see HANDOVER) and look at the screenshot before saying it's fixed.
+- Test speed: `loader.js` caches the built world (WCACHE=0 off, WCACHE_VERIFY=1 to prove copies
+  equal real builds). If a map builder ever reads game state, add it to the cache key.
+
+## Pipeline (in order, from ls/ls)
+```
+node --check game.js
+node v51014check.js                    # ~2,200 assertions
+HARNESS_SOFT=1 node harness.js         # ~4,015, 0 failed
+node hlsweep.js                        # 0 [fail]
+node childtest.js
+for s in $(seq 1 10); do node play10.js $s | tail -1; done   # all clean
+node v5107check.js && node mutate5107.js
+node v4910check.js && node reach.js && node playtest.js
+node renowncap.js --check              # re-record (node renowncap.js) if it says stale
+MUT_ONLY=... MUTDIR=/tmp/mutA node mutate51014.js
+```
+Splice: replace the inner text of the ONE `<script>` containing `const GAME_VERSION` with
+`'\n'+game.js.strip('\n')+'\n'`; then `node build_tsx.js` (reads index.html) and
+`node --check engine_check.js`.
+
+## Live build: v5.14.0 (22 Dec 2026)
+Christopher's 29 changes — see HANDOVER v5.14.0. Not yet eyeballed on screen: the ape-guard
+patrol on the boards and Longsight's automatic first greeting (both covered by tests).
+
+## Open items that need Christopher
+- The Warmroost freeze: needs his save-code export.
+- On-device feel checks: zip ride, drawing pad, swing mini-game, the bar baby's swing.
