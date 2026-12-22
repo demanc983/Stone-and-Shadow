@@ -1,4 +1,4 @@
-# Light & Stone — handover (newest section is at the BOTTOM: v5.14.1)
+# Light & Stone — handover (newest section is at the BOTTOM: v5.14.2)
 
 ## Shipped state
 - **Live build: v5.13.2** (see the v5.13.2 section). Before that: **v5.13.1**, **v5.13.0**, then **v5.12.5b.** `index.html` in this bundle is the deployed file; `game.js` is the
@@ -1630,3 +1630,13 @@ wood on the SOUTH side only. Council: `top=sy-10` (the velvet stops ten short of
 the picture's edge (no wall row there). Toot's too (his choice). Do not add boards, shading, jambs or a lintel again.
 Tests: v51014check 2,207; 22 new mutants + 9 re-aimed, all killed (targeted). `hs_scenes/ceremony.js` runs the film live
 at phone size, portrait and landscape, with captions and score.
+
+## v5.14.2 (22 Dec 2026) — exits sit in each building's own wall
+Christopher (phone, Council): the black came up into the room and was painted over the boys. Two faults.
+- `HL_EXIT_WALL` (px below the exit row's top where that building's painted wall starts; default 0) + `hlExitTop()`.
+  Council = 6: its boards run six pixels into the row, the striped dark strip under them is the wall. SUPERSEDES the
+  v5.14.1 `sy-10`. A new room that paints its own floor past the wall row must say so here.
+- Wide doors sort at -1e6 in render(): an exit is painted UNDER everybody.
+- The suite walks a boy into every wide exit and fails if the black starts above where his feet can get.
+  `hs_scenes/pressed.js` shoots the boys pressed against all 20 south exits in the game (all looked at: only the Council was wrong).
+Tests: v51014check 2,217; EXIT mutants all killed.

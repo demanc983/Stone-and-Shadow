@@ -1780,6 +1780,12 @@ function doorOpenAmt(o){                                      // 0 = shut, 1 = f
   return Math.max(0,Math.min(1,o.openT/DOOR_ANIM));
 }
 const HL_EXIT_H=8;   // the Lookout's exit is this deep: its boards run right to the picture's edge, with no wall row to cut
+/* v5.14.2 (Christopher): WHERE EACH BUILDING'S OUTER WALL STARTS, in pixels below the top of its exit row. The black of
+   an exit belongs inside that wall strip and nowhere in the room. Most rooms' wall fills the row (0); a room that
+   paints its own floor further down says so here. The Council's boards run to six pixels into the row, and the
+   striped dark strip below them is the wall. The suite checks every room's exit against where the boys can stand. */
+const HL_EXIT_WALL={hlroom_council:6};
+function hlExitTop(name,sy){ return sy+(HL_EXIT_WALL[name]||0); }
 function drawHlExitFrame(sx,sy,top){
   /* The way out of every High Line hut (and Toot's shop): two tiles wide, in the south wall.
      v5.14.1 (Christopher): BLACK, because black says exit - nothing on it, no boards, no shading -
@@ -1832,7 +1838,7 @@ function drawDoor(sx,sy,o){
        WALL - a black opening with dark timber jambs either side, a lintel across the top and a
        threshold at the floor's edge (drawHlExitFrame), so it reads as a doorway in the outer wall
        and not as a black patch lying on the boards (Old Ben's, whose wall band is plank-coloured). */
-    drawHlExitFrame(sx,sy, (G&&G.mapName==='hlroom_council') ? sy-10 : sy);   // v5.14.1: the Council's velvet stops ten short of the wall row, and the black starts where the velvet stops
+    drawHlExitFrame(sx,sy, hlExitTop(G&&G.mapName,sy));   // v5.14.2: inside this building's own wall strip
     return;
   }
   const by=sy+TILE, cx=sx+8;
@@ -21816,7 +21822,7 @@ function gameOver(){ /* no combat in Part 1 */ }
 /* ============================================================================
    UI, DIALOGUE, RENDER, LOOP, INIT
    ============================================================================ */
-const GAME_VERSION='5.14.1';   // set this to match the Release Title on GitHub for each release
+const GAME_VERSION='5.14.2';   // set this to match the Release Title on GitHub for each release
 const el={};
 ['objText','objective','objHint','modePill','dialog','dlgSpkr','dlgText','dlgNext','toast','toastBig','toastSmall',
  'flash','filmCap','overlay','titleCard','panelCard','controlsCard','btnMenu','btnContinue','btnStart','btnPart2','btnSettings','backFromControls','chapterCard','chapterText',
@@ -24109,7 +24115,7 @@ function render(){
   if(map.name==='gateway') drawGatewayDeer();          // deer graze on the grass — behind the houses, trees & boulders
   // depth-sorted upright things
   const list=[];
-  for(const o of map.objects){ if(o.gone||o.vhidden)continue; list.push({y:o.baseY,o}); }
+  for(const o of map.objects){ if(o.gone||o.vhidden)continue; list.push({y:(o.kind==='door'&&o.wide)?-1e6:o.baseY,o}); }   // v5.14.2 (Christopher): an exit is a hole in the building - always UNDER the boys, never over them
   for(const e of map.enemies){ if(!e.dead) list.push({y:e.y+16,e}); }
   for(const h of heroes()){ if(h.arrHide) continue; list.push({y:h.y+16,h}); }
   if(map.name==='village'&&G.cats) for(const c of G.cats) list.push({y:c.y+14,c});

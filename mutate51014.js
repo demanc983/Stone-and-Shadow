@@ -339,7 +339,7 @@ const M = [
   ['the dialog branch ignores the look', "      if(G.hlPathPoint || G.hlLook){ try{ const c=camTarget(); if(c) Cam.follow(c.x,c.y,G.map,false); }catch(e){} }   // v5.12.1: ...and a page's look", "      if(G.hlPathPoint){ try{ const c=camTarget(); if(c) Cam.follow(c.x,c.y,G.map,false); }catch(e){} }"],
   ['the Spit Hall door goes back west', "    const d=addDoor(m,4,10,'highline',(h.x/TILE)|0, ((foot0/TILE)|0)+1); d.exit=true; d.wide=true; d.full=true;   // v5.9.14 (Christopher #7)\n    { const d2=addDoor(m,5,10,", "    const d=addDoor(m,3,10,'highline',(h.x/TILE)|0, ((foot0/TILE)|0)+1); d.exit=true; d.wide=true; d.full=true;   // v5.9.14 (Christopher #7)\n    { const d2=addDoor(m,4,10,"],
   ['the Spit Hall door is one tile wide again', "d.exit=true; d.wide=true; d.full=true;   // v5.9.14 (Christopher #7)", "d.exit=true; d.wide=true;   // v5.9.14 (Christopher #7)"],
-  ['the wide opening is painted one tile wide again', "    drawHlExitFrame(sx,sy, (G&&G.mapName==='hlroom_council') ? sy-10 : sy);", "    g.fillStyle='#000000'; g.fillRect(sx+TILE/2, sy, TILE, TILE);"],   // re-aimed v5.14.1
+  ['the wide opening is painted one tile wide again', "    drawHlExitFrame(sx,sy, hlExitTop(G&&G.mapName,sy));", "    g.fillStyle='#000000'; g.fillRect(sx+TILE/2, sy, TILE, TILE);"],   // re-aimed v5.14.1
   ['the west regular stays by himself', "    hlApe(m,13,9,'hlfan4',{facing:'up',   seed:13, mug:'right'});", "    hlApe(m,7,9,'hlfan4',{facing:'up',   seed:13, mug:'right'});"],
   ['no mugs', "  if(o && o.mug){\n    /* v5.12.1 (Christopher #4)", "  if(false){\n    /* v5.12.1 (Christopher #4)"],
   ['the mugs never clink', "      for(const o of map.objects) if(o.mug) o.clinkT=30;", "      "],
@@ -1114,7 +1114,9 @@ const M = [
   ["EXIT: no strip", "  g.fillStyle='#8a6a42'; g.fillRect(sx, sy+TILE-1.5, W2, 1.5);", ""],
   ["EXIT: a thick strip", "g.fillRect(sx, sy+TILE-1.5, W2, 1.5);", "g.fillRect(sx, sy+TILE-3, W2, 3);"],
   ["EXIT: a lintel on the room's side", "  g.fillStyle='#8a6a42'; g.fillRect(sx, sy+TILE-1.5,", "  g.fillStyle='#8a6a42'; g.fillRect(sx,y0-2,W2,2); g.fillRect(sx, sy+TILE-1.5,"],
-  ["EXIT: the Council's stops short of the velvet", "(G&&G.mapName==='hlroom_council') ? sy-10 : sy", "sy"],
+  ["EXIT: the Council's black climbs out of its wall strip", "const HL_EXIT_WALL={hlroom_council:6};", "const HL_EXIT_WALL={hlroom_council:-10};"],   // re-aimed v5.14.2
+  ["EXIT: painted over the boys", "(o.kind==='door'&&o.wide)?-1e6:o.baseY,o}", "o.baseY,o}"],
+  ["EXIT: the huts' black climbs into the room", "return sy+(HL_EXIT_WALL[name]||0);", "return sy-4+(HL_EXIT_WALL[name]||4);"],
   ["FILM: the walk is short again", "const HF_S2=520,", "const HF_S2=300,"],
   ["FILM: a caption missing", "  {a:864,  b:1020, spkr:'Longsight', text:'That will never be forgotten.'},\n", ""],
   ["FILM: captions late", "  {a:552,  b:708, ", "  {a:600,  b:708, "],

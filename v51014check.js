@@ -1692,7 +1692,7 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
 { has("drawHlExitFrame(1*TILE,14*TILE, 15*TILE-HL_EXIT_H);", 'LOOKOUT: the opening runs west to east, two tiles by one, on the wall row (RECONCILED v5.12.2: down from 13; v5.12.4a: through the framed painter)', 1);
   { const m1=T.G.maps.hlroom_h1, ds=m1.objects.filter(o=>o.kind==='door'); ok(ds.length===2 && ds.every(o=>o.ty===14&&o.exit) && ds.map(o=>o.tx).join()==='1,2' && !m1.objAt(2,13) && !m1.objAt(1,13), 'LOOKOUT: v5.12.2 - two exit door tiles at (1,14) and (2,14), nothing blocking the row above');
     const sv=T.gatherSave(); const di=T.G.maps.hlroom_h1.objects.findIndex(o=>o.kind==='door'); const o1=[]; for(let k=0;k<di;k++) o1.push(null); o1.push({kind:'door',tx:1,ty:13}); sv.maps.hlroom_h1={o:o1,e:[]}; T.applySave(sv); ok(T.G.maps.hlroom_h1.objects.filter(o=>o.kind==='door').every(o=>o.ty===14), 'LOOKOUT: ...a save with the old door at row 13 (at the door\u2019s own index) is dropped'); F=fresh(2); }
-  has("    drawHlExitFrame(sx,sy, (G&&G.mapName==='hlroom_council') ? sy-10 : sy);", 'LOOKOUT/SPIT: the wide painter paints the full-width framed shape, half a tile of black behind a tunnel - Toot\u2019s too (RECONCILED v5.12.4a, v5.12.5, v5.12.5b)', 1); }
+  has("    drawHlExitFrame(sx,sy, hlExitTop(G&&G.mapName,sy));", 'LOOKOUT/SPIT: the wide painter paints the full-width framed shape, half a tile of black behind a tunnel - Toot\u2019s too (RECONCILED v5.12.4a, v5.12.5, v5.12.5b)', 1); }
 
 /* --- v5.12.4a (Christopher): every High Line hut exit - two tiles wide, black, cut into the wall --- */
 { const DOC=(fn)=>{ const R=[]; global.__REC=R; try{ fn(); }catch(e){} global.__REC=null; return R; };
@@ -1707,9 +1707,12 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
   for(const nm of ['hlroom_h3','hlroom_h4','hlroom_h5','hlroom_h6','hlroom_h7','hlroom_h8','hlroom_council','hlroom_ben','hlroom_h2']){
     const m=T.G.maps[nm]; const d=m.objects.find(o=>o.kind==='door'&&o.exit&&o.wide&&!o.noDraw); ok(!!d, 'EXIT: '+nm+' has a wide exit door');
     if(!d) continue; T.G.mapName=nm; const R=DOC(()=>T.drawDoor(d.tx*16,d.ty*16,d));
-    const top=nm==='hlroom_council'?d.ty*16-10:d.ty*16;                              // the velvet ends ten pixels short of the wall row
-    ok(HOLE(R,d.tx*16,top,(d.ty+1)*16-top), 'EXIT: '+nm+' - black from the room\u2019s inside edge to the south (v5.14.1)');
+    const top=nm==='hlroom_council'?d.ty*16+6:d.ty*16;                              // RECONCILED v5.14.2: the Council's dark strip starts six pixels into the row
+    ok(HOLE(R,d.tx*16,top,(d.ty+1)*16-top), 'EXIT: '+nm+' - black, and only inside the building\u2019s own wall strip (v5.14.2)');
+    { const h=T.G.finn, k=[h.x,h.y]; h.x=d.tx*16+8; h.y=(d.ty-1)*16-8; for(let q=0;q<80;q++) T.moveHero(m,h,0,1); const feet=h.y+16; h.x=k[0]; h.y=k[1];
+      const blk=R.find(r=>r[0]==='fillRect'&&r[1]==='#000000'); ok(feet>(d.ty-1)*16 && blk[3]>=feet-1, 'EXIT: '+nm+' - the black starts below the lowest place a boy can stand ('+Math.round(feet)+' / '+blk[3]+')'); }
     ok(LIP(R,d.tx*16,(d.ty+1)*16) && R.filter(r=>r[0]==='fillRect').length===2, 'EXIT: '+nm+' - the thin strip on the south side only'); }
+  ok(/list\.push\(\{y:\(o\.kind==='door'&&o\.wide\)\?-1e6:o\.baseY,o\}\)/.test(src), 'EXIT: painted under everybody, never over the boys (v5.14.2)');
   { F=fresh(2); T.G.map=T.G.maps.hlroom_h1; T.G.mapName='hlroom_h1'; const R=DOC(()=>T.drawFkPlatform()); ok(HOLE(R,16,232,8) && LIP(R,16,240), 'EXIT: the Lookout\u2019s is black at the room\u2019s own south edge (RECONCILED v5.14.1)'); } }
 
 /* --- #6 Strongknot's benches, and the drawing pad --- */
