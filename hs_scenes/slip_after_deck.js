@@ -1,0 +1,6 @@
+module.exports=async(page,T)=>{ const adv=()=>T.run(`for(let i=0;i<40&&Dialogue.active;i++)Dialogue.advance();`); const st=()=>T.ev(`JSON.stringify([LXM&&LXM.pair.lead.x|0,LXM&&LXM.pair.lead.y|0,!!G._deckCrowd,!!G._hlSlipWalk,Dialogue.active&&Dialogue.pages[0].text])`);
+ await T.run(`devJumpRenownDone();G.flags.p2_hl_slip1=true;Object.assign(G.flags,{p2_hl_knotMet:true,p2_hl_knotTold:true,p2_hl_chStrength:true});Dialogue.active=false;G.state='play';hlStartAscent()`);
+ for(let d=0;d<2;d++){ for(let n=0;n<90;n++){ await T.frames(6); if(await T.ev(`Dialogue.active&&!!G.hlAscent`)) break; } await adv(); }
+ await T.frames(200); console.log('waits', await st());
+ const key=async(k,ms)=>{ await page.keyboard.down(k); await T.wait(ms); await page.keyboard.up(k); };
+ await key('ArrowLeft',450); await key('ArrowDown',300); const both=async(ms)=>{ for(let t=0;t<ms;t+=300){ await page.keyboard.down('ArrowDown'); await T.wait(230); await page.keyboard.down('ArrowLeft'); await T.wait(70); await page.keyboard.up('ArrowLeft'); } await page.keyboard.up('ArrowDown'); }; await both(4000); console.log('left', await st()); await both(5000); console.log(await st()); await T.frames(150); console.log(await st()); };

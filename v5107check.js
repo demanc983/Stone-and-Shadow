@@ -136,7 +136,7 @@ console.log('--- v5.10.7 ---');
     assert(T.tileBlocked(m, x, y), 'v5.10.7 #5: \u2026and under the rest of her, at ' + x + ',' + y);
   assert(!T.tileBlocked(m, 14, 13), 'v5.10.7 #5: \u2026with the tile in front of her still free to stand and talk on');
   const idx = m.objects.findIndex(o => o.kit === 'longsight');
-  assert(m.objects.slice(idx + 1).every(o => o.kind === 'blocker'),
+  assert(m.objects.slice(idx + 1).every(o => o.kind === 'blocker' || o.kit === 'keeneye'),   // RECONCILED (v5.14.5): and her successor, after them
     'v5.10.7 #5: \u2026and the new blockers were APPENDED, so no saved object index moved');
 }
 

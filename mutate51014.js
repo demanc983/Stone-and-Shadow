@@ -160,7 +160,7 @@ const M = [
   ['Darkfeather sends a bird for an ape already coming', "    if(F.p2_hl_moCalled && !F.p2_hl_hoistGear)\n      return [{spkr:'Darkfeather',cls:'',text:'Tinker Mo is coming. The whole forest heard her say so.'},", "    if(false)\n      return [{spkr:'Darkfeather',cls:'',text:'Tinker Mo is coming. The whole forest heard her say so.'},"],
   ['Longsight asks them to name somebody after they named her', "    if(F.p2_hl_nominated) return [{spkr:'Longsight',cls:'',text:'Me. You named ME.'},", "    if(false) return [{spkr:'Longsight',cls:'',text:'Me. You named ME.'},"],
   ['Muddystep answers the Honeypaw question nobody asked', "      return (F.p2_hl_hpTold ? [{spkr:'Muddystep',cls:'',text:'Honeypaw sent you? Not even she has had any luck with this one.'}] : []).concat([", "      return (true ? [{spkr:'Muddystep',cls:'',text:'Honeypaw sent you? Not even she has had any luck with this one.'}] : []).concat(["],   // re-aimed v5.12.3 #9
-  ['Aldric falls through to the dug key after the vote', "    if(F.p2_hl_support){\n      openDialog([{spkr:'Sir Aldric',cls:'',text:'A leader in that chair. Longsight, I hope?'},", "    if(false){\n      openDialog([{spkr:'Sir Aldric',cls:'',text:'A leader in that chair. Longsight, I hope?'},"],
+  ["Aldric falls through to the dug key after the vote", "    if(F.p2_hl_support){\n      if(F.p2_ot_part3Seen){ openDialog([{spkr:'Sir Aldric'", "    if(false){\n      if(F.p2_ot_part3Seen){ openDialog([{spkr:'Sir Aldric'"],   // RE-AIMED (v5.14.5)
   ['the landing narrates again', "{spkr:'Axel',cls:'bram',text:'Arlo! The whole village is on the deck to meet you!'},", "{spkr:'',cls:'',text:'The first basket in eleven years comes down.'},"],
   ['Rusty runs long again', "{spkr:'Rusty',cls:'',text:'A leader in that hall, and the apes coming down. You did it, lads.'},", "{spkr:'Rusty',cls:'',text:'A leader in that hall at last, and the apes coming down with you. You did it, lads.'},"],
   ['Softbark goes quiet about the brass', "    if(F.p2_hl_rung) return [{spkr:'Softbark',cls:'',text:'Two names at the same mark. I never thought I would see it.'},", "    if(false) return [{spkr:'Softbark',cls:'',text:'Two names at the same mark. I never thought I would see it.'},"],   // re-aimed v5.12.2
@@ -553,7 +553,7 @@ const M = [
   ['Wren sells no shovel', "  if(!F.hasShovel) o.push({t:'Hand shovel \\u2014 5 coins',fn:()=>wrenBuy('shovel')});   // v5.12.2 (Christopher): Old Ben's garden wants digging\n", ""],
   ['the shovel is free', "    G.coins-=5; F.hasShovel=true; updateStats&&updateStats(); Sound.coin&&Sound.coin(); saveGame&&saveGame();\n    if(L) fxPop(L.x+8,L.y-12,'Hand shovel','#cdd6e6');", "    F.hasShovel=true; updateStats&&updateStats(); Sound.coin&&Sound.coin(); saveGame&&saveGame();\n    if(L) fxPop(L.x+8,L.y-12,'Hand shovel','#cdd6e6');"],
   ['the gum is not in the pack', "  if(F.p2_hl_gum && !F.p2_hl_draughtItem && !F.p2_hl_draught) list.push({id:'treegum',name:'Fresh Tree Gum',emoji:'\\uD83C\\uDF6F',n:1,acts:[]});   // v5.12.2: Old Ben's, for Honeypaw\n", ""],
-  ['the notepad lost the garden row', "      {t:'Make Old Ben\\u2019s garden for his fresh tree gum', done:!!F.p2_hl_gum, hide:!F.p2_hl_benGumAsked},   // v5.12.2 (Christopher)\n", ""],
+  ["the notepad lost the garden row", "      {t:'Make Old Ben\\u2019s garden for his fresh tree gum', done:!!F.p2_hl_gum, hide:!F.p2_hl_benGumAsked, fold:!!F.p2_hl_chRenown},   // v5.12.2 (Christopher)\n", ""],   // RE-AIMED (v5.14.5)
   ['Honeypaw mixes without the gum', "    if(F.p2_hl_egg && F.p2_hl_gum && F.p2_hl_hpTold && !F.p2_hl_draughtItem && !F.p2_hl_draught && !G.hpMix){   // v5.12.2: the egg AND the fresh gum", "    if(F.p2_hl_egg && F.p2_hl_hpTold && !F.p2_hl_draughtItem && !F.p2_hl_draught && !G.hpMix){   // v5.12.2: the egg AND the fresh gum"],
   ['Honeypaw never sends them to Ben with the egg', "    if(F.p2_hl_egg && !F.p2_hl_gum && F.p2_hl_hpTold && !F.p2_hl_draughtItem && !F.p2_hl_draught){\n      if(!F.p2_hl_hpEggSeen){", "    if(false){\n      if(!F.p2_hl_hpEggSeen){"],
   ['Honeypaw never names the gum', "              {spkr:'Honeypaw',cls:'',text:'I have honey. I need one egg, and FRESH tree gum.'},\n              {spkr:'Honeypaw',cls:'',text:'My gum has set hard. Old Ben keeps his cold, down below.'},", "              {spkr:'Honeypaw',cls:'',text:'I have honey. I have tree gum. I want one egg.'},\n              {spkr:'Honeypaw',cls:'',text:'Have you heard of my gum? Everyone likes my gum, down below.'},"],
@@ -1175,7 +1175,7 @@ const M = [
   ["CLAW: she never joins the two", "const known=!!F.p2_hl_hwSeenLS,", "const known=false,"],
   ["CLAW: the proof before the suspicion", "out = now2 ? out.concat(claw) :", "out = false ? out :"],
   ["CLAW: a wager after the proof", "text:F.p2_hl_clawShown?'Gargoyle\\u2019s raiders. Mend it, and he loses twice.':", "text:false?'':"],
-  ["SLIP: two different nights", "A fish came through here this morning.", "A fish came through here last night."],
+  ["SLIP: two different nights", "A fish came through here not long ago.", "A fish came through here last night."],   // RE-AIMED (v5.14.5)
   ["NAMING: the two of them say nothing", "{spkr:'Greybrow',cls:'',text:'\\u2026Even me.'},", ""],
   ["DOOR: the carving pays off nowhere", "text:'Light, stone, water. It was carved on the door!'", "text:'It worked!'"],
   ["SPLICE: the rope is there already", "  if(Dialogue.i<at) return 0;\n", ""],
@@ -1187,16 +1187,40 @@ const M = [
   ["BANNER: it does not follow Wisdom", "if(w) K.on='w'; }", "}"],
   ["BANNER: the flowers are forgotten", "F.p2_hl_dkSold ? 'Strength: take Darkfeather her five coins.' : 'Strength: sell the flowers at the Stores.'", "'Strength: take Darkfeather her five coins.'"],
   ["BANNER: only looked at now and then", "F.p2_hl_registered && !F.p2_hl_support) setObjective(); }catch(e){} }\n};", "false) setObjective(); }catch(e){} }\n};"],
-  ["BANNER: what is left is not said", "'Still to win: '+", "'Win: '+"],
-  ["NOTEPAD: no steps for Strength", "{t:'Find the big lift\\u2019s beam down the old service road', done:!!(F.p2_hl_beamCarry||F.p2_hl_beamInCar||F.p2_hl_hoistBeam), hide:!F.p2_hl_gearAsked},", ""],
-  ["NOTEPAD: Mo's price shown too soon", "hide:!(F.p2_hl_birdSent||F.p2_hl_moWord||F.p2_hl_moCalled)}", "hide:false}"],
-  ["NOTEPAD: the rope is not a step", "{t:'Watch Strongknot splice the rope', done:!!F.p2_hl_chStrength, hide:!(F.p2_hl_hoistBeam&&F.p2_hl_hoistGear)},", ""],
+  ["BANNER: Renown left till last, and nothing said", "'Next Trial: Renown, at the Spit Hall.'", "''"],
+  ["NOTEPAD: no steps for Strength", "{t:'Find the big lift\\u2019s beam down the old service road', done:!!(F.p2_hl_beamCarry||F.p2_hl_beamInCar||F.p2_hl_hoistBeam), hide:!F.p2_hl_gearAsked, fold:!!F.p2_hl_chStrength},", ""],   // RE-AIMED (v5.14.5)
+  ["NOTEPAD: Mo's price shown too soon", "hide:!(F.p2_hl_birdSent||F.p2_hl_moWord||F.p2_hl_moCalled), fold", "hide:false, fold"],   // RE-AIMED (v5.14.5)
+  ["NOTEPAD: the rope is not a step", "{t:'Watch Strongknot splice the rope', done:!!F.p2_hl_chStrength, hide:!(F.p2_hl_hoistBeam&&F.p2_hl_hoistGear), fold:!!F.p2_hl_chStrength},", ""],   // RE-AIMED (v5.14.5)
   ["LANTERN: no use", "n:1,acts:['use']});   // v5.14.4: USE to carry", "n:1,acts:[]});   // v5.14.4: USE to carry"],
   ["LANTERN: it never lights", "F.p2_lanternLit=!F.p2_lanternLit;", ""],
   ["LANTERN: both boys carry it", "F.p2_lanternLit && h && h===leadHero());", "F.p2_lanternLit && h);"],
   ["LANTERN: dark in the pipes", "r=(lan?LANTERN_R:arlo?", "r=(arlo?"],
   ["STORES: he says it every time", "    if(F.p2_hl_support ? F.p2_hl_cgSaid.support : (F.p2_hl_rung && F.p2_hl_cgSaid.rung))", "    if(false)"],
   ["STORES: he never says it", "F.p2_hl_cgSaid[F.p2_hl_support?'support':F.p2_hl_rung?'rung':'none']=true;\n    if(F.p2_hl_support) return", "F.p2_hl_cgSaid[F.p2_hl_support?'support':F.p2_hl_rung?'rung':'none']=true;\n    if(false) return"],
+  /* v5.14.5 */
+  ["5.14.5 CHAIR: TALK is mute", "o.interact=F.p2_hl_partEnd?'talk':null; ", "o.interact=null; "],
+  ["5.14.5 BOARDS: the sign wins", "    const n=LX_nearThing();\n    /* the TelePost is the game's own", "    const n=null;\n    /* the TelePost is the game's own"],
+  ["5.14.5 LONGSIGHT: mend it, mended", "text:F.p2_hl_chWisdom?'But you have mended both. So he loses twice.':", "text:false?'':"],
+  ["5.14.5 KNOT: baskets from a bare tree", "if(F.p2_hl_chStrength && !F.p2_hl_chWisdom) return", "if(false) return"],
+  ["5.14.5 DARKFEATHER: introduced again", "if(F.p2_hl_dkMet || F.p2_hl_birdSent || F.p2_hl_moWord) return", "if(F.p2_hl_dkMet) return"],
+  ["5.14.5 RUSTY: sends them back", "F.p2_hl_support && F.p2_ot_part3Seen){          // v5.14.5", "false){          // v5.14.5"],
+  ["5.14.5 RUSTY: the fish is lost", ".concat(F.p2_ot_rustyFish?[]:[", ".concat(true?[]:["],
+  ["5.14.5 ALDRIC: sends them back", "      if(F.p2_ot_part3Seen){ openDialog([{spkr:'Sir Aldric'", "      if(false){ openDialog([{spkr:'Sir Aldric'"],
+  ["5.14.5 TOOT: luck for ever", "    if(G.flags.p2_hl_support){                                              // v5.14.5", "    if(false){                                              // v5.14.5"],
+  ["5.14.5 CLAW: Strongknot never told", "&& F.p2_hl_knotTold && !F.p2_hl_knotClaw &&", "&& false &&"],
+  ["5.14.5 CLAW: told every time", "F.p2_hl_knotClaw=true;", ""],
+  ["5.14.5 CLAW: never handed in", "const clawPg=(F.p2_hl_clawFound && !F.p2_hl_clawGiven) ?", "const clawPg=false ?"],
+  ["5.14.5 CLAW: still in the pack", "if(clawPg.length) F.p2_hl_clawGiven=true;", ""],
+  ["5.14.5 BANNER: no start for Strength", "!F.p2_hl_chStrength ? 'Next Trial: see", "false ? 'Next Trial: see"],
+  ["5.14.5 BANNER: no start for Wisdom", "!F.p2_hl_chWisdom ? 'Next Trial: find", "false ? 'Next Trial: find"],
+  ["5.14.5 NOTEPAD: done first", "  items.sort((a,b)=>(a.done?1:0)-(b.done?1:0));\n", ""],
+  ["5.14.5 NOTEPAD: nothing folds", "challengesFor().filter(c=>!c.fold)", "challengesFor()"],
+  ["5.14.5 SLIP: through the cheering", "  if(G._deckCrowd && !G._hlSlipWalk){ hlSlipFrame.t=0; return; }", ""],
+  ["5.14.5 WATCH: nobody in the Lookout", "kn.vhidden=!on; kn.interact=on?'talk':null;", "kn.vhidden=true;"],
+  ["5.14.5 WATCH: Keeneye is mute", "kn.interact=on?'talk':null;", "kn.interact=null;"],
+  ["5.14.5 WATCH: no welcome", "if(who==='longsight' && F.p2_hl_partEnd) who='keeneye';", ""],
+  ["5.14.5 DECK: the crowd in the dark", "P[f]=warm(P[f],by);", ";"],
+  ["5.14.5 DECK: two Strongknots", "  G._deckCrowd=null;                                                    // v5.14.5", ""],
 ];
 
 let bad = 0;

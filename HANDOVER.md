@@ -1,4 +1,4 @@
-# Light & Stone — handover (newest section is at the BOTTOM: v5.14.4)
+# Light & Stone — handover (newest section is at the BOTTOM: v5.14.5)
 
 ## Shipped state
 - **Live build: v5.13.2** (see the v5.13.2 section). Before that: **v5.13.1**, **v5.13.0**, then **v5.12.5b.** `index.html` in this bundle is the deployed file; `game.js` is the
@@ -1679,3 +1679,17 @@ Christopher had the stretch after Renown played and reviewed, then said "Fix eve
 - Pews: `hlPewLook(seed)`.
 Tests: v51014check 2,304; harness 4,015; 56 new mutants + 9 re-aimed, all killed; play10 10/10. Scenes: `hs_scenes/crown.js`, `ending.js`.
 
+## v5.14.5 (22 Dec 2026) — the second look at Renown -> the end of Part 2
+The same review run again on the live 5.14.4 found 14 things; Christopher: "Yep fix all".
+- **LESSON: press the button.** 5.14.4's Longsight in the chair showed TALK and was MUTE: `hlAcrossRail` found her, the test stopped there, and
+  `doInteract` ignores anything whose `interact` is not 'talk'. The suite now presses TALK through `onAction` beside every ape in every High
+  Line room after the end, and over the whole Sky Tree deck, and fails if nobody answers.
+- `lxAct` now runs in `lxActLabel`'s own order (ape, door, then TelePost / zip / sign): beside the Ropewright's sign TALK used to read the sign.
+- `G._deckCrowd` is cleared in `lxEnter` (Strongknot was in her hut AND still on the deck). Slip waits until the boys have left the crowd.
+- `hlDeckKit` + lamp pools: the deck crowd lit warm so it can be seen. The talking-ring sits round the throne (`HL_THRONE`).
+- **Keeneye** (kit 'keeneye', on Longsight's tile in hlroom_h1, appended last) has the Lookout after partEnd and says where she is.
+- The claw is handed to Brown Owl (`p2_hl_clawGiven`, leaves the pack); Strongknot is told once (`p2_hl_knotClaw`) after Longsight has worked it out.
+- Banner between Trials says WHERE to start. Notepad: undone first; a won Trial's own steps carry `fold` (render only - `checkChallengeProgress`
+  still counts them, or winning a Trial would lower the tally and lose the tick).
+- After Brown Owl is told (`p2_ot_part3Seen`): Rusty, Sir Aldric, the carved owl. After the vote: Toot. Slip has "gone", no dawn.
+Tests: v51014check 2,337; harness 4,015; 23 new mutants + 7 re-aimed, all killed; play10 10/10.
