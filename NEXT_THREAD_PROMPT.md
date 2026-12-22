@@ -14,7 +14,7 @@ back). Everything lives on GitHub now — there is no zip.
 ```
 cd /home/claude && git clone https://github.com/demanc983/Stone-and-Shadow.git stone-and-shadow
 git clone -b dev-tools https://github.com/demanc983/Stone-and-Shadow.git ls/ls
-cd ls/ls && cmp <(python3 -c "import re;h=open('../../stone-and-shadow/index.html').read();print(re.search(r'<script>(\n.*?const GAME_VERSION.*?)</script>',h,re.S).group(1).strip())") <(python3 -c "print(open('game.js').read().strip())") && echo "game.js matches live"
+cd ls/ls && python3 -c "import re;h=open('../../stone-and-shadow/index.html').read();s=[m.group(1) for m in re.finditer(r'<script>(.*?)</script>',h,re.S) if 'const GAME_VERSION' in m.group(1)];print('game.js matches live:', len(s)==1 and s[0].strip()==open('game.js').read().strip())"
 ```
 If game.js does NOT match the live script, extract it from `main`'s `index.html` before editing.
 Playwright is global (`NODE_PATH=$(npm root -g)`); `npm i -g playwright && npx playwright install chromium` if missing.
