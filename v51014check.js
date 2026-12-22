@@ -5,7 +5,9 @@
 const fs=require('fs');
 const src=fs.readFileSync('game.js','utf8');
 let pass=0, failN=0;
-const ok=(c,msg)=>{ if(c){ pass++; } else { failN++; console.log('  FAIL -', msg); if(process.env.FAILFAST) process.exit(1); } };   // v5.12.5a: FAILFAST - a mutant is dead at its first failure
+/* v5.14.3: seven checks read a sound's own source text, spacing and all; on the published code (GAME_RUN) there is no spacing. build_dist's gate covers them. */
+const LAYOUT=/^(TELEPOST: Sound\.swoosh is|GARGOYLE: the (puff|clang) is|SWOOSH: (leaving|arriving|the zip)|CLANG: the top note)/; let skipped=0;
+const ok=(c,msg)=>{ if(!c && process.env.GAME_RUN && LAYOUT.test(msg)){ skipped++; return; } if(c){ pass++; } else { failN++; console.log('  FAIL -', msg); if(process.env.FAILFAST) process.exit(1); } };   // v5.12.5a: FAILFAST - a mutant is dead at its first failure
 const has=(re,msg,n)=>{ const m=src.match(re instanceof RegExp?re:new RegExp(re.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g')); const c=m?m.length:0; ok(n==null?c>=1:c===n, msg+' ('+c+')'); };
 const words=t=>t.replace(/[\u2014\u2013-]/g,' ').split(/\s+/).filter(Boolean).length;
 
@@ -3274,5 +3276,15 @@ console.log('--- v5.14.0 ---');
     ok(T.hlBenBeds(mg).every(o=>o.kind==='plot' && o.state!=='empty') && T.hlBenBeds(mg).length===12, 'TEST LINK: Old Ben\u2019s garden is dug and sown, all three rows (#10)'); }
 }
 
-console.log('v51014check: '+pass+' passed, '+failN+' failed');
+/* ===== v5.14.3: nothing is drawn that is not on the picture ===== */
+{ const mk=(a2,e,f)=>({getTransform:()=>({a:a2,b:0,c:0,d:a2,e,f}),canvas:{width:320,height:240}});
+  ok(!T.offPic(mk(1,0,0),0,0,320,240) && !T.offPic(mk(1,0,0),-20,-20,0,0) && !T.offPic(mk(1,0,0),320,240,340,260), 'OFFPIC: anything on or touching the picture is drawn');
+  ok(T.offPic(mk(1,0,0),-40,50,-2,70) && T.offPic(mk(1,0,0),322,50,360,70) && T.offPic(mk(1,0,0),50,-40,70,-2) && T.offPic(mk(1,0,0),50,242,70,260), 'OFFPIC: ...past any of the four sides is not');
+  ok(!T.offPic(mk(0.85,-400,0),500,50,520,70) && T.offPic(mk(0.85,-400,0),400,50,420,70), 'OFFPIC: ...by where the camera and the zoom put it');
+  ok(!T.offPic(mk(0.85,0,0),350,50,370,70) && T.offPic(mk(0.85,0,0),382,50,400,70), 'OFFPIC: ...at the right-hand edge too');
+  ok(!T.offPic({getTransform:()=>({a:1,b:0.5,c:0,d:1,e:0,f:0}),canvas:{width:320,height:240}},900,900,910,910), 'OFFPIC: a turned picture is never guessed at');
+  ok(/function drawTree\(sx,sy,o\)\{\n  if\(offPic\(ctx,sx-24,sy-40,sx\+40,sy\+32\)\) return;/.test(src), 'OFFPIC: trees ask it, with room to spare all round');
+  ok(/const far=len\*1\.9\+4; if\(cx\+far<0\|\|cy\+far<0\|\|cx-far>LX_VIEW\.w\|\|cy-far>LX_VIEW\.h\) return;/.test(src), 'OFFPIC: ...and the canopy fronds'); }
+
+console.log('v51014check: '+pass+' passed, '+failN+' failed'+(skipped?', '+skipped+' layout checks left to the gate':''));
 if(failN) process.exit(1);

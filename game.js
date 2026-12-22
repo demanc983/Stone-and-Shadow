@@ -1668,7 +1668,13 @@ function drawPikeRise(map){                                       // FISH KING L
     g.restore(); }
   g.save(); g.translate(KX-SCX, SURF-WATER_Y); drawKing(); g.restore();
 }
+/* v5.14.3: is this box (in the units being drawn in) wholly outside the picture? Drawing it would change no pixel. */
+function offPic(g,x0,y0,x1,y1){
+  const M=g.getTransform&&g.getTransform(), C=g.canvas; if(!M||!C||!(M.a>0)||!(M.d>0)||M.b||M.c) return false;
+  return M.a*x1+M.e<-1 || M.d*y1+M.f<-1 || M.a*x0+M.e>C.width+1 || M.d*y0+M.f>C.height+1;
+}
 function drawTree(sx,sy,o){
+  if(offPic(ctx,sx-24,sy-40,sx+40,sy+32)) return;                     // the forest floor alone has 340 of them; a tree is ~20 by 24
   const cx=sx+8, by=sy+TILE, v=o&&o.v;
   if(v==='vine'){ drawHlVine(sx,sy,o); return; } if(v==='bracken'){ drawHlBracken(sx,sy,o); return; }   // v5.10.14: the forest floor's growth - smashed like any tree
   if(v==='sapling'){ drawHlSapling(sx,sy,o); return; }                                                  // v5.10.14c: thin, see-through, in the mouth of the haul road
@@ -6531,6 +6537,7 @@ function LX_W2S(x,y){ return [ (x-LX_Cam.x)*LX_Cam.z + LX_VIEW.w/2, (y-LX_Cam.y)
 let LX__frondsDrawn=0, LX__pinnaeDrawn=0;
 function LX_drawFrond(cx, cy, len, ang, seed){
   const g=LX_ctx; LX__frondsDrawn++;
+  { const far=len*1.9+4; if(cx+far<0||cy+far<0||cx-far>LX_VIEW.w||cy-far>LX_VIEW.h) return; }   // v5.14.3: off the picture altogether
   /* leaflet count is capped: a full canopy of fronds is thousands of little fills a frame, and
      this has to run on a phone. Nine a side still reads as a frond. */
   const N=Math.max(4, Math.min(9, Math.round(len/9)));
@@ -21799,7 +21806,7 @@ function gameOver(){ /* no combat in Part 1 */ }
 /* ============================================================================
    UI, DIALOGUE, RENDER, LOOP, INIT
    ============================================================================ */
-const GAME_VERSION='5.14.2';   // set this to match the Release Title on GitHub for each release
+const GAME_VERSION='5.14.3';   // set this to match the Release Title on GitHub for each release
 const el={};
 ['objText','objective','objHint','modePill','dialog','dlgSpkr','dlgText','dlgNext','toast','toastBig','toastSmall',
  'flash','filmCap','overlay','titleCard','panelCard','controlsCard','btnMenu','btnContinue','btnStart','btnPart2','btnSettings','backFromControls','chapterCard','chapterText',

@@ -1134,6 +1134,12 @@ const M = [
   ["SCORE: the theme never comes back", "  try{ Music.play&&Music.play(musicForMap(G.mapName)); }catch(e){}\n  if(_hfHud)", "  if(_hfHud)"],
   ["FILM: POWER over the film", "const pd=(G.flags.powers && !G.hlFinale)", "const pd=(G.flags.powers)"],
   ["FILM: the clock takes single frames", "updateHlFinale(hfSteps());", "updateHlFinale();"],
+  ["OFFPIC: trees at the left edge vanish", "return M.a*x1+M.e<-1 ||", "return M.a*x0+M.e<-1 ||"],
+  ["OFFPIC: the zoom is ignored", "M.a*x0+M.e>C.width+1", "x0+M.e>C.width+1"],
+  ["OFFPIC: the bottom is forgotten", " || M.d*y0+M.f>C.height+1", ""],
+  ["OFFPIC: a turned picture is guessed at", "||M.b||M.c) return false;", ") return false;"],
+  ["OFFPIC: trees never ask", "  if(offPic(ctx,sx-24,sy-40,sx+40,sy+32)) return;", ""],
+  ["OFFPIC: fronds cut close", "const far=len*1.9+4;", "const far=len*0.5;"],
 ];
 
 let bad = 0;

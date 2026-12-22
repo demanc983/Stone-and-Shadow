@@ -1,4 +1,4 @@
-# Light & Stone — handover (newest section is at the BOTTOM: v5.14.2)
+# Light & Stone — handover (newest section is at the BOTTOM: v5.14.3)
 
 ## Shipped state
 - **Live build: v5.13.2** (see the v5.13.2 section). Before that: **v5.13.1**, **v5.13.0**, then **v5.12.5b.** `index.html` in this bundle is the deployed file; `game.js` is the
@@ -1640,3 +1640,19 @@ Christopher (phone, Council): the black came up into the room and was painted ov
 - The suite walks a boy into every wide exit and fails if the black starts above where his feet can get.
   `hs_scenes/pressed.js` shoots the boys pressed against all 20 south exits in the game (all looked at: only the Council was wrong).
 Tests: v51014check 2,217; EXIT mutants all killed.
+
+## v5.14.3 (22 Dec 2026) — the published file is COMPACTED; nothing off the picture is drawn
+**What goes to `main` is now `dist/index.html`, not `index.html`.** `index.html` on dev-tools stays the readable page.
+`node build_dist.js` (after the splice) writes `dist/index.html` + `dist/game.min.js`: notes, spacing and unreachable
+functions out (31, listed as it runs; the source keeps them), every remaining token copied letter for letter. A GATE parses what went in and
+what came out and refuses unless they are the same program node for node. 4.83 -> 3.94 MB (gzip 2.38 -> 2.01).
+- The script ends `//game.js <sha256>`: `node build_dist.js --check ../../stone-and-shadow/index.html` says whether the
+  live file was built from this game.js (REPLACES the old "game.js matches live" test, which can no longer be true).
+- `GAME_RUN=dist/game.min.js` runs any suite on the published code (pins on the wording still read game.js).
+- `dist_compare.js old.html new.html`: 237 pictures (every map, six views, plus the ceremony) pixel for pixel, and an
+  old save loaded in the new page. p2_tubeFull / p2_flaskTears always "differ" there: applySave's own old migration.
+- Rejected: esbuild (renames shadowed locals even in whitespace mode); caching drawn trees (changes pixels, slower when walking);
+  smaller audio or book plates (quality).
+- The three page logos are lossless WebP (were PNG; no visible pixel differs).
+- `offPic()`: drawTree returns when wholly off the picture; LX_drawFrond likewise. Same pixels.
+Tests: v51014check 2,224; harness 4,015; both also on the published code; 6 new mutants, all killed.

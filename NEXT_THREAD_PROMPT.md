@@ -1,22 +1,22 @@
-# NEXT THREAD — Light & Stone, after v5.14.2
+# NEXT THREAD — Light & Stone, after v5.14.3
 
-Read this first, then `HANDOVER.md` (newest sections at the bottom: **v5.14.2**, **v5.14.1**, **v5.14.0**, then v5.13.x and
+Read this first, then `HANDOVER.md` (newest sections at the bottom: **v5.14.3**, **v5.14.2**, **v5.14.1**, **v5.14.0**, then v5.13.x and
 back). Everything lives on GitHub now — there is no zip.
 
 ## Where everything is
 - Repo: `demanc983/Stone-and-Shadow` (old name `stone-and-shadow` still redirects).
 - **`main`** = the live game. GitHub Pages serves `index.html` from it. Only `index.html` is
   committed there (plus README/DEPLOY/icon/manifest, untouched).
-- **`dev-tools`** branch = the whole toolchain: `game.js` (the source spliced into `index.html`),
+- **`dev-tools`** branch = the whole toolchain: `game.js` (the readable source; `main` holds the compacted build of it),
   every test suite, the headless-screenshot kit, `HANDOVER.md`, this file. It is never served.
 
 ## Setup at the start of the thread
 ```
 cd /home/claude && git clone https://github.com/demanc983/Stone-and-Shadow.git stone-and-shadow
 git clone -b dev-tools https://github.com/demanc983/Stone-and-Shadow.git ls/ls
-cd ls/ls && python3 -c "import re;h=open('../../stone-and-shadow/index.html').read();s=[m.group(1) for m in re.finditer(r'<script>(.*?)</script>',h,re.S) if 'const GAME_VERSION' in m.group(1)];print('game.js matches live:', len(s)==1 and s[0].strip()==open('game.js').read().strip())"
+cd ls/ls && node build_dist.js --check ../../stone-and-shadow/index.html   # live file built from this game.js: true
 ```
-If game.js does NOT match the live script, extract it from `main`'s `index.html` before editing.
+If it says false, STOP and find out why: `main` is compacted since v5.14.3 and must never be copied back over the readable `index.html`/`game.js` here.
 Playwright is global (`NODE_PATH=$(npm root -g)`); `npm i -g playwright && npx playwright install chromium` if missing.
 
 ## Delivery, each batch
@@ -24,11 +24,12 @@ Playwright is global (`NODE_PATH=$(npm root -g)`); `npm i -g playwright && npx p
    `GAME_VERSION` in `game.js`. Ask anything genuinely ambiguous at the same time.
 2. Implement, then run the pipeline (below), then splice into `index.html`, `build_tsx.js`,
    `node --check engine_check.js`, headless boot (`node boot2.js` -> "Version: X", errors 0).
-3. Commit **`index.html` only** to `main` and push:
+3. `node build_dist.js` (its gate must pass), run the suites again with `GAME_RUN=dist/game.min.js`, then copy
+   **`dist/index.html`** over `main`'s `index.html`, commit only that and push:
    `git -c user.name="Claude" -c user.email="noreply@anthropic.com" commit -m "vX: ..."` then
    `git -c push.negotiate=true push origin main`.
 4. Commit the toolchain (game.js, suites, HANDOVER.md, this file) to **`dev-tools`** and push.
-5. Send Christopher only `index.html`; say what changed and anything interpreted.
+5. Send Christopher only `index.html` (the `dist` one, as published); say what changed and anything interpreted.
 
 ## Ground rules that have been got wrong before
 - **Spoken dialogue only.** 14 words a page, 14 pages a box, both hard. A longer scene chains
@@ -65,8 +66,8 @@ Splice: replace the inner text of the ONE `<script>` containing `const GAME_VERS
 `'\n'+game.js.strip('\n')+'\n'`; then `node build_tsx.js` (reads index.html) and
 `node --check engine_check.js`.
 
-## Live build: v5.14.2 (22 Dec 2026)
-Exits inside each building's wall strip (HANDOVER v5.14.2). In v5.14.1: The Part 2 ending re-cut to Christopher's video, and plain black hut exits - see HANDOVER v5.14.1. Not yet eyeballed on
+## Live build: v5.14.3 (22 Dec 2026)
+Same game as v5.14.2, compacted (HANDOVER v5.14.3). v5.14.2: Exits inside each building's wall strip (HANDOVER v5.14.2). In v5.14.1: The Part 2 ending re-cut to Christopher's video, and plain black hut exits - see HANDOVER v5.14.1. Not yet eyeballed on
 screen: the ape-guard patrol on the boards and Longsight's automatic first greeting (both covered by tests).
 
 ## Open items that need Christopher

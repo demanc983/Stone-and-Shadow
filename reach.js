@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('fs');
-let raw=fs.readFileSync('game.js','utf8');
+let raw=fs.readFileSync(process.env.GAME_RUN||'game.js','utf8');   // v5.14.3: GAME_RUN=dist/game.min.js runs the suite on the published code; source pins still read game.js
 const exposure = `;globalThis.__T={
   get G(){return G;}, startGame, Dialogue, Input, onAction, doInteract, doTalk, enterDoor,
   buyItem, openShop, closeShop, petCat, catNear, heroTile, facingTile, actionLabelFor,
