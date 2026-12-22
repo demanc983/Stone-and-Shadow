@@ -1438,7 +1438,7 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
 { has("if(G && G.map && G.map.name==='hlroom_h1'){\n    /* v5.12.1", 'LOOKOUT: the lamp-room paints a black opening at its door tile (RECONCILED v5.12.1: two wide, one high)', 1);
   F=fresh(2); const m1=T.G.maps.hlroom_h1; T.G.map=m1; T.G.mapName='hlroom_h1';
   { const R=[]; global.__REC=R; T.drawFkPlatform(); global.__REC=null;
-    ok(R.some(r=>r[0]==='fillRect'&&r[1]==='#4a3320'&&r[2]===14&&r[3]===237&&r[4]===36), 'LOOKOUT: the opening is there, its sill on the south edge (RECONCILED v5.14.0 #7)');
+    ok(R.some(r=>r[0]==='fillRect'&&r[1]==='#000000'&&r[2]===16&&r[3]===232&&r[4]===32), 'LOOKOUT: the opening is there, black, at the south edge (RECONCILED v5.14.1)');
     ok(!R.some(r=>r[0]==='fillRect'&&r[1]==='#1c1509'), 'LOOKOUT: ...and the ladder well is not'); }
   T.G.map=T.G.maps.fktower; T.G.mapName='fktower';
   { const R=[]; global.__REC=R; T.drawFkPlatform(); global.__REC=null;
@@ -1675,7 +1675,7 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
   const doors=os.filter(o=>o.kind==='door'); ok(doors.length===2 && doors[0].tx===4 && doors[0].ty===10 && doors[0].wide && doors[0].full && doors[1].tx===5 && doors[1].noDraw, 'SPIT: the exit is tiles 4-5, one tile east, painted full width');
   ok(m2.spawn.bram.x===4*16 && m2.spawn.finn.x===5*16, 'SPIT: ...and the boys come in through it');
   { const R=[]; global.__REC=R; T.drawDoor(4*16,10*16,doors[0]); global.__REC=null;
-    ok(R.some(r=>r[0]==='fillRect'&&r[1]==='#4a3320'&&r[2]===62&&r[4]===36), 'SPIT: the opening is two tiles wide, its sill on the south edge (RECONCILED v5.14.0 #7)'); }
+    ok(R.some(r=>r[0]==='fillRect'&&r[1]==='#000000'&&r[2]===64&&r[4]===32), 'SPIT: the opening is black, two tiles wide (RECONCILED v5.14.1)'); }
   const f4=os.find(o=>o.kit==='hlfan4'), f5=os.find(o=>o.kit==='hlfan5');
   ok(f4 && f5 && f4.ty===9 && f5.ty===9 && f5.tx-f4.tx===1 && f4.mug==='right' && f5.mug==='left', 'SPIT: the two south-side regulars stand together, mugs toward each other ('+f4.tx+','+f5.tx+')');
   { const R=[]; global.__REC=R; T.G.map=m2; T.G.mapName='hlroom_h2'; T.drawHlApe(f4.tx*16,f4.ty*16,f4); global.__REC=null;
@@ -1689,28 +1689,28 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
   has("if(s.maps && s.maps.hlroom_h2 && _verLt(s.gv,'5.12.1')){", 'SPIT: positions from older saves are dropped', 1); }
 
 /* --- #5 the lookout's opening, two wide and one high --- */
-{ has("drawHlExitFrame(1*TILE,14*TILE);", 'LOOKOUT: the opening runs west to east, two tiles by one, on the wall row (RECONCILED v5.12.2: down from 13; v5.12.4a: through the framed painter)', 1);
+{ has("drawHlExitFrame(1*TILE,14*TILE, 15*TILE-HL_EXIT_H);", 'LOOKOUT: the opening runs west to east, two tiles by one, on the wall row (RECONCILED v5.12.2: down from 13; v5.12.4a: through the framed painter)', 1);
   { const m1=T.G.maps.hlroom_h1, ds=m1.objects.filter(o=>o.kind==='door'); ok(ds.length===2 && ds.every(o=>o.ty===14&&o.exit) && ds.map(o=>o.tx).join()==='1,2' && !m1.objAt(2,13) && !m1.objAt(1,13), 'LOOKOUT: v5.12.2 - two exit door tiles at (1,14) and (2,14), nothing blocking the row above');
     const sv=T.gatherSave(); const di=T.G.maps.hlroom_h1.objects.findIndex(o=>o.kind==='door'); const o1=[]; for(let k=0;k<di;k++) o1.push(null); o1.push({kind:'door',tx:1,ty:13}); sv.maps.hlroom_h1={o:o1,e:[]}; T.applySave(sv); ok(T.G.maps.hlroom_h1.objects.filter(o=>o.kind==='door').every(o=>o.ty===14), 'LOOKOUT: ...a save with the old door at row 13 (at the door\u2019s own index) is dropped'); F=fresh(2); }
-  has("    drawHlExitFrame(sx,sy, HL_EXIT_H);", 'LOOKOUT/SPIT: the wide painter paints the full-width framed shape, half a tile of black behind a tunnel - Toot\u2019s too (RECONCILED v5.12.4a, v5.12.5, v5.12.5b)', 1); }
+  has("    drawHlExitFrame(sx,sy, (G&&G.mapName==='hlroom_council') ? sy-10 : sy);", 'LOOKOUT/SPIT: the wide painter paints the full-width framed shape, half a tile of black behind a tunnel - Toot\u2019s too (RECONCILED v5.12.4a, v5.12.5, v5.12.5b)', 1); }
 
 /* --- v5.12.4a (Christopher): every High Line hut exit - two tiles wide, black, cut into the wall --- */
 { const DOC=(fn)=>{ const R=[]; global.__REC=R; try{ fn(); }catch(e){} global.__REC=null; return R; };
   const FR=DOC(()=>T.drawHlExitFrame(96,160));
-  /* RECONCILED (v5.14.0, Christopher #7): it read as a trapdoor. No frame on the room's side now:
-     the boards run on into the dark, the wall's cut ends in shadow, and a sill on the SOUTH edge only. */
-  const run=FR.find(r=>r[0]==='fillRect'&&typeof r[1]!=='string'&&r[2]===96&&r[4]===32); ok(run && run[3]===158 && run[5]===18, 'EXIT: the floorboards run on through the wall, darkening (v5.14.0 #7)');
-  ok(!FR.some(r=>r[0]==='fillRect'&&(r[1]==='#2a1a0a'||r[1]==='#5a3a1c'||r[1]==='#08080a')), 'EXIT: ...no timber frame, lintel or jambs on the room\u2019s side, and no black slab');
-  const sill=FR.find(r=>r[0]==='fillRect'&&r[1]==='#4a3320'); ok(sill && sill[2]===94 && sill[3]===173 && sill[4]===36 && sill[5]===3, 'EXIT: ...a sill along the SOUTH edge only');
-  ok(FR.some(r=>r[0]==='fillRect'&&r[1]==='#8a6a42'&&r[3]===173), 'EXIT: ...lit along its top');
-  ok(FR.indexOf(run)<FR.indexOf(sill), 'EXIT: ...the sill painted over the boards');
+  /* RECONCILED (v5.14.1, Christopher): plain BLACK, from the inside edge of the room through the wall, and one very
+     thin strip of wood along the SOUTH side only - no boards, no shading, no frame round it. */
+  const HOLE=(R,x,y,h)=>R.some(r=>r[0]==='fillRect'&&r[1]==='#000000'&&r[2]===x&&r[3]===y&&r[4]===32&&r[5]===h);
+  const LIP=(R,x,yb)=>R.some(r=>r[0]==='fillRect'&&r[1]==='#8a6a42'&&r[2]===x&&r[3]===yb-1.5&&r[4]===32&&r[5]===1.5);
+  ok(HOLE(FR,96,160,16), 'EXIT: black, two tiles wide, the whole depth of the wall');
+  ok(LIP(FR,96,176), 'EXIT: ...a very thin wooden strip along the south edge');
+  ok(FR.filter(r=>r[0]==='fillRect').length===2, 'EXIT: ...and nothing else at all - no jambs, lintel, boards or shading');
   for(const nm of ['hlroom_h3','hlroom_h4','hlroom_h5','hlroom_h6','hlroom_h7','hlroom_h8','hlroom_council','hlroom_ben','hlroom_h2']){
     const m=T.G.maps[nm]; const d=m.objects.find(o=>o.kind==='door'&&o.exit&&o.wide&&!o.noDraw); ok(!!d, 'EXIT: '+nm+' has a wide exit door');
     if(!d) continue; T.G.mapName=nm; const R=DOC(()=>T.drawDoor(d.tx*16,d.ty*16,d));
-    ok(R.some(r=>r[0]==='fillRect'&&typeof r[1]!=='string'&&r[2]===d.tx*16&&r[4]===32), 'EXIT: '+nm+' - the boards run on across both tiles from the door tile (RECONCILED v5.14.0 #7)');
-    ok(!R.some(r=>r[0]==='fillRect'&&r[1]==='#08080a'), 'EXIT: '+nm+' - no black slab');
-    ok(R.some(r=>r[0]==='fillRect'&&r[1]==='#4a3320'&&r[3]===d.ty*16+13) && !R.some(r=>r[1]==='#2a1a0a'), 'EXIT: '+nm+' - a south sill, no frame'); }
-  { F=fresh(2); T.G.map=T.G.maps.hlroom_h1; T.G.mapName='hlroom_h1'; const R=DOC(()=>T.drawFkPlatform()); ok(!R.some(r=>r[0]==='fillRect'&&r[1]==='#2a1a0a') && R.some(r=>r[0]==='fillRect'&&r[1]==='#4a3320'&&r[2]===14&&r[3]===237), 'EXIT: the Lookout\u2019s opening is the same (RECONCILED v5.14.0)'); } }
+    const top=nm==='hlroom_council'?d.ty*16-10:d.ty*16;                              // the velvet ends ten pixels short of the wall row
+    ok(HOLE(R,d.tx*16,top,(d.ty+1)*16-top), 'EXIT: '+nm+' - black from the room\u2019s inside edge to the south (v5.14.1)');
+    ok(LIP(R,d.tx*16,(d.ty+1)*16) && R.filter(r=>r[0]==='fillRect').length===2, 'EXIT: '+nm+' - the thin strip on the south side only'); }
+  { F=fresh(2); T.G.map=T.G.maps.hlroom_h1; T.G.mapName='hlroom_h1'; const R=DOC(()=>T.drawFkPlatform()); ok(HOLE(R,16,232,8) && LIP(R,16,240), 'EXIT: the Lookout\u2019s is black at the room\u2019s own south edge (RECONCILED v5.14.1)'); } }
 
 /* --- #6 Strongknot's benches, and the drawing pad --- */
 { F=fresh(2); const m8=T.G.maps.hlroom_h8, os=m8.objects, B=T.HL_BENCH;
@@ -2150,7 +2150,7 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
     ok(doors.length===2 && doors[0].tx===6 && doors[0].ty===10 && doors[0].wide && doors[0].full && doors[1].tx===7 && doors[1].ty===10 && doors[1].noDraw && doors[1].id==='bendoor2' && doors[1].exit && doors[1].to==='hlground', 'BENDOOR: two tiles, 6 and 7, the second appended and unpainted');
     ok(os[os.length-1]===doors[1], 'BENDOOR: ...the second tile is the LAST object, so old indices hold');
     const R=DOC(null,()=>T.drawDoor(6*16,10*16,doors[0]));
-    ok(R.some(r=>r[0]==='fillRect'&&typeof r[1]!=='string'&&r[2]===96&&r[4]===32) && R.some(r=>r[0]==='fillRect'&&r[1]==='#4a3320'&&r[3]===173), 'BENDOOR: painted as one opening two tiles wide, the boards running on, a south sill (RECONCILED v5.14.0 #7)');
+    ok(R.some(r=>r[0]==='fillRect'&&r[1]==='#000000'&&r[2]===96&&r[3]===160&&r[4]===32), 'BENDOOR: painted as one black opening two tiles wide (RECONCILED v5.14.1)');
     ok(!/o&&o\.dbl/.test(src), 'BENDOOR: no double-leaf painter lingers');
     has("if(s.maps && s.maps.hlroom_ben && !(s.maps.hlroom_ben.o||[]).some(o=>o&&o.id==='bendoor2')){ delete s.maps.hlroom_ben; }", 'BENDOOR: a save without the key drops the room, so it is re-laid', 1);
     /* the migration, run: a save with the old room (no bendoor2) comes back re-laid with the rocker at (5,6) */
@@ -2160,8 +2160,8 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
     /* #4 Toot's shop: the same black opening */
     const tb=T.G.maps.tootbooks, td=tb.objects.filter(o=>o.kind==='door');
     ok(td.length===2 && td[0].tx===9 && td[0].ty===13 && td[0].wide && td[0].full && td[0].exit && td[1].tx===10 && td[1].noDraw && td[1].exit, 'TOOTDOOR: the bookshop exit is a black opening across tiles 9-10, the second unpainted');
-    const _mn=T.G.mapName; T.G.mapName='tootbooks'; const R2=DOC(null,()=>T.drawDoor(9*16,13*16,td[0])); T.G.mapName=_mn;   /* RECONCILED v5.12.5: painted on its own map (the High Line halves its exits) */ ok(R2.some(r=>r[0]==='fillRect'&&typeof r[1]!=='string'&&r[2]===9*16&&r[4]===32) && !R2.some(r=>r[1]==='#d8c070'), 'TOOTDOOR: ...painted as the hut exits are (RECONCILED v5.14.0 #7), no handle (RECONCILED v5.12.5b)');
-    ok(!R2.some(r=>r[0]==='fillRect'&&r[1]==='#2a1a0a') && R2.some(r=>r[0]==='fillRect'&&r[1]==='#4a3320'&&r[3]===13*16+13), 'TOOTDOOR: ...no inside frame, a south sill (RECONCILED v5.14.0 #7)'); }
+    const _mn=T.G.mapName; T.G.mapName='tootbooks'; const R2=DOC(null,()=>T.drawDoor(9*16,13*16,td[0])); T.G.mapName=_mn;   /* RECONCILED v5.12.5: painted on its own map (the High Line halves its exits) */ ok(R2.some(r=>r[0]==='fillRect'&&r[1]==='#000000'&&r[2]===9*16&&r[3]===13*16&&r[4]===32&&r[5]===16), 'TOOTDOOR: ...black, as the hut exits are (RECONCILED v5.14.1)');
+    ok(R2.filter(r=>r[0]==='fillRect').length===2 && R2.some(r=>r[0]==='fillRect'&&r[1]==='#8a6a42'&&r[3]===14*16-1.5), 'TOOTDOOR: ...a thin wooden strip on the south side only, no handle (RECONCILED v5.14.1)'); }
   /* #2 the ape spit pool, where the demo spit lands */
   { F=fresh(2); const m2=T.G.maps.hlroom_h2, p=m2.objects.find(o=>o.id==='hlapespit');
     ok(p && p.tx===15 && p.ty===6 && p.vhidden && p.interact==='hlSpitPool' && p.special, 'POOL: the pool sits at (15,6), hidden until the demo');
@@ -2727,7 +2727,7 @@ console.log('--- v5.12.5 ---');
     F.p2_hl_hoistBeam=true; ok(/sort the cog!$/.test(last()) && !/beam/.test(last()), 'KNOT: with the beam in, only the cog');
     F.p2_hl_hoistBeam=false; F.p2_hl_hoistGear=true; ok(/sort the beam!$/.test(last()), 'KNOT: with the cog in, only the beam'); }
   /* #6 the exits */
-  { ok(T.HL_EXIT_H===8, 'EXITS: half a tile deep north to south'); }
+  { ok(T.HL_EXIT_H===8, 'EXITS: the Lookout\u2019s is half a tile deep (RECONCILED v5.14.1)'); }
   /* #7 the spittoon, and the speaking ring */
   { F=fresh(2); F.p2_hl_registered=true; F.p2_hl_draught=true; F.p2_hl_spatOnce=true; delete F.p2_hl_rung;
     const m2=T.G.maps.hlroom_h2; T.setLXM(null); T.G.map=m2; T.G.mapName='hlroom_h2'; T.G.state='play'; T.Dialogue.active=false;
@@ -2888,11 +2888,8 @@ console.log('--- v5.12.5a ---');
     const m2=T.G.maps.hlroom_council, gb2=m2.objects.find(o=>o.kit==='greybrow'), ls2=m2.objects.find(o=>o.kit==='longsight');
     ok(gb2.px==null && gb2.baseY===(gb2.ty+1)*16 && ls2.px==null && ls2.solid===true && !T.G._lsC && !T.G._councilHush, 'SAVE #9: a save made mid-handover reloads with everybody back in their seats'); }
   /* #6 */
-  { const R=[]; global.__REC=R; T.drawHlExitFrame(96,160); global.__REC=null;
-    const blk=R.find(r=>r[0]==='fillRect'&&r[1]==='#08080a'), tun=R.findIndex(r=>r[0]==='fillRect'&&r[1]==='fillStyle=');
-    const bd=R.find(r=>r[0]==='fillRect'&&typeof r[1]!=='string'&&r[2]===96&&r[4]===32);
-    ok(!blk && bd && bd[3]+bd[5]===160+16, 'EXIT #6: the boards run all the way to the south edge of the wall row, darkening (RECONCILED v5.14.0 #7)');
-    ok(R.filter(r=>r[0]==='fillRect'&&r[1]==='rgba(20,12,6,.40)').length===3, 'EXIT #6: ...boarded, three joins'); }
+  { const R=[]; global.__REC=R; T.drawHlExitFrame(96,160); global.__REC=null; const blk=R.find(r=>r[0]==='fillRect'&&r[1]==='#000000');
+    ok(blk && blk[3]+blk[5]===176, 'EXIT #6: the black runs all the way to the south edge of the wall row (RECONCILED v5.14.1)'); }
 }
 
 /* ===================== v5.13.0 (Christopher): THE WISDOM TRIAL HEALS THE SKY TREE; PART 2 ENDS IN THE GREAT HALL ===================== */
@@ -3038,11 +3035,13 @@ console.log('--- v5.13.0 ---');
     ok(T.hlHallGathered(), 'HALL: ...and the village is still gathered');
     T.Dialogue.active=false; T.G.state='play'; T.hlChamberScene(); ok(!!T.G.hlFinale && T.G.frozen, 'HALL: the chamber plays the ceremony if it was missed (#6)');
     const fs=[]; n=0; let shots={};
-    while(T.G.hlFinale && n++<5000){ if(T.G.state==='dialog'){ for(const p of (T.getDialogue().pages||[])) fs.push(p); drain('finale'); }
+    let boxes=0, last='';   /* RECONCILED v5.14.1: her words are timed captions now, not boxes */
+    while(T.G.hlFinale && n++<5000){ if(T.G.state==='dialog'){ boxes++; drain('finale'); } const cp=T.hfCapAt(T.G.hlFinale.T); if(cp && cp.text!==last){ last=cp.text; fs.push(cp); }
       T.updateHlFinale(); const tt=T.G.hlFinale?T.G.hlFinale.T:0; shots[tt<T.HF_S2?1:tt<T.HF_S3?2:3]=1; }
     ok(shots[1] && shots[2] && shots[3], 'FINALE: three shots - the aisle, the medals, the cheer');
-    ok(fs.some(p=>p.spkr==='Longsight'&&/Arlo\. For Renown, Strength and Wisdom/.test(p.text)) && fs.some(p=>p.spkr==='Longsight'&&/Axel\. The High Line Medal/.test(p.text)), 'FINALE: a medal for each of them');
-    ok(fs.some(p=>/first seed of the healed tree/.test(p.text)) && fs.some(p=>/Old Ben\u2019s garden/.test(p.text)) && fs.every(p=>p.spkr && words(p.text)<=14), 'FINALE: ...and the first seed, all spoken');
+    ok(!boxes && fs.length===8 && fs.map(p=>p.spkr).join()==='Longsight,Longsight,Longsight,Longsight,Axel,Longsight,Longsight,Longsight', 'FINALE: eight captions, in the video\u2019s order, and never a box to tap');
+    ok(/completed all three Ape Trials/.test(fs[0].text) && /Medal of Honour/.test(fs[3].text) && /Thank you, Longsight/.test(fs[4].text), 'FINALE: a medal for each of them');
+    ok(/first seed harvested from the Sky Tree/.test(fs[6].text) && /Old Ben\u2019s garden/.test(fs[7].text) && fs.every(p=>words(p.text)<=14), 'FINALE: ...and the first seed, all spoken');
     ok(F.p2_hl_medals && F.p2_hl_seedGiven && F.p2_hl_partEnd && !T.G.frozen && !T.G.hlFinale, 'FINALE: ...then back in play - keep exploring');
     ok(!T.hlHallGathered(), 'FINALE: ...the village goes home');
     ok(T.packCatalog().some(i=>i.id==='skyseed') && T.packCatalog().some(i=>i.id==='hlmedals'), 'HALL: the seed and the medals are in the pack');
@@ -3124,13 +3123,35 @@ console.log('--- v5.13.1 ---');
   sv=JSON.parse(JSON.stringify(T.gatherSave())); T.G.flags.p2_hl_partEnd=true; sv=JSON.parse(JSON.stringify(T.gatherSave())); T.applySave(sv);
   ok(T.G.flags.p2_hl_partEnd, 'MIGRATE: ...but only once');
   F=T.G.flags; F.p2_hl_partEnd=false; T.G.hlFinale=null; T.startHlFinale(); ok(T.G.hlFinale && T.G.hlFinale.T===0 && T.G.frozen, 'FINALE: starts at the top, the boys held');
-  T.Dialogue.active=false; T.G.state='play'; T.G.hlFinale.T=T.HF_S2+109; T.updateHlFinale(); ok(T.G.state==='dialog' && /Arlo\. For Renown/.test(T.getDialogue().pages[0].text), 'FINALE: Arlo\u2019s medal');
-  const tHold=T.G.hlFinale.T; T.updateHlFinale(); ok(T.G.hlFinale.T===tHold, 'FINALE: the film waits while she speaks');
+  /* RECONCILED (v5.14.1): the film follows Christopher's video, captions and score */
+  T.Dialogue.active=false; T.G.state='play'; T.G.hlFinale.T=551; T.updateHlFinale();
+  ok(T.el.filmCap.textContent==='Longsight: Arlo. Axel. You have completed all three Ape Trials. Congratulations!' && T.el.filmCap.style.display==='block', 'FINALE: the first caption comes up at 9.2 seconds, on the page');
+  T.G.hlFinale.T=1175; T.updateHlFinale(); ok(T.el.filmCap.style.display==='none', 'FINALE: ...and the bar clears while she hangs the medals');
+  ok(T.HF_S2===520 && T.HF_S3===2226 && T.HF_TITLE===2356 && T.HF_END===2666, 'FINALE: the cuts fall where the video\u2019s do');
+  ok(T.HF_CAPS.map(k=>k.a+'-'+k.b).join()==='552-708,708-864,864-1020,1020-1176,1454-1610,1704-1860,1860-2016,2016-2172', 'FINALE: ...and so does every caption');
+  { const g0=T.hfGive(16), g1=T.hfGive(56), g2=T.hfGive(T.HF_ON), g3=T.hfGive(108); ok(T.hfGive(5)===null && T.hfGive(120)===null && g0.k<0.1 && g1.k>0.99 && g0.held && g1.held && !g2.held && g2.over>0 && g3.k<0.1, 'FINALE: she lifts the medal, reaches, pins it, and draws her arm back'); }
+  { const shot=(t)=>{ const R=[]; global.__REC=R; T.drawHlFinale(t); global.__REC=null; return R; };
+    const discs=(t)=>shot(t).filter(r=>r[0]==='fillRect'&&r[1]==='#2f5e46'&&r[4]===2.8).map(r=>Math.round(r[2]+3));      // one green ribbon a medal
+    ok(discs(1100).length===0, 'MEDALS: none while she speaks');
+    ok(discs(1236).length===1 && discs(1300).join()==='115', 'MEDALS: one in her paw, then on Arlo');
+    ok(discs(1390).length===2 && discs(1500).join()==='115,217', 'MEDALS: then one on Axel as well'); }
+  { const pf=global.performance; let now=1000; Object.defineProperty(global,'performance',{value:{now:()=>now},configurable:true,writable:true});
+    const Q=T.G.hlFinale; delete Q.clk; T.hfSteps(); let n30=0; for(let i2=0;i2<30;i2++){ now+=1000/30; n30+=T.hfSteps(); }
+    let far=0; now+=60000; far=T.hfSteps(); let n60=0; for(let i2=0;i2<60;i2++){ now+=1000/60; n60+=T.hfSteps(); }
+    Object.defineProperty(global,'performance',{value:pf,configurable:true,writable:true});
+    ok(Math.abs(n30-60)<=2, 'CLOCK: a second of film is a second, at thirty frames a second too ('+n30+')');
+    ok(far<=2 && Math.abs(n60-60)<=2, 'CLOCK: ...and the film waits if the phone goes away ('+far+','+n60+')'); }
+  ok(/try\{ Music\.play&&Music\.play\('medals',0\.05\); \}/.test(src) && /"medals":"data:audio\/mpeg;base64,/.test(src), 'SCORE: the video\u2019s own soundtrack plays with the film');
+  ok(/function hlChantStart\(\)\{\n  try\{ Music\.prep\('medals'\)/.test(src), 'SCORE: ...decoded during the chant, ready in time');
+  ok(/name==='medals' && G && G\.hlFinale\) \? G\.hlFinale\.T\/60 : 0/.test(src), 'SCORE: ...and joins the film where it has got to if it was late');
+  ok(/G\.frozen=false; hfCaption\(null\);\n  try\{ Music\.play&&Music\.play\(musicForMap\(G\.mapName\)\)/.test(src), 'SCORE: ...the village\u2019s theme comes back at the end');
+  ok((src.match(/G\.flags\.powers && !G\.hlFinale/g)||[]).length===2, 'FINALE: the POWER button stays off the film');
+  ok(/<div id="filmCap"><\/div>/.test(fs.readFileSync('index.html','utf8')), 'FINALE: the page has the caption bar');
   drain('medal'); T.G.hlFinale.T=T.HF_END-1; T.updateHlFinale(); ok(!T.G.hlFinale && F.p2_hl_partEnd && F.p2_hl_medals && !T.G.frozen, 'FINALE: the last frame hands back to play');
   ok(T.HF_END>=T.HF_TITLE+200 && T.HF_TITLE>T.HF_S3 && T.HF_S3>T.HF_S2, 'FINALE: three shots, the title held at the end');
   ok(/fillText\('END OF PART 2'/.test(src), 'FINALE: the title is painted in the film, not on a black card');
   ok(/if\(hlRoomStill\('hlroom_council'\)\) startHlFinale\(\); \}, 500\)/.test(src), 'FINALE: her charge leads straight into the ceremony');
-  ok(/if\(G\.hlFinale\)\{ try\{ drawHlFinale\(G\.hlFinale\.T\)/.test(src) && /if\(G\.hlFinale\)\{ try\{ updateHlFinale\(\); \}catch\(e\)\{ hlFinaleEnd\(\); \} \}/.test(src), 'FINALE: wired into the frame and the clock, and a fault hands back to play');
+  ok(/if\(G\.hlFinale\)\{ try\{ drawHlFinale\(G\.hlFinale\.T\)/.test(src) && /if\(G\.hlFinale\)\{ try\{ updateHlFinale\(hfSteps\(\)\); \}catch\(e\)\{ hlFinaleEnd\(\); \} \}/.test(src), 'FINALE: wired into the frame and the clock, and a fault hands back to play');
   /* every new line spoken, within fourteen */
   { const i0=src.indexOf('function hlNameScene(){'), i1=src.indexOf("SIR ALDRIC'S COUNSEL"), b=src.slice(i0,i1);
     const L=[...b.matchAll(/text:'([^']+)'/g)].map(m2=>m2[1]); ok(L.length>=15 && L.every(t=>words(t)<=14), 'WORDS: the hall and the ceremony, within fourteen ('+L.length+')');

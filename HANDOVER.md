@@ -1,4 +1,4 @@
-# Light & Stone — handover (end of v5.13.2 session)
+# Light & Stone — handover (newest section is at the BOTTOM: v5.14.1)
 
 ## Shipped state
 - **Live build: v5.13.2** (see the v5.13.2 section). Before that: **v5.13.1**, **v5.13.0**, then **v5.12.5b.** `index.html` in this bundle is the deployed file; `game.js` is the
@@ -1608,3 +1608,25 @@ SPEED: loader.js WORLD CACHE — each part's maps built once per process, deep-c
 (key includes p2_fk_princeFreed, the only game state a builder reads). WCACHE=0 disables;
 WCACHE_VERIFY=1 compares every copy to a real build. Same 60 mutants: 10m12s uncached -> 4m06s cached,
 identical verdicts. objAt tile index NOT done (see notes: exact index needs every object move tracked).
+
+## v5.14.1 (22 Dec 2026) — the ceremony from Christopher's video; the black exits
+**The medal ceremony** (`startHlFinale` .. `hlFinaleEnd`) is re-cut to his `medal-ceremony-preview-3.mp4`, compared
+with it frame against frame (the video was the game's own 320x240 picture at 3x; video frame f = film clock T 2f).
+Source for the preview was not in the repo, so shot 2 was redrawn to match it.
+- Clock: `HF_S2=520, HF_S3=2226, HF_TITLE=2356, HF_END=2666` (44.4 s). `hfSteps()` gives film frames per REAL time
+  (Low Power Mode draws 30 fps; the film must stay with its score) and waits when the page has been away >400 ms.
+  `updateHlFinale(n)` with no argument is one frame (what every driver calls).
+- Words are CAPTIONS (`HF_CAPS`, `hfCaption`, the page element `#filmCap`), timed, nothing to tap - his choice.
+  12.5px minimum, so the two longest lines wrap to two rows on a narrow phone. No dialogue box opens in the film.
+- Shot 2: `hfAmulet`, `hfMedal(x,y,T,shine)`, `hfArm` (one long arm, shoulder to paw), `hfGive(u)` (lift, reach, pin,
+  back; `HF_GIVE_A/B`, `HF_ON`), Longsight drawn with `noArm:true` (new LX_drawApe option, side view only).
+- Shot 3: the boys' arms are down (`hfArmsUp` deleted). The carpet's gold edge stays thin: the preview's thickened
+  when the title came up because the title's lineWidth leaked into the next frame - a bug, not copied.
+- Score: `MUSIC_SRC.medals` = the video's own soundtrack (46 s, 64k mono). NOT decoded at boot: `Music.prep('medals')`
+  runs at the start of the chant; `Music.play` starts it at `hlFinale.T/60` if it is late. No Sound.* effects in the film
+  (they are in the recording). The pack item is "Medals of Honour", as she calls them.
+**Exits** (`drawHlExitFrame(sx,sy,top)`): plain #000000, two tiles wide, from the room's INSIDE EDGE to a 1.5px strip of
+wood on the SOUTH side only. Council: `top=sy-10` (the velvet stops ten short of the wall row). Lookout: `HL_EXIT_H`=8 at
+the picture's edge (no wall row there). Toot's too (his choice). Do not add boards, shading, jambs or a lintel again.
+Tests: v51014check 2,207; 22 new mutants + 9 re-aimed, all killed (targeted). `hs_scenes/ceremony.js` runs the film live
+at phone size, portrait and landscape, with captions and score.

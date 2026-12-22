@@ -1,6 +1,6 @@
-# NEXT THREAD — Light & Stone, after v5.14.0
+# NEXT THREAD — Light & Stone, after v5.14.1
 
-Read this first, then `HANDOVER.md` (newest sections at the bottom: **v5.14.0**, then v5.13.x and
+Read this first, then `HANDOVER.md` (newest sections at the bottom: **v5.14.1**, **v5.14.0**, then v5.13.x and
 back). Everything lives on GitHub now — there is no zip.
 
 ## Where everything is
@@ -65,10 +65,10 @@ Splice: replace the inner text of the ONE `<script>` containing `const GAME_VERS
 `'\n'+game.js.strip('\n')+'\n'`; then `node build_tsx.js` (reads index.html) and
 `node --check engine_check.js`.
 
-## Live build: v5.14.0 (22 Dec 2026)
-Christopher's 29 changes — see HANDOVER v5.14.0. Not yet eyeballed on screen: the ape-guard
-patrol on the boards and Longsight's automatic first greeting (both covered by tests).
+## Live build: v5.14.1 (22 Dec 2026)
+The Part 2 ending re-cut to Christopher's video, and plain black hut exits - see HANDOVER v5.14.1. Not yet eyeballed on
+screen: the ape-guard patrol on the boards and Longsight's automatic first greeting (both covered by tests).
 
 ## Open items that need Christopher
-- The Warmroost freeze: needs his save-code export.
-- On-device feel checks: zip ride, drawing pad, swing mini-game, the bar baby's swing.
+- On-device: the ceremony's score and captions on his iPhone.
+- The older list (Warmroost freeze, feel checks) was CLOSED by him in November - do not raise it again.

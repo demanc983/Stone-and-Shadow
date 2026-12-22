@@ -339,14 +339,14 @@ const M = [
   ['the dialog branch ignores the look', "      if(G.hlPathPoint || G.hlLook){ try{ const c=camTarget(); if(c) Cam.follow(c.x,c.y,G.map,false); }catch(e){} }   // v5.12.1: ...and a page's look", "      if(G.hlPathPoint){ try{ const c=camTarget(); if(c) Cam.follow(c.x,c.y,G.map,false); }catch(e){} }"],
   ['the Spit Hall door goes back west', "    const d=addDoor(m,4,10,'highline',(h.x/TILE)|0, ((foot0/TILE)|0)+1); d.exit=true; d.wide=true; d.full=true;   // v5.9.14 (Christopher #7)\n    { const d2=addDoor(m,5,10,", "    const d=addDoor(m,3,10,'highline',(h.x/TILE)|0, ((foot0/TILE)|0)+1); d.exit=true; d.wide=true; d.full=true;   // v5.9.14 (Christopher #7)\n    { const d2=addDoor(m,4,10,"],
   ['the Spit Hall door is one tile wide again', "d.exit=true; d.wide=true; d.full=true;   // v5.9.14 (Christopher #7)", "d.exit=true; d.wide=true;   // v5.9.14 (Christopher #7)"],
-  ['the wide opening is painted one tile wide again', "    drawHlExitFrame(sx,sy, HL_EXIT_H);", "    g.fillStyle='#08080a'; g.fillRect(sx+TILE/2, sy, TILE, TILE);"],   // re-aimed v5.12.5
+  ['the wide opening is painted one tile wide again', "    drawHlExitFrame(sx,sy, (G&&G.mapName==='hlroom_council') ? sy-10 : sy);", "    g.fillStyle='#000000'; g.fillRect(sx+TILE/2, sy, TILE, TILE);"],   // re-aimed v5.14.1
   ['the west regular stays by himself', "    hlApe(m,13,9,'hlfan4',{facing:'up',   seed:13, mug:'right'});", "    hlApe(m,7,9,'hlfan4',{facing:'up',   seed:13, mug:'right'});"],
   ['no mugs', "  if(o && o.mug){\n    /* v5.12.1 (Christopher #4)", "  if(false){\n    /* v5.12.1 (Christopher #4)"],
   ['the mugs never clink', "      for(const o of map.objects) if(o.mug) o.clinkT=30;", "      "],
   ['the clink is a minute apart', "const HL_CLINK_EVERY=420;", "const HL_CLINK_EVERY=3600;"],
   ['the mug does not lift mid-clink', "    const k=(o.clinkT>0)?Math.sin((o.clinkT/30)*Math.PI):0, s=(o.mug==='right')?1:-1;", "    const k=0, s=(o.mug==='right')?1:-1;"],
   ["the Spit Hall's old positions come back from saves", "  if(s.maps && s.maps.hlroom_h2 && _verLt(s.gv,'5.12.1')){\n    for(const o of (s.maps.hlroom_h2.o||[])){ if(!o) continue; delete o.tx; delete o.ty; delete o.px; delete o.py; delete o.baseY; delete o._homeX; delete o._homeY; } }", "  "],
-  ["the lookout's opening is tall again", "    drawHlExitFrame(1*TILE,14*TILE);   // v5.12.2 (Christopher): on the wall row, not floating a tile above it; v5.12.4a: framed into the wall like every hut\n    R(1*TILE,14*TILE,2*TILE,1.4,'rgba(255,255,255,0.05)');", "    R(1*TILE,13*TILE+6,TILE,2*TILE-6,'#08080a');\n    R(1*TILE,13*TILE+6,TILE,1.4,'rgba(255,255,255,0.05)');"],   // re-aimed v5.12.2, v5.12.4a
+  ["the lookout's opening is tall again", "    drawHlExitFrame(1*TILE,14*TILE, 15*TILE-HL_EXIT_H);", "    drawHlExitFrame(1*TILE,14*TILE);"],   // re-aimed v5.14.1
   ['the rope bench is not built', "      m.obj('hlropebench',B.rope.x,B.rope.y0,{id:'hlropebench', solid:true, baseY:(B.rope.y1+1)*TILE});", "      "],
   ['the drawing bench is not built', "      m.obj('hldrawbench',B.draw.x0,B.draw.y,{id:'hldrawbench', solid:true, baseY:(B.draw.y+1)*TILE});", "      "],
   ['the drawing stool cannot be used', "      m.obj('hlstool',B.drawStool[0],B.drawStool[1],{id:'hldrawstool', solid:true, interact:'hlDraw'}); }", "      m.obj('hlstool',B.drawStool[0],B.drawStool[1],{id:'hldrawstool', solid:true}); }"],
@@ -517,7 +517,7 @@ const M = [
   ['she does not ride the sag', "  LX_gameSprite(W.x, W.y + LX_bridgeSagAt(W.x,W.y), drawSlipShowered,", "  LX_gameSprite(W.x, W.y, drawSlipShowered,"],
   /* v5.12.2 #6 - Old Ben's garden, the parrot's hints, the cold box, the lookout door */
   ['the lookout door is back at row 13', "    { const d=addDoor(m,1,14,'highline',(h.x/TILE)|0, ((foot0/TILE)|0)+1); d.exit=true; d.noDraw=true;\n      const d2=addDoor(m,2,14,", "    { const d=addDoor(m,1,13,'highline',(h.x/TILE)|0, ((foot0/TILE)|0)+1); d.exit=true; d.noDraw=true;\n      const d2=addDoor(m,2,14,"],
-  ['the lookout opening paints at row 13', "    drawHlExitFrame(1*TILE,14*TILE);   // v5.12.2", "    drawHlExitFrame(1*TILE,13*TILE);   // v5.12.2"],   // re-aimed v5.12.4a
+  ['the lookout opening paints at row 13', "    drawHlExitFrame(1*TILE,14*TILE, 15*TILE-HL_EXIT_H);", "    drawHlExitFrame(1*TILE,13*TILE, 14*TILE-HL_EXIT_H);"],   // re-aimed v5.14.1
   ['an old lookout save is kept', "  if(s.maps && s.maps.hlroom_h1 && (s.maps.hlroom_h1.o||[]).some(o=>o&&o.kind==='door'&&o.ty===13)){ delete s.maps.hlroom_h1; }", ""],
   ['the cold box is gone', "    m.obj('hlbenfridge',BEN_FRIDGE[0],BEN_FRIDGE[1],{id:'benfridge', solid:true, interact:'lookFridge', baseY:(BEN_FRIDGE[1]+1)*TILE}); }", "  }"],
   ['the cold box is not the migration key', "  if(s.maps && s.maps.hlroom_ben && !(s.maps.hlroom_ben.o||[]).some(o=>o&&o.id==='benfridge')){ delete s.maps.hlroom_ben; }", ""],
@@ -808,7 +808,7 @@ const M = [
   /* RETIRED (v5.14.0 #7): the hut exit has no frame, no tunnel - the frame has one jamb */
   /* RETIRED (v5.14.0 #7): the hut exit has no frame, no tunnel - the opening is one tile wide */
   /* RETIRED (v5.14.0 #7): the hut exit has no frame, no tunnel - there is no threshold plank */
-  ['the lookout opening is unframed', "    drawHlExitFrame(1*TILE,14*TILE);   // v5.12.2 (Christopher): on the wall row, not floating a tile above it; v5.12.4a: framed into the wall like every hut", "    R(1*TILE,14*TILE,2*TILE,TILE,'#08080a');"],
+  ['the lookout opening has no strip', "    drawHlExitFrame(1*TILE,14*TILE, 15*TILE-HL_EXIT_H);", "    R(1*TILE,15*TILE-8,2*TILE,8,'#000000');"],   // re-aimed v5.14.1
   ['a TALK stamps them with the book still in the pack', "      return [{spkr:'Inkpaw',cls:'',text:'You found it? Then GIVE me the Laws from your pack, lads.'},\n              {spkr:'Inkpaw',cls:'',text:'Into my hands, and I will stamp you Challengers.', gest:'hands'}];\n", "      ;\n"],
   /* v5.12.4a: Christopher's fourteen */
   ['DF: the old hello', "  downfeather:'Well hello dears. I\\u2019m Downfeather - I mind all the little ones for the village.',", "  downfeather:'I\\u2019m Downfeather the Nestwarden. I mind the little ones.',"],
@@ -935,7 +935,7 @@ const M = [
   ['talk looks for Inkpaw at home while he walks', "  if(G._hlInkWalk) return {x:G._hlInkWalk.x, y:G._hlInkWalk.y};   // v5.12.5a (#4)", ""],
   /* RETIRED (v5.14.0 #7): the hut exit has no frame, no tunnel - the black is the inner half again */
   ['a mid-handover save strands the claimants', "&& o.px!=null){\n      o.px=null; o.py=null; o.baseY=(o.ty+1)*TILE; o.facing='down';", "&& o.px!=null){\n      o.facing='down';"],
-  ['Toot\'s door has no tunnel again', "    drawHlExitFrame(sx,sy, HL_EXIT_H);", "    drawHlExitFrame(sx,sy, /^hl/.test(String(G.mapName||'')) ? HL_EXIT_H : TILE);"],
+  /* RETIRED (v5.14.1): the exits have no tunnel - Toot's door has no tunnel again */
   /* RETIRED (v5.14.0 #7): the hut exit has no frame, no tunnel - there is no tunnel */
   /* ---- v5.13.0 (Christopher): the Wisdom Trial heals the Sky Tree; Part 2 ends in the Great Hall ---- */
   ['the Hollow is the old size', "const HOLLOW_W=20, HOLLOW_H=15;", "const HOLLOW_W=16, HOLLOW_H=15;"],
@@ -1036,10 +1036,10 @@ const M = [
   ['no medals in the pack', "  if(F.p2_hl_medals) list.push({id:'hlmedals'", "  if(false) list.push({id:'hlmedals'"],
   ['no ceremony after her charge', "           setTimeout(()=>{ if(hlRoomStill('hlroom_council')) startHlFinale(); }, 500); });", "           });"],
   ['the ceremony does not hold the boys', "  G.hlFinale={T:0}; G.frozen=true;", "  G.hlFinale={T:0};"],
-  ['the film runs on under her words', "  if(Dialogue.active) return;                                          // the film waits for the words", ""],
-  ['no medal for Arlo', "    openDialog([{spkr:'Longsight',cls:'',text:'Arlo. For Renown, Strength and Wisdom.'}]); }", "    }"],
-  ['no seed in the ceremony', "  if(T===HF_S2+290) openDialog([{spkr:'Longsight',cls:'',text:'And the first seed of the healed tree.'},", "  if(false) openDialog([{spkr:'Longsight',cls:'',text:'And the first seed of the healed tree.'},"],
-  ['the ceremony never ends', "  if(T>=HF_END) hlFinaleEnd();", ""],
+  /* RETIRED (v5.14.1): captions, not boxes - the film no longer stops for words */
+  ['no medal for Arlo', "  if(T>=HF_GIVE_A+HF_ON) hfMedal(115,192.6,t,true);", ""],   // re-aimed v5.14.1
+  ['no seed in the ceremony', "text:'The very first seed harvested from the Sky Tree.'", "text:'And there we are, then.'"],   // re-aimed v5.14.1
+  ['the ceremony never ends', "    if(T>=HF_END){ hlFinaleEnd(); return; }", ""],   // re-aimed v5.14.1
   ['the end leaves them frozen', "  const F=G.flags; G.hlFinale=null; G.frozen=false;", "  const F=G.flags; G.hlFinale=null;"],
   ['no medals given', "  F.p2_hl_medals=true; F.p2_hl_seedGiven=true; F.p2_hl_partEnd=true;", "  F.p2_hl_seedGiven=true; F.p2_hl_partEnd=true;"],
   ['the film is never drawn', "  if(G.hlFinale){ try{ drawHlFinale(G.hlFinale.T); }", "  if(false){ try{ drawHlFinale(G.hlFinale.T); }"],
@@ -1066,7 +1066,7 @@ const M = [
   /* RETIRED (v5.13.2): redundant code removed - the Max Power card is not out */
   ['Slip still waits at the Lake', "if(sl) sl.gone=true; }   // Slip left the Lake", "if(sl) sl.gone=false; }   // Slip left the Lake"],
   /* ===== v5.14.0 (Christopher, 22 Dec): one mutant per new check ===== */
-  ["EXIT: the hut exit is framed again (#7)", "  g.fillStyle='#4a3320'; g.fillRect(sx-2, sy+TILE-3, W2+4, 3);", "  g.fillStyle='#4a3320'; g.fillRect(sx-4, sy-3, 2*TILE+8, TILE+3);"],
+  ["EXIT: the hut exit is framed again (#7)", "  g.fillStyle='#000000'; g.fillRect(sx, y0, W2, sy+TILE-y0);", "  g.fillStyle='#2a1a0a'; g.fillRect(sx-4, y0-3, W2+8, TILE+3); g.fillStyle='#000000'; g.fillRect(sx, y0, W2, sy+TILE-y0);"],   // re-aimed v5.14.1
   ["KNOT: the first meeting stops before the work (#14)", "    hlDlgMore(a, hlKnotWorkPages());\n    return a; }", "    return a; }"],
   ["LONGSIGHT: the auto-greet is every time (#8)", "if(who==='longsight' && F.p2_hl_metLongsight) return;", "if(false) return;"],
   ["LONGSIGHT: her old shrug (#9)", "Well, this is unexpected but welcomed.", "Hm. I wish they would."],
@@ -1109,6 +1109,29 @@ const M = [
   ["BEAM: Arlo stays under the beam (#20)", "        if(best){ oh.x=best[0]*TILE; oh.y=best[1]*TILE; oh.moving=false;", "        if(false){ oh.x=best[0]*TILE; oh.y=best[1]*TILE; oh.moving=false;"],
   ["TORCH: drawn on the ground under the pines (#25)", "  { const ep=hlgPosts().find(p=>p.east); if(ep) m.obj('hlgtorch'", "  { const ep=null; if(ep) m.obj('hlgtorch'"],
   ["TORCH: on top of the call post (#25)", "x:R.vx1+OFF+15, y:R.vy0+STEP", "x:R.vx1+OFF, y:R.vy0+STEP"],
+  /* v5.14.1 (Christopher): the ceremony from his video; the black exits */
+  ["EXIT: brown boards again", "g.fillStyle='#000000'; g.fillRect(sx, y0,", "g.fillStyle='#3a2612'; g.fillRect(sx, y0,"],
+  ["EXIT: no strip", "  g.fillStyle='#8a6a42'; g.fillRect(sx, sy+TILE-1.5, W2, 1.5);", ""],
+  ["EXIT: a thick strip", "g.fillRect(sx, sy+TILE-1.5, W2, 1.5);", "g.fillRect(sx, sy+TILE-3, W2, 3);"],
+  ["EXIT: a lintel on the room's side", "  g.fillStyle='#8a6a42'; g.fillRect(sx, sy+TILE-1.5,", "  g.fillStyle='#8a6a42'; g.fillRect(sx,y0-2,W2,2); g.fillRect(sx, sy+TILE-1.5,"],
+  ["EXIT: the Council's stops short of the velvet", "(G&&G.mapName==='hlroom_council') ? sy-10 : sy", "sy"],
+  ["FILM: the walk is short again", "const HF_S2=520,", "const HF_S2=300,"],
+  ["FILM: a caption missing", "  {a:864,  b:1020, spkr:'Longsight', text:'That will never be forgotten.'},\n", ""],
+  ["FILM: captions late", "  {a:552,  b:708, ", "  {a:600,  b:708, "],
+  ["FILM: the caption bar never clears", "  e.style.display=t?'block':'none';", "  e.style.display='block';"],
+  ["FILM: the caption is never written", "  if(e.textContent!==t) e.textContent=t;", ""],
+  ["FILM: no medal for Axel", "  if(T>=HF_GIVE_B+HF_ON) hfMedal(217.3,194.6,t+20,true);", ""],
+  ["FILM: her paw is empty", "    if(g.held) hfMedal(px+side*3.6,py+3.3,t,false);", ""],
+  ["FILM: she never draws back", "return {k:out*(1-back),", "return {k:out,"],
+  ["FILM: she never lets go", "held:u<HF_ON}", "held:true}"],
+  ["FILM: a frame is a frame, however slow", "const want=Math.floor((now-Q.clk)*0.06), n=Math.max(0,Math.min(6,want-Q.done));", "const want=0, n=1;"],
+  ["FILM: the film runs on while the phone is away", "  if(now-_hfLast>400) Q.clk+=(now-_hfLast);", ""],
+  ["SCORE: silence", "  try{ Music.play&&Music.play('medals',0.05); }catch(e){}", ""],
+  ["SCORE: not ready", "  try{ Music.prep('medals'); }catch(e){}", ""],
+  ["SCORE: starts from the top however late", "(name==='medals' && G && G.hlFinale) ? G.hlFinale.T/60 : 0", "0"],
+  ["SCORE: the theme never comes back", "  try{ Music.play&&Music.play(musicForMap(G.mapName)); }catch(e){}\n  if(_hfHud)", "  if(_hfHud)"],
+  ["FILM: POWER over the film", "const pd=(G.flags.powers && !G.hlFinale)", "const pd=(G.flags.powers)"],
+  ["FILM: the clock takes single frames", "updateHlFinale(hfSteps());", "updateHlFinale();"],
 ];
 
 let bad = 0;
