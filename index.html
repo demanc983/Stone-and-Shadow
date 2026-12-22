@@ -735,9 +735,9 @@
         <button class="menuBtn" id="mForestSection"><span class="mi">🧪</span> Testing</button>
         <div class="menuShare" id="menuForest">
           <button class="menuBtn sub" id="mTestHL"><span class="mi">🌳</span> High Line Village</button>
+          <button class="menuBtn sub" id="mTestRenown"><span class="mi">🏆</span> High Line: Renown won</button>
           <button class="menuBtn sub" id="mTestLake"><span class="mi">🐟</span> Arrive at Fish King Lake</button>
           <button class="menuBtn sub" id="mTestFKDone"><span class="mi">🔱</span> Fish King Lake completed</button>
-          <button class="menuBtn sub" id="mTestAmbush"><span class="mi">⚔️</span> Test road ambush</button>
         </div>
         <button class="menuBtn" id="mTitle"><span class="mi">↩️</span> Return to Title</button>
       </div>
@@ -22702,12 +22702,12 @@ function gameOver(){ /* no combat in Part 1 */ }
 /* ============================================================================
    UI, DIALOGUE, RENDER, LOOP, INIT
    ============================================================================ */
-const GAME_VERSION='5.13.1';   // set this to match the Release Title on GitHub for each release
+const GAME_VERSION='5.13.2';   // set this to match the Release Title on GitHub for each release
 const el={};
 ['objText','objective','objHint','modePill','dialog','dlgSpkr','dlgText','dlgNext','toast','toastBig','toastSmall',
  'flash','overlay','titleCard','panelCard','controlsCard','btnMenu','btnContinue','btnStart','btnPart2','btnSettings','backFromControls','chapterCard','chapterText',
  'btnAct','btnMap','btnPack','btnChallenges','chTick','challengeModal','challengeList','packModal','packItems','packMsg','packLegend','packNote','coinChip','coinCount','sweetCount','catfoodCount','stick','btnSw','coach','coachHole','coachCap','statsPill','btnBow','btnBlade','mapModal','shopModal','shopMsg','btnPow',
- 'menuModal','menuClose','mHowto','mShare','menuShare','mShareWA','mShareEmail','mTestAmbush','mSoundSection','menuSound','mSound','mSfx','mReadAloud','mAbout','menuAbout','mDataSection','menuData','mGetCode','mLoadCode','mEnterCode','mRefresh','mTitle','mForestSection','menuForest','mTestHL','mTestLake','mTestFKDone','aboutVer','btnLoad',
+ 'menuModal','menuClose','mHowto','mShare','menuShare','mShareWA','mShareEmail','mTestRenown','mSoundSection','menuSound','mSound','mSfx','mReadAloud','mAbout','menuAbout','mDataSection','menuData','mGetCode','mLoadCode','mEnterCode','mRefresh','mTitle','mForestSection','menuForest','mTestHL','mTestLake','mTestFKDone','aboutVer','btnLoad',
  'achWrap','achScrim','achFlash','achRing','achIcon','achCap','achCapText']
  .forEach(id=>{ el[id]=document.getElementById(id); });
 if(el.aboutVer) el.aboutVer.textContent='Version: '+GAME_VERSION;
@@ -32583,6 +32583,97 @@ function devJumpAmbush(){
   try{ OW.enter('owltown'); }catch(e){}
   try{ setObjective&&setObjective(); }catch(e){}
 }
+/* v5.13.2 (Christopher): TEST - every last thing before the High Line, done as a player does it.
+   devFishLakeComplete leaves the Lake behind them with Owl Town's last challenges handed back;
+   this plays out the rest of the road, in story order, so every NPC's once-only lines are spent:
+   the King's scroll to Rusty (the TelePost lines come back), Glide's Level Two, Rusty sending
+   them to Aldric, Aldric's sword test and his Seal, the Seal shown to Rusty, the North Tower
+   watch and his sword brought back, the West Gate, and the first ambush on the road west.
+   The bag holds what the story leaves in it: the Seal, a couple of stamps, the Max Power card. */
+function devOwlTownComplete(){
+  devFishLakeComplete();
+  const F=G.flags; if(!F) return;
+  Object.assign(F,{
+    // the Gateway's loose ends, as a child who has been everywhere leaves them
+    p2_keyTaken:true, p2_voucherTaken:true, p2_ericPaid:true, p2_ericTower:true, p2_ericSawBow:true,
+    // the Lake, every first visit spent
+    p2_fk_entered:true, p2_fk_pipesLit:true, p2_fk_slipGone:true, p2_fk_slipOdd:true, p2_fk_taughtFishing:true,
+    p2_fk_torchTaught:true, p2_fkl_kingCheer:true, p2_fkl_metStewie:true, p2_fk_caughtOne:true, p2_fk_hasTridentMap:true,
+    p2_fk_coinChest:true, p2_fkBounty:true, p2_seekPike:true, p2_cdLunaTold:true, p2_cdLunaAck:true,
+    // Owl Town's folk, all met and all their first words said
+    p2_ot_metGlide:true, p2_ot_metToot:true, p2_ot_tootLed:true, p2_ot_metGreeted:true, p2_ot_toldWall:true,
+    p2_ot_smashedOne:true, p2_ot_galeRepeated:true, p2_ot_timber:0, p2_ot_carryTimber:false, p2_glideWantsOwnBow:true,
+    p2_ot_archeryTried:true, p2_ot_badgeShown:true,
+    // 1. the King's scroll, handed to Rusty - and the TelePost lines are up
+    p2_fk_scrollGiven:true, p2_fk_hasScroll:false, p2_tpFlurryDone:true, p2_tpSaidFlip:true, p2_tpSaidScratch:true, p2_moTpCheer:true,
+    // 2. Glide's second badge
+    p2_ot_lv2Offered:true, p2_ot_lv2Started:true, p2_ot_lv2FirstKill:true, p2_ot_lv2SaidBounce:true, p2_ot_lv2SaidShort:true,
+    p2_ot_lv2Done:true, p2_ot_badgeLv:2,
+    // 3. Rusty wants a swordsman; Sir Aldric's test in the wood, his Seal, and his walk home
+    p2_ot_sealAsked:true, p2_aldricSwordSent:true, p2_aldricLessonCalled:true, p2_aldricSwordSeen:true, p2_sfAttempts:1,
+    p2_swordSeal:true, p2_swordHomeDone:true, p2_ownSword:true,
+    p2_aldricBadgePraise:true, p2_aldricLakeReport:true, p2_aldricPostGlide:true, p2_aldricSawBow:true, p2_aldricLunaAck:true,
+    // 4. the Seal shown to Rusty; the North Tower watch kept, his sword brought down
+    p2_ot_spyAsked:true, p2_ot_spyTasked:true, p2_ot_spyBriefed:true, p2_ot_spyDone:true, p2_ot_hasSword:true,
+    // 5. the West Gate
+    p2_ot_swordBack:true, p2_ot_westOpen:true,
+    // 6. his warning was not idle: the first road west was ambushed, and won
+    p2_ambFirstDue:false, p2_ambushCount:1, p2_ambushWins:1, p2_amb_lightSeen:true, p2_amb_stoneSeen:true,
+    // the three achievement flourishes have each been shown once
+    p2_ach_bow1:true, p2_ach_bow2:true, p2_ach_seal:true
+  });
+  F.p2_seen=Object.assign({}, F.p2_seen||{}, {gateway:true, owltown:true, fishlake:true});
+  for(const id of ['gateway','owltown','fishlake','highline']) F['p2_seen_'+id]=true;
+  F.p2_stamps=Math.max(F.p2_stamps||0,2);
+  /* the potions are as devFishLakeComplete leaves them: Quick and Strong drunk, the Max Power
+     card out (it wants High Line ingredients, so it is brewed up there). The Seal in the bag is
+     the p2_swordSeal flag itself. */
+  /* the North Tower's rack: the sword came down off it */
+  { const fl=G.maps&&G.maps.fishlake, sl=fl&&fl.objects.find(o=>o.id==='slip'); if(sl) sl.gone=true; }   // Slip left the Lake once the scroll was in their hands
+  { const r=lookRack&&lookRack(); if(r) r.taken=true; for(const g of (lookGargs?lookGargs():[])) g.found=true; }   // the sword came down; all three counted
+  G.coins=Math.max(G.coins||0,150);
+  try{ updateMapBtn&&updateMapBtn(); updateStats&&updateStats(); }catch(e){}
+}
+/* v5.13.2 (Christopher): TEST LINK - "High Line: Renown won". Everything before the High Line
+   done (devOwlTownComplete), then the High Line itself played up to the first Trial: the
+   Village Clerk's welcome and his map plate, the uproar in the Great Hall, Oakhide's rumour,
+   the Law read at Toot's, registration with Inkpaw, and the whole Trial of Renown - Downfeather's
+   hen, Old Ben's garden for the gum, Honeypaw's thick draught, the pot paid, the brass rung, the
+   flask at the spit pool, and Inkpaw ticking it off. Strength and Wisdom not begun; Slip's first
+   visit still to come, as it is for a child walking out of the Great Hall.
+   That High Line half is NOT hand-written: DEV_HL_RENOWN is RECORDED by renowncap.js, which
+   plays those steps through the game's own talks and actions and keeps what they changed
+   (flags, bag, coins, and the objects in the rooms). Re-run it whenever that path changes. */
+function devApplyRecorded(R){
+  if(!R) return;
+  const F=G.flags;
+  for(const k in (R.flags||{})){ const v=R.flags[k]; if(v===null) delete F[k]; else F[k]=JSON.parse(JSON.stringify(v)); }
+  for(const k in (R.g||{})){ const v=R.g[k]; G[k]=(v&&typeof v==='object')?JSON.parse(JSON.stringify(v)):v; }
+  for(const nm in (R.objs||{})){ const m=G.maps&&G.maps[nm]; if(!m) continue;
+    for(const i in R.objs[nm]){ const o=m.objects[+i], d=R.objs[nm][i]; if(!o || (d.kind && o.kind!==d.kind)) continue;
+      for(const k in d) if(k!=='kind'){ if(d[k]===null) delete o[k]; else o[k]=d[k]; } } }
+}
+function devJumpRenownDone(recordOnly){
+  try{ Sound.init(); if(Sound.ctx && Sound.ctx.state!=='running' && Sound.ctx.resume) Sound.ctx.resume();
+       __audioUnlocked=true; Music.build&&Music.build(); Music.load&&Music.load(); }catch(e){}
+  startPart2(devCarry());
+  try{ devOwlTownComplete(); }catch(e){}
+  if(G.maps && !G.maps.highline){ try{ G.maps.highline=buildHighLine(); G.maps.hlground=buildHlGround(); Object.assign(G.maps, buildHlRooms()); }catch(e){} }
+  if(recordOnly) return;                                           // renowncap.js records the High Line from here
+  try{ devApplyRecorded(DEV_HL_RENOWN); }catch(e){}
+  /* in the guests' box of the Great Hall, where Inkpaw has just ticked Renown */
+  const m=G.maps&&G.maps.hlroom_council;
+  if(m){ G.map=m; G.mapName='hlroom_council'; try{ lxSyncMode(); }catch(e){}
+    if(G.finn){ G.finn.x=10*TILE; G.finn.y=13*TILE; G.finn.dir='up'; }
+    if(G.bram){ G.bram.x=11*TILE; G.bram.y=13*TILE; G.bram.dir='up'; }
+    { const c=camTarget&&camTarget(); if(c) Cam.follow(c.x,c.y,m,true); }
+    try{ Music.play&&Music.play(musicForMap('hlroom_council')); }catch(e){}
+    try{ updateMapBtn&&updateMapBtn(); updateStats&&updateStats(); }catch(e){}
+    if(el.btnPack) el.btnPack.style.display='flex'; if(el.coinChip) el.coinChip.style.display='flex';
+    if(el.btnChallenges) el.btnChallenges.style.display='flex';
+    try{ saveGame(); }catch(e){} setObjective&&setObjective(); }
+}
+const DEV_HL_RENOWN={"flags":{"p2_hasVoucher":false,"hasHighMap":true,"p2_hl_arrived":true,"p2_hl_clerkMet":true,"p2_hl_oakTold":true,"p2_hl_lawRumour":true,"p2_hl_lawRead":true,"p2_hl_lawBook":false,"p2_hl_registered":true,"p2_hl_demoAsked":true,"p2_hl_hailed":true,"p2_hl_met":{"warmroost":true,"honeypaw":true,"muddystep":true,"coppergrip":true,"downfeather":true},"p2_hl_praise":{"warmroost":true,"honeypaw":true},"p2_hl_lsAsked":true,"p2_hl_hpTold":true,"p2_hl_msTold":true,"p2_hl_eggN":3,"p2_hl_egg":true,"p2_hl_dfTold":true,"p2_hl_hpEggSeen":true,"p2_hl_benMet":true,"p2_hl_benGumAsked":true,"p2_hl_benCleared":true,"p2_hl_benDug":true,"p2_gwSeeds":12,"p2_hl_benSown":true,"p2_hl_gum":true,"p2_hl_draughtItem":false,"p2_hl_draught":true,"p2_hl_practice":1,"p2_hl_spitBest":14.6,"p2_hl_rung":true,"p2_apeSpit":1,"p2_hl_chRenown":true,"p2_hl_inkFan":1},"g":{"coins":143},"objs":{"hlground":{"6":{"gone":false,"carried":false,"kind":"hlbeam"},"7":{"gone":false,"kind":"blocker"},"8":{"gone":false,"kind":"blocker"},"9":{"gone":false,"kind":"blocker"},"151":{"solid":false,"gone":true,"kind":"tree"},"152":{"solid":false,"gone":true,"kind":"tree"},"153":{"solid":false,"gone":true,"kind":"tree"},"154":{"solid":false,"gone":true,"kind":"tree"},"175":{"solid":false,"gone":true,"kind":"tree"},"176":{"solid":false,"gone":true,"kind":"tree"},"177":{"solid":false,"gone":true,"kind":"tree"},"188":{"solid":false,"gone":true,"kind":"tree"},"189":{"solid":false,"gone":true,"kind":"tree"},"190":{"solid":false,"gone":true,"kind":"tree"},"191":{"solid":false,"gone":true,"kind":"tree"},"570":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"571":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"572":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"573":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"574":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"575":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"576":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"577":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true}},"hlroom_h2":{"2":{"facing":"down","_face0":"right","kind":"hlape"},"5":{"vhidden":false,"gone":true,"kind":"hlapespit"}},"hlroom_h3":{"20":{"_face0":"down","kind":"hlape"}},"hlroom_h4":{"32":{"facing":"down","_face0":"left","kind":"hlape"}},"hlroom_h5":{"2":{"_face0":"down","kind":"hlape"}},"hlroom_h6":{"34":{"_face0":"up","px":32,"py":48,"_homeX":32,"_homeY":48,"_route":null,"holdTube":false,"kind":"hlape"}},"hlroom_council":{"94":{"facing":"down","vhidden":false,"_face0":"left","kind":"hlape"},"99":{"tx":17,"ty":13,"baseY":224,"facing":"up","throne":false,"px":null,"py":null,"kind":"hlape"},"100":{"tx":8,"ty":4,"baseY":80,"facing":"down","px":null,"py":null,"_face0":"down","kind":"hlape"},"101":{"tx":13,"ty":4,"baseY":80,"facing":"down","px":null,"py":null,"kind":"hlape"}}}};   /* @@RECORDED@@ by renowncap.js - do not edit by hand */
 /* v5.9.4: the TEST WAY IN to Part 3. There is no road to the village in the game itself - nothing
    anywhere carries a door to 'highline', and harness.js holds that shut - so while it is being
    built this menu link is the only way to stand on it. It drops the boys on the lift platform
@@ -33023,8 +33114,10 @@ function wire(){
   if(el.mTestLake) el.mTestLake.addEventListener('click',()=>{
     closeMenu(); if(el.overlay)el.overlay.classList.add('hidden'); chapterCard('Fish King Lake (test)', ()=>devJumpLake());   // testing link -> arrive at Fish King Lake
   });
-  if(el.mTestAmbush) el.mTestAmbush.addEventListener('click',()=>{
-    closeMenu(); if(el.overlay)el.overlay.classList.add('hidden'); chapterCard('Road Ambush (test)\nTravel any road to be ambushed', ()=>devJumpAmbush());   // testing link -> ambush on every road trip
+  /* v5.13.2 (Christopher): the road-ambush link is replaced - the ambush still comes on the roads
+     in play, and #dev-ambush still forces it. This one: the High Line, the Trial of Renown just won. */
+  if(el.mTestRenown) el.mTestRenown.addEventListener('click',()=>{
+    closeMenu(); if(el.overlay)el.overlay.classList.add('hidden'); chapterCard('High Line: Renown won (test)', ()=>devJumpRenownDone());   // testing link -> Renown ticked, Strength and Wisdom not begun
   });
   if(el.mTestFKDone) el.mTestFKDone.addEventListener('click',()=>{
     closeMenu(); if(el.overlay)el.overlay.classList.add('hidden'); chapterCard('Fish King Lake complete (test)', ()=>devJumpLakeDone());   // testing link -> the Lake behind them, every quest done
