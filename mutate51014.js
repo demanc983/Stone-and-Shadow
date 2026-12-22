@@ -84,8 +84,8 @@ const M = [
   ["\u2026the beam never fell to the forest floor", "    {spkr:'Strongknot',cls:'',text:'We haven\\u2019t harvested it for twenty years. The beam fell, along with its cog.'},", "    {spkr:'Strongknot',cls:'',text:'Dead twenty years. Beam down, rope frayed, cog stripped.'},"],   // re-aimed v5.14.0
   ['…and the beam and cog are dropped from the boys’ offer', "    {spkr:'Axel',cls:'bram',text:'We can also ask them about the beam and cog if you like?'},\n", ""],   // re-aimed v5.12.4 #6
   ['boys who saw the Council are sent back to look', "  if(F.p2_hl_arrived) return p.concat([", "  if(false) return p.concat(["],
-  ["\u2026and Challengers are treated like strangers", "  if(F.p2_hl_registered){\n    const a=p.concat([", "  if(false){\n    const a=p.concat(["],   // re-aimed v5.14.0
-  ["\u2026she never works out the lift is Strength", "      {spkr:'Strongknot',cls:'',text:'\\u2026Wait. I have an idea! Mending the big lift IS the Strength trial!'}]);", "      {spkr:'Strongknot',cls:'',text:'Well. Good luck to you.'}]);"],   // re-aimed v5.14.0
+  ["\u2026and Challengers are treated like strangers", "  if(F.p2_hl_registered){\n    /* v5.14.4: one box", "  if(false){\n    /* v5.14.4: one box"],   // RE-AIMED (v5.14.4)
+  ["\u2026she never works out the lift is Strength", "Wait. Mending the big lift IS the Strength trial!'}],", "Well. Good luck to you.'}],"],   // RE-AIMED (v5.14.4)
   /* v5.10.14c — the lift animation, and the three visibility fixes */
   ['CALL goes back to being a line of dialogue', "    if(G.mapName==='hlground' && hlLiftStart('call')) return;", "  "],
   ['the boys must walk themselves into the lift again', "      L.ph='boarding'; L.t=0; }", "      G.hlLift=null; G.frozen=false; G.state='play'; return; }"],
@@ -175,7 +175,7 @@ const M = [
   ['the Hollow exits into the Council box again', "  const d=addDoor(m,HW.door[0],HW.door[1],'hlground',HLG.hollow[0],HLG.hollow[1]+2); d.exit=true;", "  const d=addDoor(m,HW.door[0],HW.door[1],'hlroom_council',9,13); d.exit=true;"],   // re-aimed v5.13.0
   ['the Hollow leaves the High Line', "name==='hlhollow'||name.indexOf('hlroom_')===0) return 'highline';", "name.indexOf('hlroom_')===0) return 'highline';"],
   ['the notepad shows every key step from the start', "    ].filter(c=>!c.hide);", "    ];"],
-  ['the Hollow win narrates again', "    openDialog([{spkr:'Axel',cls:'bram',text:'It\\u2019s going SILVER! Arlo, look, it\\u2019s climbing!'},", "    openDialog([{spkr:'',cls:'',text:'Silver climbs the roots.'},"],   // re-aimed v5.13.0: the roots waking
+  ["the Hollow win narrates again", "{spkr:'Axel',cls:'bram',text:'It\\u2019s going SILVER! Arlo, look, it\\u2019s climbing!'},", "{spkr:'',cls:'',text:'Silver climbs the roots.'},"],   // RE-AIMED (v5.14.4)
   /* v5.10.17 — the design pass */
   /* RETIRED (v5.13.0): the naming menu is gone - hlNameChoice/hlNameRefused are dead code now. Was: he Law lets a claimant be named', "    {spkr:'Inkpaw',cls... */
   /* RETIRED (v5.13.0): the naming menu is gone - hlNameChoice/hlNameRefused are dead code now. Was: aming a claimant ends the naming', "    {spkr:'Arlo',cls:... */
@@ -987,7 +987,7 @@ const M = [
   ['the medals are never picked up again', "  if(F.p2_hl_support){ if(!F.p2_hl_partEnd) startHlFinale(); return; }", "  if(F.p2_hl_support) return;"],   // RE-AIMED (v5.13.1)
   ['the ceremony never ends Part 2', "  F.p2_hl_medals=true; F.p2_hl_seedGiven=true; F.p2_hl_partEnd=true;", "  F.p2_hl_medals=true; F.p2_hl_seedGiven=true;"],   // RE-AIMED (v5.13.1)
   ['the seed is not in the pack', "  if(F.p2_hl_seedGiven && !F.p2_hl_skyPlanted) list.push({id:'skyseed'", "  if(false) list.push({id:'skyseed'"],
-  ['the banner forgets her charge', "      t=F.p2_hl_partEnd ? 'The apes are coming! Go to Owl Town and tell the Great Owl.'", "      t=F.p2_hl_partEnd ? 'The apes are coming! Return to Owl Town and tell Rusty.'"],   // RE-AIMED (v5.13.1)
+  ["the banner forgets her charge", "? 'Go to Owl Town and tell the Great Owl.'", "? 'Return to Owl Town and tell Rusty.'"],   // RE-AIMED (v5.14.4)
   ['Brown Owl never hears it', "  if(o.id==='brownowl' && F.p2_hl_support){", "  if(o.id==='brownowl' && false){"],
   ['Owl Town calls her the Wise Owl again', "The Library is CLOSED. The Great Owl sleeps", "The Library is CLOSED. The Wise Owl sleeps"],
   ['the carved owl does not point at the door', "text:'The Great Owl is in there. Brown Owl keeps the door.'}", "text:'A big owl.'}"],
@@ -1025,10 +1025,10 @@ const M = [
   ['the hall never empties', "  return hlCeremonyNow() || (!!F.p2_hl_support && !F.p2_hl_partEnd);", "  return hlCeremonyNow() || !!F.p2_hl_support;"],
   ['the guards stay down the floor', "      const tx=(k==='oakhide')?8:13;\n      if(o.tx!==tx || o.ty!==4){", "      const tx=(k==='oakhide')?5:16;\n      if(o.tx!==tx || o.ty!==4){"],
   ['she starts on the chair', "      const tx=o.throne?10:HL_LS_WAIT[0], ty=o.throne?4:HL_LS_WAIT[1];", "      const tx=10, ty=4;"],
-  ['she is never drawn in the chair', "      o.throne=!!F.p2_hl_seated;", "      o.throne=false;"],
+  ["she is never drawn in the chair", "o.throne=!!(F.p2_hl_seated||F.p2_hl_partEnd);", "o.throne=false;"],   // RE-AIMED (v5.14.4)
   ['the throne pass is skipped', "  if(o && o.throne && G.map && G.map.name==='hlroom_council'){ hlThroneApe(", "  if(false){ hlThroneApe("],
   ['her legs are not clipped at the seat', "  g.save(); g.beginPath(); g.rect(cx-30, cy-60, 60, 59); g.clip();", "  g.save();"],
-  ['the lamp-room has her back before the medals', "  if(o) o.vhidden=hlHallGathered();                                    // v5.13.1", "  if(o) o.vhidden=hlCeremonyNow();                                    // v5.13.1"],
+  ["the lamp-room has her back before the medals", "o.vhidden=hlHallGathered() || !!", "o.vhidden=hlCeremonyNow() || !!"],   // RE-AIMED (v5.14.4)
   ['the benches do not jump', "      if(G._hallCheer){ const hp=", "      if(false){ const hp="],
   ['the hall shouts nothing', "fxPop(x, y, 'LONGSIGHT!',", "fxPop(x, y, 'HOORAY!',"],
   ['an old save keeps the black card', "  if(_verLt(s.gv,'5.13.1') && s.flags && s.flags.p2_hl_partEnd){ s.flags.p2_hl_partEnd=false; G.flags.p2_hl_partEnd=false; }", ""],
@@ -1045,7 +1045,7 @@ const M = [
   ['the film is never drawn', "  if(G.hlFinale){ try{ drawHlFinale(G.hlFinale.T); }", "  if(false){ try{ drawHlFinale(G.hlFinale.T); }"],
   ['the title says nothing', "ctx.fillText('END OF PART 2',160,44);", "ctx.fillText('',160,44);"],
   ['the charge forgets Slip', "    {spkr:'Longsight',cls:'',text:'And a fish has been counting us, and has gone to tell him.'},   // v5.10.17: Slip, paid off from the chair", ""],
-  ['a long line in the hall', "                  {spkr:'Axel',cls:'bram',text:'Every ape in the High Line is!'}]", "                  {spkr:'Axel',cls:'bram',text:'Every single ape in the whole of the High Line is calling for you right now!'}]"],
+  ["a long line in the hall", "text:'Every ape in the High Line is!'}", "text:'Every single ape in the whole of the High Line is calling for you right now!'}"],   // RE-AIMED (v5.14.4)
   ['the chant narrates', "      openDialog([{spkr:'Longsight',cls:'',text:'All of you. Truly.'},", "      openDialog([{spkr:'',cls:'',text:'All of you. Truly.'},"],
   /* ---- v5.13.2 (Christopher, 22 Dec): the "High Line: Renown won" test link ---- */
   ['the menu button runs the ambush again', "chapterCard('High Line: Renown won (test)', ()=>devJumpRenownDone());", "chapterCard('High Line: Renown won (test)', ()=>devJumpAmbush());"],
@@ -1067,7 +1067,7 @@ const M = [
   ['Slip still waits at the Lake', "if(sl) sl.gone=true; }   // Slip left the Lake", "if(sl) sl.gone=false; }   // Slip left the Lake"],
   /* ===== v5.14.0 (Christopher, 22 Dec): one mutant per new check ===== */
   ["EXIT: the hut exit is framed again (#7)", "  g.fillStyle='#000000'; g.fillRect(sx, y0, W2, sy+TILE-y0);", "  g.fillStyle='#2a1a0a'; g.fillRect(sx-4, y0-3, W2+8, TILE+3); g.fillStyle='#000000'; g.fillRect(sx, y0, W2, sy+TILE-y0);"],   // re-aimed v5.14.1
-  ["KNOT: the first meeting stops before the work (#14)", "    hlDlgMore(a, hlKnotWorkPages());\n    return a; }", "    return a; }"],
+  ["KNOT: the first meeting stops before the work (#14)", "      hlKnotWorkPages()); }", "      []); }"],   // RE-AIMED (v5.14.4)
   ["LONGSIGHT: the auto-greet is every time (#8)", "if(who==='longsight' && F.p2_hl_metLongsight) return;", "if(false) return;"],
   ["LONGSIGHT: her old shrug (#9)", "Well, this is unexpected but welcomed.", "Hm. I wish they would."],
   ["LONGSIGHT: Challengers is back (#9)", "The whole village will be watching. If I can help, just let me know.", "Challengers. The whole village will be watching."],
@@ -1082,7 +1082,7 @@ const M = [
   ["INKPAW: straight-line walk out (#3)", "try{ G._hlInkWalk.route=hlSlipRoute(", "try{ G._hlInkWalk.route=null&&hlSlipRoute("],
   ["MORE: the continuation never comes", "      if(last===mo.after){ const cb0=this.onDone; this.onDone=null; this.open(mo.pages, cb0); return; } }", "      if(false){ } }"],
   ["MORE: it leaks into any conversation", "      if(last===mo.after){", "      if(true){"],
-  ["KNOT: the work pages do not latch (#14)", "  const F=G.flags; F.p2_hl_gearAsked=true; F.p2_hl_haulRoadKnown=true; try{ saveGame&&saveGame(); }catch(e){}\n  return [", "  const F=G.flags;\n  return ["],
+  ["KNOT: the work pages do not latch (#14)", "F.p2_hl_gearAsked=true; F.p2_hl_haulRoadKnown=true; try{ saveGame&&saveGame(); }catch(e){}\n  try{ setObjective", "try{ setObjective"],   // RE-AIMED (v5.14.4)
   ["BEAM: nobody has heard (#27)", "    if(!F.p2_hl_beamWow[id]){ F.p2_hl_beamWow[id]=true; out=HL_BEAM_WOW[id].concat(out); } }", "    } }"],
   ["BEAM: they say it every time (#27)", "F.p2_hl_beamWow[id]=true; out=", "out="],
   ["CLAW: Longsight shrugs it off", "  if(id==='longsight' && metLS && F.p2_hl_clawFound && !F.p2_hl_clawShown", "  if(false && id==='longsight' && metLS && F.p2_hl_clawFound && !F.p2_hl_clawShown"],
@@ -1140,6 +1140,63 @@ const M = [
   ["OFFPIC: a turned picture is guessed at", "||M.b||M.c) return false;", ") return false;"],
   ["OFFPIC: trees never ask", "  if(offPic(ctx,sx-24,sy-40,sx+40,sy+32)) return;", ""],
   ["OFFPIC: fronds cut close", "const far=len*1.9+4;", "const far=len*0.5;"],
+  /* v5.14.4 */
+  ["DECK: nobody comes out for the basket", "A.ph='shout'; A.t=0; hlDeckCrowdStart(A.h8);", "A.ph='shout'; A.t=0;"],
+  ["DECK: nobody comes out for the silver", "A.ph='hold'; A.t=0; hlDeckCrowdStart(A.h8);", "A.ph='hold'; A.t=0;"],
+  ["DECK: one stands off the boards", "['hlfan1',78,16,'left']", "['hlfan1',118,16,'left']"],
+  ["DECK: one stands in the doorway", "['strongknot',-49,49,'right']", "['strongknot',-9,40,'right']"],
+  ["DECK: two in one place", "['hlfan3',-81,17,'right']", "['hlfan3',-68,34,'right']"],
+  ["DECK: they vanish while watched", "  if(C.apes.every(a=>Math.abs(a.fx-LX_Cam.x)>W || Math.abs(a.fy-LX_Cam.y)>H)) G._deckCrowd=null;", "  G._deckCrowd=null;"],
+  ["DECK: they never go home", "  if(C.apes.every(a=>Math.abs(a.fx-LX_Cam.x)>W || Math.abs(a.fy-LX_Cam.y)>H)) G._deckCrowd=null;", ""],
+  ["DECK: painted over everybody", "for(const a of C.apes) items.push({y:a.fy,", "for(const a of C.apes) items.push({y:1e6,"],
+  ["CROWN: the camera stops short", "const HL_CROWN_CAM=2;", "const HL_CROWN_CAM=90;"],
+  ["CROWN: no flower left at all", "LX_skyFlower(24, 12, 1.5, 0.3);", ";"],
+  ["CROWN: healed, but bare", "  const fed=!!F.p2_hl_chWisdom, tips=[];", "  const fed=false, tips=[];"],
+  ["CROWN: Arlo rides behind the roof", "if(A.ph!=='pan' && LX_lead) try{ LX_drawBoy(G.finn); }catch(e){}", ""],
+  ["KNOT: she forgets the tree woke", "    const start=F.p2_hl_chWisdom ? [", "    const start=false ? ["],
+  ["KNOT: fifteen taps", "      {spkr:'Axel',cls:'bram',text:'We are officially Ape Trial Challengers.'},\n", "      {spkr:'Axel',cls:'bram',text:'We are officially Ape Trial Challengers.'},\n      {spkr:'Axel',cls:'bram',text:'Truly.'},\n"],
+  ["CHAIR: empty after the medals", "o.vhidden=!full && !(k==='longsight' && F.p2_hl_partEnd);", "o.vhidden=!full;"],
+  ["CHAIR: two Longsights", "hlHallGathered() || !!(G.flags||{}).p2_hl_partEnd;", "hlHallGathered();"],
+  ["CHAIR: no sentries", "o.sentry) o.vhidden=!F.p2_hl_partEnd;", "o.sentry) o.vhidden=true;"],
+  ["CHAIR: the sentries come early", "o.sentry) o.vhidden=!F.p2_hl_partEnd;", "o.sentry) o.vhidden=false;"],
+  ["CHAIR: she cannot be spoken to", "if((G.flags||{}).p2_hl_partEnd && (ft.x===10||ft.x===11))", "if(false)"],
+  ["CHAIR: spoken to before it is hers", "if((G.flags||{}).p2_hl_partEnd && (ft.x===10||ft.x===11))", "if((ft.x===10||ft.x===11))"],
+  ["CHAIR: she never hears the news", "if(F.p2_hl_support && F.p2_ot_part3Seen) return", "if(false) return"],
+  ["END: the banner sends them back for ever", "t=F.p2_ot_part3Seen ? 'The Great Owl is waking. Part 3 is coming soon!'", "t=false ? ''"],
+  ["END: nothing happens at the Big Owl", "G._owlStir={t0:hlNow()}; G.frozen=true; G.hlLook=", "G.hlLook0="],
+  ["END: the boys are left frozen", "setTimeout(()=>{ G.frozen=false; try{ if(G.mapName!=='owltown'", "setTimeout(()=>{ try{ if(G.mapName!=='owltown'"],
+  ["END: nobody sees the medals", "text:F.p2_hl_medals?'Mind those medals near my ropes, lads.':", "text:false?'':"],
+  ["END: Quickthumb is stuck on the brass", "    if(F.p2_hl_support) return [{spkr:'Quickthumb'", "    if(false) return [{spkr:'Quickthumb'"],
+  ["END: Mosstooth is stuck on the drum", "    if(F.p2_hl_support) return [{spkr:'Mosstooth'", "    if(false) return [{spkr:'Mosstooth'"],
+  ["END: Oakhide says they are leaving now", "When the Great Owl calls, we march. Every one of us.", "You heard her. Down the lift, all of us."],
+  ["YEARS: Mosstooth says eleven", "Twenty years I hauled that by hand. Twenty.", "Eleven years I hauled that by hand. Eleven."],
+  ["CLAW: she asks about the beam anyway", "(!metLS || F.p2_hl_clawFound)", "!metLS"],
+  ["CLAW: shown first, the Hollow is still a wager", "      if(F.p2_hl_clawShown) return [", "      if(false) return ["],
+  ["CLAW: she never joins the two", "const known=!!F.p2_hl_hwSeenLS,", "const known=false,"],
+  ["CLAW: the proof before the suspicion", "out = now2 ? out.concat(claw) :", "out = false ? out :"],
+  ["CLAW: a wager after the proof", "text:F.p2_hl_clawShown?'Gargoyle\\u2019s raiders. Mend it, and he loses twice.':", "text:false?'':"],
+  ["SLIP: two different nights", "A fish came through here this morning.", "A fish came through here last night."],
+  ["NAMING: the two of them say nothing", "{spkr:'Greybrow',cls:'',text:'\\u2026Even me.'},", ""],
+  ["DOOR: the carving pays off nowhere", "text:'Light, stone, water. It was carved on the door!'", "text:'It worked!'"],
+  ["SPLICE: the rope is there already", "  if(Dialogue.i<at) return 0;\n", ""],
+  ["SPLICE: the rope never winds", "  const S=G._splice; if(!S) return 1;", "  const S=G._splice; return 1;"],
+  ["SPLICE: it never finishes", "Math.min(1,(hlNow()-S.t0)/HL_SPLICE_T)", "Math.min(0.5,(hlNow()-S.t0)/HL_SPLICE_T)"],
+  ["SPLICE: the board says GEAR", "word('COG',", "word('GEAR',"],
+  ["PEWS: all alike", "  const f=HL_PEW_FUR[(sd*5+((sd/7)|0))%HL_PEW_FUR.length];", "  sd=1; const f=HL_PEW_FUR[(sd*5+((sd/7)|0))%HL_PEW_FUR.length];"],
+  ["BANNER: Strength gives no steps", "  if(s!==K.s){ K.s=s; if(s) K.on='s'; }", "  if(s!==K.s){ K.s=s; if(s) K.on='w'; }"],
+  ["BANNER: it does not follow Wisdom", "if(w) K.on='w'; }", "}"],
+  ["BANNER: the flowers are forgotten", "F.p2_hl_dkSold ? 'Strength: take Darkfeather her five coins.' : 'Strength: sell the flowers at the Stores.'", "'Strength: take Darkfeather her five coins.'"],
+  ["BANNER: only looked at now and then", "F.p2_hl_registered && !F.p2_hl_support) setObjective(); }catch(e){} }\n};", "false) setObjective(); }catch(e){} }\n};"],
+  ["BANNER: what is left is not said", "'Still to win: '+", "'Win: '+"],
+  ["NOTEPAD: no steps for Strength", "{t:'Find the big lift\\u2019s beam down the old service road', done:!!(F.p2_hl_beamCarry||F.p2_hl_beamInCar||F.p2_hl_hoistBeam), hide:!F.p2_hl_gearAsked},", ""],
+  ["NOTEPAD: Mo's price shown too soon", "hide:!(F.p2_hl_birdSent||F.p2_hl_moWord||F.p2_hl_moCalled)}", "hide:false}"],
+  ["NOTEPAD: the rope is not a step", "{t:'Watch Strongknot splice the rope', done:!!F.p2_hl_chStrength, hide:!(F.p2_hl_hoistBeam&&F.p2_hl_hoistGear)},", ""],
+  ["LANTERN: no use", "n:1,acts:['use']});   // v5.14.4: USE to carry", "n:1,acts:[]});   // v5.14.4: USE to carry"],
+  ["LANTERN: it never lights", "F.p2_lanternLit=!F.p2_lanternLit;", ""],
+  ["LANTERN: both boys carry it", "F.p2_lanternLit && h && h===leadHero());", "F.p2_lanternLit && h);"],
+  ["LANTERN: dark in the pipes", "r=(lan?LANTERN_R:arlo?", "r=(arlo?"],
+  ["STORES: he says it every time", "    if(F.p2_hl_support ? F.p2_hl_cgSaid.support : (F.p2_hl_rung && F.p2_hl_cgSaid.rung))", "    if(false)"],
+  ["STORES: he never says it", "F.p2_hl_cgSaid[F.p2_hl_support?'support':F.p2_hl_rung?'rung':'none']=true;\n    if(F.p2_hl_support) return", "F.p2_hl_cgSaid[F.p2_hl_support?'support':F.p2_hl_rung?'rung':'none']=true;\n    if(false) return"],
 ];
 
 let bad = 0;

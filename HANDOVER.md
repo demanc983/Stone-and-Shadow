@@ -1,4 +1,4 @@
-# Light & Stone — handover (newest section is at the BOTTOM: v5.14.3)
+# Light & Stone — handover (newest section is at the BOTTOM: v5.14.4)
 
 ## Shipped state
 - **Live build: v5.13.2** (see the v5.13.2 section). Before that: **v5.13.1**, **v5.13.0**, then **v5.12.5b.** `index.html` in this bundle is the deployed file; `game.js` is the
@@ -1656,3 +1656,26 @@ what came out and refuses unless they are the same program node for node. 4.83 -
 - The three page logos are lossless WebP (were PNG; no visible pixel differs).
 - `offPic()`: drawTree returns when wholly off the picture; LX_drawFrond likewise. Same pixels.
 Tests: v51014check 2,224; harness 4,015; both also on the published code; 6 new mutants, all killed.
+
+## v5.14.4 (22 Dec 2026) — "Fix everything": the review of Renown -> the end of Part 2
+Christopher had the stretch after Renown played and reviewed, then said "Fix everything". All of it:
+- **The deck** (`HL_DECK_CROWD`, `hlDeckCrowdStart/Tick/Draw`, `G._deckCrowd`, transient): nine apes on the Sky Tree deck for BOTH landings.
+  Called out at the top of the ride (off camera), solid, talkable (`n.deck` in lxTalk), gone only when out of the picture or the map changes.
+- **The crown** (`LX_skyCrown`, `LX_skyLeader`, `LX_SKY_TOP`=3.4 hut radii, `LX_SKY_LIMBS`, camera `HL_CROWN_CAM`): bare + ONE flower before
+  Wisdom, silver leaf and flowers after. Limbs are painted BEHIND the trunk. The trunk ends there now (was: ran off the picture for ever).
+  `LX_softColumn` replaces the stacked rectangles. Arlo is drawn by `hlAscentDraw`, in front of the roof.
+- **Strongknot**: one box of 14 for Challengers (was 22 taps), and a different opening if Wisdom came first. `hlKnotWorkPages` is 3 pages.
+- **The splice**: `hlSpliceK()` 0..1 - the flag still lands at once, the PICTURE follows her words (`G._splice`). Board says COG.
+- **Longsight keeps the chair** after partEnd (out of the Lookout), two patrol sentries beside it (appended last, `sentry:true`), spoken to from
+  the middle of the rail (`hlAcrossRail`, columns 10/11). Oakhide and Ironback go back outside: one ape, one body.
+- **The ending**: no black card. Brown Owl -> shake, camera to the Big Owl's face, eyes blaze (`G._owlStir`) and stay brighter; banner moves on.
+  `p2_ot_beaconLit` (his crown lamp) is untouched - that is Part 3's.
+- **Banner**: `hlStrengthStep` / `hlWisdomStep` / `hlTrialStep` (follows whichever Trial moved last; `G._hlStep`, NOT a flag - a flag made every
+  save differ from its reload). `Dialogue.close` re-reads the banner while the Trials run. Notepad has Strength's steps.
+- **Silver Lantern**: USE to carry it lit (`F.p2_lanternLit`, `lanternOn(h)`, `drawLantern`, `LANTERN_R`=64) - lights the pipes and the Hollow.
+- Words: 20 years = the lift, 11 = the empty chair; the claw and the Hollow are one crime, whichever she hears first; Slip "this morning";
+  door = sun, stone, drop (Light, Stone, Water), rings moved clear above the door; end-state lines; Coppergrip says each line once;
+  Greybrow and Muddyleaf get two words each INSIDE the chant (the naming itself stays at three pages, his v5.13.1 #2).
+- Pews: `hlPewLook(seed)`.
+Tests: v51014check 2,304; harness 4,015; 56 new mutants + 9 re-aimed, all killed; play10 10/10. Scenes: `hs_scenes/crown.js`, `ending.js`.
+

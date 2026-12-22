@@ -1,6 +1,6 @@
-# NEXT THREAD — Light & Stone, after v5.14.3
+# NEXT THREAD — Light & Stone, after v5.14.4
 
-Read this first, then `HANDOVER.md` (newest sections at the bottom: **v5.14.3**, **v5.14.2**, **v5.14.1**, **v5.14.0**, then v5.13.x and
+Read this first, then `HANDOVER.md` (newest sections at the bottom: **v5.14.4**, **v5.14.3**, **v5.14.2**, **v5.14.1**, **v5.14.0**, then v5.13.x and
 back). Everything lives on GitHub now — there is no zip.
 
 ## Where everything is
@@ -66,8 +66,8 @@ Splice: replace the inner text of the ONE `<script>` containing `const GAME_VERS
 `'\n'+game.js.strip('\n')+'\n'`; then `node build_tsx.js` (reads index.html) and
 `node --check engine_check.js`.
 
-## Live build: v5.14.3 (22 Dec 2026)
-Same game as v5.14.2, compacted (HANDOVER v5.14.3). v5.14.2: Exits inside each building's wall strip (HANDOVER v5.14.2). In v5.14.1: The Part 2 ending re-cut to Christopher's video, and plain black hut exits - see HANDOVER v5.14.1. Not yet eyeballed on
+## Live build: v5.14.4 (22 Dec 2026)
+Everything from the review of Renown -> the end of Part 2 (HANDOVER v5.14.4). Before it, v5.14.3: Same game as v5.14.2, compacted (HANDOVER v5.14.3). v5.14.2: Exits inside each building's wall strip (HANDOVER v5.14.2). In v5.14.1: The Part 2 ending re-cut to Christopher's video, and plain black hut exits - see HANDOVER v5.14.1. Not yet eyeballed on
 screen: the ape-guard patrol on the boards and Longsight's automatic first greeting (both covered by tests).
 
 ## Open items that need Christopher

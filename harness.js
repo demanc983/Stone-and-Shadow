@@ -30,7 +30,7 @@ brambleApprovePotion, updateBrambleSeq, swapRecipeToStrongPower, pondNear, packC
   hlLiftStart, updateHlLift, hlLiftCage, drawHlCallPost, drawHlSapling, tileHlTrack, fadeTo,
   /* v5.12.2 garden */ hlBenGardenStage, hlBenGardenIn, hlBenGardenTrees, hlBenBeds, hlBenGardenFrame, get BEN_GARDEN(){return BEN_GARDEN;}, wrenBuy, useGwSeeds, tickDig, useHeld, itemCount, hlGroundFrame, leadHero, heroes:()=>heroes(),
   hlKnotFirstPages, hlGest, hlSpeakerSync, hlSpeakerKit, hlKnotWelcome,
-   /* v5.14.0 */ HL_HUT_KEEPER, hlgPosts, nearWater, tryOutfitOn, hlHoistState, HL_BARS, hlSlipRouteRaw, sellFlowersN, qtyAsk, hlKnotWorkPages, hlDlgMore, hlBeamTiles, hlBeamHop, hlBeamRolling, hlRouteSmooth, hlLineWalkable, hlPatrolSoldiers, hlPatrolRoute, hlBarBabyTick, hlBarBabyPos, hlDkSendBird, hlDkTick, hlMoUpTalk, outfitIsOwned, drawBenFountain, BEN_FOUNTAIN, HL_BEAM_WOW, HL_BB, /* v5.13.2 */ openDialog, devJumpRenownDone, devOwlTownComplete, devApplyRecorded, DEV_HL_RENOWN, /* v5.13.1 */ hlChantBeat, hlHallGathered, hlHallAway, hlHallCheer, hlChantStart, hlHallChantTick, hlThroneApe, startHlFinale, updateHlFinale, drawHlFinale, hlFinaleEnd, HL_HALL_GOERS, HL_HALL_KITS, HL_LS_WAIT, HL_LS_ROAD, HL_THRONE, HF_S2, HF_S3, HF_TITLE, HF_END, offPic, HF_CAPS, HF_GIVE_A, HF_GIVE_B, HF_TURN_A, HF_TURN_B, HF_TURN_SEED, HF_ON, hfCapAt, hfGive, hfSteps, drawHlFinale, Music, HL_CHANT1, HL_CHANT2, HL_CHEER_T, /* v5.13.0 */ hwS, hwNext, hwTarget, hwLabel, hwAct, hwSync, hwLay, hwDropRoot, hwLightRoot, hwRollTick, hwRollStart, hwCrack, hwWakeStart, hwWakeTick, hwToVillage, hwWakeLanding, hwCarvePages, hwHintPage, hwBedReady, hwBedDug, hwBedClear, hwFlow, hwAllLit, hwRootDone, hwRootPts, hwCam, get HW(){return HW;}, get HW_ROOTS(){return HW_ROOTS;}, buildHollow, drawHollow, drawHwProp, drawHollowDark, hlHollowFrame, hlSummonPages, hlWakeUpFrame, hlFirstOrderScene, hlInkFanfare, hlSkyBedState, hlSkyBedAct, hlSkyBedFrame, drawHwSkyBed, get HL_SKYBED(){return HL_SKYBED;}, get HL_SKY_GROW(){return HL_SKY_GROW;}, get HL_TREE_LINES(){return HL_TREE_LINES;}, hlSayCore, get LX_TALK_POOL_TREE(){return LX_TALK_POOL_TREE;}, hlAscentFrame, hlEndAscent, startDig, LX_skyTreeLight, powCdMax, followLeader, enterDoor, hlSlipPending,
+   /* v5.14.0 */ HL_HUT_KEEPER, hlgPosts, nearWater, tryOutfitOn, hlHoistState, HL_BARS, hlSlipRouteRaw, sellFlowersN, qtyAsk, hlKnotWorkPages, hlDlgMore, hlBeamTiles, hlBeamHop, hlBeamRolling, hlRouteSmooth, hlLineWalkable, hlPatrolSoldiers, hlPatrolRoute, hlBarBabyTick, hlBarBabyPos, hlDkSendBird, hlDkTick, hlMoUpTalk, outfitIsOwned, drawBenFountain, BEN_FOUNTAIN, HL_BEAM_WOW, HL_BB, /* v5.13.2 */ openDialog, devJumpRenownDone, devOwlTownComplete, devApplyRecorded, DEV_HL_RENOWN, /* v5.13.1 */ hlChantBeat, hlHallGathered, hlHallAway, hlHallCheer, hlChantStart, hlHallChantTick, hlThroneApe, startHlFinale, updateHlFinale, drawHlFinale, hlFinaleEnd, HL_HALL_GOERS, HL_HALL_KITS, HL_LS_WAIT, HL_LS_ROAD, HL_THRONE, HF_S2, HF_S3, HF_TITLE, HF_END, hlDeckCrowdTick, hlDeckCrowdDraw, LX_skyCrown, LX_SKY_TOP, hlSpliceK, hlPewLook, toggleLantern, lanternOn, hlAcrossRail, hwToVillage, hlStartAscent, offPic, HF_CAPS, HF_GIVE_A, HF_GIVE_B, HF_TURN_A, HF_TURN_B, HF_TURN_SEED, HF_ON, hfCapAt, hfGive, hfSteps, drawHlFinale, Music, HL_CHANT1, HL_CHANT2, HL_CHEER_T, /* v5.13.0 */ hwS, hwNext, hwTarget, hwLabel, hwAct, hwSync, hwLay, hwDropRoot, hwLightRoot, hwRollTick, hwRollStart, hwCrack, hwWakeStart, hwWakeTick, hwToVillage, hwWakeLanding, hwCarvePages, hwHintPage, hwBedReady, hwBedDug, hwBedClear, hwFlow, hwAllLit, hwRootDone, hwRootPts, hwCam, get HW(){return HW;}, get HW_ROOTS(){return HW_ROOTS;}, buildHollow, drawHollow, drawHwProp, drawHollowDark, hlHollowFrame, hlSummonPages, hlWakeUpFrame, hlFirstOrderScene, hlInkFanfare, hlSkyBedState, hlSkyBedAct, hlSkyBedFrame, drawHwSkyBed, get HL_SKYBED(){return HL_SKYBED;}, get HL_SKY_GROW(){return HL_SKY_GROW;}, get HL_TREE_LINES(){return HL_TREE_LINES;}, hlSayCore, get LX_TALK_POOL_TREE(){return LX_TALK_POOL_TREE;}, hlAscentFrame, hlEndAscent, startDig, LX_skyTreeLight, powCdMax, followLeader, enterDoor, hlSlipPending,
   /* v5.12.5a */ hlLsCouncilStart, hlLsCouncilTick, hlLsEscorting, hlLsHollowAsk, hlLsFollowFrame, hlInkWalkFrame, hlRouteLeft,
   HLG, hlgEntry, hlgFloor, hlgTreeSpots, hlgTorchSpots, hlgReserved, hlBeamObj, hlBeamSync, hlBeamDrop, hlBeamLoad, hlBeamCarryLabel, hlBeamCarryAct, hlGroundFrame, hlDescend, hlLandAtTop, hlKnotFrame, hlKnotDraw, drawHlBeamCarried, drawHlBeamInCar, drawHlVine, drawHlBracken, drawHlHollowDoor, drawHlCallPost, drawHlBeam, drawHlRide, updateDowned, doAttack, onPower, moveHero, doorNear, drawTree, enterDoor, get LX_LIFT2(){return LX_LIFT;}, get POW_DUR_LV4(){return POW_DUR_LV4;}
 };`;
@@ -6743,7 +6743,7 @@ console.log('ALL v5.4 CHECKS PASSED (north lookout + BOW/TARGET/SET/FIRE + the n
         'HL: \u2026then all three Trials at once, ticked as they land');
       /* RECONCILED (v5.12.2 #4): a Renown won has always rung the brass - p2_hl_rung goes with p2_hl_chRenown wherever the harness sets the Trial by hand */
       F.p2_hl_chRenown=true; F.p2_hl_rung=true; T.setObjective();
-      assert(/Renown \u2713/.test(obj()), 'HL: \u2026a won Trial shows a tick');
+      assert(obj()==='Still to win: Strength and Wisdom.', 'HL: \u2026a won Trial drops off the banner (RECONCILED v5.14.4)');
       F.p2_hl_chStrength=true; F.p2_hl_chWisdom=true; T.setObjective();
       assert(/Great Hall/.test(obj()), 'HL: \u2026and with all three won, the Great Hall (RECONCILED v5.13.0)');
       F.p2_hl_support=true; T.setObjective();
@@ -7067,8 +7067,8 @@ console.log('ALL v5.4 CHECKS PASSED (north lookout + BOW/TARGET/SET/FIRE + the n
           global.__REC=[]; T.drawHoistHouse(); let rec=global.__REC; global.__REC=null;
           assert(rec.some(e=>e[0]==='fillRect'&&e[1]==='#55381e'), 'HL: the winch drum is its own darker timber');
           assert(rec.some(e=>e[0]==='ellipse'&&e[1]==='#2b1d10'), 'HL: \u2026a barrel with rounded ends');
-          assert(rec.some(e=>e[0]==='fillText'&&e[2]==='BEAM')&&rec.some(e=>e[0]==='fillText'&&e[2]==='GEAR')&&rec.some(e=>e[0]==='fillText'&&e[2]==='ROPE'),
-            'HL: the chalk board reads BEAM GEAR ROPE');
+          assert(rec.some(e=>e[0]==='fillText'&&e[2]==='BEAM')&&rec.some(e=>e[0]==='fillText'&&e[2]==='COG')&&rec.some(e=>e[0]==='fillText'&&e[2]==='ROPE'),
+            'HL: the chalk board reads BEAM COG ROPE (RECONCILED v5.14.4)');
           assert(rec.some(e=>e[0]==='strokeStyle='&&/232,226,208/.test(''+e[1])),
             'HL: \u2026and a chalk circle marks where the gear should go');
           assert(!rec.some(e=>e[0]==='arc'&&e[1]==='#c9a83a'), 'HL: no brass gear before Mo cuts one');
@@ -8350,8 +8350,8 @@ console.log('ALL v5.4 CHECKS PASSED (north lookout + BOW/TARGET/SET/FIRE + the n
           assert(!ls.vhidden&&!oh.vhidden&&!ib.vhidden && lkls.vhidden,
             'phone QA P7: after the charge they stay for the medals (RECONCILED v5.13.1)');
           F.p2_hl_partEnd=true; T.hlCouncilState(cm); T.hlLookoutState(lk);
-          assert(ls.vhidden&&oh.vhidden&&ib.vhidden && !lkls.vhidden,
-            'phone QA P7: the medals given - guards to their door, Longsight back to think in her lamp-room'); }
+          assert(!ls.vhidden&&ls.throne&&oh.vhidden&&ib.vhidden && lkls.vhidden,
+            'phone QA P7: the medals given - guards to their door, Longsight still in the chair (RECONCILED v5.14.4)'); }
         /* …and the ceremony scenes ring their named first speakers */
         reset(); F.p2_hl_registered=true; F.p2_hl_chRenown=true; F.p2_hl_rung=true; F.p2_hl_chStrength=true; F.p2_hl_chWisdom=true;
         F.p2_hl_metLongsight=true; F.p2_hl_nominated=true;
@@ -8637,7 +8637,7 @@ console.log('ALL v5.4 CHECKS PASSED (north lookout + BOW/TARGET/SET/FIRE + the n
     assert(rec.length>5000, 'LX: one village frame is '+rec.length+' ops — the whole scene, not a sketch');
     /* v5.9.10: the SKY TREE rides the port. lookout.js proves it in the mock-up; this proves
        it in the GAME's frame (lesson 4: the wiring) - silver-green bark, glow, and motes. */
-    assert(rec.some(r=>r[1]==='#57685a') && rec.some(r=>r[1]==='#d8ffd8') && rec.some(r=>r[1]==='#eaffcf'),
+    assert(rec.some(r=>r[1]==='#57685a') && rec.some(r=>r[1]==='#eaffcf'),
       'LX: …and the Sky Tree stands in it — silver-green, glowing, motes adrift');
     assert(ops.has('ellipse') && ops.has('quadraticCurveTo'), 'LX: …with drum decks (ellipse) and sagging bridges (quadratic) in it');
     T.setLXMap('lift'); }
