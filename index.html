@@ -734,7 +734,6 @@
         </div>
         <button class="menuBtn" id="mForestSection"><span class="mi">🧪</span> Testing</button>
         <div class="menuShare" id="menuForest">
-          <button class="menuBtn sub" id="mTestHL"><span class="mi">🌳</span> High Line Village</button>
           <button class="menuBtn sub" id="mTestRenown"><span class="mi">🏆</span> High Line: Renown won</button>
           <button class="menuBtn sub" id="mTestLake"><span class="mi">🐟</span> Arrive at Fish King Lake</button>
           <button class="menuBtn sub" id="mTestFKDone"><span class="mi">🔱</span> Fish King Lake completed</button>
@@ -1995,7 +1994,7 @@ function outfitPal(base,outfit){ const P=Object.assign({},base);                
   /* v5.9.13 (Christopher #3): Coppergrip's two. NINJA is near-black with a charcoal wrap; APE
      borrows Oakhide's browns so a boy in it reads as one of the door guards at a glance. */
   else if(outfit==='ninja'){ P.tunic='#20222a'; P.tunicSh='#131419'; P.trim='#c23434'; P.boots='#15161c'; P.bootsSh='#0c0d11'; }   // v5.9.14c (Christopher): trim IS the waist line in drawHero - so this one value is the thin red belt
-  else if(outfit==='ape'){ P.tunic='#6b4b2a'; P.tunicSh='#4c3418'; P.trim='#8a6438'; P.boots='#4c3418'; P.bootsSh='#33220e'; }
+  else if(outfit==='ape'){ P.tunic='#9aa3ae'; P.tunicSh='#6e7681'; P.trim='#5a3f22'; P.boots='#4c3418'; P.bootsSh='#33220e'; }   // v5.14.0 (Christopher #12): Oakhide's steel breastplate and belt over brown fur
   return P;
 }
 function drawOutfitOn(cx,by,dir,outfit,P,walk){                                   // headpieces & extras drawn over the recoloured body
@@ -2043,19 +2042,29 @@ function drawOutfitOn(cx,by,dir,outfit,P,walk){                                 
       R(cx-2,by-12,1,2,'#231e1c'); R(cx+1,by-12,1,2,'#231e1c');     // his eyes, where drawHero puts them
     }
   } else if(outfit==='ape'){                                        // v5.9.14d: brought down onto the real head too
+    /* v5.14.0 (Christopher #12): the ape suit is a GUARD's now, like Oakhide - brown ape head,
+       a steel cap with a nose-guard, steel shoulder plates (and the breastplate in outfitPal) */
+    const ST='#9aa3ae', SD='#6e7681', SL='#d6dde6';
     if(side){
       R(cx-4.5,by-16.5,9,8,'#6b4b2a'); R(cx-4.5,by-16.5,9,1.8,'#4c3418');
       R(fx(0.8),by-12,3.6,2.8,'#8a6438'); R(fx(2),by-11.2,1.2,1,'#5a3f22');
-      R(fx(-5.8),by-14.5,1.8,2.8,'#6b4b2a'); R(fx(-5.4),by-14,1,1.8,'#8a6438'); }
+      R(fx(-5.8),by-14.5,1.8,2.8,'#6b4b2a'); R(fx(-5.4),by-14,1,1.8,'#8a6438');
+      R(cx-5,by-18.6,10,3.4,ST); R(cx-5,by-18.6,10,1,SL); R(cx-5.4,by-15.4,10.8,1,SD); R(fx(3),by-15,1,2.2,SD);   // the cap, its rim, the nose-guard
+      R(fx(-3),by-9.5,4,2.6,ST); R(fx(-3),by-9.5,4,0.8,SL); }                                                   // the near shoulder plate
     else if(dir==='up'){
       R(cx-4.5,by-16.5,9,8,'#6b4b2a'); R(cx-4.5,by-16.5,9,2.4,'#4c3418');
-      R(cx-6.4,by-14.5,2,2.8,'#6b4b2a'); R(cx+4.4,by-14.5,2,2.8,'#6b4b2a'); }
+      R(cx-6.4,by-14.5,2,2.8,'#6b4b2a'); R(cx+4.4,by-14.5,2,2.8,'#6b4b2a');
+      R(cx-5,by-18.6,10,4,ST); R(cx-5,by-18.6,10,1,SL); R(cx-5.4,by-14.8,10.8,1,SD);
+      R(cx-7.5,by-9.5,3.2,2.6,ST); R(cx+4.3,by-9.5,3.2,2.6,ST); }
     else {
       R(cx-4.5,by-16.5,9,8,'#6b4b2a'); R(cx-4.5,by-16.5,9,1.8,'#4c3418');
       R(cx-2.6,by-12,5.2,2.8,'#8a6438');
       R(cx-1.8,by-11.2,1.2,1,'#5a3f22'); R(cx+0.8,by-11.2,1.2,1,'#5a3f22');
       R(cx-6.4,by-14.5,2,2.8,'#6b4b2a'); R(cx+4.4,by-14.5,2,2.8,'#6b4b2a');
-      R(cx-6,by-14,1,1.8,'#8a6438'); R(cx+5,by-14,1,1.8,'#8a6438'); }
+      R(cx-6,by-14,1,1.8,'#8a6438'); R(cx+5,by-14,1,1.8,'#8a6438');
+      R(cx-5,by-18.6,10,3.4,ST); R(cx-5,by-18.6,10,1,SL); R(cx-5.4,by-15.4,10.8,1,SD); R(cx-0.5,by-15,1,2.2,SD);   // the cap and the nose-guard
+      R(cx-7.5,by-9.5,3.2,2.6,ST); R(cx+4.3,by-9.5,3.2,2.6,ST); R(cx-7.5,by-9.5,3.2,0.8,SL); R(cx+4.3,by-9.5,3.2,0.8,SL);   // shoulder plates
+      R(cx-0.5,by-7.4,1,1,SL); }                                                                                      // a rivet on the breastplate
   } else if(outfit==='ballerina'){                                                 // a pink tutu flaring at the hips, hair in a neat bun + a little tiara
     if(side){ R(fx(-5),by-6,10,2,'#ffb3d6'); R(fx(-6),by-5,12,1,'#ff9ec8');                                   // side tutu
       R(fx(-4),by-19,5,2,'#3a2c1a'); R(fx(0),by-21,2,2,'#3a2c1a'); R(fx(-1),by-22,3,1,'#ffe27a'); }            // bun + tiara
@@ -2973,16 +2982,20 @@ function drawHlExitFrame(sx,sy,depth){
   /* v5.12.5a (Christopher #6): the OTHER half. The black is the half against the SOUTH edge - it touches the bottom of
      the picture - and the inner half is a little TUNNEL through the thickness of the wall to it: dark timber sides
      the full depth of the wall row, a lintel, and the boards running on into the gloom. */
-  const g=ctx, H=(depth!=null)?depth:HL_EXIT_H, TUN=TILE-H;
-  g.fillStyle='#2a1a0a'; g.fillRect(sx-4, sy-3, 2*TILE+8, TILE+3);                          // the tunnel's sides and lintel, dark, the wall's full depth
-  g.fillStyle='#5a3a1c'; g.fillRect(sx-3, sy-2.4, 2*TILE+6, 1.4);                         // the lintel's lit edge
-  g.fillRect(sx-3, sy-2.4, 1.2, TILE+2.4); g.fillRect(sx+2*TILE+1.8, sy-2.4, 1.2, TILE+2.4);   // the jambs' lit edges
-  if(TUN>0){ const gr=g.createLinearGradient(0,sy,0,sy+TUN); gr.addColorStop(0,'#6b4a24'); gr.addColorStop(1,'#24160a');
-    g.fillStyle=gr; g.fillRect(sx, sy, 2*TILE, TUN);                                         // the passage floor, darkening as it goes
-    g.fillStyle='rgba(20,12,6,.45)'; for(let i=1;i<4;i++) g.fillRect(sx+i*(2*TILE/4), sy, 1, TUN); }   // its boards
-  g.fillStyle='#08080a'; g.fillRect(sx, sy+TUN, 2*TILE, H);                               // the opening, at the wall's outer edge
-  g.fillStyle='rgba(255,255,255,0.05)'; g.fillRect(sx, sy, 2*TILE, 1.4);
-  g.fillStyle='#8a6a42'; g.fillRect(sx-1, sy-1.6, 2*TILE+2, 1.6);                         // the threshold plank, where the boards end
+  /* v5.14.0 (Christopher #7): it read as a TRAPDOOR - a framed black hole in the floor. A way OUT
+     through the south wall has no frame on the room's side at all: the floorboards simply run on
+     through the wall, darkening, the cut ends of the wall either side in shadow, and the only
+     timber is the sill along the SOUTH edge, where the doorway meets the outside. */
+  const g=ctx, W2=2*TILE;
+  const gr=g.createLinearGradient(0,sy-2,0,sy+TILE); gr.addColorStop(0,'#6b4a24'); gr.addColorStop(0.55,'#3a2612'); gr.addColorStop(1,'#0c0806');
+  g.fillStyle=gr; g.fillRect(sx, sy-2, W2, TILE+2);                                        // the boards, running on into the dark
+  g.fillStyle='rgba(20,12,6,.40)'; for(let i=1;i<4;i++) g.fillRect(sx+i*(W2/4), sy-2, 1, TILE);   // their joins
+  const sh=g.createLinearGradient(sx,0,sx+5,0); sh.addColorStop(0,'rgba(0,0,0,.55)'); sh.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=sh; g.fillRect(sx, sy-2, 5, TILE+2);                                         // the wall's cut end, west
+  const sh2=g.createLinearGradient(sx+W2,0,sx+W2-5,0); sh2.addColorStop(0,'rgba(0,0,0,.55)'); sh2.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=sh2; g.fillRect(sx+W2-5, sy-2, 5, TILE+2);                                   // and east
+  g.fillStyle='#4a3320'; g.fillRect(sx-2, sy+TILE-3, W2+4, 3);                            // the sill, on the south edge only
+  g.fillStyle='#8a6a42'; g.fillRect(sx-2, sy+TILE-3, W2+4, 1);
 }
 function drawDoor(sx,sy,o){
   if(o && o.hlPlain){
@@ -4054,7 +4067,7 @@ function updateGatewayDeer(){                              // a stag and a doe g
      from moHere (she has actually arrived up top) to moGone (she has said her goodbyes and
      left) - never on moCalled alone, or she would vanish in front of the boys mid-farewell. */
   { const F2=G.flags, mo=G.map&&G.map.objects&&G.map.objects.find(o=>o.id==='moss');
-    if(mo) mo.vhidden = !!(F2.p2_hl_moHere && !F2.p2_hl_moGone); }
+    if(mo) mo.vhidden = !!((F2.p2_hl_moHere||F2.p2_hl_moUp) && !F2.p2_hl_moGone); }   // v5.14.0 (#28): up the tree from the bird's reply
   if(!G._deer){ G._deer=[
     {x:40, y:54,  dir:1,  c:'#b08a5c',c2:'#8a6a42',stag:1, st:'walk', bow:0, gz:0, al:0, walking:true},
     {x:300,y:312, dir:-1, c:'#b89468',c2:'#93744e',stag:0, st:'walk', bow:0, gz:0, al:0, walking:true} ]; }
@@ -7510,7 +7523,9 @@ function LX_updateLift(){
        ends on the very frame the doors reach 1, so they are never actually SEEN standing open
        - the boys start walking out of a doorway that is still moving. */
     if(LX_LIFT.doors>=1){ LX_LIFT.t2=(LX_LIFT.t2||0)+dt; } else { LX_LIFT.t2=0; }
-    if(LX_LIFT.t2>0.5){ LX_LIFT.st='stepout'; LX_LIFT.t=0; LX_LIFT.t2=0; }
+    /* v5.14.0 (Christopher #22): with the beam aboard, IT goes first - the boys wait in the car
+       until it has rolled out onto the boards */
+    if(LX_LIFT.t2>0.5 && (!hlBeamRolling() || LX_LIFT.t2>4)){ LX_LIFT.st='stepout'; LX_LIFT.t=0; LX_LIFT.t2=0; }
   }
   else if(LX_LIFT.st==='topclosing'){
     LX_LIFT.doors=Math.max(0, LX_LIFT.doors - dt/0.9);
@@ -9643,6 +9658,32 @@ function LX_villageWalkers(T){
   }
   return out;
 }
+let _hlPatrol=null;
+const HL_PATROL_LOOP=['council','h2','h8','h6','h2','council'], HL_PATROL_N=3, HL_PATROL_GAP=20, HL_PATROL_SPEED=0.55;
+function hlPatrolRoute(){
+  if(_hlPatrol) return _hlPatrol;
+  const pts=[];
+  for(let i=0;i+1<HL_PATROL_LOOP.length;i++){ const a=hlSlipDoorPt(HL_PATROL_LOOP[i]), b=hlSlipDoorPt(HL_PATROL_LOOP[i+1]);
+    const r=hlSlipRoute([a[0],a[1]+14],[b[0],b[1]+14]); for(const p of (pts.length?r.slice(1):r)) pts.push(p); }
+  const legs=[]; let L=0; for(let k=0;k+1<pts.length;k++){ const d=Math.hypot(pts[k+1][0]-pts[k][0],pts[k+1][1]-pts[k][1]); legs.push(d); L+=d; }
+  return (_hlPatrol={pts,legs,L});
+}
+function hlPatrolSoldiers(T){
+  let R; try{ R=hlPatrolRoute(); }catch(e){ return []; } if(!R || !(R.L>0)) return [];
+  const kitB=LX_APE_KIT.guard, furs=[['#514027','#362a16','#715c3a'],['#5a4630','#3b2c1c','#7c6242'],['#463a2c','#2e251a','#665844']];
+  const out=[];
+  for(let j=0;j<HL_PATROL_N;j++){
+    let s=((T*HL_PATROL_SPEED - j*HL_PATROL_GAP)%R.L+R.L)%R.L, acc=0, x=R.pts[0][0], y=R.pts[0][1], dx=1, dy=0;
+    for(let k=0;k<R.legs.length;k++){ if(s<=acc+R.legs[k]){ const f=R.legs[k]?(s-acc)/R.legs[k]:0;
+        x=R.pts[k][0]+(R.pts[k+1][0]-R.pts[k][0])*f; y=R.pts[k][1]+(R.pts[k+1][1]-R.pts[k][1])*f; dx=R.pts[k+1][0]-R.pts[k][0]; dy=R.pts[k+1][1]-R.pts[k][1]; break; }
+      acc+=R.legs[k]; }
+    try{ y+=LX_bridgeSagAt(x,y); }catch(e){}
+    const f=furs[j%3];
+    out.push({x, y, dir:Math.abs(dx)>=Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down'), walk:(T*0.06)%1,   // in step
+              kit:Object.assign({}, kitB, {fur:f[0], furD:f[1], furL:f[2]}), seed:70+j});
+  }
+  return out;
+}
 function LX_drawOwlW(px,py,dir,LX_walk,hue,seed){
   /* v5.9.11 (Christopher #8): the walkers are drawn by drawOwlNPC - Owl Town's own owl
      painter - so an owl is the SAME owl wherever it walks. The old plump-barrel design
@@ -10184,6 +10225,11 @@ function LX_render(){
     items.push({y:wkr.y+16, f:()=>LX_gameSprite(wkr.x, wkr.y+16,
       (sx,sy)=> (wkr.kind==='owl'?LX_drawOwlW:LX_drawHumanW)(sx-8, sy-LX_TILE, wkr.dir, wkr.walk, wkr.hue, wkr.seed))});
   }
+  /* v5.14.0 (Christopher #13): A PATROL - three soldier apes in Oakhide's armour, marching in step
+     round the village on the boards (council, the Hall of Spit, the Hoist House, the kitchen and
+     back), one behind the other. Drawn and sorted like the walkers; not spoken to. */
+  for(const sd of hlPatrolSoldiers(LX_G.time||0)) items.push({y:sd.y+16, f:()=>LX_gameSprite(sd.x, sd.y+16,
+      (sx,sy)=>{ try{ LX_drawApe(sx-8, sy-LX_TILE, sd.dir, sd.walk, sd.kit, {time:LX_G.time, seed:sd.seed}); }catch(e){} })});
   /* v5.12.0 (Christopher #1): the talking-ring on the boards is SORTED like everything else -
      keyed a hair above the feet of the ape who wears it, so it is painted just before him: behind
      his body, and behind any ape stood lower on the deck (Inkpaw, under Oakhide's ring). It used
@@ -10928,7 +10974,8 @@ function hlSlipDoorPt(id){
   if(id==='council'){ const d=LX_councilDoor(); return [d.x,d.y]; }
   const d=LX_hutDoor(LX_NODES[id]); return [d.x,d.y];
 }
-function hlSlipRoute(from, to){
+function hlSlipRoute(from, to){ return hlRouteSmooth(hlSlipRouteRaw(from,to)); }   // v5.14.0 (#2): the quickest way, on the boards
+function hlSlipRouteRaw(from, to){
   /* world points from (x,y) to (x,y): door of the start node, then bridge end / bridge end /
      door for every link, then the target */
   const a=hlSlipNodeOf(from[0],from[1]), b=hlSlipNodeOf(to[0],to[1]), path=hlSlipNodePath(a,b);
@@ -10945,6 +10992,24 @@ function hlSlipRoute(from, to){
   }
   pts.push([to[0],to[1]]);
   return pts;
+}
+/* v5.14.0 (Christopher #2): THE QUICKEST WAY, ON THE BOARDS. The node route goes door to bridge
+   end to door - so on one deck she walked to its door and back out to the boys: a triangle.
+   Every waypoint the straight line can skip, she skips, as long as that line stays on boards
+   (sampled every 4px with a little margin) - so she cuts the corners a person would cut, and
+   still crosses only by the bridges. */
+function hlLineWalkable(a,b,pad){
+  const d=Math.hypot(b[0]-a[0],b[1]-a[1]), n=Math.max(1,Math.ceil(d/4));
+  for(let k=0;k<=n;k++){ const t=k/n; if(!LX_walkableAt(a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, pad==null?3:pad)) return false; }
+  return true;
+}
+function hlRouteSmooth(pts){
+  if(!pts || pts.length<3) return pts;
+  const out=[pts[0]]; let i=0;
+  while(i<pts.length-1){ let j=pts.length-1;
+    while(j>i+1 && !hlLineWalkable(pts[i],pts[j])) j--;
+    out.push(pts[j]); i=j; }
+  return out;
 }
 function hlSlipOffScreen(x,y,m){
   const P=LX_W2S(x,y), mg=(m==null)?40:m;
@@ -11999,11 +12064,13 @@ function hlStandHold(h){
 const HL_HUT_KEEPER={ hlroom_ben:'oldben',      // v5.12.4 (Christopher #1): Old Ben speaks first when the boys walk in, ringed
                       hlroom_h2:'warmroost',  hlroom_h3:'muddystep',
                       hlroom_h5:'downfeather', hlroom_h6:'honeypaw',
-                      hlroom_h7:'darkfeather' };
+                      hlroom_h7:'darkfeather',
+                      hlroom_h1:'longsight' };   // v5.14.0 (Christopher #8): she starts their FIRST talk herself
 function hlHutWelcome(nm){
   const who=HL_HUT_KEEPER[nm]; if(!who) return;
   const F=G.flags; if(!F || Dialogue.active) return;
   const k='p2_hl_greet_'+who; if(F[k]) return;
+  if(who==='longsight' && F.p2_hl_metLongsight) return;   // only ever her first meeting
   /* v5.10.2 (Christopher #7): it used to call hlSay DIRECTLY, which walked straight past
      hlIntro - the wrapper that has every keeper name themselves once and latches p2_hl_met.
      So Honeypaw greeted the boys with her own kitchen speech, the latch was never set, and
@@ -12011,7 +12078,7 @@ function hlHutWelcome(nm){
      never met. Going through hlTalkNpc means there is now exactly ONE way an ape is spoken
      to, whether the boys pressed the button or simply walked in: same intro, same latch, same
      ascent callback. */
-  const o=(G.map&&G.map.objects||[]).find(x=>x.kind==='hlape' && x.kit===who && !x.gone);
+  const o=(G.map&&G.map.objects||[]).find(x=>x.kind==='hlape' && x.kit===who && !x.gone && !x.vhidden);
   if(!o) return;
   F[k]=true; try{ saveGame&&saveGame(); }catch(e){}
   try{ hlRingObj('hl_'+who); }catch(e){}                 // the white ring, so a child sees who spoke
@@ -12497,6 +12564,55 @@ function drawRookery(){
     g.fillStyle='#c9a83a'; g.fillRect(wx+ww-3.5,wy+wh/2-2.5,1.6,5); g.fillRect(wx+ww-5,wy+wh/2+1.5,3,1.4);   // the brass handle
   }
 }
+/* v5.14.0 (Christopher #26): THE BAR BABY. Whenever the boys are in the nursery one of the little
+   ones is on the monkey bars, showing what they are for: up off the floor under the first rung,
+   hand over hand along all seven - a pendulum swing, the free hand reaching for the next rung -
+   a drop off the end with a squashy landing, and a waddle away to sit for a bit, before toddling
+   back round to go again. Painted overlay like the other babies; it waits if a boy is swinging. */
+const HL_BB={ climb:22, swing:30, drop:22, land:16, waddle:110, sit:150, back:130, floorY:2*TILE+16 };
+function hlBarBabyTick(){
+  const B=HL_BARS, Q=HL_BB; let S=G._barBaby;
+  if(!S || S.map!==G.mapName){ S=G._barBaby={map:G.mapName, ph:'swing', t:8, k:1}; }   // the boys walk in on it mid-swing
+  if(G.swing) return;
+  S.t++;
+  if(S.ph==='climb' && S.t>=Q.climb){ S.ph='swing'; S.t=0; S.k=0; }
+  else if(S.ph==='swing' && S.t>=Q.swing){ S.k++; S.t=0; if(S.k>=B.n-1){ S.ph='drop'; } }
+  else if(S.ph==='drop' && S.t>=Q.drop){ S.ph='land'; S.t=0; try{ Sound.step&&Sound.step(); }catch(e){} }
+  else if(S.ph==='land' && S.t>=Q.land){ S.ph='waddle'; S.t=0; }
+  else if(S.ph==='waddle' && S.t>=Q.waddle){ S.ph='sit'; S.t=0; }
+  else if(S.ph==='sit' && S.t>=Q.sit){ S.ph='back'; S.t=0; }
+  else if(S.ph==='back' && S.t>=Q.back){ S.ph='climb'; S.t=0; }
+}
+function hlBarBabyPos(){
+  /* {x feet-centre, y feet, dir, hang (0..1 arms up on a rung), lift, tilt, squash, walk} */
+  const S=G._barBaby, B=HL_BARS, Q=HL_BB; if(!S) return null;
+  const e=t=>t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  const end=hlBarX(B.n-1), restX=end+2.2*TILE, restY=Q.floorY+2.2*TILE, startX=hlBarX(0);
+  const HY=B.barY+13;                                                              // hanging: hands on the rung, knees tucked up off the boards
+  if(S.ph==='climb'){ const k=e(S.t/Q.climb); return {x:startX, y:Q.floorY+(HY-Q.floorY)*k, dir:'up', hang:k, tilt:0, squash:1-0.12*k}; }
+  if(S.ph==='swing'){ const p=S.t/Q.swing, k=e(p), x=hlBarX(S.k)+(hlBarX(S.k+1)-hlBarX(S.k))*k;
+    return {x, y:HY-Math.sin(p*Math.PI)*4, dir:'right', hang:1, tilt:Math.sin(p*Math.PI*2)*0.22, squash:0.88, reach:p}; }
+  if(S.ph==='drop'){ const p=S.t/Q.drop; return {x:end+p*7, y:HY+(Q.floorY-HY)*p*p-Math.sin(p*Math.PI)*3, dir:'right', hang:Math.max(0,1-p*2), tilt:0.15*(1-p), squash:0.88+0.12*p}; }
+  if(S.ph==='land'){ const p=S.t/Q.land; return {x:end+7, y:Q.floorY, dir:'down', hang:0, tilt:0, squash:1-0.28*Math.sin(p*Math.PI)}; }
+  if(S.ph==='waddle'){ const p=e(S.t/Q.waddle); return {x:end+7+(restX-end-7)*p, y:Q.floorY+(restY-Q.floorY)*p, dir:'down', hang:0, tilt:Math.sin(S.t*0.35)*0.16, squash:1, walk:S.t}; }
+  if(S.ph==='sit'){ return {x:restX, y:restY, dir:'down', hang:0, tilt:0, squash:0.9}; }
+  const p=e(S.t/Q.back); return {x:restX+(startX-restX)*p, y:restY+(Q.floorY-restY)*p, dir:(startX<restX?'left':'right'), hang:0, tilt:Math.sin(S.t*0.35)*0.16, squash:1, walk:S.t};
+}
+function hlBarBabyDraw(){
+  if(G.swing) return;
+  const P=hlBarBabyPos(); if(!P) return;
+  const g=ctx, B=HL_BARS, kit=hlKit('downfeather');
+  if(P.hang>0){                                                                   // the arms, up to the rung(s)
+    const sh=P.y-10, a=P.hang, fx=P.x;
+    g.strokeStyle=kit.fur||'#514027'; g.lineWidth=2.2; g.lineCap='round';
+    const xA=fx-2+(P.reach!=null? -(P.reach*4):0), xB=fx+2+(P.reach!=null? (1-P.reach)*6:0);
+    g.beginPath(); g.moveTo(fx-2,sh); g.lineTo(fx-2+(xA-fx+2)*a, sh+(B.barY-sh)*a); g.stroke();
+    if(!(P.reach>0.25 && P.reach<0.75)){ g.beginPath(); g.moveTo(fx+2,sh); g.lineTo(fx+2+(xB-fx-2)*a, sh+(B.barY-sh)*a); g.stroke(); }   // the free hand lets go mid-swing
+    g.lineCap='butt'; }
+  g.save(); g.translate(P.x, P.y); g.rotate(P.tilt||0); g.scale(1, P.squash||1); g.translate(-P.x, -P.y);
+  drawHlBabyApe(P.x-8, P.y-16, 41, P.dir, false);
+  g.restore();
+}
 function drawHlBarsFrame(){
   /* v5.12.3 (Christopher #10): the MONKEY BARS - a wooden frame along the north wall: two stout
      posts, a top beam, and seven rungs hanging under it at the height a boy swings from */
@@ -12522,6 +12638,7 @@ function drawNestwarden(){
      spot, potters, and walks back (hlBabyOut); the ones asleep are painted on their beds */
   try{ hlBabiesTick(G.map); }catch(e){}   // v5.12.4a (Christopher #2): the babies walk round the beds, the blocks and the ball
   for(let i=0;i<HL_BABY_SPOTS.length;i++){ const p=hlBabyOut(i); if(p) drawHlBabyApe(p.x, p.y, p.seed, p.dir, p.play); }
+  try{ hlBarBabyTick(); hlBarBabyDraw(); }catch(e){}   // v5.14.0 (Christopher #26): one little one always on the monkey bars
 }
 function hlShopWelcome(){
   /* v5.9.13b (Christopher #5): Coppergrip greets them himself the first time the door goes -
@@ -12573,18 +12690,24 @@ function hlKnotFirstPages(){
     {spkr:'Strongknot',cls:'',text:'I also used to run the Sky Tree lift and collect its harvest\u2026'},
     {spkr:'Axel',cls:'bram',text:'Sorry \u2014 what IS the Sky Tree?'},
     {spkr:'Strongknot',cls:'',text:'The magical heart of this village, lad. It grew us everything.'},
-    {spkr:'Strongknot',cls:'',text:'But we haven\u2019t been able to collect from it for eleven years.'},
-    {spkr:'Strongknot',cls:'',text:'The special hoist beam fell to the forest floor, along with its cog.'},
-    {spkr:'Strongknot',cls:'',text:'Finding that beam and returning it and getting a cog made are proving impossible.'},
-    {spkr:'Strongknot',cls:'',text:'With this council, no leader means no decision. Which means no beam or cog.'}];
+    /* v5.14.0 (Christopher #4, #16): TWENTY years - the same night the Hollow was wrecked, though
+       nobody up here knows that yet - and nobody knows how it fell. Longsight is the one ape who
+       ever came to ask about the lift (her aside, which said so separately, is retired). */
+    {spkr:'Strongknot',cls:'',text:'We haven\u2019t harvested it for twenty years. The beam fell, along with its cog.'},
+    {spkr:'Strongknot',cls:'',text:'Nobody knows how. Finding that beam and getting a cog made are proving impossible.'},
+    {spkr:'Strongknot',cls:'',text:'With this council, no leader means no decision. Which means no beam or cog.'},
+    {spkr:'Strongknot',cls:'',text:'Only Longsight ever came up to ask about my lift. Nobody else.'}];
   /* already a Challenger when she first meets them: she is astonished, and it is HER idea that
      the lift she keeps is the Trial of Strength */
-  if(F.p2_hl_registered) return p.concat([
-    {spkr:'Axel',cls:'bram',text:'We are officially Ape Trial Challengers.'},
-    {spkr:'Strongknot',cls:'',text:'Well, I never.'},
-    {spkr:'Strongknot',cls:'',text:'\u2026Wait. I have an idea! Mending the big lift IS the Strength trial!'},
-    {spkr:'Strongknot',cls:'',text:'If you can find the beam on the forest floor down by the lift'},
-    {spkr:'Strongknot',cls:'',text:'and help me fix the cog, then the Strength trial would be complete!'}]);
+  /* v5.14.0 (Christopher #5, #6, #14, #16): and it CARRIES ON into the work - the old service road,
+     the trees, the zip line - so the next talk is not this all over again (hlKnotWorkPages). */
+  if(F.p2_hl_registered){
+    const a=p.concat([
+      {spkr:'Axel',cls:'bram',text:'We are officially Ape Trial Challengers.'},
+      {spkr:'Strongknot',cls:'',text:'Are you now\u2026?'},
+      {spkr:'Strongknot',cls:'',text:'\u2026Wait. I have an idea! Mending the big lift IS the Strength trial!'}]);
+    hlDlgMore(a, hlKnotWorkPages());
+    return a; }
   /* they have stood in the box and seen the deadlock, but nobody has stamped them yet */
   /* v5.11.2b (Christopher): seen the Council, not yet stamped - she does NOT lay out Strength.
      She wishes they were Challengers and sends them for the Law and to Inkpaw. */
@@ -12604,17 +12727,42 @@ function hlKnotFirstPages(){
     {spkr:'Axel',cls:'bram',text:'We can also ask them about the beam and cog if you like?'},
     {spkr:'Strongknot',cls:'',text:'\u2026Oh yes! But see that Council for yourselves first lads. Then come back.'}]);
 }
+function hlKnotWorkPages(){
+  /* v5.14.0 (Christopher #6, #14, #16): the second half of Strongknot's first meeting with
+     Challengers - what Strength is, the old service road, and good luck. Latched: everything
+     her later talks would have opened with is said here. */
+  const F=G.flags; F.p2_hl_gearAsked=true; F.p2_hl_haulRoadKnown=true; try{ saveGame&&saveGame(); }catch(e){}
+  return [
+    {spkr:'Strongknot',cls:'',text:'If you can find the beam on the forest floor down by the lift,'},
+    {spkr:'Strongknot',cls:'',text:'and help me fix the cog, then I dare say'},
+    {spkr:'Strongknot',cls:'',text:'you will have shown strength worthy enough for the Strength Trial!'},
+    {spkr:'Strongknot',cls:'',text:'Did you see the old service road near the lift on the ground floor?'},
+    {spkr:'Axel',cls:'bram',text: F.p2_hl_haulRoadSeen ? 'I did!' : 'No, but we will look!'},
+    {spkr:'Strongknot',cls:'',text:'If you can find a way past the trees that have grown over it,'},
+    {spkr:'Strongknot',cls:'',text:'I think you can find the beam and bring it back up!'},
+    {spkr:'Axel',cls:'bram',text:'I have the strength with my amulet. Easy!'},
+    {spkr:'Strongknot',cls:'',text:'Take the zip line down. It is the quickest way.'},
+    {spkr:'Strongknot',cls:'',text:'Good luck with the service road, lads. And the beam and the cog!'}];
+}
+/* v5.14.0: a scene that runs past fourteen pages carries on, in the same box, straight after its
+   last page - keyed on that last page, so a page list read and never shown cannot leak into
+   somebody else's conversation */
+function hlDlgMore(pages,more){ if(pages && pages.length && more && more.length) G._dlgMore={after:pages[pages.length-1], pages:more}; }
 function hlShopMenu(){
   /* v5.9.11 (Christopher #5): Coppergrip serves across his counter and the shelf finally has
      something a boy can EAT - bananas, a coin apiece (free once the medal is home). Stamps
      ride along whenever the TelePost network is up, at the network's own price. */
   const F=G.flags||{}, free=!!F.p2_hl_medalGiven;
-  const opts=[{t:free?'A banana (no charge)':'Buy a banana (1 coin)', fn:()=>buyBanana(1)}];
+  /* v5.14.0 (Christopher #29): ONE banana option - and he asks how many */
+  const opts=[{t:free?'Bananas (no charge)':'Buy bananas (1 coin each)', fn:()=>{
+    const cap=free?20:Math.min(20, G.coins||0);
+    if(cap<1){ openDialog([{spkr:'Coppergrip',cls:'',text:'A coin a banana, lad. Your pockets are empty.'}]); return; }
+    qtyAsk({title:'Buy bananas', name:'Bananas', emoji:'\uD83C\uDF4C', max:cap, start:Math.min(3,cap), ok:'BUY',
+      label:n=>free?(n+' banana'+(n>1?'s':'')+', no charge'):(n+' banana'+(n>1?'s':'')+' \u2192 '+n+' coin'+(n>1?'s':'')), onOk:n=>buyBanana(n)}); }}];
   /* v5.10.17 (Christopher): THE VILLAGE HAS AN INCOME. Mo wants twenty coins and nothing up here
      paid a boy anything; the meadows below regrow their flowers in twenty seconds. The Stores
      buys them, a coin apiece, for Honeypaw's bees - a loop a broke child can walk. */
   if((G.flowers||0)>0) opts.push({t:'Sell flowers ('+G.flowers+', a coin each)', fn:()=>sellFlowers()});
-  if(free || (G.coins||0)>=3) opts.push({t:free?'Three bananas':'Three bananas (3 coins)', fn:()=>buyBanana(3)});
   try{ if(typeof tpNetworkOn==='function' && tpNetworkOn()){
     opts.push({t:'Buy a stamp (3 coins)', fn:()=>buyStamps(1,'Coppergrip')});
   } }catch(e){}
@@ -12629,9 +12777,41 @@ function hlShopMenu(){
   opts.push({t:'Nothing today', fn:()=>{}});
   return opts;
 }
+/* v5.14.0 (Christopher #29): HOW MANY - the backpack's own − n + stepper, in a little card of
+   its own, for buying and selling at a counter. OK hands back the number; ✕ or Cancel nothing. */
+function qtyAsk(o){
+  const max=Math.max(1,o.max|0); let n=Math.max(1,Math.min(max, o.start||1));
+  let el0=document.getElementById('qtyModal');
+  if(!el0){ el0=document.createElement('div'); el0.id='qtyModal';
+    el0.style.cssText='position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(6,8,14,.55);z-index:60;';
+    document.body.appendChild(el0); }
+  const wasFrozen=G.frozen; G.frozen=true; G._qtyOpen=true;
+  const close=(val)=>{ el0.style.display='none'; el0.innerHTML=''; G._qtyOpen=false; G.frozen=wasFrozen; if(val!=null && o.onOk) o.onOk(val); };
+  const paint=()=>{
+    el0.innerHTML='<div class="mapCard" style="max-width:300px;width:84%"><div class="mapHead">'+(o.title||'How many?')+' <span class="mapClose" data-qx>\u2715</span></div>'+
+      '<div class="packQtyBox"><div class="packQtyItem">'+(o.emoji||'')+' '+(o.name||'')+'</div>'+
+      '<div class="packQtyRow"><button class="qBtn" data-qm>\u2212</button><span class="qN">'+n+'</span><button class="qBtn" data-qp>+</button></div>'+
+      '<div class="packLegend" style="margin-top:0">'+(o.label?o.label(n):'')+'</div>'+
+      '<div class="packActs" style="width:100%;margin:0"><button class="packActBtn" data-qc>Cancel</button><button class="packActBtn on" data-qo>'+(o.ok||'OK')+'</button></div></div></div>';
+    el0.style.display='flex'; };
+  paint();
+  el0.onclick=(e)=>{ const t=e.target; if(!t||!t.closest) return;
+    if(t.closest('[data-qm]')){ n=Math.max(1,n-1); paint(); return; }
+    if(t.closest('[data-qp]')){ n=Math.min(max,n+1); paint(); return; }
+    if(t.closest('[data-qo]')){ close(n); return; }
+    if(t.closest('[data-qc]')||t.closest('[data-qx]')||t===el0){ close(null); return; } };
+}
 function sellFlowers(){
-  const n=G.flowers||0; if(n<=0){ openDialog([{spkr:'Coppergrip',cls:'',text:'Flowers? You have none. The Gateway meadow is full of them.'}]); return; }
-  G.flowers=0; G.coins=(G.coins||0)+n; try{Sound.coin&&Sound.coin();}catch(e){} try{updateStats&&updateStats();}catch(e){} try{saveGame&&saveGame();}catch(e){}
+  const have=G.flowers||0; if(have<=0){ openDialog([{spkr:'Coppergrip',cls:'',text:'Flowers? You have none. The Gateway meadow is full of them.'}]); return; }
+  qtyAsk({title:'Sell flowers', name:'Flowers', emoji:'\uD83C\uDF38', max:have, start:have, ok:'SELL',
+    label:n=>n+' flower'+(n>1?'s':'')+' \u2192 '+n+' coin'+(n>1?'s':''), onOk:n=>sellFlowersN(n)});
+}
+function sellFlowersN(n){
+  n=Math.max(0,Math.min(n|0, G.flowers||0)); if(n<=0) return;
+  G.flowers=(G.flowers||0)-n; if(Array.isArray(G.flowerCols)) G.flowerCols.splice(0,n);
+  G.coins=(G.coins||0)+n;
+  if(G.flags.p2_hl_dkFlowers && !G.flags.p2_hl_dkSold){ G.flags.p2_hl_dkSold=true; }   // v5.14.0 (#28): Darkfeather's errand - sold
+  try{Sound.coin&&Sound.coin();}catch(e){} try{updateStats&&updateStats();}catch(e){} try{saveGame&&saveGame();}catch(e){}
   openDialog([{spkr:'Coppergrip',cls:'',text:(n===1?'One flower. One coin.':n+' flowers. '+n+' coins.')+' Honeypaw\u2019s bees thank you.'},
               {spkr:'Coppergrip',cls:'',text:'They grow back down there. Bring me more whenever you like.'}]);
 }
@@ -12747,8 +12927,28 @@ const HL_TREE_LINES={
   hlfan4:['Mosstooth','Seed baskets to haul. Best ache I ever had.'],
   hlfan5:['Smallpaw','The tree is SPARKLY! Did you do that?']
 };
+const HL_BEAM_WOW={   // v5.14.0 (Christopher #27): the beam is up, the cog is not yet - and word has got round
+  oakhide:  [{spkr:'Oakhide',cls:'',text:'Is it true? You found the Sky Tree beam?!'},
+             {spkr:'Oakhide',cls:'',text:'How strong ARE you two?'}],
+  inkpaw:   [{spkr:'Inkpaw',cls:'',text:'Is it true? Have you found the Sky Tree beam?!'},
+             {spkr:'Inkpaw',cls:'',text:'How strong are you? I must write that down.'}],
+  longsight:[{spkr:'Longsight',cls:'',text:'Is it true? Have you found the Sky Tree beam?!'},
+             {spkr:'Longsight',cls:'',text:'How strong are you, lads?'}]};
 function hlSay(id){
-  const out=hlSayCore(id), F=G.flags||{};
+  const F0=G.flags||{}, metLS=!!F0.p2_hl_metLongsight;
+  let out=hlSayCore(id); const F=G.flags||{};
+  /* v5.14.0 (Christopher #27): once each, while the beam is found and the cog is still to come */
+  if(out && out.length && HL_BEAM_WOW[id] && (F.p2_hl_hoistBeam||F.p2_hl_beamCarry||F.p2_hl_beamInCar) && !F.p2_hl_hoistGear
+     && !(out[0]&&out[0].opts) && !(id==='longsight' && !metLS)){
+    F.p2_hl_beamWow=F.p2_hl_beamWow||{};
+    if(!F.p2_hl_beamWow[id]){ F.p2_hl_beamWow[id]=true; out=HL_BEAM_WOW[id].concat(out); } }
+  /* v5.14.0 (Christopher #19): the stone claw that was wedged in the beam - Longsight is the one to show */
+  if(id==='longsight' && metLS && F.p2_hl_clawFound && !F.p2_hl_clawShown && out && !(out[0]&&out[0].opts)){
+    F.p2_hl_clawShown=true; try{ saveGame&&saveGame(); }catch(e){}
+    out=[{spkr:'Arlo',cls:'finn',text:'This was wedged in the beam\u2019s iron strap. A stone claw.'},
+         {spkr:'Longsight',cls:'',text:'Gargoyle stone. In OUR beam.'},
+         {spkr:'Longsight',cls:'',text:'So it did not simply fall. Keep that safe, lads.'},
+         {spkr:'Longsight',cls:'',text:'And tell nobody yet. I need to think.'}].concat(out.length>10?[]:out); }
   if(!out || !out.length || !F.p2_hl_chWisdom || F.p2_hl_support) return out;
   const L=HL_TREE_LINES[id]; if(!L) return out;
   F.p2_hl_treeSaid=F.p2_hl_treeSaid||{}; if(F.p2_hl_treeSaid[id]) return out;
@@ -13099,7 +13299,13 @@ function hlSayCore(id){
               {spkr:'Longsight',cls:'',text:'Lord Gargoyle don\u2019t want a village. He wants a forest with nothing in it.'},
               {spkr:'Axel',cls:'bram',text:'He took our Mamma and Pappa.'},
               {spkr:'Arlo',cls:'finn',text:'We are going to stop him. Owl Town needs the council to pledge support.'}];
-      if(A){
+      if(A && F.p2_hl_registered){
+        /* v5.14.0 (Christopher #9): told EVERYTHING - Laws read, stamped Challengers - she is impressed */
+        first.push({spkr:'Arlo',cls:'finn',text:'We read the Laws of the Apes. Inkpaw stamped us Challengers.'},
+                   {spkr:'Longsight',cls:'',text:'Well, this is unexpected but welcomed.'},
+                   {spkr:'Longsight',cls:'',text:'It will be a great service to the village and the Forest'},
+                   {spkr:'Longsight',cls:'',text:'if you succeed. That so-called Council can\u2019t decide what to have for breakfast.'});
+      } else if(A){
         if(F.p2_hl_registered)    first.push({spkr:'Arlo',cls:'finn',text:'We read the Laws of the Apes. Inkpaw stamped us Challengers.'});
         else if(F.p2_hl_lawRead)  first.push({spkr:'Arlo',cls:'finn',text:'We have read the Laws of the Apes. Three Trials name a leader.'});
         else if(F.p2_hl_lawRumour) first.push({spkr:'Arlo',cls:'finn',text:'A guard told us of the Laws. Inkpaw says Toot has them.'});   // v5.12.3 (Christopher #1)
@@ -13113,10 +13319,11 @@ function hlSayCore(id){
                  {spkr:'Longsight',cls:'',text:'Me? Goodness, no. I am not after power, lad. I never have been.'},
                  {spkr:'Longsight',cls:'',text:'I want this village safe. Happy. You need no chair for that.'});
       if(!A)                         first.push({spkr:'Longsight',cls:'',text:'Go to the Village Council. See it for yourself.'});
-      else if(F.p2_hl_registered)    first.push({spkr:'Longsight',cls:'',text:'Challengers. The whole village is watching you too, now.'});
+      else if(F.p2_hl_registered)    first.push({spkr:'Longsight',cls:'',text:'The whole village will be watching. If I can help, just let me know.'});
       else if(F.p2_hl_lawRead)       first.push({spkr:'Longsight',cls:'',text:'Then go and tell Inkpaw. And come and tell me what you find.'});
       else if(F.p2_hl_lawRumour)     first.push({spkr:'Longsight',cls:'',text:'Interesting\u2026 old Oakhide still believes, then. Visit Toot, and tell me more.'});
       else                           first.push({spkr:'Longsight',cls:'',text:'\u2026Now. Come and tell me what you find.'});
+      if(first.length>14){ const a=first.slice(0,12); hlDlgMore(a, first.slice(12)); return a; }   // one conversation, carried on in the same box
       return first; }
     if(F.p2_hl_support) return [{spkr:'Longsight',cls:'',text:'A whole hall, shouting my name. I am still not used to it.'},
                                 {spkr:'Longsight',cls:'',text:'But the forest will not wait. Go to the Great Owl, lads.'}];   // v5.13.0: her charge
@@ -13324,7 +13531,7 @@ function hlSayCore(id){
   case 'coppergrip':
     /* v5.9.10: the MEDAL, found under the old beam when Axel hauls it. Giving it back is
        what mends him (design §Side quests) - it outranks everything else he could say. */
-    if(F.p2_hl_medalFound && !F.p2_hl_medalGiven){
+    if(false && F.p2_hl_medalFound && !F.p2_hl_medalGiven){   // RETIRED v5.14.0 (Christopher #19): no medal in the beam now
       F.p2_hl_medalGiven=true; saveGame&&saveGame(); Sound.chime&&Sound.chime();
       return [{spkr:'Arlo',cls:'finn',text:'This was under the old beam. A brass medal.'},
               {spkr:'Coppergrip',cls:'',text:'...Give it here.'},
@@ -13595,7 +13802,37 @@ function hlSayCore(id){
     if(F.p2_hl_moCalled && !F.p2_hl_hoistGear)
       return [{spkr:'Darkfeather',cls:'',text:'Tinker Mo is coming. The whole forest heard her say so.'},
               {spkr:'Darkfeather',cls:'',text:'No bird needed. Save your bananas.'}];
-    if(F.p2_hl_gearAsked && !F.p2_hl_moWord && !F.p2_hl_hoistGear){
+    /* v5.14.0 (Christopher #28): THE BIRD, PROPERLY. The bananas are HANDED OVER, the bird is
+       seen to go, and a reply takes a while - so she gives the boys five flowers to sell to
+       Coppergrip for her while they wait, and the reply is theirs when they bring the money
+       back: Tinker Mo will meet them at Strongknot's hut. (A save already past the old instant
+       reply - p2_hl_moWord - keeps the old road.) */
+    if(F.p2_hl_gearAsked && !F.p2_hl_moWord && !F.p2_hl_hoistGear && !F.p2_hl_moCalled){
+      if(F.p2_hl_dkPaid) return [{spkr:'Darkfeather',cls:'',text:'Tinker Mo is up. She is at Strongknot\u2019s hut.'}];
+      if(F.p2_hl_birdSent){
+        if(F.p2_hl_dkSold && (G.coins|0)>=5){
+          G.coins=(G.coins|0)-5; F.p2_hl_dkPaid=true; F.p2_hl_moUp=true; saveGame&&saveGame(); Sound.coin&&Sound.coin(); Sound.chime&&Sound.chime();
+          try{ updateStats&&updateStats(); const L=leadHero()||G.finn; fxPop(L.x+8,L.y-12,'-5','#ffd75e'); }catch(e){}
+          try{ setObjective&&setObjective(); }catch(e){}
+          return [{spkr:'Arlo',cls:'finn',text:'We sold your flowers. Here are the coins.'},
+                  {spkr:'Darkfeather',cls:'',text:'Five. Good lads.'},
+                  {spkr:'Darkfeather',cls:'',text:'And there is a reply.'},
+                  {spkr:'Darkfeather',cls:'',text:'Tinker Mo will meet you at Strongknot\u2019s hut. Shortly.'}]; }
+        if(F.p2_hl_dkSold) return [{spkr:'Darkfeather',cls:'',text:'No reply yet.'},
+                                   {spkr:'Darkfeather',cls:'',text:'And where are my five coins?'}];
+        return [{spkr:'Darkfeather',cls:'',text:'No reply yet.'},
+                {spkr:'Darkfeather',cls:'',text:'Have you sold those flowers to Coppergrip yet?'}]; }
+      if((F.p2_bananas||0)<3)
+        return [{spkr:'Axel',cls:'bram',text:'Can a bird reach Tinker Mo? The big lift needs a cog.'},
+                {spkr:'Darkfeather',cls:'',text:'Now THAT is a need. Three bananas, then.'},
+                {spkr:'Darkfeather',cls:'',text:'Birds do not fly on air, lad.'},
+                {spkr:'Darkfeather',cls:'',text:'Coppergrip has them. Come back with three.'}];
+      return [{spkr:'Axel',cls:'bram',text:'Can a bird reach Tinker Mo? The big lift needs a cog.'},
+              {spkr:'Darkfeather',cls:'',text:'Now THAT is a need. Three bananas, then.', opts:[
+                {t:'Give her three bananas', fn:()=>hlDkSendBird()},
+                {t:'Not yet', fn:()=>{}}]}];
+    }
+    if(false && F.p2_hl_gearAsked && !F.p2_hl_moWord && !F.p2_hl_hoistGear){   // RETIRED v5.14.0 (#28): the instant reply
       /* v5.10.8 (Christopher #6): the fare is THREE BANANAS, and she takes it here too. Nobody
          is stranded by it - the other road to Mo is to walk down the tree and ask her - and it
          gives a child a reason to go and spend his coins at the Stores first. */
@@ -13644,7 +13881,7 @@ function hlSayCore(id){
        ascent is words and a chime for now: the Sky Tree exterior makes a spectacle of it
        later (HANDOVER §9), but the Trial had to be winnable before the costly art lands. */
     if(F.p2_hl_chStrength) return [{spkr:'Strongknot',cls:'',text:'Baskets coming down all day.'},
-                                   {spkr:'Strongknot',cls:'',text:'Eleven years I looked at that.'}];
+                                   {spkr:'Strongknot',cls:'',text:'Twenty years I looked at that.'}];
     /* v5.9.13b (Christopher #9): she has said all of it at the door already. Until the boys
        have stood in that chamber and seen the deadlock for themselves, she has one line. */
     if(F.p2_hl_knotMet && !F.p2_hl_arrived)
@@ -13679,7 +13916,7 @@ function hlSayCore(id){
          hlSay get the grants exactly as before and simply never see the ride. */
       return [{spkr:'Strongknot',cls:'',text:'Beam in. Cog in. Now the rope.'},
               {spkr:'Strongknot',cls:'',text:'Stand back. Splicing.'},
-              {spkr:'Strongknot',cls:'',text:'Done. Eleven years, and it is a morning\u2019s work.'},
+              {spkr:'Strongknot',cls:'',text:'Done. Twenty years, and it is a morning\u2019s work.'},
               {spkr:'Strongknot',cls:'',text:'Axel. On the crank. Your brother rides up.'},
               {spkr:'Axel',cls:'bram',text:'Hold on tight, Arlo.'}];
     }
@@ -13693,31 +13930,33 @@ function hlSayCore(id){
        big lift IS the Trial of Strength, and why. Then the work. */
     if(first){ out.push({spkr:'Arlo',cls:'finn',text:'We need a leader here, to get a vote to mend the lift.'},
                         {spkr:'Axel',cls:'bram',text:'And to support Owl Town. So we are doing the Trials.'},
-                        {spkr:'Strongknot',cls:'',text:'The Trials? You two are CHALLENGERS? Well, I never.'},
+                        {spkr:'Strongknot',cls:'',text:'The Trials? You two are CHALLENGERS? Are you now\u2026?'},
                         {spkr:'Strongknot',cls:'',text:'\u2026Wait. Mending the big lift IS Strength. Nothing heavier on the High Line.'},
-                        {spkr:'Strongknot',cls:'',text:'Haul it, turn it, and Strength is yours. That is the Law.'},
-                        {spkr:'Strongknot',cls:'',text:'The big lift wants three things. Beam. Cog. Rope.'}); }
+                        {spkr:'Strongknot',cls:'',text:'Find the beam and fix the cog, and I dare say'},
+                        {spkr:'Strongknot',cls:'',text:'you will have shown strength worthy enough for the Strength Trial!'}); }
     /* v5.10.14 (Christopher): the beam is down the OLD HAUL ROAD, west of the lift and grown over.
        She names it, and only then will Axel fell what is in the way. */
     if(!F.p2_hl_hoistBeam){
       if(!F.p2_hl_haulRoadKnown){ F.p2_hl_haulRoadKnown=true; saveGame&&saveGame();
         /* v5.11.2b (Christopher #4): she ASKS whether they saw it, Axel answers, and she sets
            the task - the trees, the beam, bringing it up - and Axel knows he has the strength. */
-        out.push({spkr:'Strongknot',cls:'',text:'Did you see the old haul road near the lift on the ground floor?'},
+        out.push({spkr:'Strongknot',cls:'',text:'Did you see the old service road near the lift on the ground floor?'},
                  {spkr:'Axel',cls:'bram',text: F.p2_hl_haulRoadSeen ? 'I did!' : 'No, but we will look!'},
                  {spkr:'Strongknot',cls:'',text:'If you can find a way past the trees that have grown over it,'},
-                 {spkr:'Strongknot',cls:'',text:'I think you can find the beam and possibly bring it back up!'},
-                 {spkr:'Axel',cls:'bram',text:'I have the strength with my amulet. Easy!'}); }
+                 {spkr:'Strongknot',cls:'',text:'I think you can find the beam and bring it back up!'},
+                 {spkr:'Axel',cls:'bram',text:'I have the strength with my amulet. Easy!'},
+                 {spkr:'Strongknot',cls:'',text:'Take the zip line down. It is the quickest way.'}); }
       else if(F.p2_hl_beamCarry||F.p2_hl_beamInCar) out.push({spkr:'Strongknot',cls:'',text:'Bring it up in the car. I will meet it on the boards.'});
-      else out.push({spkr:'Strongknot',cls:'',text:'The beam is down the old haul road. Axel hauls it.'}); }
+      else out.push({spkr:'Strongknot',cls:'',text:'The beam is down the old service road. Take the zip line.'}); }
     else out.push({spkr:'Strongknot',cls:'',text:'The beam is in. Good hauling.'});
     if(F.p2_hl_hoistGear) out.push({spkr:'Strongknot',cls:'',text:'The cog is in. True as a clock wheel.'});
     else if(F.p2_hl_moCalled) out.push({spkr:'Strongknot',cls:'',text:'Word is with Tinker Mo. She will come.'});
+    else if(F.p2_hl_moUp) out.push({spkr:'Strongknot',cls:'',text:'Tinker Mo is here, in my hut. Talk to her.'});   // v5.14.0 (#28)
+    else if(F.p2_hl_birdSent) out.push({spkr:'Strongknot',cls:'',text:'A bird has gone for Tinker Mo, I hear. Good.'});
     /* v5.9.12 (Christopher): she has been asked, and the answer was bring me the broken one */
     else if(F.p2_hl_gearOld) out.push({spkr:'Strongknot',cls:'',text:'You have the old cog. Get it into Mo\u2019s hands.'});
     else if(F.p2_hl_moWord) out.push({spkr:'Strongknot',cls:'',text:'She wants the broken cog. It went down with the beam.'});
-    else { out.push({spkr:'Strongknot',cls:'',text:'And the drum wants a cog. Nobody up here can cut one.'});
-           out.push({spkr:'Strongknot',cls:'',text:'Tinker Mo at the Gateway can. Send a bird, or go and ask her.'}); }
+    else out.push({spkr:'Strongknot',cls:'',text:'And the cog. Tinker Mo at the Gateway can cut one. Send a bird!'});   // v5.14.0: one page, so the scene keeps to fourteen
     /* v5.11.2b (Christopher #4); v5.12.5 (Christopher #5): she asks only for what is still missing - with the
        beam in, she was still telling them to sort the beam */
     { const need=(!F.p2_hl_hoistBeam && !F.p2_hl_hoistGear) ? 'the beam and cog' : (!F.p2_hl_hoistBeam ? 'the beam' : 'the cog');
@@ -13726,6 +13965,7 @@ function hlSayCore(id){
   }
 
   case 'mo':
+    if(F.p2_hl_moUp && !F.p2_hl_moCalled && !F.p2_hl_moHere) return [{spkr:'Tinker Mo',cls:'',text:'The broken cog and twenty coins, love. Then I cut.'}];   // v5.14.0 (#28): headless; the talk itself goes through hlMoUpTalk
     /* Tinker Mo, up in the Hoist House. Not an ape - she rides up in the supply lift and is
        placed as a plain npc; doTalk routes her here so the arc's words stay in one place. */
     if(F.p2_hl_chStrength) return [{spkr:'Tinker Mo',cls:'',text:'Hear that drum run? Sweet as a watch.'},
@@ -13777,13 +14017,13 @@ function hlSayCore(id){
                 {spkr:'Old Ben',cls:'',text:'But nothing comes free down here, boys. I want a garden.'},
                 {spkr:'Old Ben',cls:'',text:'See the land west of my hut?'},   // v5.12.4a (Christopher #10)
                 {spkr:'Old Ben',cls:'',text:'Smash the trees off that square of land. Axel can, I hear.'},
-                {spkr:'Old Ben',cls:'',text:'Then dig me two long rows with a shovel. Then sow them.'},
+                {spkr:'Old Ben',cls:'',text:'Then dig me three long rows with a shovel. Then sow them.'},
                 {spkr:'Old Ben',cls:'',text:'Wren at the Gateway sells seed. The TelePost is quick.'},
                 {spkr:'Old Ben',cls:'',text:'Do that, and the gum is yours. Follow the red marks outside.'},
                 {spkr:'Petey',cls:'',text:'Garden! Garden!'}]; }
       if(st==='clear') return [{spkr:'Old Ben',cls:'',text:'Trees first, boys. Every one on that square. Follow the red marks.'},
                                {spkr:'Petey',cls:'',text:'Timber! Timber!'}];
-      if(st==='dig') return [{spkr:'Old Ben',cls:'',text:'Clear! Now two long rows, dug deep. The shovel, inside the marks.'},
+      if(st==='dig') return [{spkr:'Old Ben',cls:'',text:'Clear! Now three long rows, dug deep. The shovel, inside the marks.'},
                              {spkr:'Petey',cls:'',text:'Dig! Dig!'}];
       if(st==='sow') return [{spkr:'Old Ben',cls:'',text:'Rows dug. Now seed in every one. Wren sells it, at the Gateway.'},
                              {spkr:'Petey',cls:'',text:'Seed! Seed!'}];
@@ -13869,9 +14109,7 @@ const HL_LONGSIGHT_ASIDE={
   honeypaw: [{spkr:'Honeypaw',cls:'',text:'I can spit further than any ape living.'},
              {spkr:'Honeypaw',cls:'',text:'It has never once made me the one they look to.'},
              {spkr:'Honeypaw',cls:'',text:'That is Longsight. Always has been, and rightly.'}],
-  strongknot:[{spkr:'Strongknot',cls:'',text:'Eleven years I have asked this village for help.'},
-             {spkr:'Strongknot',cls:'',text:'One ape ever climbed up to look at my big lift.'},
-             {spkr:'Strongknot',cls:'',text:'Longsight. She could not mend it. She came anyway.'}],
+  /* strongknot: RETIRED v5.14.0 (Christopher #16) - she says it in her first meeting now */
   mo:       [{spkr:'Tinker Mo',cls:'',text:'Apes never send down for me. Not in twenty years.'},
              {spkr:'Tinker Mo',cls:'',text:'Bar one. A lookout, asking after storm rope.'},
              {spkr:'Tinker Mo',cls:'',text:'Paid over the odds and said thank you. Twice.'}]
@@ -16355,6 +16593,9 @@ function hlgPosts(){
   const out=[], R=HLG.road, STEP=48, OFF=13;
   for(let y=R.vy0+STEP; y<R.hy1; y+=STEP) out.push({x:R.vx0-OFF, y, lit:(out.length%3)===0});
   for(let x=R.vx0; x<=R.hx1; x+=STEP)     out.push({x, y:R.hy1+OFF, lit:(out.length%3)===0});
+  /* v5.14.0 (Christopher #25): a lit torch on the EAST side of the lift's road too, matching the
+     first lit stake on the west */
+  if(R.vx1!=null) out.push({x:R.vx1+OFF+15, y:R.vy0+STEP, lit:true, east:true});   // a little further out than the west's: the CALL post stands on the verge just below
   return (_hlgPosts=out);
 }
 function tileHlForest(g,sx,sy,vx,vy){
@@ -16429,6 +16670,7 @@ function drawHlGroundMap(map){
   }
   /* the road, and then the stakes down its verges */
   for(const p of hlgPosts()){
+    if(p.east) continue;   // v5.14.0 (#25): the east torch is an object (hlgtorch), painted in depth order - here the pines behind it covered its flame
     g.globalAlpha=0.30; g.fillStyle='#000';
     g.beginPath(); g.ellipse(p.x,p.y+1,4,1.6,0,0,7); g.fill(); g.globalAlpha=1;
     const h2=p.lit?27:16;
@@ -18948,7 +19190,7 @@ function petCat(c){ c.meow=46; Sound.meow(); fxPop(c.x+8,c.y-2,'MEOW!','#ffd6e2'
 
 /* ---- doors / map transitions (press OPEN to enter) ---- */
 function enterDoor(o){ G._innT=0; G._mmT=0; G.spitGauge=null;   // v5.9.14 (Christopher #12): the needle does not follow the boys out of the hall
-  if(G.mapName==='hlroom_council' && o && o.to==='highline') G._hlInkOutPending=true;   // v5.12.5a (Christopher #4): Inkpaw comes out after them
+  if(G.mapName==='hlroom_council' && o && (o.to==='highline' || !G.maps[o.to] || /^highline/.test(o.to||''))) G._hlInkOutPending=true;   // v5.14.0 (#3): whichever way out onto the boards   // v5.12.5a (Christopher #4): Inkpaw comes out after them
   /* v5.9.8: the lift is RIDDEN, not stepped through. Everything else about the door stays as it
      was - where it goes and where it puts them down - the ride simply happens in between. */
   if(o.hlLift && G.mapName==='hlground' && !G.flags.p2_hl_beamCarry){ hlLiftStart('up'); return; }   // v5.10.14c: the animation, not a cut to the car
@@ -19196,6 +19438,7 @@ function actionLabelFor(h){
     if(o.interact==='hlRock') return 'SIT';                  // v5.11.1: Old Ben's rocking chair
     if(o.interact==='hlDraw') return 'DRAW';                 // v5.12.1 (Christopher #6): the drawing bench's stool
     if(o.interact==='hlPinTake') return (G.flags&&G.flags.p2_hl_pinned)?'TAKE':'';   // v5.12.3 (Christopher #4): the pinned drawing, off the wall
+    if(o.interact==='benFountain') return (G.flags&&G.flags.p2_hasCan)?'FILL':'LOOK';   // v5.14.0 (#18)
     if(o.interact==='lookParrot'||o.interact==='lookFire'||o.interact==='lookZip'||o.interact==='lookFridge'||o.interact==='benDig') return 'LOOK';   // v5.12.2: the cold box, the garden beds
     if(o.interact==='kick') return 'KICK';
     if(o.interact==='bball') return 'GET';
@@ -19395,9 +19638,15 @@ function updateCloakShop(m){                              // Luna gives the boys
     lunaGreet(true);
   }
 }
+function outfitIsOwned(o){ const F=G.flags||{}; return !!(o && ((Array.isArray(F.p2_costumes) && F.p2_costumes.indexOf(o)>=0) || F['p2_own_'+o])); }   // v5.14.0
 function tryOutfitOn(h,outfit){                           // TRY on an outfit: the boy vanishes in a puff and reappears wearing it (TRY again to take it off)
   if(!h) return; const same=(h.outfit===outfit);
   h.outfit = same ? null : outfit;
+  /* v5.14.0 (Christopher #11): a SWAP, not a gift. Trying one on over another - borrowed or his
+     own - takes the old one off (a borrowed one back to its stand at the door, an owned one back
+     into the pack), and the new one is only his if he has bought it. He used to keep the owned
+     suit's "owned" mark, so the costume he had only tried on went home with him. */
+  h.outfitOwned = !same && outfitIsOwned(outfit);
   fxBurst(h.x+8,h.y+7,18,['#eef0f4','#cfd2da','#ffffff','#b8bcc6','#e6e0ee'],{sp:1.15,grav:-0.015,max:26,up:0.25});   // a puff of smoke
   G.shake=Math.max(G.shake||0,2); Sound.power&&Sound.power(); Sound.pop&&Sound.pop();
   fxPop(h.x+8,h.y-9, same?'Back to normal!':'Ta-da!', same?'#cdd6e6':'#ffe9a8');
@@ -20639,6 +20888,11 @@ function doInteract(h,o){
     openDialog([{spkr:nm,cls:h.kind,text:'The zip line comes down from the village. One way only.'}]); return; }
   if(o.interact==='lookFridge'){ const nm=h.kind==='finn'?'Arlo':'Axel';   // v5.12.2 (Christopher): Old Ben's cold box
     openDialog([{spkr:nm,cls:h.kind,text:(G.flags.p2_hl_gum ? 'Old Ben\u2019s cold box. An empty shelf where our gum sat.' : 'Old Ben\u2019s cold box. Jars of tree gum, fresh and shining.')}]); return; }
+  if(o.interact==='benFountain'){ const nm=h.kind==='finn'?'Arlo':'Axel';   // v5.14.0 (Christopher #18)
+    if(h.can || G.flags.p2_hasCan){ G.flags.p2_canFilled=true; Sound.pickup&&Sound.pickup();
+      fxBurst(h.x+8,h.y-2,10,['#7fc4ff','#9fd8ff','#cfeaff','#ffffff'],{up:-.5,grav:.2,max:20});
+      fxPop(h.x+8,h.y-12,'Filled the can!','#bfe0ff'); return; }
+    openDialog([{spkr:nm,cls:h.kind,text:'Old Ben’s fountain. Fresh water, if we had a can.'}]); return; }
   if(o.interact==='benDig'){ const nm=h.kind==='finn'?'Arlo':'Axel';   // v5.12.2 (Christopher): a bed waiting to be dug
     openDialog([{spkr:nm,cls:h.kind,text:(G.flags.hasShovel ? 'Dig here, inside the red marks. USE the shovel from the pack.' : 'Dig here, inside the red marks. We need a shovel - Wren sells them.')}]); return; }
   if(o.interact==='lookFire'){ const nm=h.kind==='finn'?'Arlo':'Axel';
@@ -22252,7 +22506,8 @@ function aldricClimbTalk(){
   if(o.id==='wren'){ openWrenShop(); return; }
   if(o.id==='hlmo'){                                            // v5.9.10: Tinker Mo, up in the Hoist House - her words live in hlSay with the rest of the arc
     /* Tinker Mo is not an ape and does not go through hlTalkNpc, so her aside is hooked here */
-    const p=hlLongsightAside('mo', hlSay('mo')); if(p){ openDialog(p); return; }
+    { const F=G.flags; if(F.p2_hl_moUp && !F.p2_hl_moCalled && !F.p2_hl_moHere){ hlMoUpTalk(false); return; } }   // v5.14.0 (#28): waiting on the cog and the coins
+    const p=hlLongsightAside('mo', hlSay('mo')); if(p && p.length){ openDialog(p); return; }
   }
   if(o.id==='moss'){
     const nm=(h&&h.kind==='finn')?'Arlo':'Axel', cls=(h&&h.kind)||'bram';
@@ -22702,7 +22957,7 @@ function gameOver(){ /* no combat in Part 1 */ }
 /* ============================================================================
    UI, DIALOGUE, RENDER, LOOP, INIT
    ============================================================================ */
-const GAME_VERSION='5.13.2';   // set this to match the Release Title on GitHub for each release
+const GAME_VERSION='5.14.0';   // set this to match the Release Title on GitHub for each release
 const el={};
 ['objText','objective','objHint','modePill','dialog','dlgSpkr','dlgText','dlgNext','toast','toastBig','toastSmall',
  'flash','overlay','titleCard','panelCard','controlsCard','btnMenu','btnContinue','btnStart','btnPart2','btnSettings','backFromControls','chapterCard','chapterText',
@@ -23129,7 +23384,7 @@ function challengesFor(){ const F=G.flags||{};
       {t:'Win Wisdom \u2014 heal the Sky Tree\u2019s roots', done:!!F.p2_hl_chWisdom},   // v5.13.0
       {t:'Name a leader of the High Line', done:!!F.p2_hl_support},
       {t:'Plant the Sky Tree seed in Old Ben\u2019s garden', done:!!F.p2_hl_skyPlanted, hide:!F.p2_hl_seedGiven},
-      {t:'Return Coppergrip\u2019s lost medal', done:!!F.p2_hl_medalGiven}
+      {t:'Show Longsight the stone claw from the beam', done:!!F.p2_hl_clawShown, hide:!F.p2_hl_clawFound}   // v5.14.0 (Christopher #19)
     ].filter(c=>!c.hide);   // v5.10.17: the key's steps appear as they are reached
     if(areaOf(G.map&&G.map.name)==='owltown') return [           // Owl Town notepad
       {t:'Earn Glide\u2019s Bowman\u2019s Badge', done:!!F.p2_ot_archeryCert},
@@ -23539,6 +23794,7 @@ function packCatalog(){
   if(F.p2_hl_halfG) list.push({id:'keyhalfg',name:'Greybrow\u2019s half of the Founders\u2019 Key',emoji:'\uD83D\uDDDD',n:1,acts:[]});   // v5.10.17
   if(F.p2_hl_halfM) list.push({id:'keyhalfm',name:'Muddyleaf\u2019s half of the Founders\u2019 Key',emoji:'\uD83D\uDDDD',n:1,acts:[]});
   if(F.p2_hl_hollowKey) list.push({id:'founderskey',name:'The Founders\u2019 Key',emoji:'\uD83D\uDDDD\uFE0F',n:1,acts:[]});
+  if(F.p2_hl_clawFound) list.push({id:'gargclaw',name:'Stone Claw',emoji:'\uD83E\uDEA8',n:1,acts:[]});   // v5.14.0 (#19): gargoyle stone, from the beam
   if(F.p2_hl_medals) list.push({id:'hlmedals',name:'High Line Medals',emoji:'\uD83C\uDFC5',n:2,acts:[]});   // v5.13.1: Longsight's ceremony - one each
   if(F.p2_hl_seedGiven && !F.p2_hl_skyPlanted) list.push({id:'skyseed',name:'Sky Tree Seed',emoji:'\uD83C\uDF30',n:1,acts:[]});   // v5.13.0: Longsight's gift - PLANT it in Old Ben's garden
   if(F.p2_hl_lantern) list.push({id:'silverlantern',name:'Silver Lantern',emoji:'\uD83C\uDFEE',n:1,acts:[]});   // v5.13.0: what the first seed grew
@@ -24230,6 +24486,9 @@ const Dialogue={ active:false,pages:[],i:0,ci:0,onDone:null,prev:'play',
   pick(ix){ if(!this.active)return; const p=this.pages[this.i]; if(!p.opts)return;
     const fn=p.opts[ix]&&p.opts[ix].fn; this._clearOpts(); this.close(); if(fn)fn(); },
   close(){ this.active=false; this._clearOpts(); Speech.stop(); el.dialog.classList.remove('show'); if(G)G.state=this.prev||'play';
+    /* v5.14.0: a continuation keyed on this scene's last page plays on before the callback */
+    const mo=G&&G._dlgMore; if(mo){ G._dlgMore=null; const last=this.pages&&this.pages[this.pages.length-1];
+      if(last===mo.after){ const cb0=this.onDone; this.onDone=null; this.open(mo.pages, cb0); return; } }
     const cb=this.onDone; this.onDone=null; if(cb)cb(); }
 };
 const openDialog=(p,cb)=>Dialogue.open(p,cb);
@@ -25006,7 +25265,10 @@ function render(){
     if(it.h){ if(map.name==='gwtower'||map.name==='fktower'||map.name==='hlroom_h1'){ const _h=it.h, _cx=_h.x+8, _by=_h.y+15;   // the lamp-room is drawn at cinematic scale, so the boys stand up to match it
         ctx.save(); ctx.translate(_cx,_by); ctx.scale(2,2); ctx.translate(-_cx,-_by); drawHero2(_h,0,0); ctx.restore(); }
       else if(G.swing && G.swing.h===it.h){ drawHlSwingBoy(it.h); }                      // v5.12.3 (Christopher #10): hanging from the bars
-      else { drawHero2(it.h,0,0); if(G.hlDraw) drawHlDrawPencil(it.h); try{ drawHlHeldHen(it.h); }catch(e){} } continue; }   // v5.12.1: the pencil in his hand, over the sprite; v5.12.3b: a hen in his arms
+      else { const _hop=(map.name==='hlground')?hlBeamHop(it.h):0;   // v5.14.0 (#21): over the beam, not through it
+        if(_hop){ ctx.save(); ctx.translate(0,-_hop); }
+        drawHero2(it.h,0,0); if(G.hlDraw) drawHlDrawPencil(it.h); try{ drawHlHeldHen(it.h); }catch(e){}
+        if(_hop) ctx.restore(); } continue; }   // v5.12.1: the pencil in his hand, over the sprite; v5.12.3b: a hen in his arms
     if(it.car){ drawCar(it.car.x,it.car.y,G.time); continue; }
     if(it.veh){ drawVehicleSide(it.veh.x,it.veh.y,it.veh); continue; }
     if(it.officer){ drawHero(it.officer.x,it.officer.y,it.officer.dir,it.officer.walk,KIT.police,{}); continue; }
@@ -25058,7 +25320,7 @@ function render(){
            where she should have been while she was painted somewhere else. sx/sy ARE the position. */
         drawHlApe(sx, sy, o); break;
       case 'hlspitline':drawSpitLine(sx,sy,o);break; case 'hlspittoon':drawSpittoon(sx,sy,o);break;
-      case 'hlbed':drawHlBed(sx,sy,o);break; case 'hlstool':drawHlStool(sx,sy,o);break; case 'hlrocker':drawHlRocker(sx,sy,o);break;case 'hlbenbed':drawHlBenBed(sx,sy,o);break;case 'hlbentable':drawHlBenTable(sx,sy,o);break;case 'hlbenfridge':drawHlBenFridge(sx,sy,o);break;case 'benbed':drawBenBed(sx,sy,o);break;case 'hlropebench':drawHlRopeBench(sx,sy,o);break;case 'hldrawbench':drawHlDrawBench(sx,sy,o);break; case 'hlironfire':drawHlIronFire(sx,sy,o);break; case 'hlparrot':drawHlParrot(sx,sy,o);break; case 'hlbenhut':drawHlBenHut(sx,sy,o);break;case 'hlzippost':drawHlZipPost(sx,sy,o);break; case 'hlblocks':hlBlocksTick(o); drawHlBlocks(sx,sy,o);break;   // v5.10.13 blocks (v5.12.3, Christopher #8: this case had been swallowed by v5.11.1's trailing comment - the blocks were never drawn)
+      case 'hlbed':drawHlBed(sx,sy,o);break; case 'hlstool':drawHlStool(sx,sy,o);break; case 'hlrocker':drawHlRocker(sx,sy,o);break;case 'hlbenbed':drawHlBenBed(sx,sy,o);break;case 'hlbentable':drawHlBenTable(sx,sy,o);break;case 'hlbenfridge':drawHlBenFridge(sx,sy,o);break;case 'benbed':drawBenBed(sx,sy,o);break;case 'benfountain':drawBenFountain(sx,sy,o);break;case 'hlgtorch':drawHlgTorch(sx,sy,o);break;case 'hlropebench':drawHlRopeBench(sx,sy,o);break;case 'hldrawbench':drawHlDrawBench(sx,sy,o);break; case 'hlironfire':drawHlIronFire(sx,sy,o);break; case 'hlparrot':drawHlParrot(sx,sy,o);break; case 'hlbenhut':drawHlBenHut(sx,sy,o);break;case 'hlzippost':drawHlZipPost(sx,sy,o);break; case 'hlblocks':hlBlocksTick(o); drawHlBlocks(sx,sy,o);break;   // v5.10.13 blocks (v5.12.3, Christopher #8: this case had been swallowed by v5.11.1's trailing comment - the blocks were never drawn)
       case 'hlapespit':drawApeSpitPool(sx,sy,o);break;
       case 'hwprop':drawHwProp(sx,sy,o);break;                 // v5.13.0: the Founders' Hollow
       case 'hwskybed':drawHwSkyBed(sx,sy,o);break;             // v5.13.0: the first Sky Tree seed, in Old Ben's garden
@@ -25169,7 +25431,8 @@ function render(){
     ctx.strokeStyle='#ffffff'; ctx.lineWidth=0.5; ctx.beginPath(); ctx.arc(s.x,s.y,3,0.5,2.1); ctx.stroke(); }
   try{ drawHlGroundOverlay(); }catch(e){}               // v5.10.14d: the car's glass, over the boys riding in it
   try{ drawHlSwingHud(); }catch(e){}                    // v5.12.3 (Christopher #10): the finger and the dots, over everything
-  try{ drawRookFlight(); }catch(e){}                    // v5.12.4 (Christopher #9): the Rookery's bird in the air
+  try{ drawRookFlight(); }catch(e){}
+  try{ hlDkTick(); drawDkBird(); }catch(e){}                // v5.14.0 (#28): the bird to Mo, and the five flowers                    // v5.12.4 (Christopher #9): the Rookery's bird in the air
 
   drawFX(0,0);
   if(G.wish) drawWishCoin();                            // a coin flipping into the fountain
@@ -26158,6 +26421,9 @@ function loop(){
       if(el.btnAct){ const lh=leadHero(); const lbl=actionLabelFor(lh); if(el.btnAct.textContent!==lbl) el.btnAct.textContent=lbl;
         const ad=lbl?'':'none'; if(el.btnAct.style.display!==ad) el.btnAct.style.display=ad; }
       if(el.btnPow){ const d=G.flags.powers?'flex':'none'; if(el.btnPow.style.display!==d) el.btnPow.style.display=d; }
+      /* v5.14.0 (Christopher #24): the boards hide SWITCH while the lift is scripted, and nothing on
+         a room map ever put it back - so after the beam's ride down there was no way to swap brother */
+      if(el.btnSw && el.btnSw.style.display==='none' && !G.hlFinale) el.btnSw.style.display='flex';
       syncWeaponButtons();                                   // BOW / BLADE: shown for what they own, ringed white while drawn
       }
     } else if(G.state==='ambush'){
@@ -26348,6 +26614,10 @@ function applySave(s){
   /* v5.13.1 (Christopher #1, #6): the black "End of Part 2" card is replaced by the medal ceremony.
      A save that already saw the card plays the ceremony instead, the next time they step into the
      Great Hall (the objective sends them there); the seed is not given twice. */
+  /* v5.14.0 (Christopher #19): the beam held a stone claw, not Coppergrip's medal. A boy carrying
+     the medal now carries the claw; one who already gave it back keeps his free bananas. */
+  G._benRow3Mig=_verLt(s.gv,'5.14.0');
+  if(_verLt(s.gv,'5.14.0') && s.flags && s.flags.p2_hl_medalFound && !s.flags.p2_hl_medalGiven){ s.flags.p2_hl_clawFound=true; G.flags.p2_hl_clawFound=true; }
   if(_verLt(s.gv,'5.13.1') && s.flags && s.flags.p2_hl_partEnd){ s.flags.p2_hl_partEnd=false; G.flags.p2_hl_partEnd=false; }
   if(s.maps && s.maps.hlroom_h5 && _verLt(s.gv,'5.10.15')){
     for(const o of (s.maps.hlroom_h5.o||[])){ if(!o) continue;
@@ -26396,6 +26666,10 @@ function applySave(s){
     if(nm==='lantern') continue;                                  // the inn keeps no persistent state — a stale save must never overwrite its layout
     if(ms.o) ms.o.forEach((p,i)=>{ const o=m.objects[i]; if(o && (p.kind==null || o.kind===p.kind || (o.ben && p.ben))) _applyObj(o,p); });   // v5.12.2: Old Ben's beds CHANGE kind when dug (benbed -> plot) and must still restore   // v5.5.1 belt-and-braces: a kind mismatch means this builder's object list shifted since the save was written -> skip that overlay rather than land stale data on the wrong object
     if(ms.e&&m.enemies) ms.e.forEach((p,i)=>{ const o=m.enemies[i]; if(o && (p.kind==null || o.kind===p.kind)) _applyObj(o,p); }); }
+  if(G._benRow3Mig && G.maps.hlground){ const F=G.flags; G._benRow3Mig=false;   // v5.14.0 (#17): the new third row, as far as the garden had got
+    for(const o of hlBenBeds(G.maps.hlground)){ if(!o.extra) continue;
+      if(F.p2_hl_benSown||F.p2_hl_gum){ o.kind='plot'; o.interact='plot'; o.state='seeded'; o.crop=null; o.growEnd=0; o.vhidden=false; o.dug=true; }
+      else if(F.p2_hl_benDug){ o.kind='plot'; o.interact='plot'; o.state='empty'; o.crop=null; o.growEnd=0; o.vhidden=false; o.dug=true; } } }
   if(s._benGardenMig && G.maps.hlground){ const F=G.flags;                                   // v5.12.4a (#11): the garden's beds, as far as the quest had got
     for(const o of hlBenBeds(G.maps.hlground)){ if(F.p2_hl_benDug||F.p2_hl_benSown||F.p2_hl_gum){ o.kind='plot'; o.interact='plot'; o.state=(F.p2_hl_benSown||F.p2_hl_gum)?'seeded':'empty'; o.crop=null; o.growEnd=0; o.vhidden=false; o.dug=true; } } }
   for(const nm in G.maps){ for(const o of (G.maps[nm].objects||[])){    // same trap on the objects: a saved petUntil / wagUntil /
@@ -26779,11 +27053,19 @@ function buildHlGround(){
      square west of his hut, hidden until the square is cleared; dug with the shovel they turn
      into plots. APPENDED after everything, so no saved index moves; a save restores a dug bed
      as the plot it became. */
-  for(const by of BEN_GARDEN.rows) for(let bx=BEN_GARDEN.x0; bx<=BEN_GARDEN.x1; bx++)   // v5.12.4a (#11): eight, two rows of four
-    m.obj('benbed',bx,by,{ben:true, interact:'benDig', solid:false, vhidden:true, baseY:(by+1)*TILE});
+  for(const by of BEN_GARDEN.req) for(let bx=BEN_GARDEN.x0; bx<=BEN_GARDEN.x1; bx++)   // v5.12.4a (#11): eight, two rows of four
+    m.obj('benbed',bx,by,{ben:true, req:true, interact:'benDig', solid:false, vhidden:true, baseY:(by+1)*TILE});
   /* v5.13.0 (Christopher): the bed at the end of Old Ben's bottom row for the first Sky Tree seed -
      hidden until Longsight has given it. APPENDED after everything, so no saved index moves. */
   m.obj('hwskybed',HL_SKYBED[0],HL_SKYBED[1],{id:'hwskybed', interact:'hlSkyBed', solid:false, vhidden:true, baseY:(HL_SKYBED[1]+1)*TILE});
+  /* v5.14.0 (Christopher #17, #18): the third row's four beds, and Old Ben's fountain. APPENDED
+     after everything, so no saved index moves. */
+  for(let bx=BEN_GARDEN.x0; bx<=BEN_GARDEN.x1; bx++)
+    m.obj('benbed',bx,18,{ben:true, extra:true, interact:'benDig', solid:false, vhidden:true, baseY:19*TILE});
+  m.obj('benfountain',BEN_FOUNTAIN[0],BEN_FOUNTAIN[1],{id:'benfountain', water:true, solid:true, interact:'benFountain', baseY:(BEN_FOUNTAIN[1]+1)*TILE});
+  /* v5.14.0 (Christopher #25): the lit torch on the EAST side of the lift, matching the west one.
+     An object, so it is painted in depth order - in front of the pines behind it. APPENDED. */
+  { const ep=hlgPosts().find(p=>p.east); if(ep) m.obj('hlgtorch',(ep.x/TILE)|0,(ep.y/TILE)|0,{id:'hlgtorch', solid:false, px:ep.x, py:ep.y, baseY:ep.y+1}); }
   m.spawn.bram=tilepx(dx-1,dy+3); m.spawn.finn=tilepx(dx,dy+3);
   bakeMap(m); return m;
 }
@@ -28210,7 +28492,9 @@ function hlParrotHint(){
       if(!F.p2_hl_knotTold)   return S+'Strongknot! The Ropewright! The big lift is broken!';
       if(!F.p2_hl_hoistBeam){ if(F.p2_hl_beamCarry||F.p2_hl_beamInCar) return S+'Carry the beam up! Into the lift! Up, up!';
                               return S+'An old beam! The forest floor! The old road west!'; }
-      if(!F.p2_hl_hoistGear){ if(F.p2_hl_moHere) return S+'Tinker Mo is here! The Hoist House!';
+      if(!F.p2_hl_hoistGear){ if(F.p2_hl_moHere||F.p2_hl_moUp) return S+'Tinker Mo is here! The Hoist House!';
+                              if(F.p2_hl_birdSent && !F.p2_hl_dkSold) return S+'Sell Darkfeather\u2019s flowers! Coppergrip! The Stores!';   // v5.14.0 (#28)
+                              if(F.p2_hl_birdSent) return S+'Five coins to Darkfeather! Any reply? The Rookery!';
                               if(F.p2_hl_moCalled||F.p2_hl_moWord) return S+'Mo is coming! Wait at the Hoist House!';
                               if(F.p2_hl_gearAsked) return S+'Tinker Mo! The Gateway! Tell her the cog!';
                               return S+'A gear! Ask Strongknot what the lift wants!'; }
@@ -28821,13 +29105,15 @@ function hlHoistState(map){
   /* Mo stands at the bench from her arrival (moHere) until her goodbyes are done (moGone) -
      the same latch that puts her back at her cart on the lake */
   const F=G.flags, mo=map.objects.find(o=>o.id==='hlmo');
-  if(mo) mo.vhidden = !F.p2_hl_moHere || (!!F.p2_hl_moGone && !G._moLeaving);   // v5.12.5 (#8): seen all the way to the door
+  if(mo) mo.vhidden = !(F.p2_hl_moHere||F.p2_hl_moUp) || (!!F.p2_hl_moGone && !G._moLeaving);   // v5.12.5 (#8): seen all the way to the door; v5.14.0 (#28): and waiting from the bird's reply
 }
 function hlHoistScene(){
   /* the room plays itself on entry, exactly as the chamber does. Two beats live here:
      Mo's arrival (she beat the boys up, as Darkfeather promised), and - a visit after the
      Trial is won - her goodbyes, which is what frees her to be home at the lake again. */
   const F=G.flags;
+  /* v5.14.0 (Christopher #28): she came up on the bird's reply and is waiting for them here */
+  if(F.p2_hl_moUp && !F.p2_hl_moCalled && !F.p2_hl_moHere){ if(!F.p2_hl_moUpMet){ F.p2_hl_moUpMet=true; try{ hlHoistState(G.map); }catch(e){} hlRingObj('hlmo'); hlMoUpTalk(true); } return; }
   if(F.p2_hl_moCalled && !F.p2_hl_moHere){
     F.p2_hl_moHere=true; F.p2_hl_hoistGear=true;
     setObjective&&setObjective(); saveGame&&saveGame(); Sound.chime&&Sound.chime();
@@ -28882,6 +29168,54 @@ function hlHoistScene(){
     return;
   }
 }
+function hlMoUpTalk(first){
+  /* v5.14.0 (Christopher #28): Mo in the Hoist House, come up on the bird's reply. Her price and
+     her rule are the same as at her cart - the broken cog to count, and twenty coins - and once
+     both are in her hands she gets on with it (hlHoistScene's fitting, straight on). */
+  const F=G.flags, pre=first?[{spkr:'Tinker Mo',cls:'',text:'Got your bird! Came straight up. Oh, look at this lift!'}]:[];
+  if(!F.p2_hl_gearOld){ openDialog(pre.concat([
+      {spkr:'Tinker Mo',cls:'',text:'I\u2019ll not cut a cog blind. Bring me the broken one.'},
+      {spkr:'Tinker Mo',cls:'',text:'It\u2019ll be under that old beam, if it fell where I think.'},
+      {spkr:'Tinker Mo',cls:'',text:'And twenty coins, love. Parts and tools are not free.'}])); return; }
+  if((G.coins|0)<20){ openDialog(pre.concat([
+      {spkr:'Axel',cls:'bram',text:'Here is the old cog. It came up with the beam.'},
+      {spkr:'Tinker Mo',cls:'',text:'Nineteen teeth, two gone. I can cut that.'},
+      {spkr:'Tinker Mo',cls:'',text:'But parts and tools are twenty coins. Coppergrip buys flowers.'}])); return; }
+  G.coins=(G.coins|0)-20; F.p2_hl_moPaid=true; F.p2_hl_moCalled=true;
+  try{ Sound.coin&&Sound.coin(); updateStats&&updateStats(); const L=leadHero()||G.finn; fxPop(L.x+8,L.y-12,'-20','#ffd75e'); saveGame&&saveGame(); }catch(e){}
+  openDialog(pre.concat([
+      {spkr:'Axel',cls:'bram',text:'The old cog, and twenty coins for the parts.'},
+      {spkr:'Tinker Mo',cls:'',text:'Nineteen teeth. Two gone. A morning\u2019s work and a joy.'}]), ()=>{ try{ hlHoistScene(); }catch(e){} });
+}
+function hlDkSendBird(){
+  /* the bananas handed over, the bird away out of the window, the reply to wait for - and five
+     flowers into the boys' hands to sell for her meanwhile */
+  const F=G.flags; if((F.p2_bananas||0)<3 || F.p2_hl_birdSent) return;
+  F.p2_bananas-=3; F.p2_hl_birdSent=true; F.p2_hl_dkFlowers=true;
+  try{ saveGame&&saveGame(); updateStats&&updateStats(); }catch(e){}
+  const m=G.map, dk=m&&m.objects.find(o=>o.kind==='hlape'&&o.kit==='darkfeather');
+  const L=leadHero()||G.finn; try{ fxPop(L.x+8,L.y-12,'-3 \uD83C\uDF4C','#ffe39a'); Sound.pickup&&Sound.pickup(); }catch(e){}
+  G._dkBird={t:0, x0:dk?dk.tx*TILE+12:L.x+8, y0:dk?dk.ty*TILE-6:L.y-10};
+  setTimeout(()=>{ openDialog([
+      {spkr:'Darkfeather',cls:'',text:'My fastest one knows her cart.'},
+      {spkr:'Darkfeather',cls:'',text:'Gone. A reply takes a while. Come back shortly.'},
+      {spkr:'Darkfeather',cls:'',text:'Meanwhile. Five flowers. Sell them to Coppergrip for me.'},
+      {spkr:'Darkfeather',cls:'',text:'Bring me the money, and I will tell you what she says.'}], ()=>{ G._dkGift={n:0,t:0}; }); }, 900);
+}
+function hlDkTick(){
+  /* the bird in the air, and Darkfeather's five flowers, one at a time into the pack */
+  if(G._dkBird){ G._dkBird.t++; if(G._dkBird.t>110 || G.mapName!=='hlroom_h7') G._dkBird=null; }
+  const Gf=G._dkGift; if(Gf){ Gf.t++;
+    if(Gf.t%10===0 && Gf.n<5){ Gf.n++; const L=leadHero()||G.finn, cols=['#ff7ab0','#ffd24d','#9fd8ff','#c89bff','#ff9a5a'];
+      G.flowers=(G.flowers||0)+1; G.flowerCols=G.flowerCols||[]; G.flowerCols.push(cols[Gf.n-1]);
+      try{ fxPop(L.x+8,L.y-14-Gf.n*2,'+1 \uD83C\uDF38',cols[Gf.n-1]); fxBurst(L.x+8,L.y-4,6,[cols[Gf.n-1],'#fff'],{up:.4,grav:.04,max:18}); Sound.pickup&&Sound.pickup(); updateStats&&updateStats(); }catch(e){} }
+    if(Gf.n>=5 && Gf.t>60){ G._dkGift=null; try{ saveGame&&saveGame(); }catch(e){} } }
+}
+function drawDkBird(){
+  const B=G._dkBird; if(!B || !G.map || G.map.name!=='hlroom_h7') return;
+  const k=Math.min(1,B.t/110), e=k*k*(3-2*k), x=B.x0+(G.map.w*TILE+30-B.x0)*e, y=B.y0-30*Math.sin(k*Math.PI)-(B.y0+40)*e;
+  try{ drawRookBird(ctx,x,y,1,Math.sin(B.t*0.6)*2); }catch(e){}
+}
 function hlWinchLook(){
   /* reading the frame is the SECOND key to knowing what the hoist wants - Strongknot's talk
      is the first. Nobody who walks up to the machine can ever be stuck for the answer. */
@@ -28925,14 +29259,19 @@ const BEN={ hut:{tx:35, foot:16, r:84}, clearing:[32,38,10,18], path:[35,17,21],
    rows 16..18) - red marks round it; inside, TWO LONG ROWS OF FOUR beds (rows 16 and 17) to dig
    and sow, ringed in BLUE dots; row 18 is the walk in from his track. Was x 25..31 by 13..21 with
    eighteen beds down two columns. */
-const BEN_GARDEN={ x0:28, x1:31, y0:16, y1:18, rows:[16,17], path:[[35,17],[35,18],[34,18],[33,18],[32,18]] };
-const HL_SKYBED=[30,18];                                    // v5.13.0: the Sky Tree seed's bed, the end of the bottom row
+/* v5.14.0 (Christopher #17): a THIRD ROW of four, south of the other two (row 18) - the same
+   seed, the same crops, three rows now. The walk in moves down to row 19, and the Sky Tree
+   seed's bed with it. A save with the garden already sown gets the new row sown too. */
+const BEN_GARDEN={ x0:28, x1:31, y0:16, y1:19, rows:[16,17,18], req:[16,17], path:[[35,17],[35,18],[34,18],[33,18],[32,18]] };
+const HL_SKYBED=[28,19];
+const BEN_FOUNTAIN=[37,18];   // v5.14.0 (Christopher #18): a little stone fountain in his clearing - water for the can                                    // v5.13.0: the Sky Tree seed's bed, the end of the bottom row
 const HL_SKY_GROW=600;                                      // ten seconds on the floor, and it has grown
 function hlSkyBedState(){ const F=G.flags||{};
   if(!F.p2_hl_seedGiven) return null; if(F.p2_hl_lantern) return 'picked'; if(!F.p2_hl_skyPlanted) return 'bare';
   return (F.p2_hl_skyGrow|0)>=HL_SKY_GROW ? 'grown' : 'growing'; }
 function hlSkyBedFrame(map){
   const F=G.flags; const o=map.objects.find(x=>x.id==='hwskybed'); if(!o) return;
+  if(o.tx!==HL_SKYBED[0]||o.ty!==HL_SKYBED[1]){ o.tx=HL_SKYBED[0]; o.ty=HL_SKYBED[1]; o.baseY=(HL_SKYBED[1]+1)*TILE; }   // v5.14.0 (#17): moved down to the walk-in row
   o.vhidden=!F.p2_hl_seedGiven;
   if(F.p2_hl_skyPlanted && (F.p2_hl_skyGrow|0)<HL_SKY_GROW && G.state==='play'){
     F.p2_hl_skyGrow=(F.p2_hl_skyGrow|0)+1;
@@ -28974,7 +29313,7 @@ function drawHwSkyBed(sx,sy,o){
   if(st==='picked'){ g.fillStyle='#e9eef6'; g.fillRect(cx-3,by-5-hgt+2,6,1); }
 }
 function hlBenGardenIn(tx,ty){ const g=BEN_GARDEN; return tx>=g.x0&&tx<=g.x1&&ty>=g.y0&&ty<=g.y1; }
-function hlBenGardenMargin(tx,ty){ const g=BEN_GARDEN; return (ty===g.y1+1 && tx>=g.x0-1 && tx<=g.x1+2) || (tx===g.x0-1 && ty>=g.y0 && ty<=g.y1+1); }   // v5.12.4a (#11): the row south of the square and the column west of it stand clear
+function hlBenGardenMargin(tx,ty){ const g=BEN_GARDEN; return ((ty===g.y1+1||ty===g.y1) && tx>=g.x0-1 && tx<=g.x1+2) || (tx===g.x0-1 && ty>=g.y0 && ty<=g.y1+1); }   // v5.14.0: the walk-in row (19) stays clear as it always was   // v5.12.4a (#11): the row south of the square and the column west of it stand clear
 function hlBenGardenTrees(m){ m=m||(G.maps&&G.maps.hlground); if(!m) return 0; let n=0; for(const o of m.objects) if(o.kind==='tree'&&!o.gone&&hlBenGardenIn(o.tx,o.ty)) n++; return n; }
 function hlBenBeds(m){ m=m||(G.maps&&G.maps.hlground); return m ? m.objects.filter(o=>o.ben) : []; }
 function hlBenGardenStage(){
@@ -28982,7 +29321,7 @@ function hlBenGardenStage(){
   const F=G.flags||{}; if(!F.p2_hl_benGumAsked) return null;
   if(F.p2_hl_gum) return 'done';
   if(hlBenGardenTrees()>0) return 'clear';
-  const beds=hlBenBeds(); if(!beds.length) return 'clear';
+  const beds=hlBenBeds(); if(!beds.length) return 'clear';   // v5.14.0 (#17): all three rows
   if(beds.some(o=>o.kind==='benbed')) return 'dig';
   if(beds.some(o=>o.kind==='plot'&&o.state==='empty')) return 'sow';
   return 'sown';
@@ -28996,14 +29335,21 @@ function hlBenGardenFrame(map){
   for(const o of hlBenBeds(map)) if(o.kind==='benbed') o.vhidden = (st==='clear');
   if(st!=='clear') try{ updateGatewayGarden(map); }catch(e){}
   /* v5.12.5 (Christopher #2): every bed sown - the seed packet goes back in the pack by itself */
-  { const st2=hlBenGardenStage(); if(st2==='sown'||st2==='done'){ let had=false; for(const h of heroes()) if(h.seeds>0){ h.seeds=0; had=true; }
-      if(had){ try{ const L=leadHero()||G.finn; fxPop(L.x+8,L.y-12,'Seeds put away','#e6cd8e'); Sound.pickup&&Sound.pickup(); }catch(e){} } } }
+  /* v5.14.0 (Christopher #10): the packet keeps sowing - bed after bed as they walk them - until
+     there is no dug soil left to sow, or they wander two tiles from every bed; then it goes back
+     in the pack by itself */
+  { const plots=hlBenBeds(map).filter(o=>o.kind==='plot' && !o.gone), open=plots.filter(o=>o.state==='empty');
+    for(const h of heroes()){ if(!(h.seeds>0)) continue;
+      const t=heroTile(h), near=plots.some(o=>Math.max(Math.abs(o.tx-t.x),Math.abs(o.ty-t.y))<=2);
+      const onBen=plots.length>0 && (open.length===0 || !near);
+      if(onBen && (open.length===0 || hlBenGardenStage()!=='clear')){ for(const hh of heroes()) hh.seeds=0;
+        try{ fxPop(h.x+8,h.y-12, open.length===0?'Every bed sown — seeds put away':'Seeds put away','#e6cd8e'); Sound.pickup&&Sound.pickup(); }catch(e){} break; } } }
   if(G.state!=='play' || Dialogue.active) return;
   if(st==='dig' && !F.p2_hl_benCleared){ F.p2_hl_benCleared=true; try{ saveGame&&saveGame(); }catch(e){}
     openDialog([{spkr:'Axel',cls:'bram',text:'That is the lot. Bare land, like he asked.'},
-                {spkr:'Arlo',cls:'finn',text:'Now the digging. Two long rows, inside the blue dots.'}]); return; }   // v5.12.4a (#11)
+                {spkr:'Arlo',cls:'finn',text:'Now the digging. Three long rows, inside the blue dots.'}]); return; }   // v5.12.4a (#11)
   if(st==='sow' && !F.p2_hl_benDug){ F.p2_hl_benDug=true; try{ saveGame&&saveGame(); }catch(e){}
-    openDialog([{spkr:'Arlo',cls:'finn',text:'Two rows, dug deep. Now we need seed.'},
+    openDialog([{spkr:'Arlo',cls:'finn',text:'Three rows, dug deep. Now we need seed.'},
                 {spkr:'Axel',cls:'bram',text:'Wren sells it at the Gateway. The TelePost is quick.'}]); return; }
   if(st==='sown' && !F.p2_hl_benSown){ F.p2_hl_benSown=true; try{ saveGame&&saveGame(); setObjective&&setObjective(); }catch(e){}
     openDialog([{spkr:'Axel',cls:'bram',text:'All sown! Every row.'},
@@ -29024,6 +29370,31 @@ function hlBenGardenDraw(g){
   g.strokeStyle='#2f7fe0'; g.lineWidth=1.6; g.setLineDash([2,3]); g.lineDashOffset=-((T*0.2)%5);
   g.strokeRect(B.x0*TILE+3.5, r0*TILE+3.5, (B.x1-B.x0+1)*TILE-7, (r1-r0+1)*TILE-7);
   g.restore();
+}
+function drawHlgTorch(sx,sy,o){
+  /* the same lit stake as the west verge's, at its own pixel spot (px, py) */
+  const g=ctx, T=(G.time||0), x=sx+(o.px-o.tx*TILE), y=sy+(o.py-o.ty*TILE), h2=27;
+  g.globalAlpha=0.30; g.fillStyle='#000'; g.beginPath(); g.ellipse(x,y+1,4,1.6,0,0,7); g.fill(); g.globalAlpha=1;
+  g.fillStyle='#4a3320'; g.fillRect(x-2.5,y-h2,5,h2);
+  g.fillStyle='#6b4a24'; g.fillRect(x-2.5,y-h2,2,h2);
+  g.fillStyle='#3a2a12'; g.fillRect(x-3.5,y-h2,7,2);
+  g.fillStyle='#2f2a26'; g.fillRect(x-4.5,y-h2-5,9,5);
+  drawFlame(g, x, y-h2-5, 7, 13, T, (o.px*0.07+o.py*0.03));
+}
+function drawBenFountain(sx,sy,o){
+  /* v5.14.0 (Christopher #18): a small round stone basin on a plinth, a spout in the middle
+     throwing water up that falls back in, the surface rippling */
+  const g=ctx, T=hlNow(), cx=sx+8, by=sy+15;
+  g.globalAlpha=0.28; g.fillStyle='#000'; g.beginPath(); g.ellipse(cx,by,9,2.6,0,0,7); g.fill(); g.globalAlpha=1;
+  g.fillStyle='#6f6a62'; g.beginPath(); g.ellipse(cx,by-3,8.5,4,0,0,7); g.fill();          // the basin's outer wall
+  g.fillStyle='#8f8a80'; g.fillRect(cx-8.5,by-7,17,4);
+  g.fillStyle='#a8a296'; g.beginPath(); g.ellipse(cx,by-7,8.5,3.4,0,0,7); g.fill();          // its rim
+  g.fillStyle='#3f78a8'; g.beginPath(); g.ellipse(cx,by-7,6.6,2.4,0,0,7); g.fill();          // the water
+  for(let i=0;i<2;i++){ const r=((T*0.04+i*0.5)%1); g.strokeStyle='rgba(220,240,255,'+(0.5*(1-r))+')'; g.lineWidth=0.7;
+    g.beginPath(); g.ellipse(cx,by-7,1+r*5.2,0.4+r*1.9,0,0,7); g.stroke(); }                  // ripples spreading from the spout
+  g.fillStyle='#8f8a80'; g.fillRect(cx-1.2,by-12,2.4,5); g.fillStyle='#a8a296'; g.fillRect(cx-2,by-13,4,1.4);   // the spout's stem and cap
+  for(let i=0;i<6;i++){ const ph=((T*0.06+i/6)%1), side=(i%2?1:-1), x=cx+side*ph*5.5, y=by-14-Math.sin(ph*Math.PI)*6+ph*6;
+    g.fillStyle=i%3?'#bfe3ff':'#ffffff'; g.fillRect(x-0.6,y-0.6,1.3,1.3); }                   // the water thrown up and falling back
 }
 function drawBenBed(sx,sy,o){
   /* a bed waiting to be dug: a dashed red square on the bare ground, with a little spade mark */
@@ -29112,9 +29483,23 @@ function hlBeamSync(map){
      in the car, up at the Hoist House - or lying on the floor, wherever it was last put down */
   const F=G.flags||{}, held=!!(F.p2_hl_hoistBeam||F.p2_hl_beamCarry||F.p2_hl_beamInCar);
   for(const o of map.objects){
-    if(o.id==='hlbeam'){ o.gone=held; o.carried=!!F.p2_hl_beamCarry; }
-    else if(o.id==='hlbeamB'){ if(held) o.gone=true; else if(o.placed===false) o.gone=true; else o.gone=false; }
+    if(o.id==='hlbeam'){ o.gone=held; o.carried=!!F.p2_hl_beamCarry; o.solid=false; }
+    else if(o.id==='hlbeamB'){ if(held) o.gone=true; else if(o.placed===false) o.gone=true; else o.gone=false; o.solid=false; }
   }
+  /* v5.14.0 (Christopher #21): nobody walks THROUGH the beam any more - they HOP it. Its tiles
+     are passable, and hlBeamHop lifts a boy in an arc as his feet cross its line. */
+}
+function hlBeamTiles(){
+  const m=G.maps&&G.maps.hlground; if(!m) return [];
+  return m.objects.filter(o=>(o.id==='hlbeam'||o.id==='hlbeamB') && !o.gone).map(o=>[o.tx,o.ty]);
+}
+function hlBeamHop(h){
+  if(!h || G.mapName!=='hlground') return 0;
+  const fx=h.x+8, fy=h.y+14; let best=0;
+  for(const [tx,ty] of hlBeamTiles()){
+    if(fx<tx*TILE-3 || fx>tx*TILE+TILE+3) continue;
+    const d=Math.abs(fy-(ty*TILE+9)); if(d<15){ const k=Math.sin((1-d/15)*Math.PI/2)*8; if(k>best) best=k; } }
+  return best;
 }
 function hlBeamHaul(h){
   /* the beam, down on the forest floor where it fell eleven years ago. Axel's Stone lifts it -
@@ -29131,7 +29516,7 @@ function hlBeamHaul(h){
   if(h.powT<=0){ openDialog([{spkr:'Axel',cls:'bram',text:'I need my stone powers for this.'}]); return; }   // v5.12.4a (Christopher #13)
   const first=!F.p2_hl_medalFound;
   F.p2_hl_beamCarry=true;
-  if(first){ F.p2_hl_medalFound=true; F.p2_hl_gearOld=true; }          // v5.9.12: the OLD COG comes up with the beam - Mo counts its teeth
+  if(first){ F.p2_hl_medalFound=true; F.p2_hl_clawFound=true; F.p2_hl_gearOld=true; }   // medalFound: the 'first lift' latch, kept by name; v5.14.0 the find is a stone claw          // v5.9.12: the OLD COG comes up with the beam - Mo counts its teeth
   try{ hlBeamSync(G.map); }catch(e){}
   setObjective&&setObjective(); saveGame&&saveGame(); Sound.pickup&&Sound.pickup(); G.shake=Math.max(G.shake||0,3);
   fxPop(h.x+8,h.y-12,'LIFT!','#ffe39a');
@@ -29141,8 +29526,10 @@ function hlBeamHaul(h){
     {spkr:'Axel',cls:'bram',text:'The old lift beam. This belongs up top.'},
     {spkr:'Arlo',cls:'finn',text:'It is longer than our whole house.'},
     {spkr:'Axel',cls:'bram',text:'Up\u2026 and on my shoulder. Now walk.'},
-    {spkr:'Arlo',cls:'finn',text:'Something fell out of it. A little brass medal.'},
-    {spkr:'Axel',cls:'bram',text:'Pocket it. Somebody lost that.'},
+    /* v5.14.0 (Christopher #19): not a lost medal - a clue. Gargoyle stone, jammed in the strap. */
+    {spkr:'Arlo',cls:'finn',text:'Something is jammed in the iron strap. A claw, made of stone!'},
+    {spkr:'Axel',cls:'bram',text:'Gargoyle stone. What is that doing in a lift beam?'},
+    {spkr:'Arlo',cls:'finn',text:'I am keeping it. Somebody should see this.'},
     {spkr:'Arlo',cls:'finn',text:'And the old cog. Mo will want to count its teeth.'}
   ]);
 }
@@ -29178,6 +29565,14 @@ function hlBeamDrop(h){
   let i=1; for(const o of m.objects){ if(o.id!=='hlbeamB') continue;
     const x=spot[0]+dir*i, y=spot[1]; i++;
     const can=free(x,y); o.placed=can; o.gone=!can; if(can){ o.tx=x; o.ty=y; o.baseY=(y+1)*TILE; } }
+  /* v5.14.0 (Christopher #20): if it came down on his brother, he hops clear onto a free tile */
+  { const oh=((h||G.bram)===G.bram)?G.finn:G.bram, bt=hlBeamTiles(), on=(x,y)=>bt.some(([a,b2])=>a===x&&b2===y);
+    if(oh){ const ot=heroTile(oh);
+      if(on(ot.x,ot.y)){ let best=null, bd=1e9;
+        for(let dy=-3;dy<=3;dy++) for(let dx=-3;dx<=3;dx++){ const x=ot.x+dx, y=ot.y+dy;
+          if(x<0||y<0||x>=m.w||y>=m.h||m.s[y][x]||on(x,y)) continue; const oo=m.objAt(x,y); if(oo&&oo.solid) continue;
+          if(x===t.x&&y===t.y) continue; const d=dx*dx+dy*dy; if(d<bd){ bd=d; best=[x,y]; } }
+        if(best){ oh.x=best[0]*TILE; oh.y=best[1]*TILE; oh.moving=false; try{ fxPop(oh.x+8,oh.y-8,'HOP!','#ffe39a'); }catch(e){} } } } }
   Sound.thud&&Sound.thud(); G.shake=Math.max(G.shake||0,4);
   fxPop((h||G.bram).x+8,(h||G.bram).y-10,'THUMP!','#cdd6e6');
   setObjective&&setObjective(); saveGame&&saveGame();
@@ -29454,11 +29849,16 @@ function hlInkWalkFrame(){
   if(G._hlInkOutPending && LXM && LX_MAP==='village'){
     G._hlInkOutPending=false;
     if(G.flags.hasHighMap && !G._hlGreetOut){ const cd=LX_councilDoor(), home=LX_APE_PREVIEW().find(a=>a.kit==='inkpaw');
-      if(home) G._hlInkWalk={ x:cd.x, y:cd.y-10, tx:home.x, ty:home.y, w:0, f:'down', wait:HL_INK_OUT_WAIT }; } }
+      if(home){ G._hlInkWalk={ x:cd.x, y:cd.y-10, tx:home.x, ty:home.y, w:0, f:'down', wait:HL_INK_OUT_WAIT };
+        /* v5.14.0 (Christopher #3): along the boards, the quickest way, the same as Slip */
+        try{ G._hlInkWalk.route=hlSlipRoute([cd.x,cd.y-10],[home.x,home.y]); G._hlInkWalk.i=1; }catch(e){} } } }
   const W=G._hlInkWalk; if(!W) return;
   if(!LXM || LX_MAP!=='village'){ G._hlInkWalk=null; return; }
   if(G.state!=='play') return;
   if(W.wait>0){ W.wait--; return; }                                       // a beat after the boys, then out he comes
+  if(W.route){ const fx=W.x, fy=W.y; const done=hlSlipStep(W,0.9); W.w+=0.22;
+    const ddx=W.x-fx, ddy=W.y-fy; if(Math.abs(ddx)+Math.abs(ddy)>0.01) W.f=Math.abs(ddx)>Math.abs(ddy)?(ddx<0?'left':'right'):(ddy<0?'up':'down');
+    if(done) G._hlInkWalk=null; return; }
   const dx=W.tx-W.x, dy=W.ty-W.y, d=Math.hypot(dx,dy);
   if(d<1){ G._hlInkWalk=null; return; }
   const sp=Math.min(0.9,d); W.x+=dx/d*sp; W.y+=dy/d*sp; W.w+=0.22;
@@ -29482,7 +29882,9 @@ function hlKnotFrame(){
     G._hlKnot={ph:'wait', t:0, x:s.x, y:s.y, f:'down', w:0, s:0, tx:far[0], ty:far[1]+10, roll:0}; return; }
   /* v5.12.4a (Christopher #14): the beam ROLLS OUT of the car as the boys arrive - K.roll runs 0..1
      over HL_BEAM_ROLL frames (hlKnotBeamPos puts it on the boards), with a thud and dust at the end */
-  if(K.roll<1){ K.roll=Math.min(1, K.roll+1/HL_BEAM_ROLL);
+  /* v5.14.0 (#22): it rolls once the doors stand open - not through shut doors on the way up */
+  const _doorsOpen = !(typeof LX_LIFT!=='undefined' && LX_LIFT) || LX_LIFT.st==='idle' || LX_LIFT.st==='stepout' || (LX_LIFT.st==='topopening' && LX_LIFT.doors>=1);
+  if(K.roll<1 && _doorsOpen){ K.roll=Math.min(1, K.roll+1/HL_BEAM_ROLL);
     if(K.roll>=1){ try{ Sound.hit&&Sound.hit(); }catch(e){} K.thud=14; } }                 // the thud as it settles (K.thud: a little dust, drawn by hlKnotDraw)
   if(G.state!=='play' || lxScriptedNow()) return;
   const L=LXM.pair&&LXM.pair.lead; if(L){ const dx=L.x-K.x, dy=L.y-K.y; K.f=(Math.abs(dx)>Math.abs(dy))?(dx<0?'left':'right'):(dy<0?'up':'down'); }
@@ -29496,11 +29898,16 @@ function hlKnotFrame(){
   openDialog([
     {spkr:'Strongknot',cls:'',text:'There it is! I have waited so long for that beam.'},
     {spkr:'Axel',cls:'bram',text:'It rolled straight out, like Arlo said.'},
-    {spkr:'Strongknot',cls:'',text:'Leave it with me, lads. I will walk it to the workshop.'},
-    {spkr:'Arlo',cls:'finn',text:'You can carry that?'},
-    {spkr:'Strongknot',cls:'',text:'I am an ape, lad. Now go and find me that cog.'}
-  ], ()=>{ const K2=G._hlKnot; if(K2){ K2.ph='out'; K2.s=0; } });
+    /* v5.14.0 (Christopher #23): a GADGET rolls it home - and what is still to do, or where to go */
+    {spkr:'Strongknot',cls:'',text:'Leave it with me, lads.'},
+    {spkr:'Strongknot',cls:'',text:'I\u2019ve just the gadget to roll this back to my hut.'}
+  ].concat(F.p2_hl_hoistGear
+    ? [{spkr:'Strongknot',cls:'',text:'Beam AND cog! Meet me at my hut, lads.'}]
+    : F.p2_hl_moCalled ? [{spkr:'Strongknot',cls:'',text:'And Mo is on her way with the cog. Nearly there!'}]
+    : [{spkr:'Strongknot',cls:'',text:'Now that cog. Tinker Mo at the Gateway can cut one.'}]
+  ), ()=>{ const K2=G._hlKnot; if(K2){ K2.ph='out'; K2.s=0; } });
 }
+function hlBeamRolling(){ const F=G.flags||{}; if(!F.p2_hl_beamInCar) return false; const K=G._hlKnot; return !K || K.roll<1; }
 const HL_BEAM_ROLL=48;   // v5.12.4a (Christopher #14): frames the beam takes to roll out of the lift car
 function hlKnotBeamPos(K){
   /* the beam's place on the boards: in the car at the shaft head (south - the car comes up the
@@ -29519,6 +29926,11 @@ function hlKnotDraw(){
         drawHlBeam(sx,sy,null);
         if(K.thud>0){ K.thud--; g.fillStyle='rgba(200,180,140,'+(K.thud/14*0.6)+')'; for(let i=0;i<5;i++){ g.beginPath(); g.ellipse(sx+6+i*16, sy+14, 4+(14-K.thud)*0.5, 1.6, 0,0,7); g.fill(); } }   // the dust
         g.restore(); }, null); }
+    if(K.ph==='out'){ const bx=K.x-30, by=K.y+6;                                   // v5.14.0 (#23): his gadget - the beam on a little wheeled cradle, rolled along beside him
+      LX_gameSprite(bx, by, (sx,sy)=>{ const g=ctx; drawHlBeam(sx,sy-4,null);
+        g.fillStyle='#4a3a26'; g.fillRect(sx+4,sy+10,64,3);
+        for(const wx of [sx+10,sx+36,sx+62]){ const a=(K.s||0)*0.25; g.fillStyle='#2b2013'; g.beginPath(); g.arc(wx,sy+14,3.2,0,7); g.fill();
+          g.fillStyle='#8a94a2'; g.fillRect(wx+Math.cos(a)*2-0.6, sy+14+Math.sin(a)*2-0.6, 1.2,1.2); } }, null); }
     if(K.ph==='talk') hlTalkRingLX(K.x, K.y);
     LX_gameSprite(K.x, K.y, (sx,sy)=>{ try{ LX_drawApe(sx,sy,K.f,K.w||0,hlKit('strongknot'),{idle:K.ph!=='out',talk:K.ph==='talk',time:hlNow(),seed:8}); }catch(e){} }, null);
   }catch(e){}
@@ -32650,8 +33062,8 @@ function devApplyRecorded(R){
   for(const k in (R.flags||{})){ const v=R.flags[k]; if(v===null) delete F[k]; else F[k]=JSON.parse(JSON.stringify(v)); }
   for(const k in (R.g||{})){ const v=R.g[k]; G[k]=(v&&typeof v==='object')?JSON.parse(JSON.stringify(v)):v; }
   for(const nm in (R.objs||{})){ const m=G.maps&&G.maps[nm]; if(!m) continue;
-    for(const i in R.objs[nm]){ const o=m.objects[+i], d=R.objs[nm][i]; if(!o || (d.kind && o.kind!==d.kind)) continue;
-      for(const k in d) if(k!=='kind'){ if(d[k]===null) delete o[k]; else o[k]=d[k]; } } }
+    for(const i in R.objs[nm]){ const o=m.objects[+i], d=R.objs[nm][i]; if(!o || (d.kind && o.kind!==d.kind && !(o.ben && d.ben!==false))) continue;   // v5.14.0 (#10): Old Ben's beds CHANGE kind when dug (benbed -> plot) - the recording must still land
+      for(const k in d) if(k!=='kind' || o.ben){ if(d[k]===null) delete o[k]; else o[k]=d[k]; } } }   // a bed's kind is part of its state (benbed -> plot)
 }
 function devJumpRenownDone(recordOnly){
   try{ Sound.init(); if(Sound.ctx && Sound.ctx.state!=='running' && Sound.ctx.resume) Sound.ctx.resume();
@@ -32673,7 +33085,7 @@ function devJumpRenownDone(recordOnly){
     if(el.btnChallenges) el.btnChallenges.style.display='flex';
     try{ saveGame(); }catch(e){} setObjective&&setObjective(); }
 }
-const DEV_HL_RENOWN={"flags":{"p2_hasVoucher":false,"hasHighMap":true,"p2_hl_arrived":true,"p2_hl_clerkMet":true,"p2_hl_oakTold":true,"p2_hl_lawRumour":true,"p2_hl_lawRead":true,"p2_hl_lawBook":false,"p2_hl_registered":true,"p2_hl_demoAsked":true,"p2_hl_hailed":true,"p2_hl_met":{"warmroost":true,"honeypaw":true,"muddystep":true,"coppergrip":true,"downfeather":true},"p2_hl_praise":{"warmroost":true,"honeypaw":true},"p2_hl_lsAsked":true,"p2_hl_hpTold":true,"p2_hl_msTold":true,"p2_hl_eggN":3,"p2_hl_egg":true,"p2_hl_dfTold":true,"p2_hl_hpEggSeen":true,"p2_hl_benMet":true,"p2_hl_benGumAsked":true,"p2_hl_benCleared":true,"p2_hl_benDug":true,"p2_gwSeeds":12,"p2_hl_benSown":true,"p2_hl_gum":true,"p2_hl_draughtItem":false,"p2_hl_draught":true,"p2_hl_practice":1,"p2_hl_spitBest":14.6,"p2_hl_rung":true,"p2_apeSpit":1,"p2_hl_chRenown":true,"p2_hl_inkFan":1},"g":{"coins":143},"objs":{"hlground":{"6":{"gone":false,"carried":false,"kind":"hlbeam"},"7":{"gone":false,"kind":"blocker"},"8":{"gone":false,"kind":"blocker"},"9":{"gone":false,"kind":"blocker"},"151":{"solid":false,"gone":true,"kind":"tree"},"152":{"solid":false,"gone":true,"kind":"tree"},"153":{"solid":false,"gone":true,"kind":"tree"},"154":{"solid":false,"gone":true,"kind":"tree"},"175":{"solid":false,"gone":true,"kind":"tree"},"176":{"solid":false,"gone":true,"kind":"tree"},"177":{"solid":false,"gone":true,"kind":"tree"},"188":{"solid":false,"gone":true,"kind":"tree"},"189":{"solid":false,"gone":true,"kind":"tree"},"190":{"solid":false,"gone":true,"kind":"tree"},"191":{"solid":false,"gone":true,"kind":"tree"},"570":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"571":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"572":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"573":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"574":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"575":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"576":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"577":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true}},"hlroom_h2":{"2":{"facing":"down","_face0":"right","kind":"hlape"},"5":{"vhidden":false,"gone":true,"kind":"hlapespit"}},"hlroom_h3":{"20":{"_face0":"down","kind":"hlape"}},"hlroom_h4":{"32":{"facing":"down","_face0":"left","kind":"hlape"}},"hlroom_h5":{"2":{"_face0":"down","kind":"hlape"}},"hlroom_h6":{"34":{"_face0":"up","px":32,"py":48,"_homeX":32,"_homeY":48,"_route":null,"holdTube":false,"kind":"hlape"}},"hlroom_council":{"94":{"facing":"down","vhidden":false,"_face0":"left","kind":"hlape"},"99":{"tx":17,"ty":13,"baseY":224,"facing":"up","throne":false,"px":null,"py":null,"kind":"hlape"},"100":{"tx":8,"ty":4,"baseY":80,"facing":"down","px":null,"py":null,"_face0":"down","kind":"hlape"},"101":{"tx":13,"ty":4,"baseY":80,"facing":"down","px":null,"py":null,"kind":"hlape"}}}};   /* @@RECORDED@@ by renowncap.js - do not edit by hand */
+const DEV_HL_RENOWN={"flags":{"p2_hasVoucher":false,"hasHighMap":true,"p2_hl_arrived":true,"p2_hl_clerkMet":true,"p2_hl_oakTold":true,"p2_hl_lawRumour":true,"p2_hl_lawRead":true,"p2_hl_lawBook":false,"p2_hl_registered":true,"p2_hl_demoAsked":true,"p2_hl_hailed":true,"p2_hl_met":{"warmroost":true,"honeypaw":true,"muddystep":true,"coppergrip":true,"downfeather":true},"p2_hl_praise":{"warmroost":true,"honeypaw":true},"p2_hl_lsAsked":true,"p2_hl_hpTold":true,"p2_hl_msTold":true,"p2_hl_eggN":3,"p2_hl_egg":true,"p2_hl_dfTold":true,"p2_hl_hpEggSeen":true,"p2_hl_benMet":true,"p2_hl_benGumAsked":true,"p2_hl_benCleared":true,"p2_hl_benDug":true,"p2_gwSeeds":8,"p2_hl_benSown":true,"p2_hl_gum":true,"p2_hl_draughtItem":false,"p2_hl_draught":true,"p2_hl_practice":1,"p2_hl_spitBest":14.6,"p2_hl_rung":true,"p2_apeSpit":1,"p2_hl_chRenown":true,"p2_hl_inkFan":1,"p2_hl_haulRoadSeen":true},"g":{"coins":143},"objs":{"hlground":{"6":{"solid":false,"gone":false,"carried":false,"kind":"hlbeam"},"7":{"solid":false,"gone":false,"kind":"blocker"},"8":{"solid":false,"gone":false,"kind":"blocker"},"9":{"solid":false,"gone":false,"kind":"blocker"},"151":{"solid":false,"gone":true,"kind":"tree"},"152":{"solid":false,"gone":true,"kind":"tree"},"153":{"solid":false,"gone":true,"kind":"tree"},"154":{"solid":false,"gone":true,"kind":"tree"},"175":{"solid":false,"gone":true,"kind":"tree"},"176":{"solid":false,"gone":true,"kind":"tree"},"177":{"solid":false,"gone":true,"kind":"tree"},"188":{"solid":false,"gone":true,"kind":"tree"},"189":{"solid":false,"gone":true,"kind":"tree"},"190":{"solid":false,"gone":true,"kind":"tree"},"191":{"solid":false,"gone":true,"kind":"tree"},"570":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"571":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"572":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"573":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"574":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"575":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"576":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"577":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"579":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"580":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"581":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"582":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true}},"hlroom_h2":{"2":{"facing":"down","_face0":"right","kind":"hlape"},"5":{"vhidden":false,"gone":true,"kind":"hlapespit"}},"hlroom_h3":{"20":{"_face0":"down","kind":"hlape"}},"hlroom_h4":{"32":{"facing":"down","_face0":"left","kind":"hlape"}},"hlroom_h5":{"2":{"_face0":"down","kind":"hlape"}},"hlroom_h6":{"34":{"_face0":"up","px":32,"py":48,"_homeX":32,"_homeY":48,"_route":null,"holdTube":false,"kind":"hlape"}},"hlroom_council":{"94":{"facing":"down","vhidden":false,"_face0":"left","kind":"hlape"},"99":{"tx":17,"ty":13,"baseY":224,"facing":"up","throne":false,"px":null,"py":null,"kind":"hlape"},"100":{"tx":8,"ty":4,"baseY":80,"facing":"down","px":null,"py":null,"_face0":"down","kind":"hlape"},"101":{"tx":13,"ty":4,"baseY":80,"facing":"down","px":null,"py":null,"kind":"hlape"}}}};   /* @@RECORDED@@ by renowncap.js - do not edit by hand */
 /* v5.9.4: the TEST WAY IN to Part 3. There is no road to the village in the game itself - nothing
    anywhere carries a door to 'highline', and harness.js holds that shut - so while it is being
    built this menu link is the only way to stand on it. It drops the boys on the lift platform
@@ -33108,9 +33520,9 @@ function wire(){
   if(el.mSound) el.mSound.addEventListener('click',()=>{ setMusic(!Music.enabled); });
   if(el.mSfx) el.mSfx.addEventListener('click',()=>{ setSfx(!Sound.on); });
   if(el.mForestSection) el.mForestSection.addEventListener('click',()=>{ if(el.menuForest&&el.menuForest.classList.contains('show')){ el.menuForest.classList.remove('show'); return; } if(!requireForestCode()) return; if(el.menuForest)el.menuForest.classList.add('show'); });
-  if(el.mTestHL) el.mTestHL.addEventListener('click',()=>{
-    closeMenu(); if(el.overlay)el.overlay.classList.add('hidden'); chapterCard('High Line Village (test)', ()=>devJumpHighLine());   // testing link -> stand on the lift platform
-  });
+  /* v5.14.0 (Christopher #1): the "High Line Village" link is RETIRED - it completed the Gateway
+     only, so Owl Town and the Lake were left undone behind it. "High Line: Renown won" is the way
+     in now. (devJumpHighLine stays, for the #dev hash and the tests.) */
   if(el.mTestLake) el.mTestLake.addEventListener('click',()=>{
     closeMenu(); if(el.overlay)el.overlay.classList.add('hidden'); chapterCard('Fish King Lake (test)', ()=>devJumpLake());   // testing link -> arrive at Fish King Lake
   });
