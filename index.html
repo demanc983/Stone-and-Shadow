@@ -11265,6 +11265,8 @@ function councilChimps(){
     for(let i=0;i<SEATS.length;i++){
       const sd=f*30+i, sx=X(SEATS[i][0]), sy=SEATS[i][1];
       if(hush){ out.push({pose:'sit', x:sx, y:sy, band, seed:sd}); continue; }
+      if(G._hallCheer){ const hp=Math.abs(Math.sin(T*0.16+sd*0.9));   // v5.13.1 (#2): the whole house on its feet, chanting
+        out.push({pose:'jump', x:sx, y:sy-hp*7, band, seed:sd}); continue; }
       const bob=Math.sin(T*0.11+sd*1.7)*1.6, jig=Math.sin(T*0.07+sd*2.9)*1.2;
       const HOP=340+((sd*37)%90), hp=((T+sd*53)%HOP)/HOP;             // each on its own clock
       if(hp>0.9){ const k=(hp-0.9)/0.1;                               // up off the bench and down again
@@ -11309,9 +11311,10 @@ function drawHlApe(sx,sy,o){
      chorus line. */
   let _hop=0;
   if(o && o.cheer){ _hop=Math.abs(Math.sin(T*0.09+sd))*7; g.save(); g.translate(0,-_hop); }
+  if(o && o.throne && G.map && G.map.name==='hlroom_council'){ hlThroneApe(o,T,sd,talking); if(_hop) g.restore(); if(big) g.restore(); return; }   // v5.13.1 (Christopher #4)
   if(o && o.seated) drawHlHighChair(sx,sy,'back');                                     // v5.11.1: Old Ben's chair, behind him
   if(o && o.seated){ g.save(); g.translate(0,4); }                                      // sat down into it
-  try{ LX_drawApe(sx, sy, (o&&o.facing)||'down', 0, hlKit(o&&o.kit),
+  try{ LX_drawApe(sx, sy, (o&&o.facing)||'down', (o&&o.walkPh)||0, hlKit(o&&o.kit),
         {idle:true, talk:talking, gest:hlGest(o&&o.kit), busy:!!(o&&o.busy),
          hug:!!(o&&(o.hug||o.cheer)), time:T, seed:sd,
          blink:((Math.floor(T)+sd*37)%250)<6}); }catch(e){}
@@ -11384,6 +11387,31 @@ function hlKit(id){
     case 'oldben': return kp({hat:'cowboy', hatCol:'#b98a4a', streak:'#d8d2c2', mouth:'smile', fur:'#5a4a38', furD:'#3e3226', furL:'#776650'});   // v5.11.1: grey in the fur, a cowboy hat
   }
   return kp({});
+}
+/* v5.13.1 (Christopher #4): LONGSIGHT SITS IN THE CHAIR. Drawn stood in front of it, her head
+   came up to the top panel and she looked to be waiting beside it. Now she is centred on the
+   chair, lowered so her hips are on the cushion, everything below the seat line is cut away,
+   and the seat's front edge is painted back over her with her legs hanging off it. */
+const HL_THRONE={cx:11*16, cy:4*16+2};                       // the chair's centre and seat front, as drawCouncilRoom paints it
+function hlThroneApe(o,T,sd,talking){
+  const g=ctx, cx=HL_THRONE.cx, cy=HL_THRONE.cy, P=hlKit(o.kit);
+  g.save(); g.beginPath(); g.rect(cx-30, cy-60, 60, 59); g.clip();   // nothing of her below the cushion
+  try{ LX_drawApe(cx-8, cy-12, 'down', 0, P,
+        {idle:true, talk:talking, gest:hlGest(o.kit), time:T, seed:sd, hug:!!o.cheer,
+         blink:((Math.floor(T)+sd*37)%250)<6}); }catch(e){}
+  g.restore();
+  /* the seat's front edge, over her lap */
+  g.fillStyle='#2b2013'; g.fillRect(cx-20, cy+1, 40, 7);
+  g.fillStyle='#6b4a24'; g.fillRect(cx-18, cy+1, 36, 4);
+  g.fillStyle='#2f5e46'; g.fillRect(cx-15, cy-1, 30, 2);              // the cushion's lip
+  /* her shins and feet, hanging over it */
+  g.fillStyle=P.furD; g.fillRect(cx-6, cy+5, 4, 7); g.fillRect(cx+2, cy+5, 4, 7);
+  g.fillStyle=P.fur;  g.fillRect(cx-6, cy+5, 4, 2); g.fillRect(cx+2, cy+5, 4, 2);
+  g.fillStyle=P.furD; g.fillRect(cx-7, cy+11, 5, 2); g.fillRect(cx+2, cy+11, 5, 2);
+  /* and the arms of the chair, in front of her sides */
+  g.fillStyle='#2b2013'; g.fillRect(cx-24, cy-14, 8, 18); g.fillRect(cx+16, cy-14, 8, 18);
+  g.fillStyle='#5e4726'; g.fillRect(cx-23, cy-13, 6, 16); g.fillRect(cx+17, cy-13, 6, 16);
+  g.fillStyle='#7a5f33'; g.fillRect(cx-23, cy-13, 6, 2);  g.fillRect(cx+17, cy-13, 6, 2);
 }
 const HL_NAME={greybrow:'Greybrow', muddyleaf:'Muddyleaf', inkpaw:'Inkpaw', oakhide:'Oakhide',
   ironback:'Ironback', longsight:'Longsight', warmroost:'Warmroost', strongknot:'Strongknot',
@@ -12251,6 +12279,7 @@ function drawHlDiner(sx,sy,o){
      are under the seat, face to the bench (up). Eating: a bowl and a spoon on the bench, and
      between turns of talk his head dips to it. Talking: the two take turns - a bubble of three
      dots over whichever one is speaking, so a child can see it is a conversation. */
+  if(hlHallGathered()) return;                                          // v5.13.1 (#3): up at the Great Hall with everybody else
   lxEnsureCtx();
   const g=ctx, T=hlNow(), ix=(o.diner==='hldiner1')?0:1, sd=11+ix*17;
   const turn=Math.floor(T/150)%2, talking=(turn===ix) && (T%150)<70;
@@ -13089,7 +13118,7 @@ function hlSayCore(id){
       else if(F.p2_hl_lawRumour)     first.push({spkr:'Longsight',cls:'',text:'Interesting\u2026 old Oakhide still believes, then. Visit Toot, and tell me more.'});
       else                           first.push({spkr:'Longsight',cls:'',text:'\u2026Now. Come and tell me what you find.'});
       return first; }
-    if(F.p2_hl_support) return [{spkr:'Longsight',cls:'',text:'I am still not sure I am the sort.'},
+    if(F.p2_hl_support) return [{spkr:'Longsight',cls:'',text:'A whole hall, shouting my name. I am still not used to it.'},
                                 {spkr:'Longsight',cls:'',text:'But the forest will not wait. Go to the Great Owl, lads.'}];   // v5.13.0: her charge
     /* v5.10.17: THE KEEPER. Both claimants trust her for the one reason the Law cares about. She
        holds the halves, joins them, and the key is the boys' to keep. */
@@ -13147,7 +13176,7 @@ function hlSayCore(id){
       return [{spkr:'Longsight',cls:'',text:'Gargoyle\u2019s raiders, I\u2019d wager. Mend it, and he loses twice.'}];
     /* v5.10.17 (QA #7): "go and name somebody sensible" was still said after they had named HER */
     if(F.p2_hl_nominated) return [{spkr:'Longsight',cls:'',text:'Me. You named ME.'},
-                                  {spkr:'Longsight',cls:'',text:'I said no, and the Law said yes. I am still catching up.'}];
+                                  {spkr:'Longsight',cls:'',text:'The whole hall, shouting my name. I am still catching up.'}];
     if(done) return [{spkr:'Longsight',cls:'',text:'All three Trials. Well done, both of you.'},
                      {spkr:'Longsight',cls:'',text:'The whole village is going to the Great Hall. I shall be there.'}];   // v5.13.0
     /* v5.10.2 (Christopher #5): "what you find" - find WHERE? She has just sent them down to
@@ -13927,6 +13956,33 @@ function hlCeremonyNow(){
   const F=G.flags;
   return hlTrialsLeft()===0 && !!F.p2_hl_metLongsight && !F.p2_hl_support;
 }
+/* v5.13.1 (Christopher #3): who comes in from the huts, and where each of them stands. The
+   east aisle (x=16) and the dais front are left clear - that is Longsight's road to the chair. */
+const HL_HALL_GOERS=[
+  ['strongknot',2,4,'right'], ['warmroost',4,4,'right'], ['hlfan1',6,4,'right'],
+  ['muddystep',5,6,'up'], ['hlfan3',5,9,'up'], ['oldben',1,7,'right'], ['downfeather',2,10,'up'], ['hldiner2',1,12,'up'],
+  ['coppergrip',15,4,'left'], ['honeypaw',17,4,'left'], ['hlfan2',19,4,'left'],
+  ['darkfeather',20,6,'left'], ['hldiner1',19,8,'up'], ['hlfan4',20,10,'left'], ['hlfan5',19,12,'up']
+];
+const HL_HALL_KITS=HL_HALL_GOERS.map(g=>g[0]);
+const HL_LS_WAIT=[17,13];                                    // where Longsight stands among them, until they call her
+const HL_LS_ROAD=[[16,12.6],[16,3.4],[10.5,3.4]];            // up the east aisle, along the dais, to the chair
+function hlHallGathered(){
+  /* the hall is full from the moment the ceremony can start until the medals are given */
+  const F=G.flags||{};
+  return hlCeremonyNow() || (!!F.p2_hl_support && !F.p2_hl_partEnd);
+}
+function hlHallAway(map){
+  /* (#3) a hut whose ape is up at the hall stands empty - one ape, one body. Restored the
+     moment the hall empties; _hallAway is saved with the object, so a reload restores too. */
+  if(!map || !map.objects || map.name==='hlroom_council') return;
+  const away=hlHallGathered();
+  for(const o of map.objects){
+    if(o.kind!=='hlape' || HL_HALL_KITS.indexOf(o.kit)<0) continue;
+    if(away && !o._hallAway){ o._hallAway=true; o._hallWasSolid=!!o.solid; o.vhidden=true; o.solid=false; }
+    else if(!away && o._hallAway){ o._hallAway=false; o.vhidden=false; o.solid=(o._hallWasSolid!==false); }
+  }
+}
 function hlCouncilState(map){
   /* derived every draw frame, exactly as the Hoist House derives Mo - so a reload lands right.
      Longsight's SPOT is derived too (phone QA P7, looked at the render): she stands BESIDE the
@@ -13941,20 +13997,34 @@ function hlCouncilState(map){
      and a child was reading his name over an empty room. */
   { const ink=map.objects.find(x=>x.kind==='hlape' && x.kit==='inkpaw');
     if(ink) ink.vhidden=false; }
+  /* v5.13.1: the gathering runs on through the medals now, not just to the charge */
+  const full=hlHallGathered();
   for(const k of ['longsight','oakhide','ironback']){
-    const o=map.objects.find(x=>x.kind==='hlape' && x.kit===k);
+    const o=map.objects.find(x=>x.kind==='hlape' && x.kit===k && !x.hall);
     if(k==='longsight' && G._lsC) continue;                            // v5.12.5a (#9): she is in the box with the boys
-    if(o) o.vhidden=!on;
+    if(o) o.vhidden=!full;
+    /* v5.13.1 (Christopher #5): the two guards FLANK THE CHAIR, either side of the dais front */
+    if(o && (k==='oakhide' || k==='ironback')){
+      const tx=(k==='oakhide')?8:13;
+      if(o.tx!==tx || o.ty!==4){ o.tx=tx; o.ty=4; o.px=null; o.py=null; o.baseY=5*TILE; }
+      o.facing='down';
+    }
     if(o && k==='longsight'){
-      const tx=F.p2_hl_seated?10:13;
-      if(o.tx!==tx){ o.tx=tx; o.px=tx*TILE; o.baseY=(o.ty+1)*TILE; }
+      if(G._hallWalk) continue;                                        // walking to the chair - the walk owns her
+      /* (#4) seated: drawn INTO the chair (drawHlApe's throne pass); until then she stands
+         among the village at the back of the east side */
+      o.throne=!!F.p2_hl_seated;
+      const tx=o.throne?10:HL_LS_WAIT[0], ty=o.throne?4:HL_LS_WAIT[1];
+      if(o.tx!==tx || o.ty!==ty || o.px!=null){ o.tx=tx; o.ty=ty; o.px=null; o.py=null; o.baseY=(ty+1)*TILE; }
+      o.facing=o.throne?'down':'up'; o.walkPh=0;
     }
   }
+  for(const o of map.objects) if(o.kind==='hlape' && o.hall) o.vhidden=!full;
 }
 function hlLookoutState(map){
   /* while the ceremony stands she is not in her lamp-room - she is down at the chamber */
   const o=map.objects.find(x=>x.kind==='hlape' && x.kit==='longsight');
-  if(o) o.vhidden=hlCeremonyNow();
+  if(o) o.vhidden=hlHallGathered();                                    // v5.13.1: through the medals, too
   try{ hlLsRoomFollow(map); }catch(e){}                                 // v5.12.5a (#7): she follows them out
 }
 function hlChamberScene(){
@@ -13962,7 +14032,7 @@ function hlChamberScene(){
      so every time the boys step into the house it says the right thing for where they are. */
   const F=G.flags;
   /* v5.13.0 (Christopher): after her charge, the first seed and the end card - picked up again if missed */
-  if(F.p2_hl_support){ if(!F.p2_hl_seedGiven) hlSeedScene(); else if(!F.p2_hl_partEnd) hlPartEnd(); return; }
+  if(F.p2_hl_support){ if(!F.p2_hl_partEnd) startHlFinale(); return; }   // v5.13.1: the medals - picked up again if missed
 
   if(F.p2_hl_seated && !F.p2_hl_support){ hlFirstOrderScene(); return; }   // v5.9.10 (phone QA P6): the first order was interrupted (the boys stepped out on its timer) - the chamber picks the ceremony back up where it stood
 
@@ -14030,28 +14100,67 @@ function hlChamberScene(){
   }
 }
 function hlNameScene(){
-  /* THE GREAT HALL. v5.13.0 (Christopher): the whole village packs the Council chamber; Inkpaw
-     confirms the three Trials, and the boys go STRAIGHT to Longsight - no menu (the v5.10.17
-     choice and its Law refusal are retired; hlNameChoice/hlNameRefused stay defined, unused).
-     Then the kerchiefs, exactly as before, and her charge. */
+  /* THE GREAT HALL. v5.13.1 (Christopher #2): short. Inkpaw confirms the Trials, the boys name
+     her - and then the whole house CHANTS her name until she understands they mean it (the
+     kerchiefs are retired). hlHallChantTick runs the chant, her walk and the crest. */
   const F=G.flags; F.p2_hl_summoned=true; F.p2_hl_inkFan=3;
   hlRingObj('inkpaw');                                                   // v5.9.10 (phone QA P3): he carries the naming
   openDialog([
-    {spkr:'Inkpaw',cls:'',text:'Order! Order, please! Yes, Greybrow, that means you.', gest:'point'},
-    {spkr:'Inkpaw',cls:'',text:'Renown. Strength. And now Wisdom. All three Trials are passed.', gest:'hands'},
-    {spkr:'Inkpaw',cls:'',text:'By the Law, those who pass may name our leader.'},
-    {spkr:'Inkpaw',cls:'',text:'Arlo. Axel. Who will lead the High Line?', gest:'point'},
-    {spkr:'Greybrow',cls:'',text:'Obviously me.'},
-    {spkr:'Muddyleaf',cls:'',text:'Obviously me!'},
-    {spkr:'Arlo',cls:'finn',text:'Only one who never asked. We name Longsight.'},
-    {spkr:'Greybrow',cls:'',text:'Longsight? Well. I suppose she never did ask.'},
-    {spkr:'Muddyleaf',cls:'',text:'Neither did I! \u2026Not much.'},
-    {spkr:'Inkpaw',cls:'',text:'She never did. That is the point. Longsight, come forward!', gest:'hands'},
-    {spkr:'Longsight',cls:'',text:'No.'},
-    {spkr:'Muddyleaf',cls:'',text:'She does not want it.'},
-    {spkr:'Greybrow',cls:'',text:'At last. We agree.'},
-    {spkr:'Longsight',cls:'',text:'I am the one who watches. I never thought it should be me.'}
-  ], ()=>{ F.p2_hl_kerchiefs=true; saveGame&&saveGame(); setTimeout(()=>{ if(hlRoomStill('hlroom_council')) hlKerchiefScene(); }, 2200); });   // phone QA P6: if they slip out in the pause, re-entering replays the naming
+    {spkr:'Inkpaw',cls:'',text:'Order! Renown, Strength and Wisdom. All three Trials are passed!', gest:'hands'},
+    {spkr:'Inkpaw',cls:'',text:'Arlo. Axel. By the Law, you name our leader.', gest:'point'},
+    {spkr:'Arlo',cls:'finn',text:'The one who never asked. We name Longsight!'}
+  ], ()=>{ hlChantStart(); });
+}
+function hlHallCheer(on){
+  /* every ape on the chamber floor throws their arms up and hops (drawHlApe's cheer) */
+  const m=G.maps && G.maps.hlroom_council; if(!m) return;
+  for(const o of m.objects) if(o.kind==='hlape' && o.kit!=='longsight') o.cheer=!!on;
+  G._hallCheer=!!on;
+}
+function hlChantStart(){
+  if(G.mapName!=='hlroom_council') return;
+  G._hallChant={ph:'chant1', t:0}; G.frozen=true; G._councilHush=false;
+  hlHallCheer(true);
+}
+const HL_CHANT1=210, HL_CHANT2=160, HL_CHEER_T=120;
+function hlChantBeat(C, every){
+  /* one beat of the chant: a drum, and LONGSIGHT! thrown up from somewhere in the crowd */
+  if(C.t%every) return;
+  try{ Sound.thud&&Sound.thud(); }catch(e){}
+  const n=Math.floor(C.t/every), sp=HL_HALL_GOERS[(n*7)%HL_HALL_GOERS.length];
+  const x=(n%3===2) ? (n%2? 4.5:17.5)*TILE : sp[1]*TILE+8, y=(n%3===2) ? 7*TILE : sp[2]*TILE-6;
+  try{ fxPop(x, y, 'LONGSIGHT!', n%2?'#ffe08a':'#ffffff'); }catch(e){}
+}
+function hlHallChantTick(map){
+  const C=G._hallChant; if(!C) return;
+  if(!map || map.name!=='hlroom_council'){ G._hallChant=null; G._hallWalk=null; G.frozen=false; hlHallCheer(false); return; }
+  const F=G.flags, ls=map.objects.find(o=>o.kind==='hlape' && o.kit==='longsight' && !o.hall);
+  if(!ls){ G._hallChant=null; G.frozen=false; return; }
+  if(Dialogue.active || G.state!=='play') return;                      // the chant waits for the words
+  C.t++;
+  if(C.ph==='chant1'){ hlChantBeat(C, 26);
+    if(C.t>=HL_CHANT1){ C.ph='ask'; hlHallCheer(false); G._councilHush=true; hlRingObj('longsight');
+      openDialog([{spkr:'Longsight',cls:'',text:'Me? You are calling for me?'},
+                  {spkr:'Axel',cls:'bram',text:'Every ape in the High Line is!'}], ()=>{ C.ph='chant2'; C.t=0; G._councilHush=false; hlHallCheer(true); }); }
+    return; }
+  if(C.ph==='chant2'){ hlChantBeat(C, 16);
+    if(C.t>=HL_CHANT2){ C.ph='yes'; hlHallCheer(false); G._councilHush=true; hlRingObj('longsight');
+      openDialog([{spkr:'Longsight',cls:'',text:'All of you. Truly.'},
+                  {spkr:'Longsight',cls:'',text:'Then I will not keep you waiting.'}], ()=>{ C.ph='walk'; C.t=0; C.leg=0;
+        G._hallWalk=true; ls.px=ls.tx*TILE; ls.py=ls.ty*TILE; ls.solid=false; }); }
+    return; }
+  if(C.ph==='walk'){
+    const L=HL_LS_ROAD[C.leg]; ls.walkPh=(ls.walkPh||0)+0.035;
+    if(hlWalkLeg(ls, L[0]*TILE, L[1]*TILE, 0.75)) C.leg++;
+    ls.baseY=ls.py+TILE;
+    if(C.leg>=HL_LS_ROAD.length){                                       // at the chair: she sits, and the crest lights
+      G._hallWalk=null; ls.walkPh=0; F.p2_hl_nominated=true; F.p2_hl_seated=true; G._crestT=0;
+      try{ Sound.fanfare&&Sound.fanfare(); }catch(e){} try{ saveGame&&saveGame(); }catch(e){}
+      C.ph='cheer'; C.t=0; hlHallCheer(true); }
+    return; }
+  if(C.ph==='cheer'){ if(C.t%30===0) try{ fxPop(HL_THRONE.cx, HL_THRONE.cy-50, 'HOORAY!', '#ffe08a'); }catch(e){}
+    if(C.t>=HL_CHEER_T){ hlHallCheer(false); G._hallChant=null; G.frozen=false; hlFirstOrderScene(); }
+    return; }
 }
 function hlNameChoice(){
   const F=G.flags; F.p2_hl_nameTries=F.p2_hl_nameTries||0;
@@ -14085,70 +14194,273 @@ function hlNameDone(){
     {spkr:'Muddyleaf',cls:'',text:'She does not want it.'},
     {spkr:'Greybrow',cls:'',text:'At last. We agree.'},
     {spkr:'Longsight',cls:'',text:'I am the one who watches. I never thought it should be me.'}
-  ], ()=>{ F.p2_hl_kerchiefs=true; saveGame&&saveGame(); setTimeout(()=>{ if(hlRoomStill('hlroom_council')) hlKerchiefScene(); }, 2200); });   // phone QA P6: if they slip out in the pause, re-entering replays the naming
-}
-function hlKerchiefScene(){
-  const F=G.flags;
-  hlRingObj('oakhide');                                                  // v5.9.10 (phone QA P7): he speaks first, from the floor
-  openDialog([
-    {spkr:'Arlo',cls:'finn',text:'Axel, look. The kerchiefs. They are all coming off!'},   // v5.10.17 (QA #10): spoken, not narrated
-    {spkr:'Oakhide',cls:'',text:'I follow the chair. Whoever is in it.'},
-    {spkr:'Oakhide',cls:'',text:'Sit in it. Then watch me hold that door.'},
-    {spkr:'Ironback',cls:'',text:'Sit down, Longsight.'},
-    {spkr:'Muddyleaf',cls:'',text:'I wanted it. I still do.'},
-    {spkr:'Muddyleaf',cls:'',text:'But I have counted the room. It is yours.'},
-    {spkr:'Greybrow',cls:'',text:'Sit down, madam. Before I change my mind.'},
-    {spkr:'Longsight',cls:'',text:'You all want this? Truly?'},
-    {spkr:'Inkpaw',cls:'',text:'All of them. Both sides.'},
-    {spkr:'Longsight',cls:'',text:'I thought I was not the sort.'},
-    {spkr:'Longsight',cls:'',text:'I have thought that my whole life.'},
-    {spkr:'Arlo',cls:'finn',text:'Everyone else thinks you are.'},
-    {spkr:'Longsight',cls:'',text:'Then I have been wrong about one thing.'}
-  ], ()=>{ F.p2_hl_nominated=true; F.p2_hl_seated=true; Sound.chime&&Sound.chime();
-           saveGame&&saveGame(); setTimeout(()=>{ if(hlRoomStill('hlroom_council')) hlFirstOrderScene(); }, 1200); });   // phone QA P6: if missed, the chamber's seated-and-no-support branch replays it
+  ], ()=>{ hlChantStart(); });                                          // v5.13.1: the chant, as the naming does
 }
 function hlFirstOrderScene(){
-  /* v5.13.0 (Christopher): LONGSIGHT'S CHARGE. The High Line stands with Owl Town, and the boys
-     are sent to the Great Owl - who lives inside the Big Owl - to say the time has come. */
+  /* v5.13.1 (Christopher #2): LONGSIGHT'S CHARGE, from the chair - short. The High Line stands
+     with Owl Town, the boys are sent to the Great Owl inside the Big Owl, and then: the medals. */
   const F=G.flags;
-  hlRingObj('longsight');                                                // v5.9.10 (phone QA P7): the chair is hers - the ring says so while she takes it
-  openDialog([
-    {spkr:'Inkpaw',cls:'',text:'She sits. The crest lights. This Council has a leader.'},   // v5.10.17 (QA #10): spoken, not narrated
-    {spkr:'Longsight',cls:'',text:'I never asked for this. So I will do it properly.'},
-    {spkr:'Longsight',cls:'',text:'We argued for years while the tree went hungry. No more.'},
-    {spkr:'Longsight',cls:'',text:'Owl Town has stood alone against Gargoyle. Not any longer.'},
-    {spkr:'Longsight',cls:'',text:'And a fish has been counting us, and has gone to tell him.'},   // v5.10.17: Slip, paid off from the chair
-    {spkr:'Longsight',cls:'',text:'The High Line stands with Owl Town. Every ape.'},
-    {spkr:'Oakhide',cls:'',text:'High Line! High Line!'},
-    {spkr:'Longsight',cls:'',text:'Oakhide. You have your door.'},
-    {spkr:'Longsight',cls:'',text:'Arlo. Axel. Go to the Great Owl, inside the Big Owl.'},
-    {spkr:'Longsight',cls:'',text:'Tell the Great Owl the time has come.'},
-    {spkr:'Longsight',cls:'',text:'Bring the forest together. And light the Big Owl.'},
-    {spkr:'Axel',cls:'bram',text:'We\u2019ll go right now!'},
-    {spkr:'Arlo',cls:'finn',text:'Come on, Axel. Owl Town\u2019s waiting.'}
-  ], ()=>{ F.p2_hl_support=true; Sound.chime&&Sound.chime();
-           setObjective&&setObjective(); saveGame&&saveGame();
-           setTimeout(()=>{ if(hlRoomStill('hlroom_council')) hlSeedScene(); }, 900); });   // missed? the chamber picks it up on the way back in
-}
-function hlSeedScene(){
-  /* v5.13.0 (Christopher): the first seed off the healed tree - Old Ben's garden will grow it */
-  const F=G.flags; if(F.p2_hl_seedGiven){ hlPartEnd(); return; }
   hlRingObj('longsight');
   openDialog([
-    {spkr:'Longsight',cls:'',text:'One more thing, lads. Hold out your hands.'},
-    {spkr:'Longsight',cls:'',text:'The first seed off the healed tree. It is yours.'},
-    {spkr:'Longsight',cls:'',text:'Plant it in Old Ben\u2019s garden. See what the Sky Tree gives you.'},
-    {spkr:'Axel',cls:'bram',text:'A magic seed! Thank you, Longsight!'}
-  ], ()=>{ F.p2_hl_seedGiven=true; try{ Sound.pickup&&Sound.pickup(); }catch(e){}
-           setObjective&&setObjective(); saveGame&&saveGame(); hlPartEnd(); });
+    {spkr:'Longsight',cls:'',text:'I never asked for this. So I will do it properly.'},
+    {spkr:'Longsight',cls:'',text:'Owl Town has stood alone against Gargoyle. No longer.'},
+    {spkr:'Longsight',cls:'',text:'And a fish has been counting us, and has gone to tell him.'},   // v5.10.17: Slip, paid off from the chair
+    {spkr:'Longsight',cls:'',text:'The High Line stands with Owl Town. Every ape!'},
+    {spkr:'Oakhide',cls:'',text:'High Line! High Line!'},
+    {spkr:'Longsight',cls:'',text:'Arlo. Axel. Go to the Great Owl, inside the Big Owl.'},
+    {spkr:'Longsight',cls:'',text:'Tell the Great Owl the time has come. Light the Big Owl.'},
+    {spkr:'Longsight',cls:'',text:'But first. Come up here, both of you.'}
+  ], ()=>{ F.p2_hl_support=true; Sound.chime&&Sound.chime();
+           setObjective&&setObjective(); saveGame&&saveGame();
+           setTimeout(()=>{ if(hlRoomStill('hlroom_council')) startHlFinale(); }, 500); });   // missed? the chamber plays it on the way back in
 }
-function hlPartEnd(){
-  /* v5.13.0 (Christopher): THE END OF PART 2 - the card, then back in play on the High Line with
-     the objective pointing to Owl Town. The Big Owl holds the "Part 3, coming soon" stop. */
-  const F=G.flags; if(F.p2_hl_partEnd) return;
-  F.p2_hl_partEnd=true; try{ saveGame(); }catch(e){}
-  try{ Sound.celebrate&&Sound.celebrate(); }catch(e){}
-  chapterCard('End of Part 2\nThe apes are coming!', ()=>{ try{ setObjective(); saveGame(); }catch(e){} });
+/* ============================================================================
+   THE END OF PART 2 - THE MEDAL CEREMONY  (v5.13.1, Christopher #1 and #6)
+   The black "End of Part 2" card is gone. Like Part 1's ending, the canvas is
+   painted whole for a short film, in three shots:
+     1. THE AISLE - the boys walk up the Great Hall between the ranks of the
+        whole High Line, standing silent, to the chair: Longsight before it,
+        Oakhide and Ironback either side.
+     2. THE MEDALS - face to face on the dais: a gold medal on each of them,
+        then the first silver seed of the healed tree.
+     3. THE CHEER - from behind them, out over the hall: the apes on their
+        feet, arms up, silver and gold falling, and the title.
+   Its clock (G.hlFinale.T) stands still while a dialogue box is open, as the
+   wake scene's does. Then back to play in the Great Hall - keep exploring.
+   ============================================================================ */
+const HF_S2=300, HF_S3=640, HF_TITLE=770, HF_END=1080;
+const HF_HUD=['objective','btnAct','btnPow','btnBow','btnBlade','btnMap','btnPack','btnChallenges','coinChip','stick','btnSw','statsPill','modePill'];
+let _hfHud=null, _hfKits=null;
+function startHlFinale(){
+  const F=G.flags; if(G.hlFinale || F.p2_hl_partEnd) return;
+  G.hlFinale={T:0}; G.frozen=true;
+  _hfHud={}; for(const k of HF_HUD){ const e=el[k]; if(e){ _hfHud[k]=e.style.display; e.style.display='none'; } }
+  for(const h of [G.finn,G.bram]) if(h){ h.moving=false; h.walk=0; }
+}
+function hlFinaleEnd(){
+  const F=G.flags; G.hlFinale=null; G.frozen=false;
+  if(_hfHud){ for(const k in _hfHud){ const e=el[k]; if(e) e.style.display=_hfHud[k]; } _hfHud=null; }
+  F.p2_hl_medals=true; F.p2_hl_seedGiven=true; F.p2_hl_partEnd=true;
+  /* back in the guests' box, the hall emptying out behind the doors */
+  if(G.finn){ G.finn.x=10*TILE; G.finn.y=13*TILE; G.finn.dir='up'; }
+  if(G.bram){ G.bram.x=11*TILE; G.bram.y=13*TILE; G.bram.dir='up'; }
+  try{ setObjective(); saveGame(); }catch(e){}
+  setTimeout(()=>{ try{ if(hlRoomStill('hlroom_council') && !Dialogue.active)
+    openDialog([{spkr:'Axel',cls:'bram',text:'Medals, Arlo! Real medals!'},
+                {spkr:'Arlo',cls:'finn',text:'Come on. The Great Owl is waiting.'}]); }catch(e){} }, 400);
+}
+function updateHlFinale(){
+  const Q=G.hlFinale; if(!Q) return;
+  if(Dialogue.active) return;                                          // the film waits for the words
+  Q.T++;
+  const T=Q.T, F=G.flags, S=(f,a)=>{ try{ Sound[f]&&Sound[f](a); }catch(e){} };
+  if(T===2) S('reveal');
+  if(T===HF_S2+90 || T===HF_S2+190) S('ding');                          // a medal on each
+  if(T===HF_S2+110){ hlRingObj('longsight');
+    openDialog([{spkr:'Longsight',cls:'',text:'Arlo. For Renown, Strength and Wisdom.'}]); }
+  if(T===HF_S2+210) openDialog([{spkr:'Longsight',cls:'',text:'Axel. The High Line Medal. Wear it well.'},
+                                {spkr:'Axel',cls:'bram',text:'Thank you, Longsight!'}]);
+  if(T===HF_S2+270){ S('reveal'); F.p2_hl_seedGiven=true; try{ saveGame(); }catch(e){} }   // the seed comes to rest in their hands
+  if(T===HF_S2+290) openDialog([{spkr:'Longsight',cls:'',text:'And the first seed of the healed tree.'},
+                                {spkr:'Longsight',cls:'',text:'Plant it in Old Ben\u2019s garden. See what the Sky Tree gives you.'}]);
+  if(T===HF_S3+4) S('fanfare');
+  if(T===HF_S3+30 || T===HF_S3+180) S('celebrate');
+  if(T===HF_TITLE) S('chime');
+  if(T>=HF_END) hlFinaleEnd();
+}
+/* ---- painters ---- */
+function hfClamp(a,b,t){ return Math.max(0,Math.min(1,(t-a)/(b-a))); }
+function hfFade(a){ if(a<=0) return; ctx.globalAlpha=Math.min(1,a); peR(0,0,NW,NH,'#000'); ctx.globalAlpha=1; }
+function hfApe(x,feetY,s,dir,P,o){
+  ctx.save(); ctx.translate(x,feetY); ctx.scale(s,s);
+  try{ LX_drawApe(-8,-16,dir,(o&&o.walk)||0,P,Object.assign({idle:true,time:hlNow()},o||{})); }catch(e){}
+  ctx.restore();
+}
+function hfKits(){
+  /* the crowd: every named ape of the village, and the rest of the High Line in the red and
+     the blue of the two old sides - standing together now */
+  if(_hfKits) return _hfKits;
+  const named=['strongknot','warmroost','coppergrip','honeypaw','muddystep','downfeather','darkfeather','oldben',
+               'hlfan1','hlfan2','hlfan3','hlfan4','hlfan5','hldiner1','hldiner2','greybrow','muddyleaf','inkpaw'].map(k=>hlKit(k));
+  const fur=[['#514027','#362a16','#715c3a'],['#5a4630','#3b2c1c','#7c6242'],['#463a2c','#2e251a','#665844'],['#5e4a34','#40301e','#80684a']];
+  const streak=[null,'#b0aa98','#8a6a3a','#c99a3a',null,'#7a5a2a'];
+  const gen=side=>{ const out=[]; for(let i=0;i<12;i++){ const f=fur[i%4];
+    out.push(Object.assign(hlKit('villager'),{fur:f[0],furD:f[1],furL:f[2], streak:streak[i%6]||undefined, fem:!!(i%3===1),
+      mouth:(i%4===0)?'smile':undefined, tunic:side?((i%2)?'#2c3a5e':'#34466e'):((i%2)?'#7e222c':'#8a2c34')})); } return out; };
+  _hfKits={named, L:gen(0), R:gen(1)};
+  return _hfKits;
+}
+function hfKitAt(side,row,i){ const K=hfKits(), n=(row*7+i*3+side*5);
+  return (n%3===0) ? K.named[(n+row)%K.named.length] : (side?K.R:K.L)[n%12]; }
+function hfChair(cx,cy,s){
+  /* the crested chair, as drawCouncilRoom builds it, at any scale */
+  ctx.save(); ctx.translate(cx,cy); ctx.scale(s,s);
+  const R=(x,y,w,h,c)=>peR(x,y,w,h,c);
+  R(-20,-40,40,44,'#2b2013'); R(-18,-38,36,40,'#5e4726'); R(-15,-35,30,22,'#7a5f33'); R(-12,-32,24,16,'#2f5e46'); R(-12,-32,24,3,'#3f7458');
+  R(-24,-14,8,18,'#2b2013'); R(-23,-13,6,16,'#5e4726'); R(16,-14,8,18,'#2b2013'); R(17,-13,6,16,'#5e4726');
+  R(-20,-2,40,10,'#2b2013'); R(-18,-2,36,7,'#6b4a24'); R(-15,-1,30,5,'#2f5e46'); R(-19,8,6,8,'#2b2013'); R(13,8,6,8,'#2b2013');
+  R(-9,-44,18,5,'#c9b06a'); R(-9,-44,18,2,'#e0cc8a'); R(-13,-41,4,4,'#c9b06a'); R(9,-41,4,4,'#c9b06a'); R(-3,-42,6,3,'#8a2430');
+  const b=0.6+0.3*Math.sin(hlNow()*0.08), gr=ctx.createRadialGradient(0,-41,0,0,-41,24);
+  gr.addColorStop(0,'rgba(255,236,160,'+(0.8*b)+')'); gr.addColorStop(1,'rgba(255,220,120,0)');
+  ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(0,-41,24,0,7); ctx.fill();
+  ctx.restore();
+}
+function hfBanner(x,y,h,col,colD){
+  peR(x-1,y-2,20,2,'#8a6a42');                                           // the pole
+  peR(x,y,18,h,col); peR(x,y,3,h,colD);
+  for(let i=0;i<6;i++) peR(x+i*3,y+h,2,3,'#c9b06a');                    // the fringe
+  /* the Sky Tree, in gold: a trunk and a round crown, silver at the heart */
+  peR(x+8,y+h*0.45,2,h*0.32,'#c9b06a');
+  ctx.fillStyle='#c9b06a'; ctx.beginPath(); ctx.ellipse(x+9,y+h*0.38,6,5,0,0,7); ctx.fill();
+  ctx.fillStyle='#e8f0ff'; ctx.beginPath(); ctx.ellipse(x+9,y+h*0.38,2,1.6,0,0,7); ctx.fill();
+}
+function hfMotes(T,y0,y1,n,col){
+  for(let i=0;i<n;i++){ const h=peHsh(i+3.1), h2=peHsh(i*1.7+9);
+    const x=(h*NW + Math.sin(T*0.01+i)*10 + NW)%NW, y=y0+((h2*(y1-y0) - T*0.12*(0.5+h)) % (y1-y0) + (y1-y0))%(y1-y0);
+    ctx.globalAlpha=0.35+0.35*Math.sin(T*0.07+i*2.1); peR(x,y,1,1,col); }
+  ctx.globalAlpha=1;
+}
+function hfMedal(x,y,s,T){
+  /* a ribbon round the neck and a gold medal on the chest (front view, wkBoy coordinates) */
+  ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
+  peR(-3,-11,1,3,'#2f5e46'); peR(2,-11,1,3,'#2f5e46'); peR(-2,-8,1,1,'#2f5e46'); peR(1,-8,1,1,'#2f5e46');
+  ctx.fillStyle='#c9a83a'; ctx.beginPath(); ctx.arc(0,-6.2,1.9,0,7); ctx.fill();
+  ctx.fillStyle='#ffe08a'; ctx.beginPath(); ctx.arc(-0.4,-6.6,0.9,0,7); ctx.fill();
+  ctx.restore();
+  const k=(Math.sin(T*0.12)+1)/2; ctx.globalAlpha=0.5*k; peR(x+2*s,y-8*s,1,1,'#fff'); peR(x+2*s-1,y-8*s+1,3,1,'#fff'); ctx.globalAlpha=1;
+}
+function hfSeed(x,y,T,glow){
+  const g=ctx.createRadialGradient(x,y,0,x,y,18*glow);
+  g.addColorStop(0,'rgba(236,244,255,0.85)'); g.addColorStop(0.5,'rgba(190,215,255,0.35)'); g.addColorStop(1,'rgba(190,215,255,0)');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,18*glow,0,7); ctx.fill();
+  ctx.fillStyle='#8a9ab8'; ctx.beginPath(); ctx.ellipse(x,y,3.2,4.2,0,0,7); ctx.fill();
+  ctx.fillStyle='#dfe8f8'; ctx.beginPath(); ctx.ellipse(x-0.8,y-1,1.8,2.6,0,0,7); ctx.fill();
+  for(let i=0;i<5;i++){ const a=T*0.05+i*1.26, r=7+3*Math.sin(T*0.09+i);
+    ctx.globalAlpha=0.6+0.4*Math.sin(T*0.2+i); peR(x+Math.cos(a)*r, y+Math.sin(a)*r*0.8, 1,1, i%2?'#ffffff':'#c8dcff'); }
+  ctx.globalAlpha=1;
+}
+function hfArmsUp(x,y,s,P){
+  /* peBackBoy, with both arms thrown up (drawn after him) */
+  ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
+  peR(-6,-19,2,8,P.tunicSh); peR(4,-19,2,8,P.tunicSh); peR(-6,-21,2,2,P.skin); peR(4,-21,2,2,P.skin);
+  peR(-1,-12,2,1,'#c9a83a');                                            // the medal's ribbon, at the back of the neck
+  ctx.restore();
+}
+/* the hall looking UP it, toward the chair (shot 1) */
+function hfAisleW(y){ return 14 + Math.max(0,(y-86)/154)*38; }
+function hfAisleS(y){ return 0.6 + Math.max(0,(y-86)/154)*1.15; }
+function hfShot1(T){
+  const t=hlNow();
+  peR(0,0,NW,66,'#2e2012'); for(let x=0;x<NW;x+=12) peR(x,0,1,66,'#241809');
+  /* the high window behind the chair, full of the healed tree's silver */
+  { const g=ctx.createLinearGradient(0,6,0,54); g.addColorStop(0,'#eef4ff'); g.addColorStop(1,'#9fb8e0');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(134,54); ctx.lineTo(134,22); ctx.quadraticCurveTo(160,0,186,22); ctx.lineTo(186,54); ctx.closePath(); ctx.fill();
+    peR(158,28,4,26,'#6f86aa'); ctx.fillStyle='#7f95b8'; ctx.beginPath(); ctx.ellipse(160,26,17,10,0,0,7); ctx.fill();
+    for(let i=0;i<6;i++){ ctx.globalAlpha=0.5+0.5*Math.sin(t*0.1+i*1.7); peR(148+i*4.5, 22+((i*5)%9), 1,1,'#ffffff'); } ctx.globalAlpha=1;
+    peR(159,10,2,44,'#4a3320'); peR(134,36,52,2,'#4a3320'); }
+  /* light falling from it down the aisle */
+  ctx.globalAlpha=0.09; ctx.fillStyle='#fff6dc'; ctx.beginPath(); ctx.moveTo(138,40); ctx.lineTo(182,40); ctx.lineTo(214,240); ctx.lineTo(106,240); ctx.closePath(); ctx.fill(); ctx.globalAlpha=1;
+  hfBanner(30,8,40,'#7e222c','#5a171f'); hfBanner(78,8,40,'#7e222c','#5a171f'); hfBanner(224,8,40,'#2c3a5e','#1d2740'); hfBanner(272,8,40,'#2c3a5e','#1d2740');
+  /* the floor, boards running to the dais, and the red carpet up the middle */
+  peR(0,66,NW,NH-66,'#4a3320');
+  ctx.strokeStyle='#3f2b1a'; ctx.lineWidth=1; for(let i=-9;i<=9;i++){ ctx.beginPath(); ctx.moveTo(160+i*12,86); ctx.lineTo(160+i*52,NH); ctx.stroke(); }
+  ctx.fillStyle='#7a1f2a'; ctx.beginPath(); ctx.moveTo(160-hfAisleW(86),86); ctx.lineTo(160+hfAisleW(86),86); ctx.lineTo(160+hfAisleW(240),240); ctx.lineTo(160-hfAisleW(240),240); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#8f2733'; ctx.beginPath(); ctx.moveTo(160-hfAisleW(86)+2,86); ctx.lineTo(160+hfAisleW(86)-2,86); ctx.lineTo(160+hfAisleW(240)-5,240); ctx.lineTo(160-hfAisleW(240)+5,240); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='#c9b06a'; ctx.beginPath(); ctx.moveTo(160-hfAisleW(86),86); ctx.lineTo(160-hfAisleW(240),240); ctx.moveTo(160+hfAisleW(86),86); ctx.lineTo(160+hfAisleW(240),240); ctx.stroke();
+  /* the dais, its three steps, the chair - Longsight before it, the guards either side */
+  peR(96,56,128,14,'#5e4726'); peR(96,56,128,2,'#8a6a42');
+  peR(100,70,120,6,'#6b4a24'); peR(100,70,120,1,'#8a6a42'); peR(104,76,112,5,'#6b4a24'); peR(104,76,112,1,'#8a6a42'); peR(108,81,104,5,'#6b4a24'); peR(108,81,104,1,'#8a6a42');
+  hfChair(160,60,0.75);
+  hfApe(122,74,1.05,'down',hlKit('oakhide'),{seed:2}); hfApe(198,74,1.05,'down',hlKit('ironback'),{seed:5});
+  hfApe(160,70,1.0,'down',hlKit('longsight'),{seed:3});
+  /* the ranks, back to front, with the boys among them by depth */
+  const walk=hfClamp(30,250,T), by=256+(100-256)*walk, bs=hfAisleS(by)*1.2, stepping=(T>30&&T<250);
+  const rows=[102,122,146,174,206]; let boysDrawn=false;
+  const drawBoys=()=>{ const sA=stepping?(Math.floor(T/7)%4):0, sB=stepping?(Math.floor((T+3)/7)%4):0, sp=6*bs;
+    peBackBoy(160+sp, by+1, bs*0.92, PE_AXEL, sB, 'rgba(255,150,90,', 0, 1, -1);
+    peBackBoy(160-sp, by,   bs,      PE_ARLO, sA, 'rgba(127,182,255,', 0, 1, +1); boysDrawn=true; };
+  rows.forEach((y,r)=>{
+    if(!boysDrawn && by<y) drawBoys();
+    const s=hfAisleS(y), w=hfAisleW(y);
+    for(let side=0; side<2; side++){
+      for(let i=0;;i++){ const off=w+12*s+(r%2)*7*s+i*20*s; if(off>200) break;
+        const x=side? 160+off : 160-off;
+        hfApe(x, y, s, side?'left':'right', hfKitAt(side,r,i), {seed:r*13+i*7+side*3}); }
+    } });
+  if(!boysDrawn) drawBoys();
+  hfMotes(T,0,90,24,'#e8f0ff');
+}
+/* the dais, face to face (shot 2) and from behind, out over the hall (shot 3) */
+function hfHallFromDais(rows,cheer,T){
+  peR(0,0,NW,64,'#2e2012'); for(let x=0;x<NW;x+=12) peR(x,0,1,64,'#241809');
+  peR(136,14,48,50,'#1e140a'); peR(138,16,21,48,'#5e4726'); peR(161,16,21,48,'#5e4726');   // the great doors
+  for(const yy of [26,46]){ peR(138,yy,44,2,'#3a3a40'); } peR(157,38,2,4,'#c9b06a'); peR(161,38,2,4,'#c9b06a');
+  hfBanner(28,6,36,'#7e222c','#5a171f'); hfBanner(84,6,36,'#2c3a5e','#1d2740'); hfBanner(218,6,36,'#7e222c','#5a171f'); hfBanner(274,6,36,'#2c3a5e','#1d2740');
+  peR(0,64,NW,NH-64,'#4a3320');
+  ctx.strokeStyle='#3f2b1a'; for(let i=-9;i<=9;i++){ ctx.beginPath(); ctx.moveTo(160+i*10,64); ctx.lineTo(160+i*44,NH); ctx.stroke(); }
+  ctx.fillStyle='#8f2733'; ctx.beginPath(); ctx.moveTo(150,64); ctx.lineTo(170,64); ctx.lineTo(214,200); ctx.lineTo(106,200); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='#c9b06a'; ctx.beginPath(); ctx.moveTo(150,64); ctx.lineTo(106,200); ctx.moveTo(170,64); ctx.lineTo(214,200); ctx.stroke();
+  rows.forEach((y,r)=>{ const f=(y-64)/136, s=0.5+f*0.95, w=12+f*46;
+    for(let side=0; side<2; side++) for(let i=0;;i++){ const off=w+9*s+i*15*s; if(off>200) break;
+      const x=side?160+off:160-off, sd=r*13+i*7+side*3;
+      const hop=cheer ? Math.abs(Math.sin(T*0.11+sd*0.8))*5*s : 0;
+      hfApe(x, y-hop, s, 'down', hfKitAt(side,r,i), {seed:sd, hug:!!cheer}); } });
+}
+function hfShot2(T){
+  const u=T-HF_S2, t=hlNow();
+  hfHallFromDais([86,100,116,134],false,T);
+  /* the dais top, near us */
+  peR(0,150,NW,NH-150,'#6b4a24'); peR(0,150,NW,2,'#8a6a42'); for(let y=158;y<NH;y+=9) peR(0,y,NW,1,'#5e4726');
+  ctx.fillStyle='#8f2733'; ctx.beginPath(); ctx.ellipse(160,214,118,20,0,0,7); ctx.fill();
+  ctx.strokeStyle='#c9b06a'; ctx.beginPath(); ctx.ellipse(160,214,118,20,0,0,7); ctx.stroke();
+  /* the seed: up off her paw, across, and down into the boys' four hands */
+  const up=(u>=250), armsA=up?1:0;
+  wkBoy(106,218,Object.assign({},PE_ARLO,{scale:3}),{arms:armsA, shadow:true});
+  wkBoy(214,218,Object.assign({},PE_AXEL,{scale:2.8}),{arms:armsA, shadow:true});
+  if(u>=90) hfMedal(106,218,3,t); if(u>=190) hfMedal(214,218,2.8,t);
+  /* Longsight, side on between them: to Arlo, then to Axel */
+  const dir=(u<150)?'left':(u<230)?'right':'left', lx=160+((u<150)?-4:(u<230)?4:0);
+  hfApe(lx,228,3.3,dir,hlKit('longsight'),{seed:3, talk:false});
+  /* the medals travelling from her paw */
+  const fly=(a,b,x0,x1)=>{ const k=hfClamp(a,b,u); if(k<=0||k>=1) return; const e=peEase(k);
+    const x=x0+(x1-x0)*e, y=182+(198-182)*e - Math.sin(e*Math.PI)*16;
+    ctx.fillStyle='#c9a83a'; ctx.beginPath(); ctx.arc(x,y,4,0,7); ctx.fill(); ctx.fillStyle='#ffe08a'; ctx.beginPath(); ctx.arc(x-1,y-1,2,0,7); ctx.fill(); };
+  fly(40,90,lx-14,106); fly(140,190,lx+14,214);
+  if(u>=230){ const k=hfClamp(230,270,u), e=peEase(k), sx=lx-14+(106-(lx-14))*e, sy=182+(150-182)*e - Math.sin(e*Math.PI)*14;
+    hfSeed(sx, sy+Math.sin(t*0.08)*1.5, t, 0.6+0.6*e); }
+  hfMotes(T,150,240,14,'#e8f0ff');
+}
+function hfShot3(T){
+  const u=T-HF_S3, t=hlNow();
+  hfHallFromDais([74,90,108,128,150,174],true,T);
+  /* the dais edge, and the four of them with their backs to us */
+  peR(0,190,NW,NH-190,'#6b4a24'); peR(0,190,NW,2,'#8a6a42');
+  hfApe(26,250,2.6,'up',hlKit('oakhide'),{seed:2}); hfApe(294,250,2.6,'up',hlKit('ironback'),{seed:5});
+  hfApe(160,240,2.4,'up',hlKit('longsight'),{seed:3});
+  const hA=Math.abs(Math.sin(t*0.1))*3, hB=Math.abs(Math.sin(t*0.1+1.4))*3;
+  peBackBoy(104,238-hA,2.6,PE_ARLO,0,'rgba(127,182,255,',0,1,+1); hfArmsUp(104,238-hA,2.6,PE_ARLO);
+  peBackBoy(216,238-hB,2.45,PE_AXEL,0,'rgba(255,150,90,',0,1,-1); hfArmsUp(216,238-hB,2.45,PE_AXEL);
+  /* silver and gold, falling */
+  for(let i=0;i<70;i++){ const h=peHsh(i*2.3+1), h2=peHsh(i*5.1+7), sp=0.5+h2*0.8;
+    const x=(h*NW + Math.sin(u*0.03+i)*8 + NW)%NW, y=((h2*NH*1.4 + u*sp) % (NH+20)) - 10;
+    peR(x,y,(i%3)?2:1,(i%3)?1:2, (i%3===0)?'#ffe08a':(i%3===1)?'#e8f0ff':'#c9b06a'); }
+  /* the title */
+  const a=hfClamp(HF_TITLE,HF_TITLE+50,T);
+  if(a>0){ ctx.globalAlpha=0.5*a; peR(0,16,NW,52,'#000'); ctx.globalAlpha=a;
+    ctx.textAlign='center'; ctx.font='bold 20px "Trebuchet MS",sans-serif';
+    ctx.lineWidth=4; ctx.strokeStyle='#3a2410'; ctx.strokeText('END OF PART 2',160,44);
+    ctx.fillStyle='#ffe08a'; ctx.fillText('END OF PART 2',160,44);
+    ctx.font='bold 9px "Trebuchet MS",sans-serif'; ctx.fillStyle='#f4ecd8'; ctx.fillText('The High Line stands with Owl Town',160,60);
+    ctx.textAlign='left'; ctx.globalAlpha=1; }
+}
+function drawHlFinale(T){
+  ctx.setTransform(1,0,0,1,0,0); ctx.imageSmoothingEnabled=false; lxEnsureCtx();
+  peR(0,0,NW,NH,'#000');
+  if(T<HF_S2){ hfShot1(T); hfFade(Math.max(1-T/24, hfClamp(HF_S2-28,HF_S2,T))); }
+  else if(T<HF_S3){ hfShot2(T); hfFade(Math.max(1-(T-HF_S2)/20, hfClamp(HF_S3-28,HF_S3,T))); }
+  else { hfShot3(T); hfFade(Math.max(1-(T-HF_S3)/20, hfClamp(HF_END-50,HF_END,T))); }
+  const vg=ctx.createRadialGradient(160,120,90,160,120,210); vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(6,6,12,0.45)');
+  ctx.fillStyle=vg; ctx.fillRect(0,0,NW,NH);
 }
 /* ============================================================================
    SIR ALDRIC'S COUNSEL  (v5.10.2, Christopher #5)
@@ -15341,7 +15653,14 @@ function drawCouncilRoom(){
     ctx.fillStyle='#c9b06a'; ctx.fillRect(chx-9, chy-44, 18, 5);     // the crest, riding the top
     ctx.fillStyle='#e0cc8a'; ctx.fillRect(chx-9, chy-44, 18, 2);
     ctx.fillStyle='#c9b06a'; ctx.fillRect(chx-13, chy-41, 4, 4); ctx.fillRect(chx+9, chy-41, 4, 4);
-    ctx.fillStyle='#8a2430'; ctx.fillRect(chx-3, chy-42, 6, 3); }    // one red stone at its centre
+    ctx.fillStyle='#8a2430'; ctx.fillRect(chx-3, chy-42, 6, 3);      // one red stone at its centre
+    /* v5.13.1: THE CREST LIGHTS when she sits - a gold glow that swells in, then breathes */
+    if(G.flags && G.flags.p2_hl_seated && hlHallGathered()){
+      const k=Math.min(1,((G._crestT==null)?999:G._crestT)/60), b=0.55+0.25*Math.sin(T*0.08);
+      const gr=ctx.createRadialGradient(chx,chy-41,0,chx,chy-41,26);
+      gr.addColorStop(0,'rgba(255,236,160,'+(0.85*k*b)+')'); gr.addColorStop(1,'rgba(255,220,120,0)');
+      ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(chx,chy-41,26,0,7); ctx.fill();
+      ctx.fillStyle='rgba(255,246,200,'+(0.9*k)+')'; ctx.fillRect(chx-9, chy-44, 18, 2); ctx.fillRect(chx-3, chy-42, 6, 3); } }
   /* the TABLE of the house, up the middle */
   /* v66g: the Table sits half a tile lower down the house */
   ctx.fillStyle='#3a2c1a'; ctx.fillRect(10*16-2, 5.5*16-2, 2*16+4, 5*16+4);
@@ -21682,7 +22001,7 @@ function aldricClimbTalk(){
         {spkr:'Sir Aldric',cls:'',text:'Challengers of the High Line! Then hear an old knight before you climb.'},
         {spkr:'Sir Aldric',cls:'',text:'Everyone up there will tell you who should lead. Loudly.'},
         {spkr:'Sir Aldric',cls:'',text:'Do not listen to the loud ones. Watch for the one who never asks.'},
-        {spkr:'Sir Aldric',cls:'',text:'I knew one such, once. Bowman\u2019s fifth badge, and never said a word of it.'}
+        {spkr:'Sir Aldric',cls:'',text:'I knew one such, once. Bowman\u2019s fifth badge. Never said a word of it.'}
       ], ()=>{ try{ aldricAskWhich(); }catch(e){} }); return; }
     /* v5.9.12 (Christopher): the boys come DOWN the tree twice in this arc - for Bramble's
        resin and for Tinker Mo's gear - so the old knight has to have something to say about how
@@ -22277,7 +22596,8 @@ function setObjective(){
     if(F.p2_ot_westOpen && F.p2_hl_support){
       /* v5.9.10 (QA child-sweep): the banner used to fall back to demanding the support a
          child had JUST won. Longsight's first order is the next thing, so it says so. */
-      t='The apes are coming! Go to Owl Town and tell the Great Owl.';   // v5.13.0 (Christopher): Longsight's charge
+      t=F.p2_hl_partEnd ? 'The apes are coming! Go to Owl Town and tell the Great Owl.'   // v5.13.0 (Christopher): Longsight's charge
+        : 'Go to the Great Hall. Longsight has something for you.';      // v5.13.1: the medals, if they were missed
       if(el.objText) el.objText.textContent=t; if(el.objective) el.objective.style.display=''; return; }
     if(F.p2_ot_westOpen && F.p2_hl_registered && !F.p2_hl_support){
       const left=hlTrialsLeft();
@@ -22382,7 +22702,7 @@ function gameOver(){ /* no combat in Part 1 */ }
 /* ============================================================================
    UI, DIALOGUE, RENDER, LOOP, INIT
    ============================================================================ */
-const GAME_VERSION='5.13.0';   // set this to match the Release Title on GitHub for each release
+const GAME_VERSION='5.13.1';   // set this to match the Release Title on GitHub for each release
 const el={};
 ['objText','objective','objHint','modePill','dialog','dlgSpkr','dlgText','dlgNext','toast','toastBig','toastSmall',
  'flash','overlay','titleCard','panelCard','controlsCard','btnMenu','btnContinue','btnStart','btnPart2','btnSettings','backFromControls','chapterCard','chapterText',
@@ -23219,6 +23539,7 @@ function packCatalog(){
   if(F.p2_hl_halfG) list.push({id:'keyhalfg',name:'Greybrow\u2019s half of the Founders\u2019 Key',emoji:'\uD83D\uDDDD',n:1,acts:[]});   // v5.10.17
   if(F.p2_hl_halfM) list.push({id:'keyhalfm',name:'Muddyleaf\u2019s half of the Founders\u2019 Key',emoji:'\uD83D\uDDDD',n:1,acts:[]});
   if(F.p2_hl_hollowKey) list.push({id:'founderskey',name:'The Founders\u2019 Key',emoji:'\uD83D\uDDDD\uFE0F',n:1,acts:[]});
+  if(F.p2_hl_medals) list.push({id:'hlmedals',name:'High Line Medals',emoji:'\uD83C\uDFC5',n:2,acts:[]});   // v5.13.1: Longsight's ceremony - one each
   if(F.p2_hl_seedGiven && !F.p2_hl_skyPlanted) list.push({id:'skyseed',name:'Sky Tree Seed',emoji:'\uD83C\uDF30',n:1,acts:[]});   // v5.13.0: Longsight's gift - PLANT it in Old Ben's garden
   if(F.p2_hl_lantern) list.push({id:'silverlantern',name:'Silver Lantern',emoji:'\uD83C\uDFEE',n:1,acts:[]});   // v5.13.0: what the first seed grew
   if(F.p2_swordSeal) list.push({id:'swordseal',name:'Swordsmen Seal',emoji:swordSealIcon(),n:1,acts:F.p2_ot_spyTasked?[]:['give']});   // v5.8.6: the drawn seal, matching the Bowman's Badge   // v5.7.9: GIVE it to Rusty for the final watch
@@ -24628,6 +24949,7 @@ function render(){
   if(onOverworld()){ OW.render(); return; }                         // the forest map owns the whole canvas — and stays put under a dialogue box
   if(G.wake && G.wake.active){ drawWakeScene(G.wake.T); return; }   // opening cutscene owns the whole canvas
   if(G.portalEnd && G.portalEnd.active){ drawPortalScene(G.portalEnd.T); return; }   // Part 1 ending cutscene owns the whole canvas
+  if(G.hlFinale){ try{ drawHlFinale(G.hlFinale.T); }catch(e){ ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle='#000'; ctx.fillRect(0,0,NW,NH); } return; }   // v5.13.1: the end of Part 2
   const map=G.map;
   const Z=camZoom();
   ctx.setTransform(1,0,0,1,0,0);                 // start every frame from a clean transform — a prior frame that threw mid-draw can't compound and push the scene off-screen
@@ -24643,7 +24965,8 @@ function render(){
   if(map.name==='gwtower') drawGwPlatform();
   else if(map.name==='fktower') drawFkPlatform();
   else if(map.name==='highline') drawHighLineGround(map);   // v5.9.4: decks, bridge and trunks, over the baked tiles
-  else if(map.name==='hlroom_council'){ hlCouncilState(map); drawCouncilRoom(); }   // v64: the chamber - dais, chair, claimants and the twenty; P7 shows the ceremony three
+  if(map.name.indexOf('hlroom_')===0) hlHallAway(map);      // v5.13.1 (Christopher #3): the huts empty while the village is at the Great Hall
+  if(map.name==='hlroom_council'){ hlCouncilState(map); drawCouncilRoom(); }   // v64: the chamber - dais, chair, claimants and the twenty; P7 shows the ceremony three
   else if(map.name==='hlhollow') drawHollow();               // v5.13.0: the Founders' Hollow - floor, beds, channel, roots
   else if(map.name==='hlroom_h5'){ drawNestwarden(); hlNurseryState(map); }   // v5.10.1 (Christopher #5): the babies and their toys; v5.10.9 (#6): the hug
   else if(map.name==='hlroom_h6') hlKitchenState(map);
@@ -25749,6 +26072,9 @@ function loop(){
     hlSpeakerSync();                                    // v5.9.12 (Christopher #8): the ring follows the voice
     if(G.mapName==='hlroom_council' && !G._councilHush) G._chimpT=(G._chimpT||0)+1;   // v5.12.5a (Christopher #8): the house never stops moving, words or no words - until Longsight walks in
     if(G.mapName==='hlroom_council'){ try{ hlLsCouncilTick(G.map); }catch(e){ G._lsC=null; G._councilHush=false; G.frozen=false; } }
+    if(G._hallChant){ try{ hlHallChantTick(G.map); }catch(e){ G._hallChant=null; G._hallWalk=null; G.frozen=false; hlHallCheer(false); } }   // v5.13.1 (#2): the chant, her walk, the crest
+    if(G._crestT!=null && G._crestT<600) G._crestT++;
+    if(G.hlFinale){ try{ updateHlFinale(); }catch(e){ hlFinaleEnd(); } }   // v5.13.1 (#1, #6): the medal ceremony runs its own clock under the dialogue
     if(G._hallAuto && G.mapName==='hlroom_council' && G.state==='play' && !Dialogue.active){ G._hallAuto=false;   // v5.13.0: the third Trial cheered in here - the hall gathers
       setTimeout(()=>{ try{ if(hlRoomStill('hlroom_council') && hlCeremonyNow() && !G.flags.p2_hl_nominated) hlNameScene(); }catch(e){} }, 700); }
     if(G.wake && G.wake.active) updateWakeClock();       // opening cutscene runs its own clock under the dialogue
@@ -26019,6 +26345,10 @@ function applySave(s){
   /* v5.13.0 (Christopher): the Founders' Hollow is a new room - the mirror puzzle is gone. Its old snapshot would put
      mirrors' flags onto rocks by index, so it is dropped; the Hollow's progress lives in p2_hl_hw and p2_hl_chWisdom. */
   if(s.maps && s.maps.hlhollow && _verLt(s.gv,'5.13.0')){ delete s.maps.hlhollow; }
+  /* v5.13.1 (Christopher #1, #6): the black "End of Part 2" card is replaced by the medal ceremony.
+     A save that already saw the card plays the ceremony instead, the next time they step into the
+     Great Hall (the objective sends them there); the seed is not given twice. */
+  if(_verLt(s.gv,'5.13.1') && s.flags && s.flags.p2_hl_partEnd){ s.flags.p2_hl_partEnd=false; G.flags.p2_hl_partEnd=false; }
   if(s.maps && s.maps.hlroom_h5 && _verLt(s.gv,'5.10.15')){
     for(const o of (s.maps.hlroom_h5.o||[])){ if(!o) continue;
       delete o.tx; delete o.ty; delete o.px; delete o.py; delete o.baseY; delete o.homeX; delete o.homeY; } }
@@ -26088,6 +26418,8 @@ function applySave(s){
   { const cm=G.maps.hlroom_council; if(cm) for(const o of cm.objects){ if(o.kind==='hlape' && (o.kit==='greybrow'||o.kit==='muddyleaf'||o.kit==='longsight') && o.px!=null){
       o.px=null; o.py=null; o.baseY=(o.ty+1)*TILE; o.facing='down'; if(o.kit==='longsight'){ o.solid=true; } } } }
   G._lsC=null; G._councilHush=false; G._hlInkWalk=null; G._hlInkOutPending=false; G._lsFol=null;
+  G._hallChant=null; G._hallWalk=null; G._hallCheer=false; G.hlFinale=null; G._crestT=null;   // v5.13.1: never saved - an unfinished chant or ceremony simply plays again
+  { const cm=G.maps.hlroom_council; if(cm) for(const o of cm.objects) if(o.kind==='hlape'){ o.cheer=false; o.walkPh=0; } }
   G.held=null;
   // wandering villagers keep their walk path in a runtime-only array (not saved); reset them so they re-emerge cleanly instead of walking with no path
   for(const nm in G.maps){ for(const o of G.maps[nm].objects){ if(o.kind!=='npc') continue;
@@ -26765,6 +27097,13 @@ function buildHlRoom(h){
     hlApe(m,13,4,'longsight',{facing:'down', interact:null, vhidden:true, seed:3});   // beside the chair until the kerchiefs seat her - hlCouncilState moves her onto it
     hlApe(m,5,10,'oakhide',{facing:'right', interact:null, vhidden:true});
     hlApe(m,16,10,'ironback',{facing:'left', interact:null, vhidden:true});
+    /* v5.13.1 (Christopher #3): THE WHOLE HIGH LINE comes to the Great Hall - every keeper and
+       regular out of every hut stands on the chamber floor for the naming and the ceremony, and
+       their huts stand empty while they are here (hlHallAway). Staging figures like the three
+       above: hidden outside hlHallGathered(), nothing to press. APPENDED LAST - a save restores
+       a map's objects BY INDEX. Their own ids (hlhall_*), so no hut's ape is ever found here. */
+    for(const [k,x,y,f] of HL_HALL_GOERS)
+      hlApe(m,x,y,k,{id:'hlhall_'+k, facing:f, interact:null, vhidden:true, hall:true, seed:(x*11+y*5)%97});
     bakeMap(m); return m;
   }
     const m=newMap('hlroom_'+h.id,11,10,'hlbamboo');             // v5.9.11 (Christopher #4/#13): rushes and slats underfoot, bamboo round the walls - the Stores and the Sky Kitchen finally look like an ape village built them
@@ -27804,6 +28143,8 @@ function hlBenState(map){
      his wings on no pattern at all (each next time is drawn at random), and now and then squawks
      a word of Ben's; the fire crackles; the rocking chair rocks while a boy sits in it. */
   const t=G.time||0, P=map.objects.find(o=>o.kind==='hlparrot');
+  { const ben=map.objects.find(o=>o.kind==='hlape' && o.kit==='oldben');   // v5.13.1 (#3): gone up to the Great Hall - his chair stays by the fire
+    if(ben && ben._hallAway){ try{ drawHlHighChair(ben.tx*TILE, ben.ty*TILE, 'back'); drawHlHighChair(ben.tx*TILE, ben.ty*TILE, 'front'); }catch(e){} } }
   if(P){
     if(P.sayT>0){ P.sayT--; if(P.sayT===0) P.say=null; }
     if(P.headT>0){ P.headT--; if(P.headT===0) P.head=0; }
