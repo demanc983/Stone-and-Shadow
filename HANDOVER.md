@@ -1,4 +1,4 @@
-# Light & Stone — handover (newest section is at the BOTTOM: v5.15.1)
+# Light & Stone — handover (newest section is at the BOTTOM: v5.15.2)
 
 ## Shipped state
 - **Live build: v5.13.2** (see the v5.13.2 section). Before that: **v5.13.1**, **v5.13.0**, then **v5.12.5b.** `index.html` in this bundle is the deployed file; `game.js` is the
@@ -1774,3 +1774,20 @@ His answers: 5.15.1; shut the High Line after the medal ceremony; Greybrow and M
    "Part 3: The Castle / Coming Soon" (`hlPart3Card`) and nobody goes anywhere; no stamp is spent. The banner says plant the seed, then Part 3 coming soon.
    Brown Owl's scene in Owl Town (`p2_ot_part3Seen`) is kept for Part 3; only a save already outside can still reach it. TO OPEN PART 3: remove `hlSealed`.
 Tests: v51014check 2,617; harness 4,016; 25 new mutants + 5 re-aimed, all killed (2 retired); play10 10/10, naming anybody. Scene: `name_charge_end.js`.
+
+## v5.15.2 (23 Dec 2026) — the flower, the Sky Tree sword and bow, the secret cave
+He chose from a mock-up (sword design 1, "Silver leaf"). **PART 3 MUST TEACH THE TWO MOVES**: they are built and tested but locked.
+1. **The flower** is PICKED: `hlAscentFrame` 'shout' (asks Strongknot, "Aye!") -> 'pick' (waits; button PICK, `hlFlowerPick`) -> 'picked' -> 'descend'. `hlFlowerGive` once only
+   (`p2_hl_flowerPicked`), and again on landing as a safety. Winning Strength no longer hands it over. The potion that wants it is Part 3's.
+2. **The seed** goes in any of Old Ben's own beds (`hlSkyTouch`, `hlSkyBedAct`, `p2_hl_skyBed`); a ripe crop is picked first; what was in the bed is untouched underneath.
+   PICK -> `G.skyRaise` (held aloft) -> `skySwordSay` (Axel: show Sir Aldric) and `G._skyAway` (the plant withdraws). The `hwskybed` object is only the plant now.
+3. **The Sky Tree sword** (`p2_hl_skySword`) replaces the plain one everywhere, one hit for a gargoyle. **The Sky Tree bow** (`p2_skyBow`, Coppergrip's, 100 coins) is redrawn to match.
+4. **The special moves**: module "THE SKY TREE SWORD AND BOW" (`SKY`, `skyStart/Stop/Tick`). Hold BLADE = whirl, three seconds, steered. Hold BOW = volley, four arrows at a time, all round.
+   They need `skyKnows(k)`: **Part 3 sets `F.p2_skyWhirl=true` when Sir Aldric teaches it and `F.p2_skyVolley=true` when Glide does.** Till then a hold says who can teach it.
+   Coppergrip sends them to Glide (`hlSkyBowAdvice`, `p2_skyBowGlide`). `#dev-sky` on the address starts with both weapons and both moves, to try.
+   What the whirl may cut: `skyMayFell` = what Axel's Stone may (hidden road waits for Strongknot, Gateway stops at Eric's twenty). For Part 3, put `keep:true` on any tree that gates the story.
+   `checkGargoylesCleared` plays the VILLAGE gate speech if `gateOpen` is not set: mind that when Part 3 puts gargoyles in `map.enemies`.
+5. **The secret cave**: `hlCaveWatch` (walk on west along the old service road), `buildHlCave` ('hlcave'), `drawHlCave`/`hlCaveRock`/`drawHlCaveOver`, chest 50 coins (`p2_hl_caveCoins`). No trees on its last two tiles (`hlCaveWay`).
+6. **Slip**: Darkfeather and Rusty only noticed that she was in a great hurry. Nobody points north.
+Saves before 5.15.2: a planted seed is back in the pack (a lantern already grown is kept); Strength won = flower already had.
+Tests: v51014check 2,714; harness 4,017; 58 new mutants + 5 re-aimed, all killed; play10 10/10. Scene: `sky_sword.js`.

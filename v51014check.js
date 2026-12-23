@@ -913,10 +913,10 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
     ok(m<=22, 'MOTIF: "Mamma and Pappa" at most twenty-two ('+m+', was 34)'); }
   /* Slip's payoff */
   F=fresh(2); F.p2_hl_slip1=F.p2_hl_slip2=F.p2_hl_slip3=true; delete F.p2_hl_slipSeen; F.p2_hl_gearAsked=true; F.p2_hl_moCalled=true;
-  ok(/My birds followed her\. North/.test(say('darkfeather')) && F.p2_hl_slipSeen, 'SLIP: Darkfeather\u2019s birds saw where the fish went - north, where the castle is (RECONCILED v5.13.0)');
-  ok(!/birds followed her/.test(say('darkfeather')), 'SLIP: ...once');
+  { const d=say('darkfeather'); ok(/gone down the lift\. In a great hurry/.test(d) && !/[Nn]orth|birds|castle/.test(d) && F.p2_hl_slipSeen, 'SLIP: Darkfeather only says she left in a hurry - nobody suspects her till Part 3 (RECONCILED v5.15.2)'); }
+  ok(!/great hurry/.test(say('darkfeather')), 'SLIP: ...once');
   ok(!/fish has been counting us/.test(src), 'SLIP: the chair does NOT know - she is not found out until the Big Owl (RECONCILED v5.15.1 #3)');
-  has("{spkr:'Rusty',cls:'',text:'A fish came through here not long ago. Asked a lot. Left north, fast.'},", 'SLIP: ...and Rusty saw her pass, north (RECONCILED v5.14.4)', 1);
+  has("{spkr:'Rusty',cls:'',text:'A fish came through here not long ago. In a great hurry.'},", 'SLIP: ...and all Rusty noticed was the hurry (RECONCILED v5.15.2)', 1); ok(!/Asked a lot\. Left north|My birds followed her|Asking after the castle/.test(src), 'SLIP: ...no line in the forest points north after her (v5.15.2)');
 }
 
 
@@ -2330,7 +2330,7 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
     T.onAction(b); ok(!b.hen && !o.held && o.st==='flee' && o.px===(b.x+16) && o.py===b.y, 'HENS: PUT DOWN sets her on the tile he faces and off she runs');
     ok(!F.p2_hl_henCaught===false, ''); T.Dialogue.active=false; T.onAction(b); ok(T.G.state!=='dialog' || !/Caught one!/.test((T.Dialogue.pages||[])[0].text), 'HENS: a second catch gets no second speech'); T.Dialogue.close(); b.hen=null; for(const x of hens) x.held=null;
     has("case 'hlfarmhen':if(!o.held) drawHlFarmHen(sx,sy,o);break;", 'HENS: drawn from the object switch, not while held', 1);
-    has("drawHero2(it.h,0,0); if(G.hlDoor && it.h._doorK>0.45) ctx.restore(); if(G.hlDraw) drawHlDrawPencil(it.h); try{ drawHlHeldHen(it.h); }catch(e){}", 'HENS: the held hen is painted over the boy, after his sprite (RECONCILED v5.14.0: inside the beam hop)', 1);
+    has("skyDrawHero(it.h); if(G.hlDoor && it.h._doorK>0.45) ctx.restore(); if(G.hlDraw) drawHlDrawPencil(it.h); try{ drawHlHeldHen(it.h); }catch(e){}", 'HENS: the held hen is painted over the boy, after his sprite (RECONCILED v5.14.0: inside the beam hop)', 1);
     has("if(G.mapName==='hlroom_h3'){ try{ hlFarmHensTick(); }catch(e){} }", 'HENS: ticked on the farm', 1);
     has("if(G.frozen && !o.held){ continue; }", 'HENS: they stand still through a scene', 1);
     ok(/function hlFarmHenCluck/.test(src) && /Sound\.blip&&Sound\.blip\(f,\.06,'square'/.test(src), 'HENS: they cluck');
@@ -3068,13 +3068,13 @@ console.log('--- v5.13.0 ---');
   /* 14. the first seed, in Old Ben's garden */
   { const mg=T.G.maps.hlground, bed=mg.objects.find(o=>o.id==='hwskybed'); T.setLXM(null); T.G.map=mg; T.G.mapName='hlground'; T.G.state='play';
     ok(bed && bed.tx===T.HL_SKYBED[0] && bed.ty===T.HL_SKYBED[1] && mg.objects.slice(mg.objects.indexOf(bed)+1).map(o=>o.extra?'row3':o.id||o.kit).join()==='row3,row3,row3,row3,benfountain,hlgtorch,hlgtorchW,benfountainB,hlguard0,hlguard1', 'SEED: its bed is appended after the beds, before the third row, the fountain and torches, and the lift\u2019s two guards (RECONCILED v5.15.0: '+mg.objects.slice(mg.objects.indexOf(bed)+1).map(o=>o.extra?'row3':o.id||o.kit).join()+')');
-    T.hlSkyBedFrame(mg); ok(bed.vhidden===false, 'SEED: ...shown once the seed is given');
+    T.hlSkyBedFrame(mg); ok(bed.vhidden===true && !bed.interact, 'SEED: ...and there is no spot of its own once the seed is given - only Ben\u2019s beds (RECONCILED v5.15.2)');
     F.p2_hl_benMet=true; ok(/Sky Tree seed! I have not seen one/.test(say('oldben')), 'SEED: Old Ben knows it');
-    at(T.G.finn,bed.tx,bed.ty+1,'up'); T.Dialogue.active=false; ok(T.actionLabelFor(T.G.finn)==='PLANT', 'SEED: PLANT at the bed'); T.onAction(T.G.finn); drain('plant');
+    for(const o of mg.objects) if(o.ben){ o.kind='plot'; o.interact='plot'; o.state='seeded'; o.vhidden=false; }   /* his garden is made by now: the gum for Renown's draught */ const plot=mg.objects.filter(o=>o.ben).find(o=>o.state!=='grown'&&!T.tileBlocked(mg,o.tx,o.ty+1)); at(T.G.finn,plot.tx,plot.ty+1,'up'); T.Dialogue.active=false; ok(T.actionLabelFor(T.G.finn)==='PLANT', 'SEED: PLANT at one of Old Ben\u2019s own beds (RECONCILED v5.15.2)'); T.onAction(T.G.finn); drain('plant');
     ok(F.p2_hl_skyPlanted && !T.packCatalog().some(i=>i.id==='skyseed'), 'SEED: ...planted, out of the pack');
     T.Dialogue.active=false; T.G.state='play'; for(let i=0;i<T.HL_SKY_GROW+2;i++){ T.hlSkyBedFrame(mg); if(T.G.state==='dialog') drain('grown'); T.G.state='play'; }
     T.G.finn.dir='up'; ok(T.hlSkyBedState()==='grown' && T.actionLabelFor(T.G.finn)==='PICK', 'SEED: it grows, and can be picked');
-    T.onAction(T.G.finn); ok(F.p2_hl_lantern && T.packCatalog().some(i=>i.id==='silverlantern') && /LANTERN/.test(pages()[0].text), 'SEED: it grew a Silver Lantern'); drain('lantern'); }
+    T.onAction(T.G.finn); ok(F.p2_hl_skySword && !F.p2_hl_lantern && T.packCatalog().some(i=>i.id==='weapon:skysword') && T.G.skyRaise && T.G.frozen, 'SEED: it grew the Sky Tree sword, and he holds it up (RECONCILED v5.15.2)'); for(let i=0;i<121;i++) T.skyTick(); ok(!T.G.skyRaise && !T.G.frozen && /show Sir Aldric/.test(pages()[2].text), 'SEED: ...and then Axel says whom to show'); drain('sword'); T.hlSkyBedFrame(mg); for(let i=0;i<110;i++) T.hlSkyBedFrame(mg); ok(bed.vhidden===true && T.hlSkyBedState()==='done', 'SEED: ...the plant withdraws'); }
   /* 15. the village, after the waking: each ape says it once; Longsight suspects; Slip twice; the birds saw her go north */
   { F=fresh(2); F.p2_hl_metLongsight=true; F.p2_hl_whyNot=true; F.p2_hl_hollowKey=true; F.p2_hl_hw={seen:1};
     const t1=say('longsight'); ok(/Gargoyle was beaten/.test(t1) && /last wicked thing/.test(t1) && F.p2_hl_hwSeenLS, 'VILLAGE: Longsight suspects Gargoyle\u2019s raiders, once asked');
@@ -3085,7 +3085,7 @@ console.log('--- v5.13.0 ---');
     F.p2_hl_support=true; delete F.p2_hl_treeSaid; ok(!/Seed baskets to haul/.test(say('hlfan4')), 'VILLAGE: ...and none after her charge');
     F=fresh(2); ok(T.hlSlipPending()===0, 'SLIP: nothing before a Trial');
     F.p2_hl_chRenown=true; ok(T.hlSlipPending()===1, 'SLIP: one'); F.p2_hl_slip1=true; F.p2_hl_chStrength=true; ok(T.hlSlipPending()===2, 'SLIP: two'); F.p2_hl_slip2=true; F.p2_hl_chWisdom=true; ok(T.hlSlipPending()===0, 'SLIP: ...and no third');
-    ok(/North, past the North Gate Tower/.test(say('darkfeather')), 'SLIP: the birds saw her go north, after the second'); }
+    ok(/In a great hurry/.test(say('darkfeather')), 'SLIP: she left in a hurry, after the second (RECONCILED v5.15.2)'); }
   /* 16. the timeline: twenty years, nothing of two hundred; no mirrors anywhere */
   ok(!/text:'[^']*[Tt]wo hundred years/.test(src), 'TIMELINE: nothing in the dialogue is two hundred years old now');
   ok(!/'hlmirror'|'hlring'/.test(src.slice(src.indexOf('function buildHollow'), src.indexOf('function hlKeyStage'))), 'TIMELINE: the Hollow builds no mirrors or rings');
@@ -3550,7 +3550,7 @@ console.log('--- v5.15.0 ---');
   const PLAY=require('./hoistplay.js');
   /* 1. up again */
   { const F=reg(); const talk=()=>{ inRoom('hlroom_h8'); T.hlTalkNpc(T.G.map.objects.find(o=>o.kit==='strongknot')); return pages(); };
-    F.p2_hl_chStrength=true; F.p2_hl_moGone=true; F.p2_hl_ascentShown=true; F.p2_hl_hoistBeam=F.p2_hl_hoistGear=F.p2_hl_moCalled=true;
+    F.p2_hl_chStrength=true; F.p2_hl_flowerPicked=true; F.p2_hl_moGone=true; F.p2_hl_ascentShown=true; F.p2_hl_hoistBeam=F.p2_hl_hoistGear=F.p2_hl_moCalled=true;
     const p=talk(), q=p[p.length-1]; ok(q.spkr==='Arlo' && /go up the Sky Tree again/.test(q.text) && q.opts.length===2 && q.opts[0].t==='Wind the winch!', '1 AGAIN: Strongknot\u2019s talk ends with the boys asking to go up again');
     T.Dialogue.active=false; T.G.state='play'; q.opts[1].fn(); ok(!T.G.hlPlay, '1 AGAIN: ...Not now is not now'); q.opts[0].fn(); ok(!!T.G.hlPlay && T.G._rideAgain, '1 AGAIN: ...and winding starts it');
     const medals=T.itemCount('skyflower'); const said=PLAY(T).join(' '); ok(T.G.mapName==='hlroom_h8' && !T.G.frozen && !T.G.hlPlay && !T.G.hlAscent && /arms are like jelly/.test(said) && !/Thank you!/.test(said), '1 AGAIN: up, down and back in the hut, without the first day\u2019s goodbyes'); ok(T.itemCount('skyflower')===medals && !F.p2_hl_inkMeet, '1 AGAIN: ...no second flower, and Inkpaw has nothing to enter');
@@ -3677,9 +3677,79 @@ console.log('--- v5.15.1 ---');
     const tries={'the road':()=>{ stand('hlground'); T.doInteract(T.G.finn,ex); }, 'a stamp from the pack':()=>{ stand('hlroom_council'); T.useTravelStamp(T.G.finn); }, 'the TelePost box':()=>{ stand('highline'); T.postboxUse(T.G.finn); }, 'the box, with no stamps':()=>{ stand('highline'); F.p2_stamps=0; T.postboxUse(T.G.finn); F.p2_stamps=3; }, 'the post itself':()=>{ stand('highline'); T.tpGo('gateway'); }, 'the map':()=>{ stand('hlground'); T.enterOverworld('highline'); }};
     for(const k in tries){ const a=S0(); T.el.chapterCard.style.display='none'; tries[k](); const m=T.G.mapName, up=T.el.chapterCard.style.display==='flex', now=S0(); flush(); ok(up && now===a+1 && S0()===a+1 && T.areaOf(T.G.mapName)==='highline' && T.G.mapName===m && T.G.state==='play' && !T.G.tpFly && !T.G.frozen, 'ROAD: '+k+' - Part 3, coming soon, and they are still here'); }
     ok(F.p2_stamps===3, 'ROAD: ...and no stamp is spent'); ok(/const PART3_CARD='Part 3: The Castle\\nComing Soon';/.test(src), 'ROAD: the card says so');
-    stand('hlground'); T.setObjective(); ok(/^Plant the silver seed|^Part 3/.test(T.el.objText.textContent), 'ROAD: the banner does not send them out'); F.p2_hl_seedGiven=F.p2_hl_skyPlanted=true; T.setObjective(); ok(T.el.objText.textContent==='Part 3: The Castle. Coming soon!', 'ROAD: ...and with the seed planted, says what is next');
+    stand('hlground'); T.setObjective(); ok(/^Plant the silver seed|^Part 3/.test(T.el.objText.textContent), 'ROAD: the banner does not send them out'); F.p2_hl_seedGiven=F.p2_hl_skyPlanted=true; T.setObjective(); ok(/^See what grows in Old Ben/.test(T.el.objText.textContent), 'ROAD: ...with the seed planted, they wait for it (RECONCILED v5.15.2)'); F.p2_hl_skySword=true; T.setObjective(); ok(T.el.objText.textContent==='Part 3: The Castle. Coming soon!', 'ROAD: ...and with the sword picked, says what is next'); F.p2_hl_skySword=false;
     stand('gateway'); ok(!T.hlSealed(), 'ROAD: an older save already outside is not stuck there'); global.setTimeout=rt; }
 }
+
+/* ============================ v5.15.2: the flower, the Sky Tree pair, the secret cave ============================ */
+{ let F; const S0={x:0,y:0}, pg=()=>(T.Dialogue.active?T.Dialogue.pages:[]).map(p=>p.text), flush=()=>{ let n=0; while(T.G.state==='dialog'&&n++<60) T.Dialogue.advance(); };
+  const V=(x,y)=>{ const v=T.Input.touch.vec; v.x=x; v.y=y; };
+  const put=(n,x,y,dir)=>{ T.setLXM(null); T.G.map=T.G.maps[n]; T.G.mapName=n; T.G.state='play'; T.G.frozen=false; T.Dialogue.active=false; T.G.active='finn'; const h=T.G.finn; h.x=x*16; h.y=y*16; h.dir=dir||'down'; h.downed=false; h.playT=0; T.G.bram.x=h.x+16; T.G.bram.y=h.y; T.G.bram.playT=0; T.skyClear(); V(0,0); T.POP&&(T.POP.length=0); return h; };
+  const start=()=>{ T.startGame(2); T.devJumpRenownDone(); flush(); F=T.G.flags; };
+  /* the flower */
+  start(); { F.p2_hl_chStrength=true; const n0=T.itemCount('skyflower'); T.hlStartAscent(); const A=T.G.hlAscent; let n=0; while(T.G.state!=='dialog'&&n++<600) T.hlAscentFrame();
+    const p=T.Dialogue.pages; ok(p.length===3 && p[1].spkr==='Arlo' && /Strongknot! Can I pick it\?/.test(p[1].text) && p[2].spkr==='Strongknot' && p[2].text==='Aye!', 'FLOWER: he shouts down to ask, and Strongknot says Aye');
+    ok(T.lxActLabel()==='' , 'FLOWER: nothing to press while they talk'); flush(); for(let i=0;i<400;i++) T.hlAscentFrame();
+    ok(T.G.hlAscent===A && A.ph==='pick' && T.lxActLabel()==='PICK' && T.itemCount('skyflower')===n0, 'FLOWER: ...then it waits for the player to PICK it, however long he takes');
+    T.lxAct(); ok(T.itemCount('skyflower')===n0+1 && F.p2_hl_flowerPicked && T.packCatalog().some(i=>i.id==='skyflower'), 'FLOWER: picked, and in the pack'); T.lxAct(); ok(T.itemCount('skyflower')===n0+1, 'FLOWER: ...one press, one flower');
+    n=0; while(T.G.state!=='dialog'&&n++<200) T.hlAscentFrame(); ok(/Got it!.*Bring me down, Axel/.test(pg().join()), 'FLOWER: ...and he asks to come down'); flush(); T.hlAscentFrame(); ok(T.G.hlAscent.ph==='descend', 'FLOWER: ...and down he comes'); T.G.hlAscent=null; }
+  start(); { F.p2_hl_chStrength=F.p2_hl_flowerPicked=F.p2_hl_ascentShown=true; T.G._rideAgain=true; T.hlStartAscent(); let n=0; while(T.G.state!=='dialog'&&n++<600) T.hlAscentFrame(); ok(pg().length===1 && /Still bare up here/.test(pg()[0]), 'FLOWER: a second ride has none to ask for'); flush(); ok(T.G.hlAscent.ph==='descend', 'FLOWER: ...and no PICK to wait on'); T.G.hlAscent=null; T.G._rideAgain=false; }
+  /* the seed goes in any of his beds, and whatever was growing there is back afterwards */
+  start(); { F.p2_hl_seedGiven=true; const m=T.G.maps.hlground, beds=m.objects.filter(o=>o.ben&&o.kind==='plot'&&!o.vhidden); ok(beds.length>=8, 'PLANT: Ben has beds to choose from ('+beds.length+')');
+    let can=0; for(const b of beds){ b.state='empty'; const h=put('hlground',b.tx,b.ty,'up'); h.y+=2; if((T.hlSkyTouch(h)||{}).act==='PLANT') can++; } ok(can===beds.length, 'PLANT: any one of them will take it ('+can+')');
+    const b=beds[beds.length-1]; b.state='grown'; { const h=put('hlground',b.tx,b.ty,'up'); const ks=beds.map(q=>q.state); for(const q of beds) q.state='grown'; ok(!T.hlSkyTouch(h), 'PLANT: ...but a ripe crop is picked first'); beds.forEach((q,i)=>q.state=ks[i]); } b.state='growing'; b.crop='carrot';
+    const h=put('hlground',b.tx,b.ty,'up'); T.hlSkyBedAct(h); flush(); const at2=T.hlSkyAt(); ok(F.p2_hl_skyPlanted && at2[0]*1===T.hlSkyAt()[0] && beds.some(q=>q.tx===at2[0]&&q.ty===at2[1]), 'PLANT: it is in one of Ben\u2019s own beds');
+    T.hlSkyBedFrame(m); const o=m.objects.find(q=>q.id==='hwskybed'); ok(!o.vhidden && o.tx===at2[0] && o.ty===at2[1], 'PLANT: ...and that is where the plant stands'); ok((T.hlSkyTouch(h)||{}).act==='LOOK', 'PLANT: LOOK, while it grows');
+    F.p2_hl_skyGrow=T.HL_SKY_GROW; ok((T.hlSkyTouch(h)||{}).act==='PICK', 'PLANT: PICK, when it has'); T.hlSkyBedAct(h); T.hlSkyBedFrame(m); ok(!o.vhidden, 'GIFT: the plant is seen going back down'); for(let i=0;i<110;i++) T.hlSkyBedFrame(m); ok(o.vhidden===true, 'GIFT: ...and is gone'); ok(b.state==='growing' && b.crop==='carrot' && !b.vhidden, 'GIFT: ...and the bed is Ben\u2019s again, with what was in it');
+    for(let i=0;i<121;i++) T.skyTick(); const s=T.Dialogue.pages; ok(s.length===3 && s[2].spkr==='Axel' && s[2].text==='We should show Sir Aldric. He can teach us how to use it.', 'GIFT: Axel says to show Sir Aldric'); flush();
+    ok(T.weaponOwned('sword') && T.packCatalog().filter(i=>/^weapon:.*sword/i.test(i.id)).map(i=>i.id).join()==='weapon:skysword', 'GIFT: one sword in the pack, and it is this one'); ok(!T.hlSkyTouch(h), 'GIFT: nothing left to press in the bed'); }
+  /* locked until Part 3 */
+  start(); { F.p2_hl_skySword=true; F.p2_skyBow=true; put('hlground',25,25); ok(!T.skyKnows('blade') && !T.skyKnows('bow') && T.skyHas('blade') && T.skyHas('bow'), 'LOCK: theirs, but neither trick is known');
+    for(const [k,w] of [['blade','Sir Aldric can teach us that!'],['bow','Glide can teach us that!']]){ const h=put('hlground',25,25); T.skyDown(k); for(let i=0;i<40;i++) T.skyTick(); const f=T.POP.filter(q=>q.text===w); ok(!T.G.sky && !(T.G.skyAr||[]).length, 'LOCK: holding '+k+' does nothing yet'); ok(f.length===1, 'LOCK: ...and says who can teach it, once a hold ('+f.length+')'); T.skyUp(); }
+    ok(!/p2_skyWhirl=true|p2_skyVolley=true/.test(src), 'LOCK: nothing in the game teaches either yet - only the test link knows them');
+    const a=T.hlSkyBowAdvice().map(p=>p.text).join(' '); ok(/shoot every way at once/.test(a) && /Seek out Glide the owl.*extra training/.test(a), 'LOCK: Coppergrip sends them to Glide'); F.p2_skyBowGlide=false; const c1=T.hlSay('coppergrip').map(p=>p.text).join(' '); ok(/Seek out Glide/.test(c1) && F.p2_skyBowGlide, 'LOCK: ...and tells a boy who bought it before'); ok(!/Seek out Glide/.test(T.hlSay('coppergrip').map(p=>p.text).join(' ')), 'LOCK: ...once');
+    has(".concat(k==='skybow'?hlSkyBowAdvice():[])", 'LOCK: ...and says it as he sells it', 1); }
+  /* the whirl */
+  { T.startGame(2); T.devJumpSky(); F=T.G.flags; F.gateOpen=true; ok(T.G.mapName==='hlground' && T.skyKnows('blade') && T.skyKnows('bow') && T.G.state==='play', 'TEST LINK: #dev-sky has both, and both taught');
+    const K=T.SKY; ok(K.T===180, 'WHIRL: three seconds');
+    const h=put('hlground',25,25), foe=(x,y)=>({kind:'gargoyle',x,y,hp:9,max:9,active:true,dead:false,hitT:0,kx:0,ky:0,vx:0,vy:0}); const m=T.G.map, keep=m.enemies; m.enemies=[];
+    T.skyDown('blade'); for(let i=0;i<12;i++) T.skyTick(); ok(!T.G.sky, 'WHIRL: a tap is not a hold'); T.skyTick(); ok(T.G.sky && T.G.sky.k==='blade', 'WHIRL: holding BLADE starts it');
+    const near=foe(h.x+14,h.y), far=foe(h.x+90,h.y); m.enemies=[near,far]; const x0=h.x; V(1,0); let t=0; while(T.G.sky&&t<400){ T.skyTick(); t++; if(t===1) ok(near.dead||near.hp<=0, 'WHIRL: a gargoyle beside him is down in one'); if(t===3) ok(!far.dead&&far.hp===9, 'WHIRL: ...and one out of reach is not'); }
+    ok(t+1===180, 'WHIRL: it lasts three seconds, and no longer however long it is held ('+(t+1)+' ticks)'); ok(h.x>x0+60, 'WHIRL: steered to the right by the stick ('+(h.x-x0).toFixed(0)+'px)'); ok(!T.skyStart('blade') && T.G.skyRest>0, 'WHIRL: then a breath before the next'); V(0,0); T.skyUp();
+    { const h2=put('hlground',25,25); m.enemies=[]; T.skyStart('blade'); const y0=h2.y; V(0,-1); for(let i=0;i<25;i++) T.skyTick(); ok(h2.y<y0-8, 'WHIRL: ...or upwards, any way he likes'); V(0,0); T.skyDown('blade'); T.G.sky&&(T.G.sky.t=30); }
+    { put('hlground',25,25); T.skyDown('blade'); for(let i=0;i<30;i++) T.skyTick(); T.skyUp(); ok(!T.G.sky, 'WHIRL: letting go stops it'); }
+    /* what it may cut */
+    const tr=(o)=>Object.assign({kind:'tree',tx:25,ty:25,solid:true},o); ok(T.skyMayFell(tr({v:'bracken'})) && T.skyMayFell(tr({})), 'CUT: ferns and trees, yes'); ok(!T.skyMayFell(tr({keep:true})) && !T.skyMayFell(tr({gone:true})) && !T.skyMayFell({kind:'log'}), 'CUT: ...not one the story is keeping, nor a log');
+    { put('hlground',25,25); const hid=m.objects.find(o=>o.kind==='tree'&&!o.gone&&T.hlgHiddenWay(o.tx,o.ty)); const w=hid||tr({tx:14,ty:26}); F.p2_hl_haulRoadKnown=false; ok(T.hlgHiddenWay(w.tx,w.ty)&&!T.skyMayFell(w), 'CUT: the overgrown road stays shut until Strongknot has told them'); F.p2_hl_haulRoadKnown=true; ok(T.skyMayFell(w), 'CUT: ...and opens after'); }
+    { T.G.mapName='gateway'; F.p2_treesFelled=19; ok(T.skyMayFell(tr({})), 'CUT: at the Gateway, up to Eric\u2019s twenty'); F.p2_treesFelled=20; ok(!T.skyMayFell(tr({})), 'CUT: ...and no more'); T.G.mapName='hlground'; }
+    { const h3=put('hlground',25,25), t1=tr({tx:26,ty:25,v:'bracken'}), t2=tr({tx:24,ty:25,keep:true}), t3=tr({tx:29,ty:25}); m.objects.push(t1,t2,t3); T.skyStart('blade'); for(let i=0;i<4;i++) T.skyTick(); ok(t1.gone&&!t1.solid, 'CUT: the whirl fells what is beside him'); ok(!t2.gone, 'CUT: ...but not a kept one'); ok(!t3.gone, 'CUT: ...nor one three tiles off'); T.skyStop(); m.objects.length-=3; }
+    /* the volley */
+    { const h4=put('hlground',25,25), four=[foe(h4.x+30,h4.y),foe(h4.x-30,h4.y),foe(h4.x,h4.y-26),foe(h4.x,h4.y+26)]; m.enemies=four; T.skyDown('bow'); for(let i=0;i<K.HOLD;i++) T.skyTick(); ok(T.G.sky&&T.G.sky.k==='bow', 'VOLLEY: holding BOW starts it'); for(let i=0;i<5;i++) T.skyTick(); const ar=T.G.skyAr||[]; ok(ar.length===4 && new Set(ar.map(a=>Math.round(Math.cos(a.a)*5)+','+Math.round(Math.sin(a.a)*5))).size===4, 'VOLLEY: four arrows at a time, four ways ('+ar.length+')');
+      let n=0,seen=4; const angs=new Set(); while(T.G.sky&&n++<300){ T.skyTick(); for(const a of T.G.skyAr||[]) angs.add(((Math.round(a.a*4/Math.PI)%8)+8)%8); } ok(angs.size===8, 'VOLLEY: ...and all the way round in the end ('+angs.size+' of 8)'); ok(four.every(e=>e.dead||e.hp<=0), 'VOLLEY: gargoyles on every side are down'); ok(!T.G.sky, 'VOLLEY: it ends by itself'); T.skyUp(); for(let i=0;i<60;i++) T.skyTick(); ok(!(T.G.skyAr||[]).length, 'VOLLEY: ...and no arrow is left hanging'); }
+    { put('hlground',25,25); m.enemies=[]; T.G.sky=null; T.G.skyAr=[{x:1.5*16,y:10*16+8,a:Math.PI,l:40}]; let n=0; while(T.G.skyAr.length&&n++<60) T.skyTick(); ok(n<12, 'VOLLEY: a solid edge stops an arrow ('+n+')'); }
+    { F.p2_skyBow=false; put('hlground',25,25); ok(!T.skyDown('bow') && !T.skyStart('bow'), 'VOLLEY: a plain bow has no volley'); F.p2_skyBow=true; F.p2_hl_skySword=false; ok(!T.skyDown('blade'), 'WHIRL: nor a plain sword a whirl'); F.p2_hl_skySword=true; }
+    ok(Math.abs(K.VSPIN/0.2-1.3225)<0.01 && Math.abs(K.EVERY-7.8)<0.01, 'VOLLEY: fifteen per cent faster than the one he chose from, and again');
+    { put('hlground',25,25); T.G.frozen=true; ok(!T.skyStart('blade'), 'WHIRL: not while they are held still'); T.G.frozen=false; T.skyStart('blade'); T.enterDoor({to:'hlcave',sx:10,sy:4}); ok(!T.G.sky && !(T.G.skyAr||[]).length, 'WHIRL: nothing follows them through a door'); }
+    m.enemies=keep;
+    { T.G.ambush={phase:'fight',dir:'s',dest:'gateway',from:'owltown',garg:[],arrows:[],bits:[],hitCd:0}; T.G.state='ambush'; T.skyClear(); const hh=T.G.finn; const g1={kind:'gargoyle',amb:true,x:hh.x+12,y:hh.y,ph:0,dead:false,slowT:0,wob:0}; T.G.ambush.garg=[g1,{kind:'gargoyle',amb:true,x:hh.x+300,y:hh.y,ph:0,dead:false,slowT:0,wob:0}]; ok(T.skyStart('blade'), 'ROADS: the whirl works in a road ambush'); T.skyTick(); ok(g1.dead, 'ROADS: ...one hit there, too'); T.skyStop(); T.G.ambush=null; T.G.state='play'; } T.skyClear(); }
+  /* one hit with an ordinary swing */
+  has("const dmg = (skySwordOwned()&&h.dispWeapon==='sword'&&!h.dispBorrowed) ? 99 :", 'SWORD: an ordinary swing of it is enough for a gargoyle', 1);
+  /* the cave */
+  start(); { const m=T.G.maps.hlground; let h=put('hlground',5,26,'left'); T.G.bram.x=h.x+16; let n=0,x; T.G._caveArm=undefined; while(T.G.state!=='dialog'&&n++<200){ T.moveHero(T.G.map,h,-1,0); T.hlCaveWatch(); }
+    ok(T.G.state==='dialog' && T.Dialogue.pages.length===1 && T.Dialogue.pages[0].spkr==='Arlo' && T.Dialogue.pages[0].text==='Hang on, there is a secret cave!', 'CAVE: he just keeps walking west, and says so'); flush(); ok(T.G.mapName==='hlcave' && F.p2_hl_caveFound, 'CAVE: ...and in they go');
+    for(const ty of [25,27]){ ok([1,2].every(tx=>!T.tileBlocked(m,tx,ty)), 'CAVE: nothing in the way on row '+ty); }
+    ok(T.areaOf('hlcave')==='highline', 'CAVE: it is part of the High Line'); const c=T.G.map.objects.find(o=>o.kind==='chest'); ok(c&&c.coins===50&&!c.open, 'CAVE: a chest'); const c0=T.G.coins||0, d=T.G.map.objects.find(o=>o.exit); ok(d&&d.to==='hlground', 'CAVE: a way out');
+    for(let x=4;x<=10;x++) ok(!T.tileBlocked(T.G.map,x,4), 'CAVE: a clear floor to it ('+x+')'); h=T.G.finn; h.x=3*16; h.y=4*16; T.doInteract(h,c); flush(); if(c.loot) { T.doInteract(h,c); flush(); } ok((T.G.coins||0)===c0+50 && F.p2_hl_caveCoins, 'CAVE: fifty coins'); T.doInteract(h,c); flush(); ok((T.G.coins||0)===c0+50, 'CAVE: ...once'); has("G.flags[o.flag||'p2_fk_coinChest']=true;", 'CAVE: ...and it is not the pipes\u2019 chest that is ticked off', 1);
+    T.G.state='play'; T.enterDoor(d); flush(); ok(T.G.mapName==='hlground' && T.G.finn.x<=2*16, 'CAVE: out again, onto the old road'); h=T.G.finn; T.G.active='finn'; h.inX=-1; for(let i=0;i<40;i++) T.hlCaveWatch(); ok(T.G.mapName==='hlground', 'CAVE: ...and not straight back in'); 
+    h.x=4*16; h.y=26*16; T.hlCaveWatch(); n=0; while(T.G.mapName==='hlground'&&T.G.state!=='dialog'&&n++<200){ T.moveHero(T.G.map,h,-1,0); T.hlCaveWatch(); } ok(T.G.mapName==='hlcave' && T.G.state!=='dialog', 'CAVE: the next time, no need to say it');
+    put('hlground',1,20,'left'); T.G.finn.inX=-1; T.G._caveArm=true; for(let i=0;i<40;i++) T.hlCaveWatch(); ok(T.G.mapName==='hlground', 'CAVE: only along the old road'); put('hlground',1,26,'left'); T.G.finn.inX=-1; F.p2_hl_beamCarry=true; T.G._caveArm=true; for(let i=0;i<40;i++) T.hlCaveWatch(); ok(T.G.mapName==='hlground', 'CAVE: not with the beam on his shoulder'); F.p2_hl_beamCarry=false;
+    T.G.active='bram'; put('hlground',1,26,'left'); T.G.active='bram'; T.G.bram.x=16; T.G.bram.y=26*16; T.G.bram.inX=-1; F.p2_hl_caveFound=false; T.G._caveArm=true; for(let i=0;i<20&&T.G.state!=='dialog';i++) T.hlCaveWatch(); ok(T.G.state==='dialog'&&T.Dialogue.pages[0].spkr==='Axel', 'CAVE: whoever is leading says it'); flush(); T.G.active='finn'; }
+  /* old saves */
+  { const mk=(gv,fl)=>{ start(); Object.assign(F,fl); const s=JSON.parse(JSON.stringify(T.gatherSave())); s.gv=gv; delete s.flags.p2_hl_flowerPicked; T.applySave(s); return T.G.flags; };
+    let f=mk('5.15.1',{p2_hl_chStrength:true,p2_hl_seedGiven:true,p2_hl_skyPlanted:true,p2_hl_skyGrow:600,p2_hl_lantern:true}); ok(!f.p2_hl_skyPlanted && f.p2_hl_lantern && f.p2_hl_flowerPicked && T.packCatalog().some(i=>i.id==='skyseed'), 'SAVES: an older game has the seed back to plant, keeps its lantern, and has had its flower');
+    f=mk('5.15.2',{p2_hl_chStrength:true,p2_hl_seedGiven:true,p2_hl_skyPlanted:true,p2_hl_skyGrow:30}); ok(f.p2_hl_skyPlanted && !f.p2_hl_flowerPicked, 'SAVES: ...and one from this build is left alone'); }
+  for(const t of [...src.slice(src.indexOf('function hlSkyBowAdvice'), src.indexOf('function hlStandLook')).matchAll(/text:'([^']+)'/g)].map(m=>m[1])) ok(words(t)<=14, 'WORDS: '+t);
+  T.G.state='play'; T.G.frozen=false; }
 
 console.log('v51014check: '+pass+' passed, '+failN+' failed'+(skipped?', '+skipped+' layout checks left to the gate':''));
 if(failN) process.exit(1);

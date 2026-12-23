@@ -606,7 +606,7 @@ function musicForMap(name){
   if(name==='owllookout') return 'owltown';                  // …while the lookout deck keeps the older, calmer tune it has always had
   if(name==='village'||name==='forest') return 'outside';    // Rowledge's cheerful romp
   if(name==='fkpipes'||name==='fkpipes2'||name==='fkpipes3') return 'drama';   // #1: the serious minor-key theme underground
-  if(name==='highline'||name==='hlground'||name==='hlhollow'||String(name).indexOf('hlroom_')===0) return 'highline';   // v5.10.10: one theme for the whole village, boards and huts alike - so doors never restart it
+  if(name==='highline'||name==='hlground'||name==='hlcave'||name==='hlhollow'||String(name).indexOf('hlroom_')===0) return 'highline';   // v5.10.10: one theme for the whole village, boards and huts alike - so doors never restart it
   return 'inside';                                           // every interior
 }
 function onOverworld(){                                  // the forest map is on screen — including while a dialogue box sits over it
@@ -3676,16 +3676,7 @@ function drawHlStand(sx,sy,o){                                               // 
   g.fillStyle='#7d5730'; g.fillRect(cx-8, by-22, 16, 3);                    // the board
   g.fillStyle='#8a6134'; g.fillRect(cx-8, by-22, 16, 1.4);
   if(k==='skybow'){
-    const sh=0.5+0.5*Math.sin(T*0.13);
-    g.save(); g.lineCap='round';
-    g.strokeStyle='#7d9c74'; g.lineWidth=1.9; g.beginPath(); g.arc(cx, by-13, 7, -1.25, 1.25); g.stroke();
-    g.strokeStyle='#a9c9a0'; g.lineWidth=1.0; g.beginPath(); g.arc(cx, by-13, 7, -1.15, 1.15); g.stroke();
-    g.globalAlpha=0.30+0.45*sh; g.strokeStyle='#dffbe4'; g.lineWidth=2.8;
-    g.beginPath(); g.arc(cx, by-13, 7, -1.25, 1.25); g.stroke();
-    g.globalAlpha=1; g.strokeStyle='#eaf6e6'; g.lineWidth=0.6;
-    g.beginPath(); g.moveTo(cx+Math.cos(1.25)*7, by-13-Math.sin(1.25)*7);
-    g.lineTo(cx+Math.cos(1.25)*7, by-13+Math.sin(1.25)*7); g.stroke();
-    g.restore();
+    g.save(); g.translate(cx,by-13); drawSkyBow(g,0.78,0,true); g.restore();                  // v5.15.2: the same bow they will carry
   } else if(k==='ninja'){
     g.fillStyle='#20222a'; g.fillRect(cx-5, by-19, 10, 10);                 // the suit on its peg
     g.fillStyle='#15161c'; g.fillRect(cx-5, by-19, 10, 3);
@@ -7137,7 +7128,8 @@ function LX_skyCrown(cx, cy, s){
       g.beginPath(); g.ellipse(x+Math.cos(a)*rr+sw,y+Math.sin(a)*rr*0.75,3.6,1.9,a+LX_rnd(q+n*2)*1.6,0,7); g.fill(); } }
   if(fed){ for(const [x,y,n] of tips) if(n%5<2) LX_skyFlower(x+Math.sin(T*0.03+n)*0.8, y-1, 0.62+LX_rnd(n)*0.42, n);
     for(let i=0;i<14;i++){ const u=((T*0.004+i*0.171)%1), x=(LX_rnd(i*9.1)-0.5)*210; g.globalAlpha=0.8*Math.sin(u*Math.PI); g.fillStyle='#ffffff'; g.fillRect(x+Math.sin(T*0.02+i)*4,-70+u*150,1.4,1.4); } g.globalAlpha=1; }
-  else if(!(A && !A.mode && (A.ph==='descend'||A.ph==='shut')) ) LX_skyFlower(24, 12, 1.5, 0.3);      // the one flower left - in Arlo's hand on the way down
+  else if(!F.p2_hl_flowerPicked){ if(A&&A.ph==='pick'){ g.strokeStyle='rgba(255,255,255,'+(0.55+0.4*Math.sin(T*0.12)).toFixed(2)+')'; g.lineWidth=1.6; g.beginPath(); g.arc(24,12,8.5,0,7); g.stroke(); } LX_skyFlower(24, 12, 1.5, 0.3); }   // v5.15.2: until he has picked it
+      // the one flower left - in Arlo's hand on the way down
   g.restore();
 }
 function LX_skyLeader(cx, cy, s){
@@ -9592,8 +9584,13 @@ function hlAscentFrame(){
     A.by=A.inY+(A.topY-A.inY)*ease(Math.min(1,A.t/HL_RISE_T)); if(A.t%9===0) try{ Sound.ratchet(); }catch(e){}
     LX_Cam.x+=(bx-LX_Cam.x)*0.08; LX_Cam.y+=(Math.max(A.topY+HL_CROWN_CAM, Math.min(A.rimY-24, A.by-24))-LX_Cam.y)*0.08;
     if(A.t>=HL_RISE_T+10){ A.ph='shout'; A.t=0;
-      openDialog([{spkr:'Arlo',cls:'finn',text:hlTreeWell() ? 'Axel! Flowers and silver seeds! On EVERY branch!' : 'Axel! Only one flower left up here. The rest are bare!'}],   // v5.13.0: the tree is hungry until Wisdom
-        ()=>{ if(G.hlAscent){ G.hlAscent.ph='descend'; G.hlAscent.t=0; } }); } }
+      const down=()=>{ if(G.hlAscent){ G.hlAscent.ph='descend'; G.hlAscent.t=0; } }, well=hlTreeWell();
+      const first={spkr:'Arlo',cls:'finn',text:well ? 'Axel! Flowers and silver seeds! On EVERY branch!' : F.p2_hl_flowerPicked ? 'Still bare up here. But what a view!' : 'Axel! Only one flower left up here. The rest are bare!'};   // v5.13.0: the tree is hungry until Wisdom
+      /* v5.15.2 (Christopher): he asks first. Strongknot says aye, and then the PICK is the player's; he will not come down without it */
+      if(F.p2_hl_flowerPicked) openDialog([first], down);
+      else openDialog([first,{spkr:'Arlo',cls:'finn',text:well?'Strongknot! Can I pick one?':'Strongknot! Can I pick it?'},{spkr:'Strongknot',cls:'',text:'Aye!'}], ()=>{ if(G.hlAscent){ G.hlAscent.ph='pick'; G.hlAscent.t=0; } }); } }
+  else if(A.ph==='pick'){ /* waits for the button: hlFlowerPick */ }
+  else if(A.ph==='picked'){ if(A.t>=54 && !Dialogue.active) openDialog([{spkr:'Arlo',cls:'finn',text:'Got it! It smells of honey. Bring me down, Axel!'}], ()=>{ if(G.hlAscent){ G.hlAscent.ph='descend'; G.hlAscent.t=0; } }); }
   else if(A.ph==='shout'){ /* the dialog holds the frame; its close moves the phase on */ }
   else if(A.ph==='descend'){
     A.by=A.topY+(A.inY-A.topY)*ease(Math.min(1,A.t/HL_RISE_T)); if(A.t%9===0) try{ Sound.ratchet(); }catch(e){}
@@ -9612,6 +9609,11 @@ function hlSummonPages(who){
           {spkr:'Arlo',cls:'finn',text:'The Great Hall?'},
           {spkr:who,cls:'',text:'The Council chamber, on a big day. And you two must come!'}];
 }
+function hlFlowerPick(){
+  const A=G.hlAscent, F=G.flags; if(!A || A.ph!=='pick' || Dialogue.active) return false;
+  A.ph='picked'; A.t=0; A.has=true; hlFlowerGive(); try{ Sound.pickup(); Sound.chime&&Sound.chime(); }catch(e){} return true;
+}
+function hlFlowerGive(){ const F=G.flags; if(F.p2_hl_flowerPicked) return; F.p2_hl_flowerPicked=true; try{ itemAdd('skyflower',1); saveGame(); }catch(e){} }
 function hlEndAscent(){
   if(!G.hlAscent) return;
   const A=G.hlAscent; G.hlAscent=null;
@@ -9661,6 +9663,7 @@ function hlAscentSeat(g,A){                                       // Arlo on his
   if(top<-28) drawHlRopeLine(g,[[0,-27],[0,top]],1.5);
   drawHlRopeLine(g,[[17,top],[17,down]],1.2);
   drawHlSeat(g,0,0,()=>{ drawHero(-8,-19,'down',0,G.finn.pal,{}); });
+  if(A.has){ const u=A.ph==='picked'?Math.min(1,A.t/26):1, e=u*u*(3-2*u); g.save(); g.translate(16+(9-16)*e,-44+(-9+44)*e-Math.sin(u*Math.PI)*9); g.strokeStyle='#5f8a4a'; g.lineWidth=1.2; g.beginPath(); g.moveTo(0,1); g.quadraticCurveTo(1,4,0,7); g.stroke(); const c0=LX_ctx; LX_ctx=g; LX_skyFlower(0,0,1.25,0.3); LX_ctx=c0; g.restore(); }      // v5.15.2: into his hand, and he holds it all the way down
 }
 function hlAscentHides(h){ const A=G.hlAscent; return !!(A && A.mode!=='wake'); }      // one brother is on the platform and the other is at the winch
 function hlRoofOpen(o){ const A=G.hlAscent; return (A && A.mode!=='wake' && A.h8===o) ? A.open : 0; }
@@ -10286,6 +10289,7 @@ function lxNpcHere(){
   return best;
 }
 function lxActLabel(){
+  if(G.hlAscent) return (G.hlAscent.ph==='pick' && !Dialogue.active)?'PICK':'';      // v5.15.2: up in the crown, there is one thing to press
   if(!LXM || lxScriptedNow()) return '';
   if(LX_MAP==='lift') return LX_liftCanPress()?'CALL':'';
   if(LX_liftCanPressDown()) return 'CALL';   // Christopher: the button CALLS the lift, at both ends
@@ -10303,6 +10307,7 @@ function lxActLabel(){
   return 'ACT';
 }
 function lxAct(){
+  if(G.hlAscent){ hlFlowerPick(); return; }
   if(!LXM || lxScriptedNow()) return;
   if(LX_MAP==='village'){
     /* v5.12.5a (Christopher #7): with Longsight following, the only door is the chamber's - anywhere else, she stops them */
@@ -11151,8 +11156,12 @@ function hlStandBuy(k){ const d=HL_STOCK[k], F=G.flags;
   updateStats&&updateStats(); Sound.coin&&Sound.coin(); saveGame&&saveGame(); syncWeaponButtons&&syncWeaponButtons();
   openDialog([{spkr:'Coppergrip',cls:'',text:d.sold},
               {spkr:'Coppergrip',cls:'',text: d.flag ? 'It is in your pack. The BOW button draws it.'
-                                                     : 'Folded into your pack. Wear it from there whenever you like.'}]);
+                                                     : 'Folded into your pack. Wear it from there whenever you like.'}].concat(k==='skybow'?hlSkyBowAdvice():[]));
 }
+function hlSkyBowAdvice(){                                    // v5.15.2 (Christopher): whom to see about it - the training itself is Part 3's
+  G.flags.p2_skyBowGlide=true;
+  return [{spkr:'Coppergrip',cls:'',text:'That bow can shoot every way at once, if you know how.'},
+          {spkr:'Coppergrip',cls:'',text:'Seek out Glide the owl. Ask for some extra training.'}]; }
 function hlStandLook(k){ const d=HL_STOCK[k]; if(!d) return;
   /* v5.9.13c (Christopher #2): the same shape as Cloaks & Daggers - TRY IT ON, buy it, or
      leave it. Trying is free and the fun of it; what you have not paid for goes back on the
@@ -12725,6 +12734,7 @@ function hlSayCore(id){
   })());
 
   case 'coppergrip':
+    if(F.p2_skyBow && !F.p2_skyBowGlide){ const a=hlSkyBowAdvice(); try{ saveGame(); }catch(e){} return [{spkr:'Coppergrip',cls:'',text:'How is my Sky Tree bow treating you?'}].concat(a); }      // v5.15.2: bought before he thought to say
     /* v5.9.10: the MEDAL, found under the old beam when Axel hauls it. Giving it back is
        what mends him (design §Side quests) - it outranks everything else he could say. */
     if(false && F.p2_hl_medalFound && !F.p2_hl_medalGiven){   // RETIRED v5.14.0 (Christopher #19): no medal in the beam now
@@ -12982,15 +12992,12 @@ function hlSayCore(id){
     return [{spkr:'Downfeather',cls:'',text:'All three! Everyone is off to the Great Hall.'},   // v5.13.0
             {spkr:'Downfeather',cls:'',text:'Longsight, I hope. And I will shout for her myself.'}];
   case 'darkfeather':
-    /* v5.10.17 (Christopher): SLIP'S PAYOFF. Her birds saw the fish go, and where. Once, after
-       the third visit - and the Council hears it from the chair (hlFirstOrderScene). */
-    if((F.p2_hl_slip2||F.p2_hl_slip3) && !F.p2_hl_slipSeen){ F.p2_hl_slipSeen=true; saveGame&&saveGame();   // v5.13.0: after her second visit
-      return [{spkr:'Darkfeather',cls:'',text:'Your fish has gone down the lift. In a great hurry.'},
-              {spkr:'Darkfeather',cls:'',text:'My birds followed her. North, past the North Gate Tower. Towards the castle.'},
-              {spkr:'Axel',cls:'bram',text:'Gargoyle\u2019s castle? She is going to TELL him.'},
-              {spkr:'Darkfeather',cls:'',text:'A fish that waddles. He will know by nightfall.'}]; }
+    /* v5.15.2 (Christopher): her birds no longer follow Slip north. Nobody suspects her until the Big Owl, in Part 3 -
+       she was in a hurry, and that is all anybody saw. Once. */
+    if((F.p2_hl_slip2||F.p2_hl_slip3) && !F.p2_hl_slipSeen){ F.p2_hl_slipSeen=true; saveGame&&saveGame();
+      return [{spkr:'Darkfeather',cls:'',text:'Your fish has gone down the lift. In a great hurry.'}]; }
     if(F.p2_hl_support) return [{spkr:'Darkfeather',cls:'',text:'Birds are out already. Every tower will know.'},
-                                {spkr:'Darkfeather',cls:'',text:'And so does he, by now. Then we had better be quick.'}];
+                                {spkr:'Darkfeather',cls:'',text:'We had better be quick, before HE hears of it.'}];
     /* v5.9.10: the BIRD route to Tinker Mo - one of the two keys to the hoist's gear.
        The other is going to her cart at the Gateway and asking in person. */
     /* v5.9.12 (Christopher): the bird used to fetch Mo outright, which meant the village stayed
@@ -13113,7 +13120,7 @@ function hlSayCore(id){
       return [{spkr:'Strongknot',cls:'',text:'If only you were stamped Challengers. That would be something.'},
               {spkr:'Strongknot',cls:'',text:'Find the Laws and speak to Inkpaw. Then maybe we have hope.'}];
     if(F.p2_hl_hoistBeam && F.p2_hl_hoistGear){
-      F.p2_hl_chStrength=true; try{ itemAdd('skyflower',1); }catch(e){}
+      F.p2_hl_chStrength=true;                                          // v5.15.2 (Christopher): the flower is Arlo's to PICK, up at the top
       setObjective&&setObjective(); saveGame&&saveGame(); Sound.chime&&Sound.chime();
       /* v5.14.7 (Christopher #2): he MAKES the rope now, and throws it over the beam, before he says this -
          hlRopeSteps calls it when the rope is tight. Headless callers get the grants exactly as before. */
@@ -13246,15 +13253,15 @@ function hlSayCore(id){
     /* v5.13.0 (Christopher): the first Sky Tree seed, planted in his garden */
     { const st=hlSkyBedState();
       if(st==='bare') return [{spkr:'Old Ben',cls:'',text:'A Sky Tree seed! I have not seen one in twenty years.'},
-                              {spkr:'Old Ben',cls:'',text:'Plant it in my garden. The end of the bottom row.'},
+                              {spkr:'Old Ben',cls:'',text:'Plant it in my garden. Any bed you like.'},
                               {spkr:'Old Ben',cls:'',text:'Then stand back. You never know what comes up.'},
                               {spkr:'Petey',cls:'',text:'Seed! Magic! Seed!'}];
       if(st==='growing') return [{spkr:'Old Ben',cls:'',text:'Give it time. Sky Tree seeds are never in a hurry.'},
                                  {spkr:'Petey',cls:'',text:'Wait! Wait!'}];
       if(st==='grown') return [{spkr:'Old Ben',cls:'',text:'Look at that. Go on, boys. Pick it.'},
                                {spkr:'Petey',cls:'',text:'Shiny! Shiny!'}];
-      if(st==='picked') return [{spkr:'Old Ben',cls:'',text:'A lantern that needs no flame. The tree knew what you needed.'},
-                                {spkr:'Petey',cls:'',text:'Light! Light!'}]; }
+      if(st==='done') return [{spkr:'Old Ben',cls:'',text:'A sword, from a seed. The tree knew what you would need.'},
+                              {spkr:'Petey',cls:'',text:'Swish! Swish!'}]; }
     if(F.p2_hl_gum) return [{spkr:'Old Ben',cls:'',text:'Hello again, boys. How does my garden grow?'},
                             {spkr:'Petey',cls:'',text:'Grow! Grow!'}];
     return [{spkr:'Old Ben',cls:'',text:'Hello again, boys. Good luck up on high.'},
@@ -18512,7 +18519,7 @@ function petCat(c){ c.meow=46; Sound.meow(); fxPop(c.x+8,c.y-2,'MEOW!','#ffd6e2'
   fxBurst(c.x+8,c.y,7,['#ffd6e2','#fff'],{up:.4,grav:.02,max:26}); }
 
 /* ---- doors / map transitions (press OPEN to enter) ---- */
-function enterDoor(o){ G._innT=0; G._mmT=0; G.spitGauge=null;   // v5.9.14 (Christopher #12): the needle does not follow the boys out of the hall
+function enterDoor(o){ skyClear(); G._innT=0; G._mmT=0; G.spitGauge=null;   // v5.9.14 (Christopher #12): the needle does not follow the boys out of the hall
   if(G.mapName==='hlroom_council' && o && (o.to==='highline' || !G.maps[o.to] || /^highline/.test(o.to||''))) G._hlInkOutPending=true;   // v5.14.0 (#3): whichever way out onto the boards   // v5.12.5a (Christopher #4): Inkpaw comes out after them
   /* v5.9.8: the lift is RIDDEN, not stepped through. Everything else about the door stays as it
      was - where it goes and where it puts them down - the ride simply happens in between. */
@@ -18623,6 +18630,7 @@ function grabCoins(map){
 
 /* ---- which word should the ACT button show? ---- */
 function actionLabelFor(h){
+  { const q=hlSkyTouch(h); if(q) return q.act; }                                        // v5.15.2: the seed, in one of Old Ben's beds
   if(!h) return 'ACT';
   /* v5.8.7 (#15): the Seal challenge. The button used to stay hidden until POWER was pressed,
      because nothing here claimed it - so the sword had no button the moment the crates flew. */
@@ -18754,7 +18762,7 @@ function actionLabelFor(h){
        mirror posts in the Hollow under it each had a handler and no label - so on the phone the action button never
        showed, and the door looked like scenery. LOOK at the door (OPEN once Longsight has given them the key); TURN a mirror. */
     if(o.interact==='hlHollow') return (G.flags&&G.flags.p2_hl_hwOpened)?'ENTER':'LOOK';
-    if(o.interact==='hlSkyBed'){ const st=hlSkyBedState(); return st==='bare'?'PLANT':st==='grown'?'PICK':'LOOK'; }   // v5.13.0   // v5.13.0: the healed Hollow can be visited again
+    // v5.13.0: the healed Hollow can be visited again
     if(o.interact==='hlBenBed') return 'USE';                 // v5.12.4 (Christopher #4): Old Ben's bed - he will have something to say
     if(o.interact==='hlBench') return 'SIT';                  // v5.12.4 (Christopher #8): the Sky Kitchen's benches (v5.12.4a: the stools answer too)
     if(o.interact==='hlRest') return hlBabyIn(o)?'':'REST';  // v5.10.15 (Christopher #4): Downfeather's beds, free - v5.12.3: while the baby is out of it
@@ -19028,7 +19036,7 @@ function wearOwnedCostume(outfit){ const h=leadHero()||G.finn; if(!h) return;   
   Sound.power&&Sound.power(); Sound.pop&&Sound.pop();
   fxPop(h.x+8,h.y-9, same?'Back to normal!':'Ta-da!', same?'#cdd6e6':'#ffe9a8');
 }
-function weaponOwned(kind){ const F=G.flags||{}; return kind==='bow' ? !!F.p2_ownBow : !!F.p2_ownSword; }
+function weaponOwned(kind){ const F=G.flags||{}; return kind==='bow' ? !!(F.p2_ownBow||F.p2_skyBow) : !!(F.p2_ownSword||F.p2_hl_skySword); }   // v5.15.2: a Sky Tree one is one of their own
 function weaponDrawn(kind){ const h=leadHero()||G.finn; return !!(h && h.dispWeapon===kind && !h.dispBorrowed); }
 function weaponButton(kind){                                                    // the BOW / BLADE buttons: draw, put away, or swap straight across
   if(kind==='bow' && G.archery){ archeryDrawBow(); return; }                   // during a bow challenge, BOW brings the bow up (or lowers it)
@@ -19117,6 +19125,7 @@ function onAction(h){
   if(DP_open) return;                                     // v5.12.1 (Christopher #6): the drawing pad owns the screen while it is up
   if(G.swing){ hlSwingTap(); return; }                    // v5.12.3 (Christopher #10): every press is a tap on the bars
   if(h.downed) return;
+  if(hlSkyBedAct(h)) return;                              // v5.15.2
   if(G.arrival) return;                                 // the boys are on rails during the arrival cutscene
   if(h.hen){ hlFarmHenPutDown(h); return; }             // v5.12.3b (Christopher): the hen goes down where he faces
   if(G.mapName==='hlroom_h3'){ const fh=hlFarmHenNear(h); if(fh){ hlFarmHenPickUp(h,fh); return; } }
@@ -19309,7 +19318,7 @@ function doAttack(h,power){
     }
   }
   // hit enemies
-  const dmg = h.kind==='bram'? (power?3:2) : 1;
+  const dmg = (skySwordOwned()&&h.dispWeapon==='sword'&&!h.dispBorrowed) ? 99 : h.kind==='bram'? (power?3:2) : 1;     // v5.15.2: the Sky Tree sword needs only one
   const ht=heroTile(h);
   for(const e of map.enemies){ if(e.dead||!e.active)continue;
     const etx=(e.x+8)/TILE|0, ety=(e.y+15)/TILE|0;
@@ -19935,7 +19944,6 @@ function doInteract(h,o){
       openDialog([{spkr:'Axel',cls:'bram',text:'It turns! Try the light on it.'},
                   {spkr:'Arlo',cls:'finn',text:'All three rings at once. Not one at a time.'}]); }
     return; }
-  if(o.interact==='hlSkyBed'){ hlSkyBedAct(h); return; }                         // v5.13.0 (Christopher): the first Sky Tree seed
   if(o.interact==='hlHollow'){                                                    // v5.9.9: THE WISDOM TRIAL
     const F=G.flags;
     if(!F.p2_hl_registered){ openDialog([
@@ -20832,18 +20840,11 @@ function drawBowHeld(){ const A=G.archery; if(!A) return;
 function _drawOrnateBow(x,y){ const g=ctx;                                  // a big, ornate recurve bow, held upright at the archer's side
   g.save(); g.lineCap='round';
   const R=9.5;                                                              // a good deal larger than the little starter bow
-  /* v5.9.13 (Christopher #3a): the SKY TREE bow is cut from the crown itself, so it is pale
-     silver-green rather than heartwood brown, and it SHIMMERS in their hands - the same slow
-     breath the Tree has, so the two read as one wood. */
-  const sky=skyBowOwned(), sh=0.5+0.5*Math.sin((G.time||0)*0.13);
-  const LIMB=sky?'#7d9c74':'#5e3617', BELLY=sky?'#a9c9a0':'#8f5c26', INLAY=sky?'#eaffe6':'#e2c07a';
+  if(skyBowOwned()){ g.translate(x-2,y+2); drawSkyBow(g,0.95,0); g.restore(); return; }        // v5.15.2 (Christopher): the Sky Tree bow has its own shape now, the sword's sister
+  const LIMB='#5e3617', BELLY='#8f5c26', INLAY='#e2c07a';
   g.strokeStyle=LIMB; g.lineWidth=2.6; g.beginPath(); g.arc(x, y+2, R, -1.28, 1.28); g.stroke();            // dark heartwood limb
   g.strokeStyle=BELLY; g.lineWidth=1.5; g.beginPath(); g.arc(x, y+2, R, -1.20, 1.20); g.stroke();           // warmer belly of the limb
   g.strokeStyle=INLAY; g.lineWidth=0.6; g.beginPath(); g.arc(x, y+2, R-0.9, -1.05, 1.05); g.stroke();       // a fine gilded inlay following the curve
-  if(sky){ g.save(); g.globalAlpha=0.30+0.45*sh; g.strokeStyle='#dffbe4'; g.lineWidth=3.4;
-    g.beginPath(); g.arc(x, y+2, R, -1.28, 1.28); g.stroke();
-    g.globalAlpha=0.55*sh; g.strokeStyle='#ffffff'; g.lineWidth=0.9;
-    g.beginPath(); g.arc(x, y+2, R+1.2, -0.9+sh*0.8, -0.2+sh*0.8); g.stroke(); g.restore(); }
   const ty=y+2-Math.sin(1.28)*R, by=y+2+Math.sin(1.28)*R, tx=x+Math.cos(1.28)*R;
   g.strokeStyle='#5e3617'; g.lineWidth=2.0;                                                                  // flared recurve tips
   g.beginPath(); g.moveTo(tx,ty); g.lineTo(tx-2.2,ty-2.4); g.moveTo(tx,by); g.lineTo(tx-2.2,by+2.4); g.stroke();
@@ -20859,20 +20860,15 @@ function _drawOrnateBow(x,y){ const g=ctx;                                  // a
 function drawHeldWeapons(){ const g=ctx;                                        // a bow or sword the boys are carrying to look at / wielding (cosmetic
   if(G.mapName==='swordfield') return;                                         // v5.7.7: the lesson draws the blade here (drawSwordWorld) - don't double it up — no attacking)
   for(const h of heroes()){ if(!h || !h.dispWeapon || h.hidden || h.arrHide) continue; const x=h.x+8, y=h.y+7;
+    if(skyDrawHeld(h,x,y)) continue;                                                        // v5.15.2: the Sky Tree pair
     if(h.dispWeapon==='bow'){ g.save(); g.lineCap='round';
       /* v5.9.14b (Christopher): the bow FACES WHERE HE IS GOING. It was drawn once, opening
          rightward, whichever way the boy walked - so walking west he carried it backwards. The
          whole drawing is mirrored about his own centre when he faces left. */
       if(h.dir==='left'){ g.translate(2*x,0); g.scale(-1,1); }
-      /* v5.9.14 (Christopher #4): if it is the SKY TREE bow - owned, or borrowed off
-         Coppergrip's stand - it is pale silver-green and it SHIMMERS, exactly as on the stand.
-         Trying it and buying it must show the same bow, or the try is a lie. */
-      const sky=(skyBowOwned()||h.dispSky), sh=0.5+0.5*Math.sin((G.time||0)*0.13);
-      if(sky){ g.globalAlpha=0.30+0.40*sh; g.strokeStyle='#dffbe4'; g.lineWidth=3.0;
-        g.beginPath(); g.arc(x+3, y+2, 6, -1.25, 1.25); g.stroke(); g.globalAlpha=1; }
-      g.strokeStyle=sky?'#7d9c74':'#6a4423'; g.lineWidth=1.7; g.beginPath(); g.arc(x+3, y+2, 6, -1.25, 1.25); g.stroke();  // recurve bow held at the side
-      g.strokeStyle=sky?'#a9c9a0':'#9a6a34'; g.lineWidth=0.6; g.beginPath(); g.arc(x+3, y+2, 6, -1.0, 1.0); g.stroke();  // grain sheen
-      g.strokeStyle=sky?'#7d9c74':'#6a4423'; g.lineWidth=1.3;                                                             // recurve tips
+      g.strokeStyle='#6a4423'; g.lineWidth=1.7; g.beginPath(); g.arc(x+3, y+2, 6, -1.25, 1.25); g.stroke();  // recurve bow held at the side
+      g.strokeStyle='#9a6a34'; g.lineWidth=0.6; g.beginPath(); g.arc(x+3, y+2, 6, -1.0, 1.0); g.stroke();  // grain sheen
+      g.strokeStyle='#6a4423'; g.lineWidth=1.3;                                                             // recurve tips
       g.beginPath(); g.moveTo(x+5.1,y-3.5); g.lineTo(x+3.6,y-4.9); g.moveTo(x+5.1,y+7.5); g.lineTo(x+3.6,y+8.9); g.stroke();
       g.strokeStyle='#e6ddc4'; g.lineWidth=0.6; g.beginPath(); g.moveTo(x+5.1,y-3.5); g.lineTo(x+5.1,y+7.5); g.stroke();   // string
       g.strokeStyle='#caa24a'; g.lineWidth=0.9; g.beginPath(); g.moveTo(x+1,y+2); g.lineTo(x+8,y+2); g.stroke();           // a nocked arrow
@@ -21058,12 +21054,12 @@ function doTalk(o,h){ const F=G.flags;
        left, and how the roads are treating them. Encouragement in his own blunt register. */
     if(F.p2_ot_westOpen && F.p2_hl_support && F.p2_ot_part3Seen){          // v5.14.5: she has been told - he stops sending them there
       openDialog([{spkr:'Rusty',cls:'',text:'Did you feel that? The whole tower shook!'}].concat(F.p2_ot_rustyFish?[]:[
-                  {spkr:'Rusty',cls:'',text:'And a fish went through, not long ago. North, and fast.'}]).concat([
+                  {spkr:'Rusty',cls:'',text:'And a fish went through, not long ago. In a great hurry.'}]).concat([
                   {spkr:'Rusty',cls:'',text:'The Great Owl, waking. I never thought I would see it.'},
                   {spkr:'Rusty',cls:'',text:'I have doubled the watch. Rest while you can, lads.'}])); F.p2_ot_rustyFish=true; return; }
     if(F.p2_ot_westOpen && F.p2_hl_support){ F.p2_ot_rustyFish=true;
       openDialog([{spkr:'Rusty',cls:'',text:'A leader in that hall, and the apes coming down. You did it, lads.'},
-                  {spkr:'Rusty',cls:'',text:'A fish came through here not long ago. Asked a lot. Left north, fast.'},   // v5.13.0: north, where the castle is
+                  {spkr:'Rusty',cls:'',text:'A fish came through here not long ago. In a great hurry.'},   // v5.13.0: north, where the castle is
                   {spkr:'Rusty',cls:'',text:'So he knows. Let him count. Owl Town does not stand alone now.'},
                   {spkr:'Rusty',cls:'',text:'Now go to the Big Owl. The Great Owl must hear it from you.'}]); return; }
     if(F.p2_ot_westOpen && F.p2_hl_registered){
@@ -22097,11 +22093,11 @@ function openCoinChest(o){                                  // #7 (5.5.9): a lit
   o.open=true; o.loot=true;                                // v5.8.3: the lid comes up and the coins SIT there to be taken
   try{Sound.pickup&&Sound.pickup();}catch(e){}
   const L=leadHero()||G.finn;
-  openDialog([{spkr:L.kind==='finn'?'Arlo':'Axel',cls:L.kind,text:'Coins! A whole little purse of them.'}]);
+  openDialog([{spkr:L.kind==='finn'?'Arlo':'Axel',cls:L.kind,text:(o.coins>=50)?'Coins! Piles and piles of them!':'Coins! A whole little purse of them.'}]);
   try{saveGame&&saveGame();}catch(e){}
 }
 function takeCoinChest(o){                                 // v5.8.3: ...and only now do they go in the purse
-  const n=o.coins||5; o.loot=false; G.flags.p2_fk_coinChest=true;
+  const n=o.coins||5; o.loot=false; G.flags[o.flag||'p2_fk_coinChest']=true;
   G.coins=(G.coins||0)+n; try{Sound.coin&&Sound.coin();}catch(e){} G.shake=Math.max(G.shake||0,3);
   try{ fxBurst(o.tx*TILE+8,o.ty*TILE+6,22,['#ffd24d','#fff0c0','#e8b84a','#ffffff'],{up:.7,grav:.04,max:44}); }catch(e){}
   try{ fxPop(o.tx*TILE+8,o.ty*TILE-6,'+'+n+' coins','#ffd24d'); }catch(e){}
@@ -22273,7 +22269,7 @@ function setObjective(){
     if(F.p2_ot_westOpen && F.p2_hl_support){
       /* v5.9.10 (QA child-sweep): the banner used to fall back to demanding the support a
          child had JUST won. Longsight's first order is the next thing, so it says so. */
-      t=hlSealed() ? (F.p2_hl_seedGiven && !F.p2_hl_skyPlanted ? 'Plant the silver seed in Old Ben\u2019s garden.' : 'Part 3: The Castle. Coming soon!')      // v5.15.1 (#6): no sending them where they cannot go
+      t=hlSealed() ? (F.p2_hl_seedGiven && !F.p2_hl_skyPlanted ? 'Plant the silver seed in Old Ben\u2019s garden.' : F.p2_hl_skyPlanted && !F.p2_hl_skySword ? 'See what grows in Old Ben\u2019s garden.' : 'Part 3: The Castle. Coming soon!')      // v5.15.1 (#6): no sending them where they cannot go
         : F.p2_ot_part3Seen ? 'The Great Owl is waking. Part 3 is coming soon!'   // v5.14.4: said, so the banner moves on
         : F.p2_hl_partEnd ? 'Go to Owl Town and tell the Great Owl.'   // v5.13.0 (Christopher): Longsight's charge
         : 'Go to the Great Hall. Longsight has something for you.';      // v5.13.1: the medals, if they were missed
@@ -22383,7 +22379,7 @@ function gameOver(){ /* no combat in Part 1 */ }
 /* ============================================================================
    UI, DIALOGUE, RENDER, LOOP, INIT
    ============================================================================ */
-const GAME_VERSION='5.15.1';   // set this to match the Release Title on GitHub for each release
+const GAME_VERSION='5.15.2';   // set this to match the Release Title on GitHub for each release
 const el={};
 ['objText','objective','objHint','modePill','dialog','dlgSpkr','dlgText','dlgNext','toast','toastBig','toastSmall',
  'flash','filmCap','overlay','titleCard','panelCard','controlsCard','btnMenu','btnContinue','btnStart','btnPart2','btnSettings','backFromControls','chapterCard','chapterText',
@@ -22708,7 +22704,7 @@ function areaOf(name){ if(!name) return null;                             // whi
   if(name==='village'||name==='home'||name==='school'||name==='shed'||name==='shop') return 'village';
   if(name==='gateway'||name==='lantern'||name==='mossmortar'||name==='wandwhisk'||name==='visitor'||name==='gwtower') return 'gateway';
   if(name==='owltown'||name==='tootbooks'||name==='cave') return 'owltown';
-  if(name==='highline'||name==='hlground'||name==='hlhollow'||name.indexOf('hlroom_')===0) return 'highline';   // v5.10.17: the Hollow belonged to no area - its notepad and map were the Gateway's
+  if(name==='highline'||name==='hlground'||name==='hlcave'||name==='hlhollow'||name.indexOf('hlroom_')===0) return 'highline';   // v5.10.17: the Hollow belonged to no area - its notepad and map were the Gateway's
   if(name==='fishlake'||name==='fishshop'||name==='sushihut'||name==='fktower') return 'fishlake';
   if(name==='highline') return 'highline';
   return null; }
@@ -22725,7 +22721,7 @@ function mapPinFor(){                                                       // w
        station pins onto THE LIFT at the plate's foot */
     hlroom_h1:[272,216], hlroom_h2:[208,188], hlroom_h3:[91,272], hlroom_h4:[149,256],
     hlroom_h5:[48,196], hlroom_h6:[161,106], hlroom_h7:[87,120], hlroom_h8:[231,134],
-    hlroom_council:[134,181], hlground:[149,302] };
+    hlroom_council:[134,181], hlground:[149,302], hlcave:[149,302] };
   if(INT[nm]) return {card, x:INT[nm][0], y:INT[nm][1]};
   let lead=null; try{ lead=leadHero(); }catch(e){} lead=lead||G.finn||G.bram; if(!lead) return {card,x:null,y:null};
   const t=heroTile(lead); let x=null,y=null;                                // walking around an area (not on the forest overworld) -> transform the lead boy's tile
@@ -23240,7 +23236,8 @@ function packCatalog(){
   if(F.p2_ot_archeryCert){ const lv=F.p2_ot_badgeLv||1; list.push({id:'badge',name:'Bowman\u2019s Badge (Lv '+lv+')',emoji:bowmanBadgeIcon(lv),n:1,acts:['give']}); }   // v5.8.6 (#11): a bow crossed with an arrow, carrying the level   // GIVE to Rusty to open the east road; kept as a trophy afterwards
   if(F.p2_ownBow) list.push({id:'weapon:bow',name:'Wooden Bow & Arrows',emoji:'\uD83C\uDFF9',n:1,acts:[]});   // a bought weapon \u2014 draw it with the red WIELD button, not the pack
   if(F.p2_skyBow) list.push({id:'weapon:skybow',name:'Sky Tree Bow',emoji:'\uD83C\uDFF9\u2728',n:1,acts:[]});   // v5.9.14 (Christopher #4): its own entry, shimmer and all
-  if(F.p2_ownSword) list.push({id:'weapon:sword',name:'Plain Sword',emoji:'\uD83D\uDDE1\uFE0F',n:1,acts:[]});
+  if(F.p2_hl_skySword) list.push({id:'weapon:skysword',name:'Sky Tree Sword',emoji:'\uD83D\uDDE1\uFE0F\u2728',n:1,acts:[]});   // v5.15.2: grown from the seed; it takes the plain one's place
+  else if(F.p2_ownSword) list.push({id:'weapon:sword',name:'Plain Sword',emoji:'\uD83D\uDDE1\uFE0F',n:1,acts:[]});
   /* v5.9.14 (Christopher #9): every costume wears its OWN face in the pack - two identical
      coat icons told a child nothing about which was which. */
   if(Array.isArray(F.p2_costumes)) for(const c of F.p2_costumes)
@@ -24670,6 +24667,7 @@ function render(){
   else if(map.name==='highline') drawHighLineGround(map);   // v5.9.4: decks, bridge and trunks, over the baked tiles
   if(map.name.indexOf('hlroom_')===0) hlHallAway(map);      // v5.13.1 (Christopher #3): the huts empty while the village is at the Great Hall
   if(map.name==='hlroom_council'){ hlCouncilState(map); drawCouncilRoom(); }   // v64: the chamber - dais, chair, claimants and the twenty; P7 shows the ceremony three
+  else if(map.name==='hlcave') drawHlCave();                 // v5.15.2
   else if(map.name==='hlhollow') drawHollow();               // v5.13.0: the Founders' Hollow - floor, beds, channel, roots
   else if(map.name==='hlroom_h5'){ drawNestwarden(); hlNurseryState(map); }   // v5.10.1 (Christopher #5): the babies and their toys; v5.10.9 (#6): the hug
   else if(map.name==='hlroom_h6') hlKitchenState(map);
@@ -24713,7 +24711,7 @@ function render(){
       else { const _hop=(map.name==='hlground')?hlBeamHop(it.h):(map.name==='hlhollow')?(it.h.hopZ||0):0;   // v5.14.0 (#21): over the beam, not through it
         if(_hop){ ctx.save(); ctx.translate(0,-_hop); }
         if(G.hlDoor && it.h._doorK>0.45){ ctx.save(); ctx.globalAlpha=Math.max(0,1-(it.h._doorK-0.45)/0.5); }
-        drawHero2(it.h,0,0); if(G.hlDoor && it.h._doorK>0.45) ctx.restore(); if(G.hlDraw) drawHlDrawPencil(it.h); try{ drawHlHeldHen(it.h); }catch(e){}
+        skyDrawHero(it.h); if(G.hlDoor && it.h._doorK>0.45) ctx.restore(); if(G.hlDraw) drawHlDrawPencil(it.h); try{ drawHlHeldHen(it.h); }catch(e){}
         if(_hop) ctx.restore(); if(G.dig && G.dig.h===it.h) drawDigShovel(it.h); if(G.hwPour && G[G.hwPour.kind]===it.h) drawHwPour(ctx); } continue; }   // v5.12.1: the pencil in his hand, over the sprite; v5.12.3b: a hen in his arms
     if(it.car){ drawCar(it.car.x,it.car.y,G.time); continue; }
     if(it.veh){ drawVehicleSide(it.veh.x,it.veh.y,it.veh); continue; }
@@ -24854,7 +24852,7 @@ function render(){
       case 'flag':if(flagVisible(o))drawFlag(sx,sy,G.time);break;
       case 'cricket':drawCricket(sx,sy);break;
       case 'coin':drawCoin(sx,sy,t0);break;
-      case 'plot':if(o.state==='seeded')drawSeeds(sx,sy);else if(o.state==='shoot'){const p=Math.max(0,Math.min(1,1-(o.growEnd-G.time)/GROW_FRAMES));drawShoot(sx,sy,p);}else if(o.state==='grown')drawCrop(sx,sy,o.crop);break;   // v5.12.2: Old Ben's plots carry their own dug earth (the floor's tiles are not saved)
+      case 'plot':if(o.ben&&hlSkyHere(o.tx,o.ty)){}else if(o.state==='seeded')drawSeeds(sx,sy);else if(o.state==='shoot'){const p=Math.max(0,Math.min(1,1-(o.growEnd-G.time)/GROW_FRAMES));drawShoot(sx,sy,p);}else if(o.state==='grown')drawCrop(sx,sy,o.crop);break;   // v5.12.2: Old Ben's plots carry their own dug earth (the floor's tiles are not saved)
       case 'seedbucket':drawSeedBucket(sx,sy);break;
       case 'wateringcan':if(!o.held)drawWateringCan(sx,sy);break;
       case 'pickflower':drawPickFlower(sx,sy,o.col);break;
@@ -24884,7 +24882,7 @@ function render(){
   drawFX(0,0);
   if(G.wish) drawWishCoin();                            // a coin flipping into the fountain
   drawBowHeld();                                        // a little bow in the archer's hands during Glide's game
-  drawHeldWeapons();                                    // any weapon the boys are carrying to look at or wielding
+  drawHeldWeapons(); try{ skyDrawFx(); }catch(e){}                                    // any weapon the boys are carrying to look at or wielding
   drawAimArrow();                                       // the directional aim arrow at the aim step
   drawArrowWorld();                                     // arrow in flight + any arrow stuck in the ground
   drawLookShotWorld();                                  // v5.6.7: Glide stepping in when one reaches the wall
@@ -24898,6 +24896,7 @@ function render(){
   if(map.name==='fishlake') drawLakeCritters();        // dragonflies, butterflies & birds over the lake
   drawLightWave();
   if(map.name==='hlroom_h8'){ try{ drawHlPlayOver(ctx); }catch(e){} }      // v5.14.7
+  if(map.name==='hlcave'){ try{ drawHlCaveOver(); }catch(e){} }             // v5.15.2
   if(G.hlDoor){ try{ drawHlKeyScene(ctx); }catch(e){} }                    // v5.15.0
   } finally { if(ctx.restoreTo) ctx.restoreTo(_d0); else ctx.restore(); }   // always unwind to baseline — never leave the transform/stack dirty for the next frame
   drawTodWash(map);                                    // day -> dusk lighting wash (outdoors), under the HUD
@@ -25803,7 +25802,7 @@ function loop(){
     try{ hlHollowFrame(); }catch(e){}                    // v5.9.9: three rings lit at once opens the door
     try{ spitFrame(); }catch(e){}                        // v5.9.9: the spit in flight                      // stage 2: LX mode follows the map name — on for the High Line exteriors, off everywhere else
     if(G.state==='play'){
-      G.time++;
+      G.time++; try{ skyTick(); }catch(e){ G.sky=null; G.skyRaise=null; }                 // v5.15.2: the Sky Tree weapons
       try{ princeStallGuard(); }catch(e){}   // v5.6: never leave the boys frozen at the prince's bars
       try{ markAreaSeen(); }catch(e){}       // v5.6.1: the TelePost only posts you somewhere you have already been
       if(G.mapName==='owllookout'){ lookSetProps(); stepLookShot(); }   // v5.6.6/5.6.7: watch props, and Glide's own arrow
@@ -26061,6 +26060,9 @@ function applySave(s){
      leave the new nest boxes sitting on top of them. */
   /* v5.13.0 (Christopher): the Founders' Hollow is a new room - the mirror puzzle is gone. Its old snapshot would put
      mirrors' flags onto rocks by index, so it is dropped; the Hollow's progress lives in p2_hl_hw and p2_hl_chWisdom. */
+  /* v5.15.2: the seed grows a sword now. A save that had planted the old one has it back in the pack, to plant again (a
+     lantern already grown is kept, too); and a Strength won before this already has its flower. */
+  if(_verLt(s.gv,'5.15.2')){ const F=G.flags; if(F.p2_hl_skyPlanted){ F.p2_hl_skyPlanted=false; F.p2_hl_skyGrow=0; } if(F.p2_hl_chStrength) F.p2_hl_flowerPicked=true; }
   if(s.maps && s.maps.hlhollow && _verLt(s.gv,'5.15.0')){ delete s.maps.hlhollow; }   // v5.15.0: and re-laid again (the beds, the channel, the book, the stove)
   /* v5.13.1 (Christopher #1, #6): the black "End of Part 2" card is replaced by the medal ceremony.
      A save that already saw the card plays the ceremony instead, the next time they step into the
@@ -26477,7 +26479,7 @@ function buildHlGround(){
        there hung their crowns over the beds and the walk-in row, so a boy facing a bed stood under leaves and a
        tree that was really a tile outside the marks looked like one inside them. Built felled (the spot list is
        unchanged, so every saved index still lands on the same tree). */
-    if(hlBenGardenMargin(t.x,t.y)){ o.gone=true; o.solid=false; }
+    if(hlBenGardenMargin(t.x,t.y) || hlCaveWay(t.x,t.y)){ o.gone=true; o.solid=false; }
     if(hlgTorchVerge(t.x,t.y)) o.v='lowfern'; }                 // v5.15.0 (Christopher #11): knee-high ferns by the west torch, not crowns over it - still nobody's way in
   /* v5.10.15 (Christopher #16): the east road runs out through an ALLEY of trees rather than
      simply stopping at the map edge - two ranks of trunks either side of the way home, so
@@ -28814,7 +28816,7 @@ function hlWinchLand(){
       if(t>=HL_LOWER){ P.winch=null; P.fade=0; G.bram.moving=false; G.bram.y=HL_WINCH.boy[1]; try{ Sound.kick(); }catch(e){} return true; } return false; },
     hlStepAll([hlStepGo(()=>G.finn,[[HL_WINCH.x-8,6.4*TILE],[9*TILE,6.6*TILE]],1.1,'left'), hlStepGo(()=>G.bram,[[13*TILE,6.6*TILE],[11*TILE,6.8*TILE]],1.1,'left')]),
     hlStepDo(()=>{ if(!again) F.p2_hl_inkMeet='strength'; else if(F.p2_hl_hwTold && !F.p2_hl_chWisdom) F.p2_hl_inkMeet='wisdom';   // v5.15.0: Inkpaw is waiting outside
-      F.p2_hl_ascentShown=true; try{ setObjective(); saveGame(); }catch(e){} }),
+      F.p2_hl_ascentShown=true; hlFlowerGive(); try{ setObjective(); saveGame(); }catch(e){} }),
     hlStepSay(again ? hlAgainPages() : [ {spkr:'Axel',cls:'bram',text:'Arlo! The whole village came out to watch you!'},
       {spkr:'Strongknot',cls:'',text:'Twenty years I have waited to see that.'},
       {spkr:'Strongknot',cls:'',text:'Two boys and a fortnight.'},
@@ -29027,14 +29029,18 @@ const BEN_GARDEN={ x0:28, x1:31, y0:17, y1:20, rows:[17,18,19], req:[17,18], pat
 const HL_SKYBED=[28,20];
 const BEN_FOUNTAIN=[39,17];   // v5.15.0 (Christopher #4): two tiles wide, in the crook of the track where it comes south and turns west (was [37,18], ON the track)
 const HL_SKY_GROW=600;                                      // ten seconds on the floor, and it has grown
-function hlSkyBedState(){ const F=G.flags||{};
-  if(!F.p2_hl_seedGiven) return null; if(F.p2_hl_lantern) return 'picked'; if(!F.p2_hl_skyPlanted) return 'bare';
+function hlSkyBedState(){ const F=G.flags||{};              // null, 'bare' (the seed is in the pack), 'growing', 'grown', 'done' (picked: the plant has gone, the bed is Ben's again)
+  if(!F.p2_hl_seedGiven) return null; if(F.p2_hl_skySword) return 'done'; if(!F.p2_hl_skyPlanted) return 'bare';
   return (F.p2_hl_skyGrow|0)>=HL_SKY_GROW ? 'grown' : 'growing'; }
+function hlSkyAt(){ const F=G.flags||{}; return F.p2_hl_skyBed || HL_SKYBED; }
+function hlSkyHere(tx,ty){ const st=hlSkyBedState(), a=hlSkyAt(); return (st==='growing'||st==='grown'||G._skyAway) && G.mapName==='hlground' && a[0]===tx && a[1]===ty; }
 function hlSkyBedFrame(map){
-  const F=G.flags; const o=map.objects.find(x=>x.id==='hwskybed'); if(!o) return;
-  if(o.tx!==HL_SKYBED[0]||o.ty!==HL_SKYBED[1]){ o.tx=HL_SKYBED[0]; o.ty=HL_SKYBED[1]; o.baseY=(HL_SKYBED[1]+1)*TILE; }   // v5.14.0 (#17): moved down to the walk-in row
-  o.vhidden=!F.p2_hl_seedGiven;
-  if(F.p2_hl_skyPlanted && (F.p2_hl_skyGrow|0)<HL_SKY_GROW && G.state==='play'){
+  /* v5.15.2 (Christopher): no bed of its own any more. The old object is only the plant now, stood on whichever of Old
+     Ben's beds the boys chose - and nowhere at all before that, or after it has gone back into the soil. */
+  const F=G.flags; const o=map.objects.find(x=>x.id==='hwskybed'); if(!o) return; const st=hlSkyBedState(), a=hlSkyAt();
+  if(G._skyAway && ++G._skyAway.t>100) G._skyAway=null;
+  o.interact=null; o.vhidden=!(st==='growing'||st==='grown'||G._skyAway); if(o.tx!==a[0]||o.ty!==a[1]){ o.tx=a[0]; o.ty=a[1]; o.baseY=(a[1]+1)*TILE; }
+  if(st==='growing' && G.state==='play'){
     F.p2_hl_skyGrow=(F.p2_hl_skyGrow|0)+1;
     if(F.p2_hl_skyGrow%120===0){ try{ saveGame(); }catch(e){} }
     if(F.p2_hl_skyGrow%9===0) fxBurst(o.tx*TILE+8,o.ty*TILE+6,2,['#eef4ff','#cfe0ff'],{up:.5,grav:-0.01,max:24});
@@ -29042,36 +29048,45 @@ function hlSkyBedFrame(map){
       fxBurst(o.tx*TILE+8,o.ty*TILE+2,18,['#f4f8ff','#ffe9a6','#ffffff'],{up:.7,grav:.02,max:34});
       if(!Dialogue.active) openDialog([{spkr:'Arlo',cls:'finn',text:'Axel! The seed! Something is shining on it!'}]); } }
 }
+function hlSkyTouch(h){
+  /* at one of Ben's beds, facing it or stood on it: {act, tx, ty}. Any bed will take the seed; whatever was sown in it
+     waits underneath and is there again afterwards. A crop that is ready is picked first. */
+  const st=hlSkyBedState(); if(!st || st==='done' || G.mapName!=='hlground' || G.held || !h || h.can || h.seeds>0) return null;
+  for(const t of [facingTile(h),heroTile(h)]){ const o=G.map.objects.find(q=>q.ben&&q.kind==='plot'&&!q.vhidden&&q.tx===t.x&&q.ty===t.y); if(!o) continue;
+    if(st==='bare'){ if(o.state!=='grown') return {act:'PLANT',tx:t.x,ty:t.y}; continue; }
+    }
+  if(st!=='bare'){ const a=hlSkyAt(); if(Math.hypot(h.x-a[0]*TILE,h.y-a[1]*TILE)<27) return {act:st==='grown'?'PICK':'LOOK',tx:a[0],ty:a[1]}; }      // the plant is tall: anywhere beside it will do
+  return null;
+}
 function hlSkyBedAct(h){
-  const F=G.flags, st=hlSkyBedState(), nm=h.kind==='finn'?'Arlo':'Axel', cls=h.kind;
-  if(st==='bare'){ F.p2_hl_skyPlanted=true; F.p2_hl_skyGrow=0; try{ Sound.dig&&Sound.dig(); setObjective&&setObjective(); saveGame(); }catch(e){}
-    fxBurst(HL_SKYBED[0]*TILE+8,HL_SKYBED[1]*TILE+10,12,['#7a5c36','#9c8052','#eef4ff'],{up:.6,grav:.12,max:24});
-    openDialog([{spkr:'Arlo',cls:'finn',text:'In it goes. Right at the end of the row.'},
+  const F=G.flags, q=hlSkyTouch(h); if(!q) return false; const nm=h.kind==='finn'?'Arlo':'Axel', cls=h.kind;
+  if(q.act==='PLANT'){ F.p2_hl_skyPlanted=true; F.p2_hl_skyGrow=0; F.p2_hl_skyBed=[q.tx,q.ty]; try{ Sound.dig&&Sound.dig(); setObjective&&setObjective(); saveGame(); }catch(e){}
+    fxBurst(q.tx*TILE+8,q.ty*TILE+10,12,['#7a5c36','#9c8052','#eef4ff'],{up:.6,grav:.12,max:24});
+    openDialog([{spkr:'Arlo',cls:'finn',text:'In it goes. Right in Old Ben\u2019s garden.'},
                 {spkr:'Axel',cls:'bram',text:'What do you think it will be?'},
-                {spkr:'Arlo',cls:'finn',text:'Old Ben said anything. Let\u2019s watch.'}]); return; }
-  if(st==='growing'){ openDialog([{spkr:nm,cls,text:'A silver shoot. It is growing, slowly.'}]); return; }
-  if(st==='grown'){ F.p2_hl_lantern=true; try{ Sound.pickup&&Sound.pickup(); saveGame(); }catch(e){}
-    fxBurst(HL_SKYBED[0]*TILE+8,HL_SKYBED[1]*TILE,14,['#ffe9a6','#f4f8ff','#ffffff'],{up:.6,grav:.02,max:30});
-    openDialog([{spkr:'Axel',cls:'bram',text:'A lantern! It grew a LANTERN!'},
-                {spkr:'Arlo',cls:'finn',text:'It glows all by itself. No flame at all.'},
-                {spkr:'Axel',cls:'bram',text:'The Sky Tree knew we would need a light.'}]); return; }
-  openDialog([{spkr:nm,cls,text:'A little silver Sky Tree. Old Ben will look after it.'}]);
+                {spkr:'Arlo',cls:'finn',text:'Old Ben said anything. Let\u2019s watch.'}]); return true; }
+  if(q.act==='LOOK'){ openDialog([{spkr:nm,cls,text:'A silver shoot. It is growing, slowly.'}]); return true; }
+  F.p2_hl_skySword=true; G._skyAway={t:0}; h.dir='down'; for(const x of heroes()){ x.moving=false; x.dispWeapon='sword'; x.dispBorrowed=false; }      // PICK: up it goes over his head, and the plant goes back down
+  G.skyRaise={t:120, who:h.kind}; G.frozen=true; try{ Sound.fanfare?Sound.fanfare():Sound.chime(); setObjective&&setObjective(); saveGame(); }catch(e){}
+  fxPop(h.x+8,h.y-46,'THE SKY TREE SWORD!','#eef8f0'); return true;
+}
+function skySwordSay(){
+  openDialog([{spkr:'Axel',cls:'bram',text:'A sword! It grew a SWORD!'},
+              {spkr:'Arlo',cls:'finn',text:'It is as light as a leaf. And look, the plant has gone.'},
+              {spkr:'Axel',cls:'bram',text:'We should show Sir Aldric. He can teach us how to use it.'}]);
 }
 function drawHwSkyBed(sx,sy,o){
   if(o.vhidden) return;
-  const g=ctx, st=hlSkyBedState(), T=(G&&G.time)||0, by=sy+TILE, cx=sx+8;
-  g.fillStyle='#3a2a1a'; g.beginPath(); g.ellipse(cx,by-4,7,3.4,0,0,7); g.fill();
-  g.fillStyle='#4a3622'; g.beginPath(); g.ellipse(cx,by-5,5.5,2.4,0,0,7); g.fill();
-  g.strokeStyle='rgba(225,235,255,'+(0.35+0.25*Math.sin(T*0.08))+')'; g.lineWidth=1; g.beginPath(); g.ellipse(cx,by-4,8.5,4.2,0,0,7); g.stroke();
-  if(st==='bare') return;
-  const k=st==='growing' ? Math.min(1,((G.flags.p2_hl_skyGrow|0)/HL_SKY_GROW)) : 1, hgt=2+12*k;
-  g.strokeStyle='#cfdcec'; g.lineWidth=1.4; g.beginPath(); g.moveTo(cx,by-5); g.quadraticCurveTo(cx+2,by-5-hgt*0.6,cx,by-5-hgt); g.stroke();
-  if(k>0.4){ g.fillStyle='#b9c8dc'; g.fillRect(cx-4,by-6-hgt*0.5,3,1.4); g.fillRect(cx+1,by-7-hgt*0.7,3,1.4); }
-  if(st==='grown'){ const ly=by-5-hgt-3, gl=0.7+0.3*Math.sin(T*0.1);
-    g.fillStyle='rgba(255,236,170,'+(0.25*gl)+')'; g.beginPath(); g.arc(cx,ly,7,0,7); g.fill();
-    g.fillStyle='#e9eef6'; g.fillRect(cx-2.5,ly-3.5,5,1); g.fillRect(cx-2.5,ly+2.5,5,1);
-    g.fillStyle='#ffe9a6'; g.fillRect(cx-2,ly-2.5,4,5); g.fillStyle='#fff6d6'; g.fillRect(cx-1,ly-1.5,2,3); }
-  if(st==='picked'){ g.fillStyle='#e9eef6'; g.fillRect(cx-3,by-5-hgt+2,6,1); }
+  const g=ctx, st=hlSkyBedState(), T=(G&&G.time)||0, W=G._skyAway, x=sx+8, y=sy+13, u=((G.flags||{}).p2_hl_skyGrow|0)/HL_SKY_GROW;
+  const k=W?Math.max(0,1-W.t/90):st==='grown'?1:Math.min(1,u/0.85), e=k*k*(3-2*k), H=2+24*e, droop=W?(1-k)*9:0;
+  g.save(); g.beginPath(); g.rect(x-40,y-90,80,91); g.clip(); g.lineCap='round';
+  g.strokeStyle='#5f8a70'; g.lineWidth=2.4; g.beginPath(); g.moveTo(x,y); g.quadraticCurveTo(x+3,y-H*0.5,x+droop,y-H+droop*0.7); g.stroke(); g.strokeStyle='#cfe6d6'; g.lineWidth=1; g.stroke();
+  for(const [q,s] of [[0.28,-1],[0.45,1],[0.66,-1],[0.8,1]]) if(e>q*0.8){ const w=Math.min(1,(e-q*0.8)*4), lx=x+s*5*w, ly=y-H*q+droop*0.4; g.fillStyle='#6f9a86'; g.beginPath(); g.ellipse(lx,ly,5*w,2.3*w,s*-0.5,0,7); g.fill(); g.fillStyle='#d4ebdc'; g.beginPath(); g.ellipse(lx,ly-0.6,3.6*w,1.2*w,s*-0.5,0,7); g.fill(); }
+  if(!W && e>0.15){ const op=st==='grown'?1:Math.max(0,(u-0.88)/0.12), by=y-H;                    // the bud, and what is in it
+    if(op>0){ const gl=g.createRadialGradient(x,by-9,2,x,by-9,26); gl.addColorStop(0,'rgba(240,255,240,'+(0.5*op).toFixed(2)+')'); gl.addColorStop(1,'rgba(220,255,230,0)'); g.fillStyle=gl; g.fillRect(x-26,by-35,52,52);
+      g.save(); g.translate(x,by-3+(1-op)*8+Math.sin(T*0.07)*0.8); g.globalAlpha=op; drawSkySword(g,1.05*(0.5+0.5*op)); g.restore(); }
+    for(const s of [-1,1]){ g.fillStyle=s<0?'#8fb89c':'#b9dcc4'; g.beginPath(); g.moveTo(x,by+3); g.quadraticCurveTo(x+s*(4+9*op),by-3-6*(1-op),x+s*(1+9*op),by-(e*13)*(1-op*0.75)); g.quadraticCurveTo(x+s*2*op,by-4,x,by+3); g.fill(); } }
+  g.restore(); g.fillStyle='#5a3c22'; g.beginPath(); g.ellipse(x,y+0.6,5,1.8,0,0,7); g.fill();
 }
 function hlBenGardenIn(tx,ty){ const g=BEN_GARDEN; return tx>=g.x0&&tx<=g.x1&&ty>=g.y0&&ty<=g.y1; }
 function hlBenGardenMargin(tx,ty){ const g=BEN_GARDEN; return ((ty===g.y1+1||ty===g.y1) && tx>=g.x0-1 && tx<=g.x1+2) || (tx===g.x0-1 && ty>=g.y0 && ty<=g.y1+1) || g.path.some(p=>p[0]===tx&&p[1]===ty); }   // v5.14.0: the walk-in row (19) stays clear as it always was   // v5.12.4a (#11): the row south of the square and the column west of it stand clear
@@ -29084,7 +29099,7 @@ function hlGroundHomes(m){
   for(const o of m.objects){ if(o.id==='benfountain'||o.id==='benfountainB'){ o.tx=BEN_FOUNTAIN[0]+(o.id==='benfountainB'?1:0); o.ty=BEN_FOUNTAIN[1]; o.baseY=(o.ty+1)*TILE; }
     if(o.kind==='tree' && hlgTorchVerge(o.tx,o.ty)){ o.v='lowfern'; if(!o.gone) o.solid=true; }
     if(o.gj!=null){ o.tx=o.hx; o.k=0; }
-    if(o.kind==='tree' && !o.gone && (hlBenGardenMargin(o.tx,o.ty) || (hlBenGardenIn(o.tx,o.ty) && ((G.flags||{}).p2_hl_benDug||(G.flags||{}).p2_hl_gum)))){ o.gone=true; o.solid=false; } }      // no crown over a bed he has already dug
+    if(o.kind==='tree' && !o.gone && (hlBenGardenMargin(o.tx,o.ty) || hlCaveWay(o.tx,o.ty) || (hlBenGardenIn(o.tx,o.ty) && ((G.flags||{}).p2_hl_benDug||(G.flags||{}).p2_hl_gum)))){ o.gone=true; o.solid=false; } }      // no crown over a bed he has already dug
 }
 function hlBenBeds(m){ m=m||(G.maps&&G.maps.hlground); return m ? m.objects.filter(o=>o.ben) : []; }
 function hlBenGardenStage(){
@@ -29441,7 +29456,7 @@ function hlGroundFrame(map){
   try{ hlBeamSync(map); }catch(e){}
   try{ hlGroundGuards(map); }catch(e){}     // v5.15.0 (#10)
   try{ hlBenGardenFrame(map); }catch(e){}   // v5.12.2 (Christopher): Old Ben's garden
-  try{ hlSkyBedFrame(map); }catch(e){}      // v5.13.0 (Christopher): the first Sky Tree seed
+  try{ hlSkyBedFrame(map); hlCaveWatch(); }catch(e){}      // v5.13.0 (Christopher): the first Sky Tree seed
   const F=G.flags; if(F.p2_hl_haulRoadSeen || G.state!=='play' || G.frozen) return;
   const L=leadHero(); if(!L) return; const t=heroTile(L);
   /* v5.11.1 (Christopher #1): at the JUNCTION, where the old road actually opens off the lift
@@ -30023,6 +30038,7 @@ function drawHoistHouse(){
   try{ drawHlPinned(); }catch(e){}   // v5.12.1 (Christopher #6): a drawing PINNED UP from the sketchbook, on the north wall over the bench
 }
 function buildHlRooms(){ const out={}; for(const h of HL_NODES) if(!h.lift) out['hlroom_'+h.id]=buildHlRoom(h);
+  out.hlcave=buildHlCave();                         // v5.15.2 (Christopher): the secret one, past the west end of the old haul road
   out.hlhollow=buildHollow();                       // v5.9.9: the Wisdom Trial, under the Council tree
   out.hlroom_ben=buildBenHut();                     // v5.11.1: Old Ben's, on the forest floor
   return out; }
@@ -30565,6 +30581,188 @@ function useMaki(){ const F=G.flags||{}; if((F.p2_maki||0)<=0) return;
   try{Sound.pickup&&Sound.pickup();}catch(e){} try{ fxBurst(lead.x+8,lead.y-4,12,['#aee79a','#ffd6e2','#ffe39a','#ffffff'],{up:.5,grav:.04,max:26}); }catch(e){}
   try{ fxPop(lead.x+8,lead.y-14,'Fully restored!','#aef0b0'); }catch(e){}
   try{updateStats&&updateStats();}catch(e){} try{saveGame&&saveGame();}catch(e){}
+}
+/* ============================================================================
+   THE SKY TREE SWORD AND BOW  (v5.15.2, Christopher - chosen from his mock-up)
+   The seed grows a SWORD (it takes the plain one's place); the bow is Coppergrip's. HOLD the button and steer:
+     BLADE - the WHIRL: three seconds of spinning, cutting ferns and trees, and any gargoyle in reach goes down in one.
+     BOW   - the VOLLEY: three seconds of leaf arrows, four at a time, turning, so they go out every way. One arrow, one gargoyle.
+   Then a short breath. A TAP still draws the weapon or puts it away. This is what Arlo has when he is on his own, and
+   surrounded, in Part 3. G.sky = {k:'blade'|'bow', who, t, a, vx, vy}; it is never saved.
+   ============================================================================ */
+const SKY={T:180, REST:50, HOLD:13, R:22, SPIN:0.57, SWMOVE:1.27, VSPIN:0.2645, VMOVE:1.24, EVERY:7.8, ARROW:3.4, RANGE:44};
+const SKY_BIT=['#cfe6d6','#9cc7ab','#f4fbf5'], SKY_TRAIL=['#eef8f0','#b9dcc4','#7fb294'];
+let SkyHold=null, _skyUI='';                                 // the finger on the button: {k, t, used}
+function skySwordOwned(){ return !!((G&&G.flags)||{}).p2_hl_skySword; }
+function skyHas(k){ return k==='blade'?skySwordOwned():skyBowOwned(); }
+/* v5.15.2 (Christopher): OWNING one is not KNOWING it. The whirl is Sir Aldric's to teach and the volley is Glide's, both in
+   Part 3 - which has only to set p2_skyWhirl / p2_skyVolley. Till then the weapon is drawn, carried and swung, and a boy who
+   holds the button down is told whom to ask. */
+function skyKnows(k){ const F=(G&&G.flags)||{}; return skyHas(k) && !!(k==='blade'?F.p2_skyWhirl:F.p2_skyVolley); }
+function skyBit(x,y,vx,vy,c,l){ const B=G.skyBits=G.skyBits||[]; B.push({x,y,vx,vy,c,l,r:Math.random()*6}); if(B.length>170) B.shift(); }
+function skyStick(){ const t=Input.touch.vec||{x:0,y:0}; let x=t.x+((kd('ArrowRight')||kd('KeyD'))?1:0)-((kd('ArrowLeft')||kd('KeyA'))?1:0), y=t.y+((kd('ArrowDown')||kd('KeyS'))?1:0)-((kd('ArrowUp')||kd('KeyW'))?1:0); const n=Math.hypot(x,y); return n>1?{x:x/n,y:y/n}:{x,y}; }
+function skyCan(h){
+  if(!h || G.sky || (G.skyRest||0)>0 || G.skyRaise || Dialogue.active || h.downed || h.hidden) return false;
+  if(G.state==='ambush') return !!(G.ambush && G.ambush.phase==='fight');
+  return G.state==='play' && !G.frozen && !LXM && !G.archery && !G.dig && !h.swimming && !h.carrying && !(h.playT>0) && !(G.flags||{}).p2_hl_beamCarry && G.mapName!=='lantern' && G.mapName!=='swordfield';
+}
+function skyStart(k){
+  const h=leadHero(); if(!skyHas(k) || !skyCan(h)) return false;
+  if(!skyKnows(k)){ fxPop(h.x+8,h.y-14,k==='bow'?'Glide can teach us that!':'Sir Aldric can teach us that!','#eef8f0'); return false; }
+  G.sky={k, who:h.kind, t:0, a:{up:-1.571,down:1.571,left:3.1416,right:0}[h.dir]||0, vx:0, vy:0, next:4};
+  if(G.state==='ambush'){ h.ambWeapon=k; other(h).ambWeapon=(k==='bow'?'blade':'bow'); h.ambSwing=null; h.bp='ready'; h.gauge=null; } else for(const x of heroes()){ x.dispWeapon=(k==='bow')?'bow':'sword'; x.dispBorrowed=false; }
+  try{ Sound.swoosh&&Sound.swoosh(); }catch(e){} fxPop(h.x+8,h.y-14,k==='bow'?'Sky Tree Volley!':'Sky Tree Whirl!','#b9dcc4'); return true;
+}
+function skyStop(){ const S=G.sky; if(!S) return; G.sky=null; G.skyRest=SKY.REST; const h=G[S.who]; for(let i=0;i<12;i++){ const a=i/12*6.283; skyBit(h.x+8,h.y+9,Math.cos(a)*1.7,Math.sin(a)*1.1,SKY_BIT[i%3],26); } }
+function skyMayFell(o){
+  /* exactly the trees Axel's Stone may fell, and no others: the hidden road waits for Strongknot, Eric counts the
+     Gateway's, a fallen trunk is not a tree. `keep` is for Part 3: a tree that shuts a road the story has not opened. */
+  if(!o || o.kind!=='tree' || o.gone || o.keep) return false; const F=G.flags||{};
+  if(G.mapName==='hlground' && !F.p2_hl_haulRoadKnown && hlgHiddenWay(o.tx,o.ty)) return false;
+  if(G.mapName==='gateway' && (F.p2_treesFelled||0)>=20) return false;
+  return true;
+}
+function skyFell(x,y,R2){
+  let n=0; for(const o of G.map.objects){ if(o.kind!=='tree'||o.gone) continue; const ox=o.tx*TILE+8, oy=o.ty*TILE+9; if(Math.hypot(ox-x,oy-y)>R2 || !skyMayFell(o)) continue; n++;
+    const fern=o.v==='bracken'||o.v==='lowfern'; o.gone=true; o.solid=false; if(G.mapName==='gateway') G.flags.p2_treesFelled=(G.flags.p2_treesFelled||0)+1;
+    if(!fern) fxPop(ox,oy-14,'TIMBER!','#e9e2cf'); for(let i=0;i<(fern?8:14);i++) skyBit(ox,oy-6,(Math.random()-0.5)*3,-1.6*Math.random(),fern?['#6fae4e','#9fd070'][i%2]:['#6b4a2b','#8a6a44','#3f8a40','#57a94e'][i%4],38); }
+  if(n){ try{ Sound.smash(); }catch(e){} G.shake=Math.max(G.shake||0,3); G._skyFelled=true; }
+}
+function skyFoes(){                                           // whoever is there to be hit: [centre x, centre y, what happens]
+  if(G.state==='ambush') return G.ambush ? G.ambush.garg.filter(g=>!g.dead).map(g=>[g.x+8,g.y+9,()=>ambKill(g,g.x+8,g.y+9)]) : [];
+  return (G.map.enemies||[]).filter(e=>!e.dead&&e.active).map(e=>[e.x+8,e.y+8,()=>hurtEnemy(e,99,leadHero())]);
+}
+function skyTick(){
+  if((G.skyRest||0)>0) G.skyRest--;
+  if(G.skyRaise && --G.skyRaise.t<=0){ G.skyRaise=null; G.frozen=false; skySwordSay(); }
+  if(SkyHold && !Dialogue.active){ SkyHold.t++; if(SkyHold.t>=SKY.HOLD && !SkyHold.used){ SkyHold.used=true; skyStart(SkyHold.k); } }
+  const S=G.sky, amb=G.state==='ambush'; if(S){ const h=leadHero();
+    if(!h || h.kind!==S.who || h.downed || Dialogue.active || (!amb&&(G.frozen||LXM))) skyStop();
+    else { S.t++; const d=skyStick(), blade=S.k==='blade', mv=blade?SKY.SWMOVE:SKY.VMOVE; S.vx+=(d.x*mv-S.vx)*0.2; S.vy+=(d.y*mv-S.vy)*0.2;
+      if(Math.hypot(S.vx,S.vy)>0.05){ if(amb) ambMove(h,S.vx*SPEED,S.vy*SPEED); else moveHero(G.map,h,S.vx,S.vy); }
+      if(blade){ const sp=Math.min(1,S.t/18)*(S.t>SKY.T-20?Math.max(0.35,(SKY.T-S.t)/20):1); S.a+=SKY.SPIN*(0.45+0.55*sp);
+        if(S.t%12===0) try{ Sound.swoosh&&Sound.swoosh(); }catch(e){}
+        if(S.t%2===0) skyBit(h.x+8+Math.cos(S.a)*SKY.R,h.y+9+Math.sin(S.a)*SKY.R*0.6,-Math.sin(S.a)*0.8,Math.cos(S.a)*0.5-0.35,SKY_BIT[(S.t>>1)%3],34);
+        for(const [x,y,hit] of skyFoes()) if(Math.hypot(x-(h.x+8),(y-(h.y+9))*1.3)<SKY.R+6) hit();
+        if(!amb) skyFell(h.x+8,h.y+10,SKY.R+4); }
+      else { S.a+=SKY.VSPIN; if(S.t>=S.next){ S.next+=SKY.EVERY; for(let i=0;i<4;i++){ const a=S.a+i*1.5708; (G.skyAr=G.skyAr||[]).push({x:h.x+8+Math.cos(a)*9,y:h.y+8+Math.sin(a)*7,a,l:SKY.RANGE}); } if((S.n=(S.n||0)+1)%2) try{ Sound.swoosh&&Sound.swoosh(); }catch(e){} } }
+      if(S.t>=SKY.T) skyStop(); } }
+  if(G.skyAr && G.skyAr.length){ const foes=skyFoes(), done=new Set();
+    for(const a of G.skyAr){ a.x+=Math.cos(a.a)*SKY.ARROW; a.y+=Math.sin(a.a)*SKY.ARROW; a.l--; if(a.l%5===0) skyBit(a.x,a.y,0,0.1,SKY_BIT[(a.l/5)%3],16);
+      for(let i=0;i<foes.length;i++) if(!done.has(i) && a.l>0 && Math.hypot(foes[i][0]-a.x,foes[i][1]-a.y)<10){ done.add(i); a.l=0; foes[i][2](); }
+      if(a.l>0 && !amb){ const tx=a.x/TILE|0, ty=a.y/TILE|0; if(tileBlocked(G.map,tx,ty)){ a.l=0; for(let i=0;i<4;i++) skyBit(a.x,a.y,(Math.random()-0.5)*1.4,-0.6,SKY_BIT[i%3],20); } } }
+    G.skyAr=G.skyAr.filter(a=>a.l>0); }
+  if(G.skyBits && G.skyBits.length){ for(const b of G.skyBits){ b.x+=b.vx; b.y+=b.vy; b.vx*=0.96; b.vy=b.vy*0.96+0.022; b.l--; b.r+=0.2; } G.skyBits=G.skyBits.filter(b=>b.l>0); }
+  if(G._skyFelled && !G.sky){ G._skyFelled=false; if(!amb) try{ saveGame(); }catch(e){} }
+  skyUI();
+}
+function skyClear(){ G.sky=null; G.skyAr=null; G.skyBits=null; G.skyRest=0; if(SkyHold) SkyHold.used=true; }          // through a door, or into a fight: nothing follows them
+/* the button: down starts the count; up before it runs out is an ordinary tap */
+function skyDown(k){ if(!skyHas(k) || (k==='bow'&&G.archery)) return false; SkyHold={k,t:0,used:false}; if(G.state==='ambush') ambSetWeapon(k); return true; }
+function skyUp(){ const H=SkyHold; SkyHold=null; if(!H) return; if(G.sky){ if(H.used) skyStop(); return; } if(H.used || G.state==='ambush') return;
+  weaponButton(H.k==='bow'?'bow':'sword'); const h=leadHero(), F=G.flags; F.p2_skyTip=F.p2_skyTip||{}; if(skyKnows(H.k) && weaponDrawn(H.k==='bow'?'bow':'sword') && !F.p2_skyTip[H.k]){ F.p2_skyTip[H.k]=true; fxPop(h.x+8,h.y-14,'Hold it down!','#eef8f0'); } }
+function skyUI(){ const S=G.sky, on=S?S.k:SkyHold?SkyHold.k:'', p=S?1-S.t/SKY.T:SkyHold?Math.min(1,SkyHold.t/SKY.HOLD):1, s=on+(S?'w':'h')+p.toFixed(2)+((G.skyRest||0)>0?'r':'')+(skyKnows('blade')?1:0)+(skyKnows('bow')?1:0);
+  if(s===_skyUI) return; _skyUI=s;
+  for(const [k,b] of [['blade',el.btnBlade],['bow',el.btnBow]]){ if(!b||!b.classList) continue; const own=skyKnows(k); if(own) b.classList.add('sky'); else b.classList.remove('sky'); const r=b._skyRing; if(!r) continue; const me=on===k; r.style.display=own?'block':'none';
+    r.style.background='conic-gradient('+(S&&me?'#8df0b0':'#ffffff')+' '+((me?p:1)*360).toFixed(0)+'deg,rgba(255,255,255,.14) 0)'; r.style.opacity=me?'1':'.3'; b.style.opacity=((G.skyRest||0)>0||(S&&!me))?'.55':''; } }
+/* ---- painting ---- */
+function drawSkySword(g,k){                                   // grip at 0,0 and the blade up the page: one long silver leaf, a vine for its guard
+  const T=(G&&G.time)||0, sh=0.5+0.5*Math.sin(T*0.13); g.save(); g.scale(k,k*1.17); g.lineCap='round'; g.lineJoin='round';
+  g.fillStyle='#4d6656'; g.beginPath(); g.moveTo(0,-18.6); g.quadraticCurveTo(4.4,-12,2.4,-3); g.lineTo(-2.4,-3); g.quadraticCurveTo(-4.4,-12,0,-18.6); g.fill();
+  g.fillStyle='#a9c9b4'; g.beginPath(); g.moveTo(0,-17.4); g.quadraticCurveTo(3.4,-11.6,1.7,-3); g.lineTo(-1.7,-3); g.quadraticCurveTo(-3.4,-11.6,0,-17.4); g.fill();
+  g.fillStyle='#e8f6ec'; g.beginPath(); g.moveTo(0,-17.4); g.quadraticCurveTo(-3.4,-11.6,-1.7,-3); g.lineTo(0,-3); g.fill();
+  g.strokeStyle='#5f8a70'; g.lineWidth=0.7; g.beginPath(); g.moveTo(0,-15.6); g.lineTo(0,-3); for(const y of [-13,-10,-7]){ g.moveTo(0,y+1.4); g.lineTo(1.9,y); g.moveTo(0,y+1.4); g.lineTo(-1.9,y); } g.stroke();
+  g.strokeStyle='#6f9a5a'; g.lineWidth=1.8; g.beginPath(); g.moveTo(-4.4,-3.6); g.quadraticCurveTo(-2,-1.4,0,-2.4); g.quadraticCurveTo(2,-1.4,4.4,-3.6); g.stroke();
+  g.strokeStyle='#7a5230'; g.lineWidth=2.2; g.beginPath(); g.moveTo(0,-1.6); g.lineTo(0,2.6); g.stroke(); g.fillStyle='#e8f6ec'; g.beginPath(); g.arc(0,4,1.5,0,7); g.fill();
+  g.globalAlpha*=0.25+0.5*sh; g.fillStyle='#ffffff'; g.fillRect(-0.5,-5-((T*0.22)%12),1,1.4); g.restore(); }
+function drawSkyArrow(g,k){ g.save(); g.scale(k,k); g.lineCap='round'; g.strokeStyle='#7a5230'; g.lineWidth=1; g.beginPath(); g.moveTo(0,0); g.lineTo(8.6,0); g.stroke();
+  g.fillStyle='#4d6656'; g.beginPath(); g.moveTo(13.4,0); g.quadraticCurveTo(10.4,-2.9,7.8,0); g.quadraticCurveTo(10.4,2.9,13.4,0); g.fill(); g.fillStyle='#e8f6ec'; g.beginPath(); g.moveTo(12.6,0); g.quadraticCurveTo(10.4,-2,8.4,0); g.closePath(); g.fill(); g.fillStyle='#a9c9b4'; g.beginPath(); g.moveTo(8.4,0); g.lineTo(12.6,0); g.quadraticCurveTo(10.4,2,8.4,0); g.fill();
+  g.fillStyle='#9cc7ab'; for(const q of [-1,1]){ g.beginPath(); g.ellipse(0.8,q*1.1,1.9,0.8,q*-0.4,0,7); g.fill(); } g.restore(); }
+function drawSkyBow(g,k,pull,bare){                           // opening right: two silver leaves off a wooden grip - the sword's sister
+  g.save(); g.scale(k,k); g.lineCap='round'; g.lineJoin='round'; const T=(G&&G.time)||0, sh=0.5+0.5*Math.sin(T*0.13);
+  for(const q of [-1,1]){ const leaf=(w,c)=>{ g.fillStyle=c; g.beginPath(); g.moveTo(1.6,q*1.6); g.quadraticCurveTo(5.4+w,q*4.6,-1.4,q*11.2); g.quadraticCurveTo(0.2-w*0.6,q*5.4,0.2-w*0.3,q*1.8); g.closePath(); g.fill(); }; leaf(1.1,'#4d6656'); leaf(0.1,'#a9c9b4'); g.strokeStyle='#e8f6ec'; g.lineWidth=0.7; g.beginPath(); g.moveTo(1.5,q*2.2); g.quadraticCurveTo(2.6,q*5.4,-0.9,q*10.4); g.stroke();
+    g.fillStyle='#6f9a5a'; g.beginPath(); g.ellipse(2.6,q*2.6,1.7,0.9,q*0.9,0,7); g.fill(); g.fillStyle='#e8f6ec'; g.beginPath(); g.arc(-1.4,q*11.2,0.95,0,7); g.fill(); }
+  g.strokeStyle='#7a5230'; g.lineWidth=2.4; g.beginPath(); g.moveTo(1.3,-1.9); g.lineTo(1.3,1.9); g.stroke();
+  const p=-1.4-(pull||0)*4; g.strokeStyle='#eaf6e6'; g.lineWidth=0.6; g.beginPath(); g.moveTo(-1.4,-11.2); g.lineTo(p,0); g.lineTo(-1.4,11.2); g.stroke();
+  if(!bare){ g.save(); g.translate(p,0); drawSkyArrow(g,0.95); g.restore(); }
+  g.globalAlpha*=0.25+0.5*sh; g.fillStyle='#ffffff'; const y=((T*0.2)%18)-9; g.fillRect(1.4-Math.abs(y)*0.12,y,1,1.3); g.restore(); }
+function skyBlade(g,px,py,ang,k){ g.save(); g.translate(px,py); g.rotate(ang+Math.PI/2); drawSkySword(g,k); g.restore(); }
+function skyBusy(h){ return !!((G.sky && G.sky.who===h.kind) || G.skyRaise); }      // his hands are drawn by skyDrawHero
+function skyDrawHeld(h,x,y){                                 // carried at his side; true if it was one of these
+  const l=h.dir==='left'||h.dir==='up', g=ctx;
+  if(h.dispWeapon==='sword'){ if(!skySwordOwned()||h.dispBorrowed) return false; if(skyBusy(h)) return true; g.save(); g.translate(x+(l?-5:5),y+5.5); g.rotate(l?-0.42:0.42); drawSkySword(g,0.86); g.restore(); return true; }
+  if(h.dispWeapon==='bow'){ if(!(h.dispBorrowed?h.dispSky:skyBowOwned())) return false; if(skyBusy(h)) return true; g.save(); g.translate(x+(l?-5:5),y+3); if(l) g.scale(-1,1); drawSkyBow(g,0.72,0); g.restore(); return true; }
+  return false; }
+function skyArc(h,front){ const S=G.sky, g=ctx, cx=h.x+8, cy=h.y+9, R=SKY.R, fade=S.t<14?S.t/14:S.t>SKY.T-14?Math.max(0,(SKY.T-S.t)/14):1, N=22; g.save(); g.lineCap='butt';
+  for(let i=N;i>0;i--){ const a1=S.a-i*0.19, a0=a1-0.2; if((Math.sin((a0+a1)/2)>=0)!==front) continue; const k=1-i/N;
+    for(const [r,w,c,al] of [[R-5,12*k,SKY_TRAIL[2],0.62],[R-2,7*k,SKY_TRAIL[1],0.62],[R,2.6*k+0.6,SKY_TRAIL[0],1]]){ g.globalAlpha=fade*k*al; g.strokeStyle=c; g.lineWidth=Math.max(0.4,w); g.beginPath(); g.ellipse(cx,cy,r,r*0.6,0,a0,a1); g.stroke(); } }
+  if((Math.sin(S.a)>=0)===front){ g.globalAlpha=1; g.translate(cx+Math.cos(S.a)*5,cy+Math.sin(S.a)*3); g.rotate(Math.atan2(Math.sin(S.a)*0.6,Math.cos(S.a))+Math.PI/2); drawSkySword(g,0.92); }
+  g.restore(); }
+function skyDrawHero(h){
+  const S=G.sky, Q=G.skyRaise, g=ctx;
+  if(S && S.who===h.kind){ const d=h.dir, mv=h.moving; h.dir=['right','down','left','up'][((Math.round(S.a/(Math.PI/2))%4)+4)%4]; h.moving=false;
+    g.fillStyle='rgba(255,255,255,.10)'; g.beginPath(); g.ellipse(h.x+8,h.y+15,S.k==='blade'?SKY.R:16,S.k==='blade'?SKY.R*0.5:8,0,0,7); g.fill();
+    if(S.k==='blade'){ skyArc(h,false); drawHero2(h,0,0); skyArc(h,true); }
+    else { const pull=Math.max(0,Math.min(1,1-(S.next-S.t)/SKY.EVERY)), bow=()=>{ g.save(); g.translate(h.x+8+Math.cos(S.a)*6,h.y+9+Math.sin(S.a)*4); g.rotate(S.a); drawSkyBow(g,0.86,pull); g.restore(); }; if(Math.sin(S.a)<-0.2){ bow(); drawHero2(h,0,0); } else { drawHero2(h,0,0); bow(); } }
+    h.dir=d; h.moving=mv; return; }
+  if(Q && Q.who===h.kind){ const x=h.x+8, y=h.y-5; g.save(); for(let i=0;i<8;i++){ const a=i*0.785+(G.time||0)*0.02; g.globalAlpha=0.28*Math.min(1,Q.t/30); g.strokeStyle='#f4fff2'; g.lineWidth=3; g.beginPath(); g.moveTo(x+Math.cos(a)*7,y-19+Math.sin(a)*7); g.lineTo(x+Math.cos(a)*24,y-19+Math.sin(a)*24); g.stroke(); } g.restore(); drawHero2(h,0,0); g.save(); g.translate(x,y-9); drawSkySword(g,1.35); g.restore(); return; }
+  drawHero2(h,0,0); }
+function skyDrawFx(){ const g=ctx;
+  for(const a of G.skyAr||[]){ g.save(); g.globalAlpha=Math.min(1,a.l/8); g.fillStyle='rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(a.x,a.y+8,5,1.3,0,0,7); g.fill(); g.translate(a.x,a.y); g.rotate(a.a); g.strokeStyle='rgba(222,245,230,.65)'; g.lineWidth=1.6; g.beginPath(); g.moveTo(-13,0); g.lineTo(-1,0); g.stroke(); drawSkyArrow(g,1); g.restore(); }
+  for(const b of G.skyBits||[]){ g.save(); g.globalAlpha=Math.min(1,b.l/12); g.translate(b.x,b.y); g.rotate(b.r); g.fillStyle=b.c; g.fillRect(-1.4,-0.8,2.8,1.6); g.restore(); } }
+/* ============================================================================
+   THE SECRET CAVE  (v5.15.2, Christopher): the old haul road does not stop at the edge of the map. Keep walking west and
+   there is a cave under the hanging leaves, with a chest nobody has opened: fifty coins.
+   ============================================================================ */
+const HLC={w:12, h:8, door:[11,4], chest:[3,3]};
+function buildHlCave(){
+  const m=newMap('hlcave',HLC.w,HLC.h,'path');
+  m.rect(0,0,11,0,'wall'); m.rect(0,7,11,7,'wall'); m.rect(0,0,0,7,'wall'); m.rect(11,0,11,7,'wall'); m.rect(1,1,10,1,'wall');
+  for(const [x,y] of [[1,2],[1,5],[1,6],[2,6],[9,2],[10,2],[10,6],[5,2]]) m.set(x,y,'wall');                        // worn, not built
+  m.set(HLC.door[0],HLC.door[1],'path'); const d=addDoor(m,HLC.door[0],HLC.door[1],'hlground',1,26); d.exit=true; d.noDraw=true;
+  m.obj('chest',HLC.chest[0],HLC.chest[1],{interact:'chest',solid:true,coins:50,noHole:true,open:false,flag:'p2_hl_caveCoins',baseY:(HLC.chest[1]+1)*TILE});
+  m.spawn.bram=tilepx(9,4); m.spawn.finn=tilepx(10,4); bakeMap(m); return m;
+}
+function hlCaveWay(tx,ty){ return tx<=2 && ty>=25 && ty<=27; }      // the last of the old road: nothing grows on it, so they can just keep walking
+function hlCaveWatch(){                                       // on the forest floor: the lead boy walking on into the western edge, along the old road
+  const F=G.flags, h=leadHero(); if(!h || G.state!=='play' || G.frozen || Dialogue.active || !G.maps.hlcave) return;
+  if(h.x>2.5*TILE) G._caveArm=true;
+  const ty=(h.y+13)/TILE|0, on=h.x<=TILE+3 && ty>=25 && ty<=27 && (h.inX||0)<-0.35 && G._caveArm!==false && !F.p2_hl_beamCarry;
+  G._caveT=on?(G._caveT||0)+1:0; if(G._caveT<14) return; G._caveT=0; G._caveArm=false;
+  const go=()=>{ F.p2_hl_caveFound=true; try{ enterDoor({to:'hlcave', sx:HLC.door[0]-1, sy:HLC.door[1]}); }catch(e){} };
+  if(F.p2_hl_caveFound){ go(); return; }
+  openDialog([{spkr:h.kind==='finn'?'Arlo':'Axel',cls:h.kind,text:'Hang on, there is a secret cave!'}], go);
+}
+function hlLeafStrand(g,x,y,len,sw,sd,dark){                  // one creeper, hung from (x,y)
+  g.strokeStyle=dark?'#1d3a1c':'#2f5a22'; g.lineWidth=1.4; g.lineCap='round'; g.beginPath(); g.moveTo(x,y); g.quadraticCurveTo(x+sw*0.3,y+len*0.5,x+sw,y+len); g.stroke();
+  for(let i=1;i*5<len+2;i++){ const u=Math.min(1,i*5/len), q=i%2?1:-1, lx=x+sw*u*u, ly=y+len*u; g.fillStyle=dark?'#24491f':['#3f8a40','#57a94e','#4a8a34'][(i+sd)%3]; g.beginPath(); g.ellipse(lx+q*2.6,ly,3,1.5,q*0.6,0,7); g.fill(); if(!dark){ g.fillStyle='#8fcf6e'; g.beginPath(); g.ellipse(lx+q*2.9,ly-0.5,1.6,0.6,q*0.6,0,7); g.fill(); } } }
+function hlCaveRock(g){                                       // the same shape as the cave by the Gateway, but nobody ever squared this one off: mossy rock for its brick, damp earth for its floor
+  const m=G.maps.hlcave, wall=(x,y)=>x<0||y<0||x>=m.w||y>=m.h||m.g[y][x]==='wall', H=(a,b)=>hashi(a*13+5,b*7+3);
+  g.fillStyle='rgba(38,58,40,.34)'; for(let y=0;y<m.h;y++) for(let x=0;x<m.w;x++) if(!wall(x,y)) g.fillRect(x*TILE,y*TILE,TILE,TILE);
+  g.fillStyle='#232b2a'; for(let y=-1;y<=m.h;y++) for(let x=-1;x<=m.w;x++) if(wall(x,y)) g.fillRect(x*TILE,y*TILE,TILE,TILE);
+  for(const [dx,dy,c,k] of [[1.5,2,'#171d1c',1.08],[0,0,'#4a5552',1],[-1,-1.6,'#64716c',0.62]])
+    for(let y=-1;y<=m.h;y++) for(let x=-1;x<=m.w;x++) if(wall(x,y)) for(let i=0;i<2;i++){ const a=H(x*2+i,y), b=H(y*2+i,x+9); g.fillStyle=c; g.beginPath(); g.ellipse(x*TILE+4+i*8+a*3+dx,y*TILE+5+b*7+dy,(6+a*3.4)*k,(5+b*2.8)*k,a*1.2,0,7); g.fill(); }
+  for(let y=0;y<m.h;y++) for(let x=0;x<m.w;x++) if(wall(x,y)&&H(x+3,y+5)>0.35){ g.fillStyle=H(y,x)>0.5?'#4f7a3e':'#6c9a4c'; g.beginPath(); g.ellipse(x*TILE+8,y*TILE+3+H(x,y)*4,4+H(x,y+2)*3,1.7,0,0,7); g.fill(); }
+}
+let _hlcL=null;
+function drawHlCave(){                                         // over the rock, under the boys: the light coming in with them, moss, and the creepers down the back wall
+  const g=ctx, T=(G.time||0), y=HLC.door[1]*TILE+8; g.save();
+  if(!_hlcL){ try{ const c=document.createElement('canvas'); c.width=(HLC.w+2)*TILE*2; c.height=(HLC.h+2)*TILE*2; const q=c.getContext('2d'); q.scale(2,2); q.translate(TILE,TILE); hlCaveRock(q); _hlcL=c; }catch(e){ _hlcL=0; } }
+  if(_hlcL) g.drawImage(_hlcL,-TILE,-TILE,(HLC.w+2)*TILE,(HLC.h+2)*TILE);
+  const l=g.createLinearGradient(12*TILE,0,4*TILE,0); l.addColorStop(0,'rgba(210,240,180,.42)'); l.addColorStop(1,'rgba(200,240,170,0)'); g.fillStyle=l; g.beginPath(); g.moveTo(12*TILE,y-9); g.lineTo(12*TILE,y+9); g.lineTo(4*TILE,y+34); g.lineTo(4*TILE,y-24); g.closePath(); g.fill();
+  for(let i=0;i<16;i++){ const x=20+((i*47)%150), yy=34+((i*31)%72); g.fillStyle=i%2?'rgba(86,140,70,.5)':'rgba(120,176,86,.4)'; g.beginPath(); g.ellipse(x,yy,3+i%3,1.4,0,0,7); g.fill(); }
+  for(let i=0;i<13;i++){ const x=19+i*12, sd=(i*7)%5; if(Math.abs(x-(HLC.chest[0]*TILE+8))<10) continue; hlLeafStrand(g,x,TILE+6,14+sd*4,Math.sin(T*0.02+i)*2,sd,i%3===0); }
+  g.restore();
+}
+function drawHlCaveDim(g,T){                                   // dim, not dark: a pool of daylight at the mouth, a little round the boys, and a glint on the chest
+  const w=(HLC.w+2)*TILE, h=(HLC.h+2)*TILE, q=g.createRadialGradient(170,72,20,150,72,170); q.addColorStop(0,'rgba(4,12,10,0)'); q.addColorStop(1,'rgba(4,12,10,.66)'); g.fillStyle=q; g.fillRect(-TILE,-TILE,w,h);
+  const cx=HLC.chest[0]*TILE+8, cy=HLC.chest[1]*TILE+6, k=0.5+0.5*Math.sin(T*0.05), o=G.map.objects.find(z=>z.kind==='chest'); if(o&&(!o.open||o.loot)){ g.globalCompositeOperation='lighter'; const l=g.createRadialGradient(cx,cy,1,cx,cy,22); l.addColorStop(0,'rgba(255,214,110,'+(0.20+0.12*k).toFixed(2)+')'); l.addColorStop(1,'rgba(255,200,90,0)'); g.fillStyle=l; g.fillRect(cx-22,cy-22,44,44); g.globalCompositeOperation='source-over'; } }
+function drawHlCaveOver(){                                     // in front of the boys: the curtain of leaves at the mouth, swinging as they come through it
+  const g=ctx, T=(G.time||0); g.save(); drawHlCaveDim(g,T);
+  for(const [x,sd] of [[178,0],[183,2],[188,1]]){ let push=0; for(const h of heroes()) if(Math.abs(h.x+8-x)<14) push+=(h.x+8<x?1:-1)*3; hlLeafStrand(g,x,3*TILE+4,20+sd*3,Math.sin(T*0.03+x)*1.6+push,sd,false); }
+  for(let i=0;i<7;i++) hlLeafStrand(g,10+i*29,-2,9+((i*5)%4)*5,Math.sin(T*0.018+i*2)*2.4,i,true);
+  for(let i=0;i<7;i++){ const u=((T*0.0022+i*0.143)%1); g.globalAlpha=0.7*Math.sin(u*Math.PI); g.fillStyle='#e8ffc8'; g.fillRect(186-u*110,54+Math.sin(u*9+i*2)*13+(i%3)*7,1.2,1.2); }
+  g.restore();
 }
 const LANTERN_R=64;                                                          // how far it throws in the dark: more than Arlo's own glow, less than his POWER
 function lanternOn(h){ const F=(G&&G.flags)||{}; return !!(F.p2_hl_lantern && F.p2_lanternLit && h && h===leadHero()); }   // the lead boy carries it
@@ -32276,7 +32474,7 @@ function ambMove(h,dx,dy){                                    // v5.7.5: same sp
   if(dx && ambFree(h.x+dx,h.y)) h.x+=dx; if(dy && ambFree(h.x,h.y+dy)) h.y+=dy; }
 function ambTickSwing(h){ if(h.ambSwing){ h.ambSwing.t++; if(h.ambSwing.t===15) ambSwordHit(h); if(h.ambSwing.t>14) h.ambSwing=null; } }
 function ambAttack(){                                      // the ATTACK button, while fighting
-  const A=G.ambush; if(!A||A.phase!=='fight') return; const h=leadHero();
+  const A=G.ambush; if(!A||A.phase!=='fight'||G.sky) return; const h=leadHero();
   if(h.ambWeapon==='blade'){ if(!h.ambSwing) h.ambSwing={t:0,dir:h.dir,kind:'swipe'}; return; }   // v5.8.1: the thrust is gone - it threw the blade clear of the boy's reach
   if(h.bp==='ready'){ h.bp='aim'; if(h.aimA==null) h.aimA=AMB_AIMD[A.dir]; }
   else if(h.bp==='aim'){ h.bp='power'; h.gauge={p:0,dir:1,speed:1.75}; }   // v5.7.5: identical to the Bowman tests
@@ -32410,7 +32608,7 @@ function updateAmbush(){
     pl.moving=false; }
   else { let vx=v.x, vy=v.y; const m=Math.hypot(vx,vy); if(m>1){ vx/=m; vy/=m; } ambMove(pl, vx*SPEED, vy*SPEED); }   // v5.7.5: exactly the normal walking speed
   if(pl.gauge){ pl.gauge.p+=pl.gauge.dir*pl.gauge.speed*(1/60); if(pl.gauge.p>=1){pl.gauge.p=1;pl.gauge.dir=-1;} if(pl.gauge.p<=0){pl.gauge.p=0;pl.gauge.dir=1;} }
-  ambTickSwing(pl);
+  ambTickSwing(pl); try{ skyTick(); }catch(e){ G.sky=null; }                                   // v5.15.2: the whirl and the volley work out on the road too
   ambCpuDefend(fo, slow);
   for(const a of A.arrows){ a.t++; a.x+=a.vx; a.y+=a.vy;
     for(const g of A.garg){ if(g.dead) continue; if(Math.hypot((g.x+8)-a.x,(g.y+9)-a.y)<8){
@@ -32429,7 +32627,7 @@ function updateAmbush(){
     if(!tgt){ g.ph++; continue; }
     const dx=tgt.x-g.x, dy=tgt.y-g.y, d=Math.hypot(dx,dy)||1, sp=0.5*slow;
     g.x+=dx/d*sp; g.y+=dy/d*sp; g.ph++;
-    if(d<12) ambHurt(tgt); }
+    if(d<12 && !(G.sky && G.sky.k==='blade' && tgt.kind===G.sky.who)) ambHurt(tgt); }                // v5.15.2: nothing gets a claw on him through the whirl
   if(_lostArlo && !Dialogue.active) ambLightLesson();      // fired from the very loop that skipped him
   for(const b of [G.finn,G.bram]){                          // the powers run out here too: updateDowned only ticks in 'play'
     if(b.invuln>0) b.invuln--;
@@ -32539,11 +32737,11 @@ function ambDrawBlade(h,ox,oy,Z){                            // v5.7.5: the exac
   const base=dir==='left'?Math.PI:dir==='right'?0:dir==='up'?-Math.PI/2:Math.PI/2;
   if(h.ambSwing){
     const sw=h.ambSwing, k=Math.min(1,sw.t/(sw.dur||14));
-    const ang=base-1.35+k*2.1; drawLessonBlade(g,px,py,ang,13);   // v5.8.1: the swipe, and only the swipe
+    const ang=base-1.35+k*2.1; if(skySwordOwned()) skyBlade(g,px,py,ang,0.86); else drawLessonBlade(g,px,py,ang,13);   // v5.8.1: the swipe, and only the swipe
     g.save(); g.globalAlpha=0.42*(1-k); g.strokeStyle='#eef3f8'; g.lineWidth=1.4; g.lineCap='round';
     g.beginPath(); g.arc(px,py,13,ang-0.5,ang); g.stroke(); g.restore();
   } else {
-    drawLessonBlade(g,px,py, base-1.35 + Math.sin((G.time||0)/16)*0.05, 13);   // at rest, angled back and ready
+    if(skySwordOwned()) skyBlade(g,px,py,base-1.35+Math.sin((G.time||0)/16)*0.05,0.86); else drawLessonBlade(g,px,py, base-1.35 + Math.sin((G.time||0)/16)*0.05, 13);   // at rest, angled back and ready
   }
 }
 function drawAmbush(){
@@ -32561,12 +32759,13 @@ function drawAmbush(){
   for(const t of A.trees) list.push({y:(t.ty+1)*TILE, f:()=>drawTree(t.tx*TILE,t.ty*TILE,{v:t.v})});
   for(const gg of A.garg) if(!gg.dead) list.push({y:gg.y+17, f:()=>{ drawGargoyle(gg.x,gg.y,gg.ph,true,{}); if(gg.hurt>0){ g.globalAlpha=.4; R(gg.x,gg.y-2,16,18,'#fff'); g.globalAlpha=1; } }});
   for(const h of [other(leadHero()),leadHero()]) list.push({y:h.y+16, f:()=>{
-    if(!(h.invuln>0 && (h.invuln>>2&1))) drawHero2(h,0,0);
-    if(h.ambWeapon==='bow') ambDrawBow(h,0,0,1); else ambDrawBlade(h,0,0,1);
+    if(!(h.invuln>0 && (h.invuln>>2&1))) skyDrawHero(h);
+    if(G.sky && G.sky.who===h.kind){} else if(h.ambWeapon==='bow') ambDrawBow(h,0,0,1); else ambDrawBlade(h,0,0,1);
     if(A.phase==='fight'||A.phase==='out') drawHeartsOver(h,0,0,1); }});
   list.sort((a,b)=>a.y-b.y); for(const it of list) it.f();
   for(const a of A.arrows){ const ang=Math.atan2(a.vy,a.vx); g.save(); g.strokeStyle=a.full?'#eef3f8':'#b7a06a'; g.lineWidth=a.full?2:1.4; g.lineCap='round';
     g.beginPath(); g.moveTo(a.x-Math.cos(ang)*5,a.y-Math.sin(ang)*5); g.lineTo(a.x+Math.cos(ang)*5,a.y+Math.sin(ang)*5); g.stroke(); g.restore(); }
+  try{ skyDrawFx(); }catch(e){}
   for(const p of A.bits){ if(p.smoke){ const g=ctx, a=1-p.t/44; g.globalAlpha=0.75*a; g.fillStyle=p.c; g.beginPath(); g.arc(p.x+1,p.y+1,p.r+p.t*0.10,0,7); g.fill(); g.globalAlpha=1; } else R(p.x,p.y,2,2,p.c); }   // v5.12.0: the smoke puff
   const la=leadHero(); g.strokeStyle='rgba(255,226,120,.9)'; g.lineWidth=1; g.beginPath(); g.ellipse(la.x+8,la.y+16,7,2.5,0,0,7); g.stroke();
   g.restore();
@@ -32811,6 +33010,11 @@ function devJumpLake(){
         Remove this pair (and the boot line below) once the real Gateway->Owl Town entry is wired. ---- */
 function devWantsOwl(){ try{ return /(?:^|[#&?])dev-owltown\b/i.test(location.hash||''); }catch(e){ return false; } }
 /* ---- TEMPORARY test hook: launch with #dev-ambush to test the forest-road ambush on every road trip. ---- */
+/* ---- TEMPORARY test hook (v5.15.2): #dev-sky - the forest floor, with the Sky Tree sword and bow in hand and BOTH already taught, though
+   nobody can teach them till Part 3. ---- */
+function devWantsSky(){ try{ return /(?:^|[#&?])dev-sky\b/i.test(location.hash||''); }catch(e){ return false; } }
+function devJumpSky(){ devJumpRenownDone(); if(Dialogue.active) Dialogue.close(); Object.assign(G.flags,{p2_hl_slip1:true,p2_hl_slip2:true,p2_hl_haulRoadKnown:true,p2_hl_haulRoadSeen:true,p2_hl_skySword:true,p2_skyBow:true,p2_skyBowGlide:true,p2_skyWhirl:true,p2_skyVolley:true});
+  G.map=G.maps.hlground; G.mapName='hlground'; lxSyncMode(); G.state='play'; G.frozen=false; G.finn.x=22*TILE; G.finn.y=25*TILE; G.bram.x=23*TILE; G.bram.y=25*TILE; for(const h of heroes()) h.dispWeapon='sword'; syncWeaponButtons(); setObjective(); Cam.follow(G.finn.x,G.finn.y,G.map,true); }
 function devWantsAmbush(){ try{ return /(?:^|[#&?])dev-ambush\b/i.test(location.hash||''); }catch(e){ return false; } }
 function devJumpAmbush(){
   Sound.init(); try{ if(Sound.ctx && Sound.ctx.state!=='running' && Sound.ctx.resume) Sound.ctx.resume(); }catch(e){}
@@ -32915,7 +33119,7 @@ function devJumpRenownDone(recordOnly){
     if(el.btnChallenges) el.btnChallenges.style.display='flex';
     try{ saveGame(); }catch(e){} setObjective&&setObjective(); }
 }
-const DEV_HL_RENOWN={"flags":{"p2_hasVoucher":false,"hasHighMap":true,"p2_hl_arrived":true,"p2_hl_clerkMet":true,"p2_hl_oakTold":true,"p2_hl_lawRumour":true,"p2_hl_lawRead":true,"p2_hl_lawBook":false,"p2_hl_registered":true,"p2_hl_demoAsked":true,"p2_hl_hailed":true,"p2_hl_met":{"warmroost":true,"honeypaw":true,"muddystep":true,"coppergrip":true,"downfeather":true},"p2_hl_praise":{"warmroost":true,"honeypaw":true},"p2_hl_lsAsked":true,"p2_hl_hpTold":true,"p2_hl_msTold":true,"p2_hl_cgSaid":{"none":true},"p2_hl_eggN":3,"p2_hl_egg":true,"p2_hl_dfTold":true,"p2_hl_hpEggSeen":true,"p2_hl_benMet":true,"p2_hl_benGumAsked":true,"p2_hl_benCleared":true,"p2_hl_benDug":true,"p2_gwSeeds":8,"p2_hl_benSown":true,"p2_hl_gum":true,"p2_hl_draughtItem":false,"p2_hl_draught":true,"p2_hl_practice":1,"p2_hl_spitBest":14.6,"p2_hl_rung":true,"p2_apeSpit":1,"p2_hl_chRenown":true,"p2_hl_inkFan":1,"p2_hl_haulRoadSeen":true},"g":{"coins":143},"objs":{"hlground":{"6":{"solid":false,"gone":false,"carried":false,"kind":"hlbeam"},"7":{"solid":false,"gone":false,"kind":"blocker"},"8":{"solid":false,"gone":false,"kind":"blocker"},"9":{"solid":false,"gone":false,"kind":"blocker"},"175":{"solid":false,"gone":true,"kind":"tree"},"176":{"solid":false,"gone":true,"kind":"tree"},"177":{"solid":false,"gone":true,"kind":"tree"},"188":{"solid":false,"gone":true,"kind":"tree"},"189":{"solid":false,"gone":true,"kind":"tree"},"190":{"solid":false,"gone":true,"kind":"tree"},"191":{"solid":false,"gone":true,"kind":"tree"},"206":{"solid":false,"gone":true,"kind":"tree"},"207":{"solid":false,"gone":true,"kind":"tree"},"208":{"solid":false,"gone":true,"kind":"tree"},"570":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"571":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"572":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"573":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"574":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"575":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"576":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"577":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"579":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"580":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"581":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"582":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"587":{"px":320,"py":192,"kind":"hlape"},"588":{"px":384,"py":192,"kind":"hlape"}},"hlroom_h2":{"2":{"facing":"down","_face0":"right","kind":"hlape"},"5":{"vhidden":false,"gone":true,"kind":"hlapespit"}},"hlroom_h3":{"20":{"_face0":"down","kind":"hlape"}},"hlroom_h4":{"32":{"facing":"down","_face0":"left","kind":"hlape"}},"hlroom_h5":{"2":{"_face0":"down","kind":"hlape"}},"hlroom_h6":{"34":{"_face0":"up","px":32,"py":48,"_homeX":32,"_homeY":48,"_route":null,"holdTube":false,"kind":"hlape"}},"hlroom_council":{"94":{"facing":"down","vhidden":false,"_face0":"left","kind":"hlape"},"99":{"tx":17,"ty":13,"baseY":224,"facing":"up","throne":false,"px":null,"py":null,"kind":"hlape"},"100":{"tx":8,"ty":4,"baseY":80,"facing":"down","px":null,"py":null,"_face0":"down","kind":"hlape"},"101":{"tx":13,"ty":4,"baseY":80,"facing":"down","px":null,"py":null,"kind":"hlape"}}}};   /* @@RECORDED@@ by renowncap.js - do not edit by hand */
+const DEV_HL_RENOWN={"flags":{"p2_hasVoucher":false,"hasHighMap":true,"p2_hl_arrived":true,"p2_hl_clerkMet":true,"p2_hl_oakTold":true,"p2_hl_lawRumour":true,"p2_hl_lawRead":true,"p2_hl_lawBook":false,"p2_hl_registered":true,"p2_hl_demoAsked":true,"p2_hl_hailed":true,"p2_hl_met":{"warmroost":true,"honeypaw":true,"muddystep":true,"coppergrip":true,"downfeather":true},"p2_hl_praise":{"warmroost":true,"honeypaw":true},"p2_hl_lsAsked":true,"p2_hl_hpTold":true,"p2_hl_msTold":true,"p2_hl_cgSaid":{"none":true},"p2_hl_eggN":3,"p2_hl_egg":true,"p2_hl_dfTold":true,"p2_hl_hpEggSeen":true,"p2_hl_benMet":true,"p2_hl_benGumAsked":true,"p2_hl_benCleared":true,"p2_hl_benDug":true,"p2_gwSeeds":8,"p2_hl_benSown":true,"p2_hl_gum":true,"p2_hl_draughtItem":false,"p2_hl_draught":true,"p2_hl_practice":1,"p2_hl_spitBest":14.6,"p2_hl_rung":true,"p2_apeSpit":1,"p2_hl_chRenown":true,"p2_hl_inkFan":1,"p2_hl_haulRoadSeen":true},"g":{"coins":143},"objs":{"hlground":{"6":{"solid":false,"gone":false,"carried":false,"kind":"hlbeam"},"7":{"solid":false,"gone":false,"kind":"blocker"},"8":{"solid":false,"gone":false,"kind":"blocker"},"9":{"solid":false,"gone":false,"kind":"blocker"},"175":{"solid":false,"gone":true,"kind":"tree"},"176":{"solid":false,"gone":true,"kind":"tree"},"177":{"solid":false,"gone":true,"kind":"tree"},"188":{"solid":false,"gone":true,"kind":"tree"},"189":{"solid":false,"gone":true,"kind":"tree"},"190":{"solid":false,"gone":true,"kind":"tree"},"191":{"solid":false,"gone":true,"kind":"tree"},"206":{"solid":false,"gone":true,"kind":"tree"},"207":{"solid":false,"gone":true,"kind":"tree"},"208":{"solid":false,"gone":true,"kind":"tree"},"570":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"571":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"572":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"573":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"574":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"575":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"576":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"577":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"578":{"interact":null,"kind":"hwskybed"},"579":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"580":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"581":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"582":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"587":{"px":320,"py":192,"kind":"hlape"},"588":{"px":384,"py":192,"kind":"hlape"}},"hlroom_h2":{"2":{"facing":"down","_face0":"right","kind":"hlape"},"5":{"vhidden":false,"gone":true,"kind":"hlapespit"}},"hlroom_h3":{"20":{"_face0":"down","kind":"hlape"}},"hlroom_h4":{"32":{"facing":"down","_face0":"left","kind":"hlape"}},"hlroom_h5":{"2":{"_face0":"down","kind":"hlape"}},"hlroom_h6":{"34":{"_face0":"up","px":32,"py":48,"_homeX":32,"_homeY":48,"_route":null,"holdTube":false,"kind":"hlape"}},"hlroom_council":{"94":{"facing":"down","vhidden":false,"_face0":"left","kind":"hlape"},"99":{"tx":17,"ty":13,"baseY":224,"facing":"up","throne":false,"px":null,"py":null,"kind":"hlape"},"100":{"tx":8,"ty":4,"baseY":80,"facing":"down","px":null,"py":null,"_face0":"down","kind":"hlape"},"101":{"tx":13,"ty":4,"baseY":80,"facing":"down","px":null,"py":null,"kind":"hlape"}}}};   /* @@RECORDED@@ by renowncap.js - do not edit by hand */
 /* v5.9.4: the TEST WAY IN to Part 3. There is no road to the village in the game itself - nothing
    anywhere carries a door to 'highline', and harness.js holds that shut - so while it is being
    built this menu link is the only way to stand on it. It drops the boys on the lift platform
@@ -33311,6 +33515,7 @@ function wire(){
   if(devWantsForest()) chapterCard('Part 2: The Forest', ()=>devJumpForest());             // #dev-forest -> skip the title and land in Part 2 with a full carry
   else if(devWantsOwl()) chapterCard('Owl Town (test)', ()=>devJumpOwl());                  // #dev-owltown -> TEMP: drop straight into Owl Town
   else if(devWantsLake()) chapterCard('Fish King Lake (test)', ()=>devJumpLake());          // #dev-fishlake -> TEMP: drop straight in
+  else if(devWantsSky()) chapterCard('Sky Tree weapons (test)', ()=>devJumpSky());          // #dev-sky -> TEMP
   else if(devWantsAmbush()) chapterCard('Road Ambush (test)\nTravel any road to be ambushed', ()=>devJumpAmbush());   // #dev-ambush -> TEMP: test the ambushto Fish King Lake
   // Sound preference (default On, which also enables the sound effects for the first time)
   { const _mv=loadMusicVol(), _sv=loadSfxVol();                       // #10: restore saved volumes
@@ -33436,11 +33641,13 @@ function wire(){
   // touch action buttons
   document.querySelectorAll('.abtn[data-btn]').forEach(b=>{
     const k=b.dataset.btn;
+    if(k==='bow'||k==='blade'){ const ring=document.createElement('div'); ring.className='skyRing'; ring.style.display='none'; b.appendChild(ring); b._skyRing=ring; for(const n of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(n,()=>{ try{ skyUp(); }catch(_e){} }); }
     b.addEventListener('pointerdown',e=>{ e.preventDefault();
       if(G&&G.state==='dialog'){ G._dlgTap=true; return; }
       if(k==='action')Input.touch.actionEdge=true;
       if(k==='power')Input.touch.powerEdge=true;
       if(k==='switch')Input.touch.switchEdge=true;
+      if((k==='bow'||k==='blade') && skyDown(k)){ try{ b.setPointerCapture(e.pointerId); }catch(_e){} return; }      // v5.15.2: a Sky Tree weapon - a tap or a hold, we shall see
       if(k==='bow'){ try{ if(G.state==='ambush') ambSetWeapon('bow'); else weaponButton('bow'); }catch(_e){} }
       if(k==='blade'){ try{ if(G.state==='ambush') ambSetWeapon('blade'); else weaponButton('sword'); }catch(_e){} }
     },{passive:false});

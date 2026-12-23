@@ -860,7 +860,7 @@ const M = [
   ["the garden is the old size", "const BEN_GARDEN={ x0:28,", "const BEN_GARDEN={ x0:25,"],   // re-aimed v5.15.0
   ["one row of beds", "rows:[17,18,19], req:[17,18],", "rows:[17,18,19], req:[17],"],   // re-aimed v5.15.0
   ['no blue dots', "  g.strokeStyle='#2f7fe0'; g.lineWidth=1.6;", "  g.strokeStyle='#e03a2a'; g.lineWidth=1.6;"],
-  ["trees stand on the margin", "    if(hlBenGardenMargin(t.x,t.y)){ o.gone=true; o.solid=false; }\n", ""],   // re-aimed v5.15.0
+  ["trees stand on the margin", "if(hlBenGardenMargin(t.x,t.y) || hlCaveWay(t.x,t.y)){", "if(hlCaveWay(t.x,t.y)){"],   // re-aimed v5.15.2
   ['a press at a tree talks to the bed underfoot', "    if(h.kind==='bram'){ const tr=map.objAt(ft.x,ft.y); if(tr && (tr.kind==='tree'||tr.kind==='fallentree') && !tr.gone){ doAttack(h,false); return; } }", "    "],
   ['the shovel goes back after one bed', "      if(tgt){ if(tgt.kind!=='benbed' && tgt.kind!=='hwgrit') G.held=null; startDig(h,tgt); return; }", "      if(tgt){ G.held=null; startDig(h,tgt); return; }"],   // re-aimed v5.13.0
   ['the shovel stays out after the last bed', "    if(G.held && G.held.id==='shovel' && !(G.map.objects||[]).some(x=>x.kind==='benbed'&&!x.gone)) G.held=null;", "    "],
@@ -992,16 +992,16 @@ const M = [
   ['Owl Town calls her the Wise Owl again', "The Library is CLOSED. The Great Owl sleeps", "The Library is CLOSED. The Wise Owl sleeps"],
   ['the carved owl does not point at the door', "text:'The Great Owl is in there. Brown Owl keeps the door.'}", "text:'A big owl.'}"],
   ["the seed bed is not last", "  m.obj('hwskybed',HL_SKYBED[0],HL_SKYBED[1],{id:'hwskybed', interact:'hlSkyBed', solid:false, vhidden:true, baseY:(HL_SKYBED[1]+1)*TILE});\n", ""],   // re-aimed v5.14.0
-  ['the seed bed is always hidden', "  o.vhidden=!F.p2_hl_seedGiven;", "  o.vhidden=true;"],
+  ["the plant is never seen", "o.vhidden=!(st==='growing'||st==='grown'||G._skyAway);", "o.vhidden=true;"],   // re-aimed v5.15.2
   ['Old Ben does not know the seed', "      if(st==='bare') return [{spkr:'Old Ben',cls:'',text:'A Sky Tree seed! I have not seen one in twenty years.'},", "      if(st==='bare') return [{spkr:'Old Ben',cls:'',text:'A seed.'},"],
   ['the seed never grows', "    F.p2_hl_skyGrow=(F.p2_hl_skyGrow|0)+1;", ""],
-  ['it grows no lantern', "  if(st==='grown'){ F.p2_hl_lantern=true;", "  if(st==='grown'){ F.p2_hl_lanternX=true;"],
+  ["it grows no sword", "  F.p2_hl_skySword=true; G._skyAway={t:0};", "  G._skyAway={t:0};"],   // re-aimed v5.15.2
   ['Longsight suspects nobody', "              {spkr:'Longsight',cls:'',text:'I always thought his raiders did one last wicked thing.'},", ""],
   ['Longsight says it every time', "    if(F.p2_hl_hwSeenLS!==true && F.p2_hl_hw && F.p2_hl_hw.seen && !F.p2_hl_support){ F.p2_hl_hwSeenLS=true;", "    if(F.p2_hl_hw && F.p2_hl_hw.seen && !F.p2_hl_support){ F.p2_hl_hwSeenLS=true;"],
   ['the tree line every time', "  F.p2_hl_treeSaid[id]=true;\n  return [{spkr:L[0],cls:'',text:L[1]}].concat(out);", "  return [{spkr:L[0],cls:'',text:L[1]}].concat(out);"],
   ["the tree line after her charge", "  if(!out || !out.length || !hlTreeWell() || F.p2_hl_support) return out;", "  if(!out || !out.length || !hlTreeWell()) return out;"],   // re-aimed v5.15.0
   ['Slip comes a third time', "     waking roots and the Great Hall. She leaves the village after the second; next seen at the Big Owl (Part 3). */\n", "     waking roots and the Great Hall. She leaves the village after the second; next seen at the Big Owl (Part 3). */\n  if(n>=3 && !F.p2_hl_slip3) return 3;\n"],
-  ['the birds see her go south again', "My birds followed her. North, past the North Gate Tower. Towards the castle.", "My birds followed her. South, past the Gateway. Towards the castle."],
+  ["the birds follow her north again", "Your fish has gone down the lift. In a great hurry.", "Your fish has gone. My birds followed her. North."],   // re-aimed v5.15.2
   ['two hundred years again', "          {spkr:'Arlo',cls:'finn',text:'Twenty years shut, and somebody still has the key.'},", "          {spkr:'Arlo',cls:'finn',text:'Two hundred years shut, and somebody still has the key.'},"],
   ["a long line in the Hollow", "text:'Then let\\u2019s read it!'", "text:'Then let\\u2019s read it, all of it, every page, from the very first word to the very last one!'"],   // re-aimed v5.15.0
   ['the Hollow narrates', "    openDialog([{spkr:'Arlo',cls:'finn',text:'So dark down here. I can hardly see my feet.'},", "    openDialog([{spkr:'',cls:'',text:'So dark down here. I can hardly see my feet.'},"],
@@ -1262,7 +1262,7 @@ const M = [
   ["5.14.7 HOIST: nor thrown", "0,'up'), hlRopeThrow, hlRopePull,", "0,'up'), hlRopePull,"],
   ["5.14.7 HOIST: no trouble again", "text:'Mo, your services are appreciated by the whole village. Thank you!'", "text:'There will be no cog trouble.'"],
   ["5.14.7 HOIST: he throws it from the bench", ",HL_ROPE_AT],0,'up'), hlRopeThrow", "],0,'up'), hlRopeThrow"],
-  ["5.14.7 HOIST: the ride is never marked seen", "      F.p2_hl_ascentShown=true; try{ setObjective(); saveGame(); }catch(e){} }),", "      try{ setObjective(); saveGame(); }catch(e){} }),"],   // re-aimed v5.15.0
+  ["5.14.7 HOIST: the ride is never marked seen", "      F.p2_hl_ascentShown=true; hlFlowerGive();", "      hlFlowerGive();"],   // re-aimed v5.15.2
   /* v5.15.0: retired - 5.14.7 HOIST: the hall is called over Mo's head (the hall is Inkpaw's to call, outside (#9)) */
   ["5.14.7 HOIST: the beam is not asked for", "'Amazing! Now we only need that beam.'", "'Amazing.'"],
   ["5.14.7 HOIST: the room keeps hold of them", "  if(G.mapName!=='hlroom_h8'){ hlPlayStop(); return; }                    //", "  if(false){ hlPlayStop(); return; }                    //"],
@@ -1387,6 +1387,64 @@ const M = [
   ["5.15.1 ROAD: shut outside as well", "&& areaOf(G.mapName)==='highline'); }\nfunction hlPart3Card", "&& true); }\nfunction hlPart3Card"],
   ["5.15.1 ROAD: turned back without a word", "chapterCard(PART3_CARD); }", "}"],
   ["5.15.1 ROAD: the banner still sends them out", "      t=hlSealed() ? (", "      t=false ? ("],
+  ["5.15.2 FLOWER: he does not ask", "{spkr:'Strongknot',cls:'',text:'Aye!'}], ()=>", "], ()=>"],
+  ["5.15.2 FLOWER: picks itself", "  else if(A.ph==='pick'){ /* waits", "  else if(A.ph==='pick'){ hlFlowerPick(); /* waits"],
+  ["5.15.2 FLOWER: no button", "return (G.hlAscent.ph==='pick' && !Dialogue.active)?'PICK':'';", "return '';"],
+  ["5.15.2 FLOWER: not in the pack", "F.p2_hl_flowerPicked=true; try{ itemAdd('skyflower',1);", "F.p2_hl_flowerPicked=true; try{"],
+  ["5.15.2 FLOWER: again and again", "if(F.p2_hl_flowerPicked) return; F.p2_hl_flowerPicked=true;", "F.p2_hl_flowerPicked=true;"],
+  ["5.15.2 FLOWER: asks on every ride", "if(F.p2_hl_flowerPicked) openDialog([first], down);", "if(false) openDialog([first], down);"],
+  ["5.15.2 PLANT: only one bed", "{ if(o.state!=='grown') return {act:'PLANT',tx:t.x,ty:t.y}; continue; }", "{ if(o.state!=='grown'&&o.tx===28) return {act:'PLANT',tx:t.x,ty:t.y}; continue; }"],
+  ["5.15.2 PLANT: over a ripe crop", "{ if(o.state!=='grown') return", "{ if(true) return"],
+  ["5.15.2 PLANT: stands where it always did", "if(o.tx!==a[0]||o.ty!==a[1]){", "if(false){"],
+  ["5.15.2 GIFT: the plant stays", "++G._skyAway.t>100", "++G._skyAway.t>1e9"],
+  ["5.15.2 GIFT: the plant blinks out", "G._skyAway={t:0}; h.dir='down';", "h.dir='down';"],
+  ["5.15.2 GIFT: no word of Sir Aldric", "We should show Sir Aldric. He can teach us how to use it.", "Let us go and try it."],
+  ["5.15.2 GIFT: held up for good", "--G.skyRaise.t<=0", "--G.skyRaise.t<=-900"],
+  ["5.15.2 GIFT: the pack does not have it", "  if(F.p2_hl_skySword) list.push(", "  if(false) list.push("],
+  ["5.15.2 GIFT: not counted as theirs", "!!(F.p2_ownSword||F.p2_hl_skySword)", "!!(F.p2_ownSwordX)"],
+  ["5.15.2 LOCK: known at once", "return skyHas(k) && !!(k==='blade'?F.p2_skyWhirl:F.p2_skyVolley);", "return skyHas(k);"],
+  ["5.15.2 LOCK: says nothing", "fxPop(h.x+8,h.y-14,k==='bow'?'Glide can teach us that!':'Sir Aldric can teach us that!','#eef8f0'); return false;", "return false;"],
+  ["5.15.2 LOCK: teachers swapped", "k==='bow'?'Glide can teach us that!'", "k!=='bow'?'Glide can teach us that!'"],
+  ["5.15.2 LOCK: Coppergrip forgets Glide", "Seek out Glide the owl. Ask for some extra training.", "Practise with it."],
+  ["5.15.2 LOCK: earlier buyers never hear", "if(F.p2_skyBow && !F.p2_skyBowGlide){", "if(false){"],
+  ["5.15.2 LOCK: Coppergrip never stops", "  G.flags.p2_skyBowGlide=true;\n", "\n"],
+  ["5.15.2 LOCK: nothing at the till", ".concat(k==='skybow'?hlSkyBowAdvice():[])", ""],
+  ["5.15.2 WHIRL: four seconds", "const SKY={T:180", "const SKY={T:240"],
+  ["5.15.2 WHIRL: a tap sets it off", "HOLD:13,", "HOLD:3,"],
+  ["5.15.2 WHIRL: cannot be steered", "else moveHero(G.map,h,S.vx,S.vy);", "else {}"],
+  ["5.15.2 WHIRL: a tap on a gargoyle", "()=>hurtEnemy(e,99,leadHero())", "()=>hurtEnemy(e,1,leadHero())"],
+  ["5.15.2 WHIRL: reaches the whole road", "*1.3)<SKY.R+6)", "*1.3)<SKY.R+90)"],
+  ["5.15.2 WHIRL: no rest after", "G.sky=null; G.skyRest=SKY.REST;", "G.sky=null; G.skyRest=0;"],
+  ["5.15.2 WHIRL: goes on when he lets go", "if(H.used) skyStop(); return; }", "return; }"],
+  ["5.15.2 WHIRL: through the door", "function skyClear(){ G.sky=null;", "function skyClear(){"],
+  ["5.15.2 WHIRL: while held still", "G.state==='play' && !G.frozen && !LXM && !G.archery", "G.state==='play' && !LXM && !G.archery"],
+  ["5.15.2 CUT: takes a kept tree", "|| o.gone || o.keep) return false;", "|| o.gone) return false;"],
+  ["5.15.2 CUT: opens the hidden road", "!F.p2_hl_haulRoadKnown && hlgHiddenWay(o.tx,o.ty)) return false;", "false) return false;"],
+  ["5.15.2 CUT: past Eric\u2019s twenty", "(F.p2_treesFelled||0)>=20) return false;\n  return true;", "false) return false;\n  return true;"],
+  ["5.15.2 CUT: fells nothing", "if(!amb) skyFell(h.x+8,h.y+10,SKY.R+4); }", "}"],
+  ["5.15.2 CUT: fells half the wood", "skyFell(h.x+8,h.y+10,SKY.R+4)", "skyFell(h.x+8,h.y+10,SKY.R+80)"],
+  ["5.15.2 VOLLEY: one arrow at a time", "for(let i=0;i<4;i++){ const a=S.a+i*1.5708;", "for(let i=0;i<1;i++){ const a=S.a+i*1.5708;"],
+  ["5.15.2 VOLLEY: never turns", "else { S.a+=SKY.VSPIN;", "else {"],
+  ["5.15.2 VOLLEY: arrows pass through", "a.l=0; foes[i][2]();", "a.l=0;"],
+  ["5.15.2 VOLLEY: arrows go through walls", "if(tileBlocked(G.map,tx,ty)){ a.l=0;", "if(false){ a.l=0;"],
+  ["5.15.2 VOLLEY: slower again", "VSPIN:0.2645", "VSPIN:0.23"],
+  ["5.15.2 VOLLEY: a plain bow does it", "function skyBowOwned(){ const F=G.flags||{}; return !!F.p2_skyBow; }", "function skyBowOwned(){ return true; }"],
+  ["5.15.2 ROADS: no whirl in an ambush", "return !!(G.ambush && G.ambush.phase==='fight');\n  return G.state==='play'", "return false;\n  return G.state==='play'"],
+  ["5.15.2 SWORD: an ordinary swing is ordinary", "!h.dispBorrowed) ? 99 :", "!h.dispBorrowed) ? 2 :"],
+  ["5.15.2 CAVE: nobody says it", "text:'Hang on, there is a secret cave!'", "text:'A cave.'"],
+  ["5.15.2 CAVE: said every time", "  if(F.p2_hl_caveFound){ go(); return; }\n", ""],
+  ["5.15.2 CAVE: trees in the way", "function hlCaveWay(tx,ty){ return tx<=2", "function hlCaveWay(tx,ty){ return tx<=-2"],
+  ["5.15.2 CAVE: anywhere on the west edge", "&& ty>=25 && ty<=27 && (h.inX", "&& (h.inX"],
+  ["5.15.2 CAVE: straight back in", "G._caveArm!==false && !F.p2_hl_beamCarry", "!F.p2_hl_beamCarry"],
+  ["5.15.2 CAVE: with the beam", "G._caveArm!==false && !F.p2_hl_beamCarry;", "G._caveArm!==false;"],
+  ["5.15.2 CAVE: always Arlo", "text:'Hang on, there is a secret cave!'}], go);", "text:'Hang on, there is a secret cave!'}].map(p=>(p.spkr='Arlo',p)), go);"],
+  ["5.15.2 CAVE: five coins", "solid:true,coins:50,noHole:true", "solid:true,coins:5,noHole:true"],
+  ["5.15.2 CAVE: ticks off the pipes\u2019 chest", "G.flags[o.flag||'p2_fk_coinChest']=true;", "G.flags.p2_fk_coinChest=true;"],
+  ["5.15.2 CAVE: no way home", "addDoor(m,HLC.door[0],HLC.door[1],'hlground',1,26)", "addDoor(m,HLC.door[0],HLC.door[1],'highline',1,26)"],
+  ["5.15.2 SAVES: the seed is lost", "if(F.p2_hl_skyPlanted){ F.p2_hl_skyPlanted=false; F.p2_hl_skyGrow=0; }", ""],
+  ["5.15.2 SAVES: a second flower", "if(F.p2_hl_chStrength) F.p2_hl_flowerPicked=true; }", "}"],
+  ["5.15.2 SAVES: every load digs it up", "if(_verLt(s.gv,'5.15.2')){ const F=G.flags;", "if(true){ const F=G.flags;"],
+  ["5.15.2 OBJ: nothing about the plant", "F.p2_hl_skyPlanted && !F.p2_hl_skySword ? 'See what grows", "false ? 'See what grows"],
 ];
 
 let bad = 0;
