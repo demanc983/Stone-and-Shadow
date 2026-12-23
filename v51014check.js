@@ -903,7 +903,7 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
   { const p2=T.hlSay('coppergrip'), last=p2[p2.length-1]; const o=(last.opts||[]).find(x=>/Sell flowers \(5, a coin each\)/.test(x.t)); ok(!!o, 'INCOME: the Stores buys meadow flowers');
     T.Dialogue.active=false; if(o){ o.fn(); } T.sellFlowersN(5); ok(T.G.coins===6 && T.G.flowers===0, 'INCOME: ...a coin apiece, the lot ('+T.G.coins+') (RECONCILED v5.14.0 #29: he asks how many)'); T.Dialogue.active=false; T.G.state='play'; T.G.frozen=false;
     T.G.flowers=0; const p3=T.hlSay('coppergrip'); ok(!(p3[p3.length-1].opts||[]).some(x=>/Sell flowers/.test(x.t)), 'INCOME: ...and the option is gone with no flowers to sell'); }
-  has("{spkr:'Tinker Mo',cls:'',text:'Short? Coppergrip up there buys flowers. The meadow is right here.'}", 'INCOME: Mo points a short boy at it', 1);
+  has("L(MO,'Short? Coppergrip up there buys flowers. The meadow is right here.')", 'INCOME: Mo points a short boy at it (RECONCILED v5.14.6)', 1);
   /* the motifs */
   { const e=(src.match(/text:'[^']*[Ee]leven years/g)||[]).length, m=(src.match(/text:'[^']*Mamma and Pappa/g)||[]).length;
     ok(e<=18, 'MOTIF: "eleven years" is said at most eighteen times in dialogue ('+e+', was 36)');
@@ -1994,7 +1994,8 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
     const path=T.hlSlipNodePath('shaft','h6'); ok(path[0]==='shaft' && path[path.length-1]==='h6' && path.length===5, 'SLIP: the graph walk shaft>h4>h2>h8>h6 ('+path.join('>')+')');
     ok(T.hlSlipNodePath('h6','h6').join()==='h6', 'SLIP: ...and a deck to itself is one node');
     const rt=T.hlSlipRoute([S.out.x,S.out.y],[d6.x-8,d6.y+6]); const raw=T.hlSlipRouteRaw([S.out.x,S.out.y],[d6.x-8,d6.y+6]); ok(raw.length===1+1+4*3+1 && raw.every(p=>T.LX_walkableAt(p[0],p[1],0)), 'SLIP: the raw route has a door and two bridge ends per link and every point is on the boards ('+raw.length+' points)');
-    { const idx=rt.map(p=>raw.findIndex(q=>q[0]===p[0]&&q[1]===p[1])); ok(rt.length<raw.length && idx.every((v,k)=>v>=0 && (k===0||v>idx[k-1])) && idx.slice(0,-1).every((v,k)=>idx[k+1]===v+1 || T.hlLineWalkable(raw[v],raw[idx[k+1]])), 'SLIP: ...and she takes it the quickest way - every corner she cuts stays on the boards ('+rt.length+' of '+raw.length+' points) (v5.14.0 #2)'); }
+    { const len=q=>q.slice(1).reduce((a,p,k)=>a+Math.hypot(p[0]-q[k][0],p[1]-q[k][1]),0); let off=0; for(let k=0;k+1<rt.length;k++) for(let u=0;u<=1;u+=0.04) if(!T.LX_walkableAt(rt[k][0]+(rt[k+1][0]-rt[k][0])*u, rt[k][1]+(rt[k+1][1]-rt[k][1])*u, 0)) off++;
+      ok(off===0 && len(rt)<=len(raw)*1.08, 'SLIP: ...and she takes the quickest way that stays on the boards ('+Math.round(len(rt))+' of '+Math.round(len(raw))+'px) (v5.14.0 #2, RECONCILED v5.14.6: round the huts, not through them)'); }
     { const raw=[[0,0]]; ok(T.hlRouteSmooth([[0,0],[1,1]]).length===2, 'SLIP: a two-point route is left alone'); }
     ok(rt.every(p=>!T.LX_walkableAt(p[0],p[1],0) || T.LX_walkableAt(p[0],p[1],0).k!==undefined), 'SLIP: ...nothing in the air'); }
   /* the walk, driven: in along the boards from off the screen, talk, OUT along the boards with the boys held, then Arlo */
@@ -2664,7 +2665,7 @@ console.log('--- v5.12.4a ---');
     T.hlKnotFrame(); T.hlKnotFrame(); const K=T.getKnot(); const p0=T.hlKnotBeamPos(K);
     ok(K && K.roll>0 && K.roll<0.1 && p0.y>T.LX_SHAFT.out.y+22+28, 'BEAM4A: as they arrive the beam is still in the car');
     let n=0, said=-1; const ys=[p0.y]; while(n++<200 && T.G.state==='play'){ T.hlKnotFrame(); ys.push(T.hlKnotBeamPos(T.getKnot()).y); if(T.G.state==='dialog'&&said<0) said=n; }
-    ok(ys.every((y,i)=>i===0||y<=ys[i-1]) && Math.abs(ys[ys.length-1]-(T.LX_SHAFT.out.y+22))<0.01, 'BEAM4A: ...it rolls out onto the boards and comes to rest');
+    ok(ys.every((y,i)=>i===0||y<=ys[i-1]) && Math.abs(ys[ys.length-1]-(T.LX_SHAFT.out.y-16))<0.01, 'BEAM4A: ...it rolls out onto the boards and comes to rest (RECONCILED v5.14.6: clear of the arch)');
     ok(said>=T.HL_BEAM_ROLL-2 && F.p2_hl_hoistBeam, 'BEAM4A: ...and only once it has rolled out does Strongknot speak ('+said+')');
     { const R=DOC(()=>T.hlKnotDraw()); ok(R.length>0, 'BEAM4A: the rolling beam is painted'); }
     T.Dialogue.active=false; T.G.state='play'; T.setKnot(null); }
@@ -3417,6 +3418,49 @@ console.log('--- v5.14.0 ---');
   /* 10. */ { const F=reg(); T.setObjective(); ok(/see Strongknot/.test(T.el.objText.textContent), 'BANNER: says where to START'); F.p2_hl_chStrength=true; T.setObjective(); ok(/door under the Sky Tree/.test(T.el.objText.textContent), 'BANNER: ...and where Wisdom starts'); F.p2_hl_chWisdom=true; F.p2_hl_chRenown=F.p2_hl_rung=false; T.setObjective(); ok(/Renown, at the Spit Hall/.test(T.el.objText.textContent), 'BANNER: ...and Renown, left till last'); }
   /* 11. */ { const F=over(reg()); F.p2_hl_gearAsked=F.p2_hl_hoistBeam=F.p2_hl_birdSent=F.p2_hl_moCalled=F.p2_hl_hoistGear=F.p2_hl_keyTold=F.p2_hl_keyRecord=F.p2_hl_keyKeeper=F.p2_hl_hollowKey=true; room('hlroom_h8'); T.renderChallenges(); const h=T.el.challengeList.innerHTML; ok(!/service road|splice|both halves/.test(h) && h.lastIndexOf('\u2b1c')<h.indexOf('\u2705') && h.indexOf('\u2b1c')>0, 'NOTEPAD: what is left comes first, and a won Trial folds its steps away');
     ok(T.challengesFor().filter(c=>c.done).length>=8, 'NOTEPAD: ...folded, not forgotten - the tick still counts them'); }
+}
+
+/* ==================== v5.14.6: Christopher's ten, 23 Dec ==================== */
+{ const TX=p=>(p||[]).map(x=>x.spkr+': '+x.text).join(' | '), pages=()=>T.getDialogue().active?T.getDialogue().pages:[], shut=()=>{ T.Dialogue.active=false; T.Dialogue.onDone=null; T.G.state='play'; T.G._dlgMore=null; T.G.frozen=false; };
+  const reg=()=>{ const F=fresh(2); for(const k of Object.keys(F)) if(/^p2_hl_|^p2_ot_part3/.test(k)) delete F[k]; F.p2_ot_westOpen=F.p2_hl_arrived=F.p2_hl_lawRumour=F.p2_hl_lawRead=F.p2_hl_registered=true; T.G._deckCrowd=null; T.G.hlAscent=null; shut(); return F; };
+  /* 1 */
+  { reg(); T.setLXM(null); T.G.map=T.G.maps.highline; T.G.mapName='highline'; T.lxSyncMode(); const R=T.hlPatrolRoute(); let off=0, hid=0, n=0;
+    for(let t=0;t<R.L/0.55;t+=3){ const s=T.hlPatrolSoldiers(t)[0], x=s.x-8, y=s.y-T.LX_bridgeSagAt(s.x-8,s.y); n++; if(!T.LX_walkableAt(x,y,0)) off++; if(T.hlBehindHut(x,y)) hid++; }
+    ok(n>500 && !off && hid<=n*0.01, 'PATROL: never through a hut, nor hidden behind one ('+off+' off, '+hid+' behind, of '+n+') (#1)');
+    let w=0, m=0; for(let i=0;i<10;i++){ const P=T.LX_walkerRouteFor(i).pts; for(let k=0;k+1<P.length;k++) for(let u=0;u<=1;u+=0.05){ m++; if(!T.LX_walkableAt(P[k][0]+(P[k+1][0]-P[k][0])*u,P[k][1]+(P[k+1][1]-P[k][1])*u,0)) w++; } }
+    ok(m>500 && !w, 'PATROL: ...and nor does anybody else on the boards ('+w+' of '+m+')');
+    ok(/hlPatrolSoldiers\(LX_G\.time\|\|0\)\) items\.push\(\{y:sd\.y,/.test(src), 'PATROL: sorted on the feet they are drawn with'); 
+    /* 4 */ const B=T.LX_TELEPOST; ok(!T.LX_walkableAt(B.x,B.y-8,0) && !T.LX_walkableAt(B.x-8,B.y-8,0) && !T.LX_walkableAt(B.x,B.y-3,0), 'TELEPOST: the box on the boards is solid (#4)');
+    ok(T.LX_walkableAt(B.x-24,B.y-6,0) && T.LX_walkableAt(B.x+24,B.y-2,0) && T.LX_walkableAt(B.x,B.y+10,0), 'TELEPOST: ...with room to walk round it');
+    { const L0=T.getLXM().pair.lead; L0.x=B.x-8; L0.y=B.y-16; T.lxFrame(); ok(T.LX_walkableAt(L0.x+8,L0.y+8,0), 'TELEPOST: a boy put down inside it is set on the boards, not shut in'); }
+    /* 5 */ const L=T.getLXM().pair.lead, F=T.G.flags; F.p2_tpDone=true; const net=T.tpNetworkOn(); 
+    for(const [dx,dy,nm] of [[0,-18,'behind'],[-20,-6,'the west'],[18,-4,'the east'],[0,8,'the front']]){ L.x=B.x+dx-8; L.y=B.y+dy-8; ok(T.lxActLabel()==='POST', 'TELEPOST: POST offered from '+nm+' (#5)'); if(!net) continue;
+      F.p2_stamps=0; T.lxAct(); ok(/no stamps left. Coppergrip/.test(TX(pages())), 'TELEPOST: ...no stamps, and it says so'); shut(); F.p2_stamps=2; T.lxAct(); ok(/Where shall we post/.test(TX(pages())) || /nowhere else to post/.test(TX(pages())), 'TELEPOST: ...a stamp, and it asks where to'); ok(!/need to be at a TelePost/.test(TX(pages())), 'TELEPOST: ...and never says they are not at one'); shut(); }
+    L.x=B.x-8; L.y=B.y-26; ok(T.tpBoxNear(T.leadHero())===true, 'TELEPOST: a stamp USEd from the pack beside it works too'); { const far=T.G.bram; T.setLXM(null); T.G.map=T.G.maps.gateway; T.G.mapName='gateway'; far.x=2*16; far.y=2*16; F.p2_stamps=2; if(!T.tpBoxNear(far)){ T.postboxUse(far); ok(!/need to be at/.test(TX(pages())) && pages().length>0, 'TELEPOST: a box that has been pressed never asks where the box is'); shut(); } T.G.map=T.G.maps.highline; T.G.mapName='highline'; T.lxSyncMode(); } const L2=T.getLXM().pair.lead; L2.x=B.x+70; L2.y=B.y-26; ok(!T.tpBoxNear(T.leadHero()), 'TELEPOST: ...but not from across the deck');
+    ok(net, 'TELEPOST: (the network is on for this)'); F.p2_stamps=0; T.setLXM(null); }
+  /* 2 */ { reg(); const m=T.G.maps.hlroom_h8, h=T.leadHero(); T.setLXM(null); T.G.map=m; T.G.mapName='hlroom_h8'; for(const x of [9,11,12]){ h.x=x*16; h.y=8*16; h.dir='down'; ok(T.actionLabelFor(h)==='DRAW', 'DRAW: offered at the table itself ('+x+') (#2)'); }
+    T.G.flags.p2_hl_drawTold=true; h.x=11*16; T.onAction(h); ok(!!T.G.hlDraw && h.x===10*16, 'DRAW: ...and pressing it sits him down'); T.G.hlDraw=null; T.G.frozen=false; }
+  /* 3 */ ok(/if\(K\.ph!=='out' && _op>0\)/.test(src) && /const _op=LX_LIFT\.st==='topopening'\?LX_LIFT\.doors:\(K\.roll>0\?1:0\);/.test(src) && /g0\.rect\(Hd\[0\]-R0\*_op, spr, R0\*2\*_op, Hd\[1\]-spr\)/.test(src), 'BEAM: nothing to see until the doors part, and then only through the gap (#3)');
+  ok(!/like Arlo said/.test(src), 'BEAM: nobody says it rolled out like Arlo said (#3)');
+  /* 6 7 8 */
+  { const F=reg(); T.setLXM(null); T.G.map=T.G.maps.gateway; T.G.mapName='gateway'; const last=()=>{ const p=pages(); return p[p.length-1]; }, pick=(t)=>{ const o=last().opts.find(x=>x.t===t); shut(); o.fn(); };
+    T.aldricAskWhich(); ok(last().opts.length===4, 'ALDRIC: three Trials to ask about, and None'); pick('Wisdom'); let t=TX(pages()); ok(/no ape has ever worked out why/.test(t) && !/hollow|carved/i.test(t), 'ALDRIC: Wisdom - the question no ape has answered, not the place (#6)'); ok(last().opts.map(o=>o.t).join()==='Renown,Strength,That will do', 'ALDRIC: ...and Wisdom is not offered twice (#8)');
+    pick('Strength'); t=TX(pages()); ok(/no more than ten paces away, lads/.test(t) && /Mo\u2019s who you need/.test(t) && !/bird|Rookery/i.test(t), 'ALDRIC: Strength - ten paces away (#7)'); pick('Renown'); ok(!last().opts && last().text==='You\u2019ve got this, lads. Ask me again if you get stuck.', 'ALDRIC: all asked - no more choices, and off they go (#8)'); shut();
+    T.aldricAskWhich(); ok(last().opts.length===4, 'ALDRIC: ...walk up again and they are back'); pick('Wisdom'); ok(/Sky Tree stopped/.test(TX(pages())), 'ALDRIC: ...the short version'); ok(!!last().opts && last().opts.length===3, 'ALDRIC: ...with the other two on offer again'); shut();
+    F.p2_hl_moCalled=true; T.aldricAskWhich(); pick('Strength'); ok(/cog in hand/.test(TX(pages())) && !/ten paces|who you need/.test(TX(pages())), 'ALDRIC: ...and once Mo has it, he does not send them to an empty cart'); shut();
+    for(const k of ['Renown','Strength','Wisdom']){ const o=src.slice(src.indexOf('const ALDRIC_TRIAL={'), src.indexOf('function aldricAdvise')); ok(o.match(/text:'((?:[^'\\]|\\.)*)'/g).every(x=>words(JSON.parse('"'+x.slice(6,-1).replace(/"/g,'\\"')+'"'))<=14), 'ALDRIC: no page over fourteen words'); } }
+  /* 9 */
+  { const F=reg(); T.setLXM(null); const m=T.G.maps.gateway; T.G.map=m; T.G.mapName='gateway'; Object.assign(F,{p2_moMet:true,p2_fk_moFavour:true,p2_fk_ringFound:true,p2_fk_showerFixed:true,p2_fk_hasShower:false,p2_hl_gearAsked:true,p2_hl_gearOld:true});
+    const mo=m.objects.find(o=>o.id==='moss'); const at=(h,x,y,d)=>{ T.G.finn.x=T.G.bram.x=h.x=x*16; T.G.finn.y=T.G.bram.y=h.y=y*16; h.dir=d; };
+    for(const h of [T.G.finn,T.G.bram]) for(const [dx,dy,d] of [[-1,1,'right'],[1,1,'left'],[0,2,'up'],[-1,0,'right'],[0,-1,'down']]){ T.G.coins=3; delete F.p2_hl_moAsked; delete F.p2_hl_moSawCog; at(h,mo.tx+dx,mo.ty+dy,d); ok(T.actionLabelFor(h)==='TALK','MO: TALK'); T.onAction(h); const p=pages(), nm=h===T.G.finn?'Arlo':'Axel';
+      ok(p.length && p[0].spkr===nm && /^Hello, Mo!/.test(p[0].text) && /big lift is broken/.test(TX(p)) && !/Cart\u2019s back down/.test(TX(p)) && p.every(x=>words(x.text)<=14), 'MO: '+nm+' says hello and why they have come, from '+dx+','+dy+' (#9)'); shut(); }
+    T.onAction(T.G.bram); ok(/^Axel: Hello again/.test(TX(pages())) && /Still twenty coins/.test(TX(pages())), 'MO: ...a second time she knows'); shut();
+    delete F.p2_hl_moSawCog; T.G.coins=25; T.onAction(T.G.bram); ok(/We found your broken cog/.test(TX(pages())) && !/Could you help us/.test(TX(pages())) && T.G.coins===5 && F.p2_hl_moCalled, 'MO: told before, she gets the cog and her twenty coins'); shut();
+    delete F.p2_hl_moCalled; delete F.p2_hl_moAsked; delete F.p2_hl_moSawCog; T.G.coins=20; T.onAction(T.G.bram); { const t=TX(pages()); ok(t.indexOf('I\u2019ll need twenty coins')>0 && t.indexOf('Here are twenty')>t.indexOf('I\u2019ll need twenty') && T.G.coins===0, 'MO: ...and she names her price before it is paid'); } shut();
+    delete F.p2_hl_moCalled; delete F.p2_hl_gearOld; delete F.p2_hl_moAsked; T.onAction(T.G.bram); ok(F.p2_hl_moAsked===true, 'MO: ...asked without the cog, she remembers'); shut(); }
+  /* 10 */
+  { reg(); const m=T.G.maps.mossmortar, c=m.objects.find(o=>o.kind==='cauldron'); global.__REC=[]; T.drawCauldron(c.tx*16,c.ty*16,c); const rec=global.__REC; global.__REC=null; const el=rec.filter(e=>e[0]==='ellipse'); ok(el.length>=12, 'CAULDRON: round ('+el.length+' curves) (#10)');
+    ok(/cx=sx\+15, by=sy\+23, rimY=sy\+4, rx=10\.5/.test(src) && 15-13.4>=0 && 15+13.4<=32, 'CAULDRON: ...and all of it on the shop floor, over the two tiles it stands on'); }
 }
 
 console.log('v51014check: '+pass+' passed, '+failN+' failed'+(skipped?', '+skipped+' layout checks left to the gate':''));

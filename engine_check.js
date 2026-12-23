@@ -4999,23 +4999,43 @@ function drawSayBubble(nx,ny,txt){ const g=ctx; g.save(); g.font='bold 6px "Treb
   g.strokeStyle='#6a4f2c'; g.beginPath(); g.moveTo(bx-3,top+11); g.lineTo(bx,top+15); g.lineTo(bx+3,top+11); g.stroke();
   g.fillStyle='#1a1208'; g.fillText(txt,bx,top+6); g.restore(); }
 const RAINBOW=['#ff5a5a','#ffb54d','#ffe14d','#5ad86a','#4db6ff','#a86cff','#ff7ad9'];
-function drawCauldron(sx,sy,o){ const g=ctx, T=(G&&G.time)||0;                      // a big black cauldron, bubbling green
-  const rb = !!(o && o.rainbowUntil && T < o.rainbowUntil);                         // ...except when Bramble tips a potion in
-  R(sx-2,sy+15,20,3,'#20232b'); R(sx-1,sy+16,18,1,'#3a2716');                       // hearth ring / stand
-  { const fl=(T>>2); for(let i=0;i<5;i++){ const fx=sx+1+i*3, fh=(rb?6:4)+((fl+i*3)%4);   // flames licking the pot
-      const c = rb ? RAINBOW[(i+(T>>2))%RAINBOW.length] : ((i&1)?'#3f9e46':'#57c85a');
-      R(fx,sy+15-fh,2,fh,c); R(fx,sy+15-fh,2,1,rb?'#ffffff':'#bff0b8'); } }
-  if(rb){ const gl0=ctx.globalAlpha; ctx.globalAlpha=0.18+0.07*Math.sin(T/5);       // the whole pot lit by it
-    R(sx-5,sy+1,26,18,RAINBOW[(T>>3)%RAINBOW.length]); ctx.globalAlpha=gl0;
-    if(((T>>2)%3)<2) R(sx+4+((T>>1)%8), sy-6-((T>>2)%5), 2, 2, RAINBOW[(T>>1)%RAINBOW.length]); }
-  R(sx,sy+4,16,12,'#15161a'); R(sx-1,sy+6,18,7,'#15161a');                          // bulging iron belly
-  R(sx-1,sy+6,18,2,'#2a2c33'); R(sx,sy+4,16,2,'#2a2c33');                           // rim highlight
-  R(sx+1,sy+5,14,3,'#1f3a24');                                                      // brew surface, dark green
-  for(let i=0;i<4;i++){ const bx=sx+3+((T*0.6+i*37)%12), by=sy+6-((T*0.5+i*23)%6);   // rising bubbles
-    R(bx|0,by|0,2,2,'#4f9e5a'); }
-  if(((T>>3)%5)<3){ R(sx+6,sy-2-((T>>2)%4),2,3,'#bfe6c4'); R(sx+9,sy-4-((T>>2)%3),1,2,'#bfe6c4'); }  // curling vapour
-  const gl=ctx.globalAlpha; ctx.globalAlpha=0.14+0.05*Math.sin(T/6); R(sx-4,sy+2,24,16,'#4f9e5a'); ctx.globalAlpha=gl;  // green glow
-  R(sx-3,sy+2,3,10,'#2a2c33'); R(sx+16,sy+2,3,10,'#2a2c33'); }                       // the two carry lugs
+function drawCauldron(sx,sy,o){
+  /* v5.14.6 (Christopher #10): THE CAULDRON, IN THE ROUND - as drawPillarBox did for the TelePost. It was a
+     stack of flat black rectangles, and its lug and glow hung over the west wall. Now a cast-iron pot: a
+     round belly shaded across, a rolled rim round an ellipse of brew, ring handles, three stub feet on a
+     stone hearth. Centred over the TWO tiles it stands on (1 and 2), so all of it is on the shop floor. */
+  const g=ctx, T=(G&&G.time)||0, cx=sx+15, by=sy+23, rimY=sy+4, rx=10.5;
+  const rb = !!(o && o.rainbowUntil && T < o.rainbowUntil);                         // Bramble has tipped a potion in
+  const E=(x,y,a,b,c)=>{ g.fillStyle=c; g.beginPath(); g.ellipse(x,y,a,b,0,0,7); g.fill(); };
+  g.save();
+  /* the hearth it stands on: a ring of stones, and the shadow in it */
+  g.globalAlpha=.3; E(cx+0.6,by+0.6,13.4,4,'#000'); g.globalAlpha=1;
+  E(cx,by,13,3.8,'#4a4d55'); E(cx,by-0.7,12.2,3.3,'#6a6e78'); E(cx,by-0.4,10,2.4,'#1b1512');
+  for(let i=0;i<9;i++){ const a=i*Math.PI*2/9+0.2; g.fillStyle='rgba(20,22,28,.55)'; g.fillRect(cx+Math.cos(a)*11.4-0.4, by-0.4+Math.sin(a)*2.9-0.6, 0.8, 1.6); }
+  /* flames, licking up round the bottom of the belly */
+  const flame=(x,h,w,c,c2)=>{ g.fillStyle=c; g.beginPath(); g.moveTo(x-w,by-0.4); g.quadraticCurveTo(x-w*0.9,by-h*0.55,x+Math.sin(T*0.13+x)*0.9,by-h); g.quadraticCurveTo(x+w*0.9,by-h*0.5,x+w,by-0.4); g.closePath(); g.fill();
+    g.fillStyle=c2; g.beginPath(); g.ellipse(x,by-h*0.28,w*0.45,h*0.24,0,0,7); g.fill(); };
+  const FL=(i,h)=>flame(cx-8.4+i*2.8, h, 1.9, rb?RAINBOW[(i+(T>>2))%RAINBOW.length]:(i&1)?'#3f9e46':'#57c85a', rb?'#ffffff':'#d6f7d0');
+  for(let i=0;i<7;i++) FL(i,(rb?9:7)+Math.sin(T*0.16+i*1.9)*1.8);
+  /* two of the three feet, then the belly over them */
+  g.fillStyle='#0d0e11'; g.fillRect(cx-7.6,by-4,2.4,4); g.fillRect(cx+5.2,by-4,2.4,4);
+  const iron=g.createLinearGradient(cx-12,0,cx+12,0); iron.addColorStop(0,'#0c0d10'); iron.addColorStop(0.24,'#34373f'); iron.addColorStop(0.36,'#5b606b'); iron.addColorStop(0.52,'#2a2c33'); iron.addColorStop(1,'#08090b');
+  g.fillStyle=iron; g.beginPath(); g.moveTo(cx-rx+1,rimY); g.bezierCurveTo(cx-15,rimY+7,cx-11,by-2.4,cx,by-2.2); g.bezierCurveTo(cx+11,by-2.4,cx+15,rimY+7,cx+rx-1,rimY); g.closePath(); g.fill();
+  g.strokeStyle='rgba(150,158,172,.28)'; g.lineWidth=0.7; g.beginPath(); g.ellipse(cx,rimY+6.6,12.2,3.3,0,0.12,Math.PI-0.12); g.stroke();         // the casting seam round it
+  g.fillStyle='rgba(225,232,245,.30)'; g.beginPath(); g.ellipse(cx-5.4,rimY+6.4,1.3,3.6,0.35,0,7); g.fill();                                  // a gleam down the shoulder
+  if(!rb){ g.globalAlpha=0.20+0.06*Math.sin(T/6); E(cx,by-4.6,8,2,'#57c85a'); g.globalAlpha=1; }                                               // firelight underneath
+  /* ring handles, either side */
+  g.strokeStyle='#1a1b20'; g.lineWidth=1.7; for(const d of [-1,1]){ g.beginPath(); g.arc(cx+d*11.6,rimY+4.4,2.1,0,7); g.stroke(); }
+  g.strokeStyle='#5b606b'; g.lineWidth=0.6; for(const d of [-1,1]){ g.beginPath(); g.arc(cx+d*11.6,rimY+4.2,2.1,Math.PI*1.1,Math.PI*1.8); g.stroke(); }
+  /* the rolled rim, and the brew inside it */
+  E(cx,rimY+0.7,rx+1,3.9,'#08090b'); g.fillStyle=iron; g.beginPath(); g.ellipse(cx,rimY,rx+1,3.7,0,0,7); g.fill();
+  E(cx,rimY+0.2,rx-1,2.8,'#0b1a0e');
+  const brew=rb?RAINBOW[(T>>3)%RAINBOW.length]:'#3f8f4b'; E(cx,rimY+0.6,rx-1.7,2.2,brew); g.globalAlpha=.5; E(cx-2.4,rimY+0.1,3.8,0.8,rb?'#ffffff':'#8fe09a'); g.globalAlpha=1;
+  /* bubbles that swell on the brew and pop, and the steam coming off it */
+  for(let i=0;i<4;i++){ const u=((T*0.011+i*0.27)%1), x=cx-6+((i*37)%13), r=u<0.8?0.5+u*1.7:0; if(r>0){ E(x,rimY+0.4-r*0.5,r,r*0.9,rb?RAINBOW[(i+(T>>4))%RAINBOW.length]:'#6fcf7c'); E(x-r*0.3,rimY-r*0.8+0.4,r*0.3,r*0.25,'#eafbe9'); } }
+  for(let i=0;i<3;i++){ const u=((T*0.006+i/3)%1); g.globalAlpha=0.34*Math.sin(u*Math.PI); E(cx-3+i*3+Math.sin(T*0.03+i*2)*1.6, rimY-2-u*11, 1.3+u*1.8, 1.1+u*1.4, rb?RAINBOW[(i+(T>>3))%RAINBOW.length]:'#cfeed2'); }
+  g.globalAlpha=1; g.restore();
+}
 function drawFoldCounter(sx,sy,o){ const g=ctx;                                     // a bar-flap: down = walkable gap, up = closed
   R(sx+1,sy+9,14,6,'#6e4e2e'); R(sx+1,sy+9,14,2,'#8a6a42');                          // the fixed sill either side
   if(o&&o.up){ R(sx+3,sy-3,10,12,'#7a5230'); R(sx+3,sy-3,10,2,'#9a6b3c');            // the flap raised up to close the gap
@@ -5955,6 +5975,10 @@ function LX_onHutSign(x,y,LX_pad){
   }
   return false;
 }
+function LX_onTelePost(x,y,pad){
+  /* measured where a boy's middle is (his feet are 8 lower), so he stops at the box, not in it */
+  const p=pad||0, dx=(x-LX_TELEPOST.x)/(12+p), dy=(y-(LX_TELEPOST.y-8))/(8+p); return dx*dx+dy*dy<=1;
+}
 function LX_onPlatformProp(x,y,LX_pad){
   const p=LX_pad||0;
   for(const [k,rx,ry] of LX_PLATFORM_PROPS){
@@ -6137,6 +6161,7 @@ function LX_walkableAt(x,y,LX_pad){
     if(LX_insideBuilding(h,x,y,LX_pad)) return null;
     if(LX_onHutSign(x,y,LX_pad)) return null;                           // v36: its sign is solid too
     if(LX_onZipPost(x,y,LX_pad)) return null;                           // v5.12.0: and so is the zip line's A-frame
+    if(LX_onTelePost(x,y,LX_pad)) return null;                          // v5.14.6 (Christopher #4): and the TelePost box - it moved here in v5.12.4a and only the lift platform was still asking about it
     return h;
   }
   if(LX_onDeck(LX_COUNCIL,x,y,LX_pad)){
@@ -8446,7 +8471,9 @@ const LX_WALKER_KIND=['owl','human','owl','human','owl','human','owl','human','o
 const LX_WALKER_LINK=[['h1','h2'],['h2','h8'],['h8','h6'],['h6','h7'],['h7','h5'],
                    ['h2','council'],['h2','h1'],['h6','h8'],['h5','h7'],['h2','h8']];
 const LX_WALKER_HUE=['#7a5c36','#8a2430','#a08a68','#2c3a5e','#514027','#2f5e46','#8a8578','#6e4a20','#4a4056','#3a5e6a'];
+const _wkRoutes={};
 function LX_walkerRouteFor(i){
+  if(_wkRoutes[i]) return _wkRoutes[i];                                   // v5.14.6: worked out once - it was rebuilt for every walker on every frame
   const [ida,idb]=LX_WALKER_LINK[i], A=LX_NODES[ida], B=LX_NODES[idb];
   const da = ida==='council' ? LX_councilDoor() : LX_hutDoor(A);
   const db = idb==='council' ? LX_councilDoor() : LX_hutDoor(B);
@@ -8458,10 +8485,10 @@ function LX_walkerRouteFor(i){
     const d=Math.min(d1,d2); if(d<bs){ bs=d; best={b, flip:d2<d1}; }
   }
   const e1=best.flip?best.b.b:best.b.a, e2=best.flip?best.b.a:best.b.b;
-  const pts=[[da.x,da.y],[e1[0],e1[1]],[e2[0],e2[1]],[db.x,db.y]];
+  const pts=hlRouteRound([[da.x,da.y+4],[e1[0],e1[1]],[e2[0],e2[1]],[db.x,db.y+4]]);   // v5.14.6 (Christopher #1): round the huts, not through them
   const legs=[]; let L=0;
   for(let k=0;k+1<pts.length;k++){ const d=Math.hypot(pts[k+1][0]-pts[k][0], pts[k+1][1]-pts[k][1]); legs.push(d); L+=d; }
-  return {pts, legs, L, bridge:best.b};
+  return (_wkRoutes[i]={pts, legs, L, bridge:best.b});
 }
 let LX__walkersDrawn=0;
 function LX_villageWalkers(T){
@@ -8485,13 +8512,13 @@ function LX_villageWalkers(T){
         if(s<=acc+legs[k]){ const f=(s-acc)/legs[k];
           x=pts[k][0]+(pts[k+1][0]-pts[k][0])*f; y=pts[k][1]+(pts[k+1][1]-pts[k][1])*f;
           dx=pts[k+1][0]-pts[k][0]; dy=pts[k+1][1]-pts[k][1];
-          if(k===(back?legs.length-2:1)){ y+=LX_bridgeSag(LX_R.bridge, f); }   // the span dips underfoot
+          y+=LX_bridgeSagAt(x,y);                                       // the span dips underfoot
           placed=true; break; }
         acc+=legs[k]; }
       if(!placed){ const p=pts[pts.length-1]; x=p[0]; y=p[1]; }
     }
     const dir = Math.abs(dx)>=Math.abs(dy) ? (dx<0?'left':'right') : (dy<0?'up':'down');
-    out.push({x, y, hidden, dir, walk:(T*0.05+i)%1, kind:LX_WALKER_KIND[i], hue:LX_WALKER_HUE[i], seed:i});
+    out.push({x:x+8, y, hidden, dir, walk:(T*0.05+i)%1, kind:LX_WALKER_KIND[i], hue:LX_WALKER_HUE[i], seed:i});
   }
   return out;
 }
@@ -8516,7 +8543,7 @@ function hlPatrolSoldiers(T){
       acc+=R.legs[k]; }
     try{ y+=LX_bridgeSagAt(x,y); }catch(e){}
     const f=furs[j%3];
-    out.push({x, y, dir:Math.abs(dx)>=Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down'), walk:(T*0.06)%1,   // in step
+    out.push({x:x+8, y, dir:Math.abs(dx)>=Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down'), walk:(T*0.06)%1,   // in step
               kit:Object.assign({}, kitB, {fur:f[0], furD:f[1], furL:f[2]}), seed:70+j});
   }
   return out;
@@ -9068,13 +9095,13 @@ function LX_render(){
      only, not walkable and not spoken to. */
   for(const wkr of LX_villageWalkers(LX_G.time||0)){
     if(wkr.hidden) continue;                                        // indoors, about their business
-    items.push({y:wkr.y+16, f:()=>LX_gameSprite(wkr.x, wkr.y+16,
+    items.push({y:wkr.y, f:()=>LX_gameSprite(wkr.x, wkr.y+16,     // v5.14.6: sorted on the feet they are DRAWN with (y), not a tile lower - they were painted over walls they were behind
       (sx,sy)=> (wkr.kind==='owl'?LX_drawOwlW:LX_drawHumanW)(sx-8, sy-LX_TILE, wkr.dir, wkr.walk, wkr.hue, wkr.seed))});
   }
   /* v5.14.0 (Christopher #13): A PATROL - three soldier apes in Oakhide's armour, marching in step
      round the village on the boards (council, the Hall of Spit, the Hoist House, the kitchen and
      back), one behind the other. Drawn and sorted like the walkers; not spoken to. */
-  for(const sd of hlPatrolSoldiers(LX_G.time||0)) items.push({y:sd.y+16, f:()=>LX_gameSprite(sd.x, sd.y+16,
+  for(const sd of hlPatrolSoldiers(LX_G.time||0)) items.push({y:sd.y, f:()=>LX_gameSprite(sd.x, sd.y+16,
       (sx,sy)=>{ try{ LX_drawApe(sx-8, sy-LX_TILE, sd.dir, sd.walk, sd.kit, {time:LX_G.time, seed:sd.seed}); }catch(e){} })});
   /* v5.12.0 (Christopher #1): the talking-ring on the boards is SORTED like everything else -
      keyed a hair above the feet of the ape who wears it, so it is painted just before him: behind
@@ -9857,7 +9884,51 @@ function hlSlipDoorPt(id){
   if(id==='council'){ const d=LX_councilDoor(); return [d.x,d.y]; }
   const d=LX_hutDoor(LX_NODES[id]); return [d.x,d.y];
 }
-function hlSlipRoute(from, to){ return hlRouteSmooth(hlSlipRouteRaw(from,to)); }   // v5.14.0 (#2): the quickest way, on the boards
+/* v5.14.6 (Christopher #1): ROUND THE HUTS. The routes below run door to bridge to door in straight
+   lines, and where a hut stood between its own door and a bridge the line went through its walls -
+   the patrol marched in one side and out of the other. Any leg that is not on open boards is walked
+   round instead: a small search over the apron, a shoulder's width clear of everything solid, going
+   round the FRONT where there is a front to go round (an ape who passes behind is hidden by the roof
+   and looks to have gone in). */
+function hlFeetClear(x,y){ return !!(LX_walkableAt(x,y,0) && LX_walkableAt(x-5,y,0) && LX_walkableAt(x+5,y,0)); }
+function hlBehindHut(x,y){
+  for(const h of LX_HUTS){ const rx=h.r*LX_buildR(h); if(Math.abs(x-h.x)<rx+9 && y<h.y+1 && y>h.y-h.r) return true; }
+  const D=LX_councilDrum(); return Math.abs(x-LX_COUNCIL.x)<D.rx+9 && y<LX_COUNCIL.y+1 && y>LX_COUNCIL.y-LX_COUNCIL.r;
+}
+function hlLegClear(a,b,noBehind){
+  const d=Math.hypot(b[0]-a[0],b[1]-a[1]), n=Math.max(1,Math.ceil(d/3));
+  for(let k=1;k<n;k++){ const x=a[0]+(b[0]-a[0])*k/n, y=a[1]+(b[1]-a[1])*k/n; if(!hlFeetClear(x,y) || (noBehind&&hlBehindHut(x,y))) return false; }
+  return true;
+}
+function hlDeckPath(a,b){
+  const S=5, M=110, x0=Math.min(a[0],b[0])-M, y0=Math.min(a[1],b[1])-M, W=Math.ceil((Math.abs(a[0]-b[0])+2*M)/S), H=Math.ceil((Math.abs(a[1]-b[1])+2*M)/S), N=W*H;
+  const cost=new Float32Array(N).fill(1e9), from=new Int32Array(N).fill(-1), done=new Uint8Array(N), at=i=>[x0+(i%W)*S, y0+((i/W)|0)*S], id=p=>Math.max(0,Math.min(W-1,Math.round((p[0]-x0)/S)))+W*Math.max(0,Math.min(H-1,Math.round((p[1]-y0)/S)));
+  const s0=id(a), e0=id(b), near=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1])<16;           // the last step to a door or a bridge end is allowed to be tight
+  const open=[s0]; cost[s0]=0; let found=false;
+  while(open.length){
+    let bi=0; for(let k=1;k<open.length;k++) if(cost[open[k]]<cost[open[bi]]) bi=k;
+    const i=open[bi]; open[bi]=open[open.length-1]; open.pop(); if(done[i]) continue; done[i]=1; if(i===e0){ found=true; break; }
+    const cx=i%W, cy=(i/W)|0;
+    for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){ if(!dx&&!dy) continue; const nx=cx+dx, ny=cy+dy; if(nx<0||ny<0||nx>=W||ny>=H) continue; const j=nx+ny*W; if(done[j]) continue;
+      const p=at(j); if(!hlFeetClear(p[0],p[1]) && !((near(p,a)||near(p,b)) && LX_walkableAt(p[0],p[1],0))) continue;
+      const c=cost[i]+(dx&&dy?1.414:1)*(hlBehindHut(p[0],p[1])?5:1); if(c<cost[j]-1e-6){ cost[j]=c; from[j]=i; open.push(j); } } }
+  if(!found) return null;
+  const path=[]; for(let i=e0;i!==-1;i=from[i]) path.push(at(i)); path.reverse(); path[0]=a; path[path.length-1]=b;
+  const out=[a]; let i=0;
+  while(i<path.length-1){ let j=path.length-1;
+    while(j>i+1 && !(hlLegClear(path[i],path[j],true) || (hlLegClear(path[i],path[j]) && path.slice(i,j+1).every(p=>hlBehindHut(p[0],p[1]))))) j--;
+    out.push(path[j]); i=j; }
+  return out;
+}
+function hlRouteRound(pts){
+  if(!pts || pts.length<2) return pts;
+  const out=[pts[0]];
+  for(let i=0;i+1<pts.length;i++){ const a=pts[i], b=pts[i+1];
+    const r=hlLegClear(a,b,true)?null:hlDeckPath(a,b);
+    if(r) for(let k=1;k<r.length;k++) out.push(r[k]); else out.push(b); }
+  return out;
+}
+function hlSlipRoute(from, to){ return hlRouteRound(hlRouteSmooth(hlSlipRouteRaw(from,to))); }   // v5.14.0 (#2): the quickest way, on the boards
 function hlSlipRouteRaw(from, to){
   /* world points from (x,y) to (x,y): door of the start node, then bridge end / bridge end /
      door for every link, then the target */
@@ -10125,6 +10196,8 @@ function lxFrame(){
   LX_update();
   try{ hlDeckCrowdTick(); }catch(e){}
   if(LX_MAP==='village'){
+    /* v5.14.6: the TelePost box is solid now - so a boy a save (or a landing) puts down inside it is set on the boards in front of it, not shut in */
+    for(const h of [LXM&&LXM.pair&&LXM.pair.lead, LXM&&LXM.pair&&LXM.pair.follow]) if(h && LX_onTelePost(h.x+8,h.y+8)) h.y=LX_TELEPOST.y+1-8;
     try{
       const solids=[];
       /* v66b (Christopher: the Stores keeper was walk-through-able): the apes are far WIDER
@@ -13743,30 +13816,35 @@ const ALDRIC_TRIAL={
     seen:'p2_hl_advStrength',
     full:[{spkr:'Sir Aldric',cls:'',text:'STRENGTH. Lift what the village cannot.'},
           {spkr:'Sir Aldric',cls:'',text:'Their big lift has stood broken for years.'},
-          {spkr:'Sir Aldric',cls:'',text:'Not muscle, lads. It wants a cog cut, and no ape up there can cut one.'},
-          {spkr:'Sir Aldric',cls:'',text:'You know somebody who can. She keeps a cart at the Gateway.'},
-          {spkr:'Sir Aldric',cls:'',text:'Tinker Mo. Ask the Rookery to send her a bird.'}],
-    hint:[{spkr:'Sir Aldric',cls:'',text:'Strength \u2014 the broken big lift, and Tinker Mo to cut the cog.'}]},
+          {spkr:'Sir Aldric',cls:'',text:'It wants a new cog, and no ape up there can cut one.'},
+          {spkr:'Sir Aldric',cls:'',text:'Your answer is no more than ten paces away, lads.'},   // v5.14.6 (Christopher #7): his words
+          {spkr:'Sir Aldric',cls:'',text:'Mo\u2019s who you need.'}],
+    hint:[{spkr:'Sir Aldric',cls:'',text:'Strength \u2014 that broken lift. And Mo\u2019s who you need.'}],
+    /* the cog is ordered: Mo is no longer the answer, she is on her way up with it */
+    late:[{spkr:'Sir Aldric',cls:'',text:'Strength? Mo has that cog in hand, lads.'},
+          {spkr:'Sir Aldric',cls:'',text:'Get back up to the lift, and see Strongknot.'}]},
   Wisdom:{
     seen:'p2_hl_advWisdom',
+    /* v5.14.6 (Christopher #6): the QUESTION, not the place - what has no ape worked out? */
     full:[{spkr:'Sir Aldric',cls:'',text:'WISDOM. Answer what the village cannot.'},
-          {spkr:'Sir Aldric',cls:'',text:'That is the one nobody can drill you for.'},
-          {spkr:'Sir Aldric',cls:'',text:'There is a hollow under the Sky Tree they will not go down.'},
-          {spkr:'Sir Aldric',cls:'',text:'Take a light. And look hard at what the old ones carved.'},   // v5.13.0
-          {spkr:'Sir Aldric',cls:'',text:'And listen, lads. The answer is usually the quiet one.'}],
-    hint:[{spkr:'Sir Aldric',cls:'',text:'Wisdom \u2014 the hollow under the Sky Tree. Take a light.'}]}
+          {spkr:'Sir Aldric',cls:'',text:'Their great Sky Tree gave a harvest every year. Then it stopped.'},
+          {spkr:'Sir Aldric',cls:'',text:'Twenty years, and no ape has ever worked out why.'},
+          {spkr:'Sir Aldric',cls:'',text:'They shrug and look up at the branches.'},
+          {spkr:'Sir Aldric',cls:'',text:'What does a tree need, lads? Start there.'}],
+    hint:[{spkr:'Sir Aldric',cls:'',text:'Wisdom \u2014 work out why the Sky Tree stopped giving its harvest.'}]}
 };
 function aldricAdvise(name){
   const F=G.flags, T=ALDRIC_TRIAL[name]; if(!T) return;
   const first=!F[T.seen];
   F[T.seen]=true; try{ saveGame&&saveGame(); }catch(e){}
-  const pages=(first?T.full:T.hint).slice();
-  pages.push({spkr:'Sir Aldric',cls:'',text:'You\u2019ve got this, lads.'});
-  /* and he will happily go round again - a child who wants all three should not have to walk
-     out of the Gateway and back in to hear the second one */
-  const more=aldricTrialsLeft().filter(x=>x!==name);
+  const pages=((T.late && F.p2_hl_moCalled)?T.late:first?T.full:T.hint).slice();
+  /* v5.14.6 (Christopher #8): each Trial is offered ONCE a chat. When every one has been asked about he
+     stops asking and sends them off; walk up to him again and the choices are back. */
+  const asked=G._aldricAsked||(G._aldricAsked={}); asked[name]=true;
+  const more=aldricTrialsLeft().filter(x=>!asked[x]);
   if(more.length) pages.push({spkr:'Sir Aldric',cls:'',text:'Anything else you want a word about?',
-    opts: more.map(x=>({t:x, fn:()=>aldricAdvise(x)})).concat([{t:'That will do', fn:()=>{}}])});
+    opts: more.map(x=>({t:x, fn:()=>aldricAdvise(x)})).concat([{t:'That will do', fn:()=>{ openDialog([{spkr:'Sir Aldric',cls:'',text:'You\u2019ve got this, lads.'}]); }}])});
+  else pages.push({spkr:'Sir Aldric',cls:'',text:'You\u2019ve got this, lads. Ask me again if you get stuck.'});
   openDialog(pages);
 }
 function aldricTrialsLeft(){
@@ -13779,6 +13857,7 @@ function aldricTrialsLeft(){
 function aldricAskWhich(){
   const left=aldricTrialsLeft();
   if(!left.length) return false;
+  G._aldricAsked={};                                                     // v5.14.6: a new chat, all of them open again
   openDialog([
     {spkr:'Sir Aldric',cls:'',text:'Now then. Which of the three is giving you trouble?',
      opts: left.map(x=>({t:x, fn:()=>aldricAdvise(x)})).concat([{t:'None \u2014 we are managing', fn:()=>{
@@ -19456,7 +19535,9 @@ function doInteract(h,o){
   const F=G.flags;
   if(o.interact==='liftcart'){
     if(!F.p2_fk_moFavour){ const _mo=(G.map.objects||[]).find(x=>x.id==='moss'&&!x.gone); if(_mo){ doInteract(h,_mo); } return; }   // #2: talk to Mo until she asks for the heave
-    if(F.p2_fk_ringFound){ openDialog([{spkr:'Axel',cls:'bram',text:'Cart\u2019s back down, ring\u2019s found, shower\u2019s mended. Good day\u2019s work!'}]); return; }
+    if(F.p2_fk_ringFound){                                                 // v5.14.6 (Christopher #9): the cart's one job is done - from any side of it, this is Mo
+      const _mo=(G.map.objects||[]).find(x=>x.id==='moss'&&!x.gone); if(_mo){ doInteract(h,_mo); return; }
+      openDialog([{spkr:h.kind==='finn'?'Arlo':'Axel',cls:h.kind,text:'Mo\u2019s cart. She must be up at the big lift.'}]); return; }
     if(h.kind!=='bram' || !(h.powT>0)){ openDialog([{spkr:'Arlo',cls:'finn',text:'That\u2019s a job for your Stone strength, Axel \u2014 touch the amulet and HEAVE!'}]); return; }
     startCartLift(o,h); return; }
   if(o.interact==='fkgate'){                                          // the rusted sluice gate - Axel's Stone strength FORCEs it wide
@@ -21595,6 +21676,7 @@ function aldricClimbTalk(){
       ]); return;
     }
     if(F.p2_hl_gearAsked && !F.p2_hl_gearOld && !F.p2_hl_moCalled && !F.p2_hl_hoistGear){
+      F.p2_hl_moAsked=true;                                                // v5.14.6: she knows what it is for
       openDialog([
         {spkr:'Axel',cls:'bram',text:'Mo, the High Line lift needs a cog. Strongknot says nobody up there can.'},
         /* v5.10.13 (Christopher): WHY, from the boys - and her price */
@@ -21608,24 +21690,35 @@ function aldricClimbTalk(){
       ]); return;
     }
     if(F.p2_hl_gearOld && !F.p2_hl_moCalled && !F.p2_hl_hoistGear){
-      /* v5.10.13 (Christopher): twenty coins for parts and tools, paid when the cog is handed over */
-      if((G.coins|0)<20){
-        openDialog([{spkr:'Axel',cls:'bram',text:'Here it is. It came up under the beam, just as you said.'},
-                    {spkr:'Tinker Mo',cls:'',text:'Nineteen teeth, two gone. I can cut that.'},
-                    {spkr:'Tinker Mo',cls:'',text:'But parts and tools are twenty coins, love. Come back when you have them.'},
-                    {spkr:'Tinker Mo',cls:'',text:'Short? Coppergrip up there buys flowers. The meadow is right here.'}]); return; }   // v5.10.17: the income, pointed at
-      G.coins=(G.coins|0)-20; F.p2_hl_moPaid=true; try{ Sound.coin&&Sound.coin(); }catch(e){}
-      try{ fxPop((leadHero()||G.finn).x+8,(leadHero()||G.finn).y-12,'-20','#ffd75e'); }catch(e){}
-      F.p2_hl_moCalled=true; try{saveGame&&saveGame();}catch(e){} Sound.chime&&Sound.chime();
-      openDialog([
-        {spkr:'Axel',cls:'bram',text:'Here it is. It came up under the beam, just as you said.'},
-        {spkr:'Arlo',cls:'finn',text:'And twenty coins, for the parts and tools.'},
-        {spkr:'Tinker Mo',cls:'',text:'Oh, look at the state of you, you poor thing.'},
-        {spkr:'Tinker Mo',cls:'',text:'Nineteen teeth. Two of them gone. That is a morning\u2019s work and a joy.'},
-        {spkr:'Arlo',cls:'finn',text:'Will you come up the tree with us?'},
-        {spkr:'Tinker Mo',cls:'',text:'Try and stop me. Forty years here and never once above the canopy!'},
-        {spkr:'Tinker Mo',cls:'',text:'Go on ahead, boys. I\u2019ll pack my good files and be up directly.'}
-      ]); return;
+      /* v5.10.13 (Christopher): twenty coins for parts and tools, paid when the cog is handed over.
+         v5.14.6 (Christopher #9): it began "Here it is" - to somebody who had not been asked for anything.
+         Whoever is in front says hello, and if this is the first she hears of it they tell her what broke. */
+      const lead={spkr:nm,cls:cls}, mate=(cls==='finn')?{spkr:'Axel',cls:'bram'}:{spkr:'Arlo',cls:'finn'}, L=(who,t)=>Object.assign({text:t},who), MO={spkr:'Tinker Mo',cls:''};
+      const poor=(G.coins|0)<20, saw=!!F.p2_hl_moSawCog, knew=!!F.p2_hl_moAsked;
+      F.p2_hl_moSawCog=F.p2_hl_moAsked=true;
+      const open_ = saw ? [L(lead,'Hello again, Mo! It\u2019s about that cog.')]
+        : knew ? [L(lead,'Hello, Mo! We found your broken cog.'),
+                  L(mate,'It came up under the beam, just as you said.'),
+                  L(MO,'Oh, look at the state of you, you poor thing.')]
+        : [L(lead,'Hello, Mo! Could you help us with something?'),
+           L(mate,'The apes\u2019 big lift is broken. Mending it is one of our Trials.'),
+           L(lead,'This is its old cog. Nobody up there can cut a new one.'),
+           L(MO,'THE big lift? Oh, I\u2019ve ALWAYS wanted a look at that!')];
+      const teeth = saw ? [] : [L(MO,'Nineteen teeth. Two of them gone. I can cut that.')];
+      if(poor){
+        try{saveGame&&saveGame();}catch(e){}
+        openDialog(open_.concat(teeth,[
+                    L(MO,saw?'Still twenty coins, love, for the parts and tools.':'But parts and tools are twenty coins, love. Come back when you have them.'),
+                    L(MO,'Short? Coppergrip up there buys flowers. The meadow is right here.')])); return; }   // v5.10.17: the income, pointed at
+      G.coins=(G.coins|0)-20; F.p2_hl_moPaid=true;
+      F.p2_hl_moCalled=true; try{updateStats&&updateStats();}catch(e){} try{saveGame&&saveGame();}catch(e){}
+      openDialog(open_.concat(teeth, (saw||knew)?[]:[L(MO,'I\u2019ll need twenty coins, love, for the parts and tools.')], [
+        Object.assign(L(lead,'Here are twenty coins, for the parts and tools.'),{onShow:()=>{ try{ Sound.coin&&Sound.coin(); fxPop((leadHero()||G.finn).x+8,(leadHero()||G.finn).y-12,'-20','#ffd75e'); }catch(e){} }}),
+        L(MO,'That is a morning\u2019s work, and a joy.'),
+        L(mate,'Will you come up the tree with us?'),
+        L(MO,'Try and stop me. Forty years here and never once above the canopy!'),
+        L(MO,'Go on ahead, boys. I\u2019ll pack my good files and be up directly.')
+      ])); return;
     }
     if(F.p2_hl_moCalled && !F.p2_hl_moGone && !F.p2_hl_chStrength){
       openDialog([{spkr:'Tinker Mo',cls:'',text:'On my way up, boys \u2014 just packing the good files!'}]); return;
@@ -22037,7 +22130,7 @@ function gameOver(){ /* no combat in Part 1 */ }
 /* ============================================================================
    UI, DIALOGUE, RENDER, LOOP, INIT
    ============================================================================ */
-const GAME_VERSION='5.14.5';   // set this to match the Release Title on GitHub for each release
+const GAME_VERSION='5.14.6';   // set this to match the Release Title on GitHub for each release
 const el={};
 ['objText','objective','objHint','modePill','dialog','dlgSpkr','dlgText','dlgNext','toast','toastBig','toastSmall',
  'flash','filmCap','overlay','titleCard','panelCard','controlsCard','btnMenu','btnContinue','btnStart','btnPart2','btnSettings','backFromControls','chapterCard','chapterText',
@@ -22146,6 +22239,7 @@ function tpEnsureCoreSeen(){                                              // v5.
 function markAreaSeen(){ const a=areaOf(G.map&&G.map.name); if(!a||!G.flags) return;
   const F=G.flags; if(!F.p2_seen) F.p2_seen={}; if(!F.p2_seen[a]) F.p2_seen[a]=true; }
 function tpBoxNear(h){ const m=G.map; if(!m||!h) return false;
+  if(typeof LXM!=='undefined' && LXM && LX_MAP==='village'){ const n=LX_nearThing(); return !!(n && n.t==='tp'); }   // v5.14.6 (#5): on the boards the box is a place, not a tile - any side of it
   const ct=heroTile(h);
   if(m._tpTile && Math.abs(ct.x-m._tpTile[0])<=2 && Math.abs(ct.y-m._tpTile[1])<=2) return true;
   for(const o of (m.objects||[])){                                    // v5.8.3: ...or simply stood AT the box. At the Lake the
@@ -22301,11 +22395,11 @@ function drawTpFly(){
   const W=G.tpFly; if(!W) return;
   drawEnvelope(ctx, W.x, W.y, W.scale||1, W.fold==null?1:W.fold, W.spin||0);
 }
-function useTravelStamp(h){
+function useTravelStamp(h, atBox){                             // v5.14.6 (Christopher #5): atBox - the box itself is asking, so do not ask whether we are at one
   h=h||leadHero(); const nm=(h&&h.kind==='finn')?'Arlo':'Axel', F=G.flags||{};
   if((F.p2_stamps||0)<=0) return;
   if(!tpNetworkOn()){ openDialog([{spkr:nm,cls:(h&&h.kind)||'finn',text:'The TelePost box is dead as a stone \u2014 the whole network is still down.'}]); return; }   // v5.8.1: the box itself has always checked this; USE-ing a stamp from the pack did not, so the boys could post themselves across a dead network
-  if(!tpBoxNear(h)){ openDialog([{spkr:nm,cls:(h&&h.kind)||'finn',text:'We need to be at a TelePost box to post ourselves anywhere!'}]); return; }
+  if(!atBox && !tpBoxNear(h)){ openDialog([{spkr:nm,cls:(h&&h.kind)||'finn',text:'We need to be at a TelePost box to post ourselves anywhere!'}]); return; }
   tpEnsureCoreSeen();
   const here=areaOf(G.map&&G.map.name), seen=F.p2_seen||{};
   const opts=TP_AREAS.filter(d=>d.a!==here && seen[d.a] && G.maps&&G.maps[d.m]&&G.maps[d.m]._tpTile)
@@ -22351,8 +22445,8 @@ function telepostSell(h,who){                                  // v5.7.1: Scratc
 function postboxUse(h){                                         // v5.7.1: a box is for USING a stamp - choose a destination
   const nm=(h&&h.kind==='finn')?'Arlo':'Axel', F=G.flags||{};
   if(!tpNetworkOn()){ openDialog([{spkr:nm,cls:(h&&h.kind)||'finn',text:'The TelePost box is dead as a stone \u2014 the whole network is still down.'}]); return; }
-  if((F.p2_stamps||0)<=0){ openDialog([{spkr:nm,cls:(h&&h.kind)||'finn',text:'We\u2019ve no stamps left. We\u2019ll have to buy one from a keeper \u2014 Scratch at Owl Town, Flip and Flop at the lake, or Coppergrip up the High Line out at the Lake.'}]); return; }
-  useTravelStamp(h);
+  if((F.p2_stamps||0)<=0){ openDialog([{spkr:nm,cls:(h&&h.kind)||'finn',text:(typeof LXM!=='undefined'&&LXM) ? 'We\u2019ve no stamps left. Coppergrip sells them, just inside.' : 'We\u2019ve no stamps left. Scratch, Flip and Flop, or Coppergrip will sell us one.'}]); return; }
+  useTravelStamp(h, true);
 }
 function areaOf(name){ if(!name) return null;                             // which overworld area a map belongs to (interiors included)
   if(name==='village'||name==='home'||name==='school'||name==='shed'||name==='shop') return 'village';
@@ -26357,7 +26451,8 @@ function buildHlRoom(h){
       m.obj('hlstool',B.ropeStool[0],B.ropeStool[1],{id:'hlropestool', solid:true});
       m.obj('hldrawbench',B.draw.x0,B.draw.y,{id:'hldrawbench', solid:true, baseY:(B.draw.y+1)*TILE});
       for(let x=B.draw.x0+1;x<=B.draw.x1;x++) m.obj('blocker',x,B.draw.y,{});
-      m.obj('hlstool',B.drawStool[0],B.drawStool[1],{id:'hldrawstool', solid:true, interact:'hlDraw'}); }
+      m.obj('hlstool',B.drawStool[0],B.drawStool[1],{id:'hldrawstool', solid:true, interact:'hlDraw'});
+      for(const o of m.objects) if((o.kind==='blocker'||o.kind==='hldrawbench') && o.ty===B.draw.y && o.tx>=B.draw.x0 && o.tx<=B.draw.x1 && o.tx!==B.drawStool[0]) o.interact='hlDraw'; }   // v5.14.6 (Christopher #2): the TABLE, not only its stool
     bakeMap(m); return m;
   }
   if(h.id==='h2'){
@@ -28996,7 +29091,6 @@ function hlKnotFrame(){
   setObjective&&setObjective(); saveGame&&saveGame(); Sound.chime&&Sound.chime();
   openDialog([
     {spkr:'Strongknot',cls:'',text:'There it is! I have waited so long for that beam.'},
-    {spkr:'Axel',cls:'bram',text:'It rolled straight out, like Arlo said.'},
     /* v5.14.0 (Christopher #23): a GADGET rolls it home - and what is still to do, or where to go */
     {spkr:'Strongknot',cls:'',text:'Leave it with me, lads.'},
     {spkr:'Strongknot',cls:'',text:'I\u2019ve just the gadget to roll this back to my hut.'}
@@ -29007,26 +29101,35 @@ function hlKnotFrame(){
   ), ()=>{ const K2=G._hlKnot; if(K2){ K2.ph='out'; K2.s=0; } });
 }
 function hlBeamRolling(){ const F=G.flags||{}; if(!F.p2_hl_beamInCar) return false; const K=G._hlKnot; return !K || K.roll<1; }
-const HL_BEAM_ROLL=48;   // v5.12.4a (Christopher #14): frames the beam takes to roll out of the lift car
+const HL_BEAM_ROLL=64;   // v5.12.4a (Christopher #14): frames the beam takes to roll out of the lift car
 function hlKnotBeamPos(K){
   /* the beam's place on the boards: in the car at the shaft head (south - the car comes up the
      shaft and the boys step out northward onto the boards) at roll 0, rolled north to its rest
      at LX_SHAFT.out by roll 1, eased so it slows as it settles */
   const r=(K&&K.roll!=null)?K.roll:1, e=1-Math.pow(1-r,2);
-  return { x: LX_SHAFT.out.x-4, y: (LX_SHAFT.out.y+22) + (1-e)*34 };
+  return { x: LX_SHAFT.x-25, y: (LX_SHAFT.out.y-16) + (1-e)*70 };   // v5.14.6: square in the doorway, and out as far as the open boards (it stopped across the glass, a hand to the east, on top of the boys)
 }
 function hlKnotDraw(){
   if(!LXM || LX_MAP!=='village') return;
   const K=G._hlKnot; if(!K) return;
   try{
-    if(K.ph!=='out'){ const p=hlKnotBeamPos(K);                                     // the beam, rolling out of the car and onto the boards (v5.12.4a #14)
+    /* v5.14.6 (Christopher #3): NOT SEEN UNTIL THE DOORS OPEN. It used to lie on the platform while the car was still
+       climbing. Now it is in the car: seen only through the gap as the doors part, then rolling out from behind the
+       arch - which is painted again on top of it - and on to the boards in front of Strongknot. */
+    const _op=LX_LIFT.st==='topopening'?LX_LIFT.doors:(K.roll>0?1:0);
+    if(K.ph!=='out' && _op>0){ const p=hlKnotBeamPos(K), g0=ctx, z=LX_Cam.z, Hd=LX_W2S(LX_SHAFT.head.x,LX_SHAFT.head.y), R0=LX_DOOR_R*z, spr=Hd[1]-LX_DOOR_SPRING*z;
+      g0.save(); g0.beginPath(); g0.rect(Hd[0]-R0*_op, spr, R0*2*_op, Hd[1]-spr);              // inside the car: only as wide as the doors are open
+      if(K.roll>0) g0.rect(0,0,LX_VIEW.w,spr);                                                  // and above it, once it is moving
+      g0.clip();
       LX_gameSprite(p.x, p.y, (sx,sy)=>{ const g=ctx; g.save();
-        if(K.roll<1){ g.translate(sx+36, sy+8); g.rotate(Math.sin(K.roll*Math.PI*3)*0.06); g.translate(-(sx+36), -(sy+8)); }   // a timber turning over as it rolls
-        drawHlBeam(sx,sy,null);
-        if(K.thud>0){ K.thud--; g.fillStyle='rgba(200,180,140,'+(K.thud/14*0.6)+')'; for(let i=0;i<5;i++){ g.beginPath(); g.ellipse(sx+6+i*16, sy+14, 4+(14-K.thud)*0.5, 1.6, 0,0,7); g.fill(); } }   // the dust
-        g.restore(); }, null); }
+        if(K.roll>0 && K.roll<1){ g.translate(sx+33, sy+8); g.rotate(Math.sin(K.roll*Math.PI*3)*0.06); g.translate(-(sx+33), -(sy+8)); }   // a timber turning over as it rolls
+        drawHlBeam(sx,sy,{bare:true});
+        if(K.thud>0){ K.thud--; g.fillStyle='rgba(200,180,140,'+(K.thud/14*0.6)+')'; for(let i=0;i<5;i++){ g.beginPath(); g.ellipse(sx+1+i*16, sy+14, 4+(14-K.thud)*0.5, 1.6, 0,0,7); g.fill(); } }   // the dust
+        g.restore(); }, null);
+      g0.restore();
+      if(K.roll<1){ const Bp=LX_W2S(p.x-16,p.y-18); g0.save(); g0.beginPath(); g0.rect(Bp[0],Bp[1],84*z,22*z); g0.clip(); LX_drawShaftHeadFront(); g0.restore(); } }   // only where the beam is: the rest of the arch is under the evening light already
     if(K.ph==='out'){ const bx=K.x-30, by=K.y+6;                                   // v5.14.0 (#23): his gadget - the beam on a little wheeled cradle, rolled along beside him
-      LX_gameSprite(bx, by, (sx,sy)=>{ const g=ctx; drawHlBeam(sx,sy-4,null);
+      LX_gameSprite(bx, by, (sx,sy)=>{ const g=ctx; drawHlBeam(sx,sy-4,{bare:true});
         g.fillStyle='#4a3a26'; g.fillRect(sx+4,sy+10,64,3);
         for(const wx of [sx+10,sx+36,sx+62]){ const a=(K.s||0)*0.25; g.fillStyle='#2b2013'; g.beginPath(); g.arc(wx,sy+14,3.2,0,7); g.fill();
           g.fillStyle='#8a94a2'; g.fillRect(wx+Math.cos(a)*2-0.6, sy+14+Math.sin(a)*2-0.6, 1.2,1.2); } }, null); }
@@ -29177,6 +29280,7 @@ function drawHlBeam(sx,sy,o){
   g.fillStyle='#525a66'; g.fillRect(x0+L-12,y0-1,6,12);                                   // the iron strap
   g.fillStyle='#8a94a2'; g.fillRect(x0+L-12,y0-1,6,1.6);
   g.fillStyle='#2b3138'; g.fillRect(x0+L-11,y0+2,1.6,1.6); g.fillRect(x0+L-9,y0+7,1.6,1.6);   // rivets
+  if(o&&o.bare) return;                                                                   // v5.14.6: up in the car and on her cradle it has left its bracken behind
   g.fillStyle='#1d3413';                                                                  // the bracken over the west end
   for(let i=0;i<4;i++){ const bx=x0-2+i*4;
     g.beginPath(); g.moveTo(bx,y0+9); g.lineTo(bx+2,y0-4-(i%2)*3); g.lineTo(bx+4,y0+9); g.closePath(); g.fill(); }

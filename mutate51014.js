@@ -349,7 +349,7 @@ const M = [
   ["the lookout's opening is tall again", "    drawHlExitFrame(1*TILE,14*TILE, 15*TILE-HL_EXIT_H);", "    drawHlExitFrame(1*TILE,14*TILE);"],   // re-aimed v5.14.1
   ['the rope bench is not built', "      m.obj('hlropebench',B.rope.x,B.rope.y0,{id:'hlropebench', solid:true, baseY:(B.rope.y1+1)*TILE});", "      "],
   ['the drawing bench is not built', "      m.obj('hldrawbench',B.draw.x0,B.draw.y,{id:'hldrawbench', solid:true, baseY:(B.draw.y+1)*TILE});", "      "],
-  ['the drawing stool cannot be used', "      m.obj('hlstool',B.drawStool[0],B.drawStool[1],{id:'hldrawstool', solid:true, interact:'hlDraw'}); }", "      m.obj('hlstool',B.drawStool[0],B.drawStool[1],{id:'hldrawstool', solid:true}); }"],
+  ["the drawing stool cannot be used", "{id:'hldrawstool', solid:true, interact:'hlDraw'});", "{id:'hldrawstool', solid:true, interact:''});"],   // RE-AIMED (v5.14.6)
   ['the button never says DRAW', "    if(o.interact==='hlDraw') return 'DRAW';                 // v5.12.1 (Christopher #6): the drawing bench's stool", "  "],
   ['no pencil in his hand', "  const D=G.hlDraw; if(!D || D.h!==h || D.ph!=='reach') return;", "  return;"],
   ['the pad opens at once', "  if(D.ph==='reach' && D.t>=44){ D.ph='fade'; fadeTo(()=>{ DP_show(); }); }", "  if(D.ph==='reach' && D.t>=1){ D.ph='fade'; fadeTo(()=>{ DP_show(); }); }"],
@@ -867,7 +867,7 @@ const M = [
   ['Axel needs his Stone again', "text:'I need my stone powers for this.'}]); return; }   // v5.12.4a (Christopher #13)", "text:'I need my Stone for this.'}]); return; }"],
   ["the beam is already out", "  if(K.roll<1 && _doorsOpen){ K.roll=Math.min(1, K.roll+1/HL_BEAM_ROLL);", "  if(K.roll<1 && _doorsOpen){ K.roll=1;"],   // re-aimed v5.14.0
   ['Strongknot speaks before it has rolled', "  K.t++; if(K.t<30 || K.roll<1) return;", "  K.t++; if(K.t<30) return;"],
-  ['the beam rolls the wrong way', "  return { x: LX_SHAFT.out.x-4, y: (LX_SHAFT.out.y+22) + (1-e)*34 };", "  return { x: LX_SHAFT.out.x-4, y: (LX_SHAFT.out.y+22) - (1-e)*34 };"],
+  ["the beam rolls the wrong way", "(1-e)*70 };", "-(1-e)*70 };"],   // RE-AIMED (v5.14.6)
   ['old garden saves are kept', "  if(s.maps && s.maps.hlground && (s.maps.hlground.o||[]).some(p=>p&&p.ben&&!(p.tx>=28&&p.tx<=31&&(p.ty===16||p.ty===17)))){", "  if(false){"],
   ['old garden saves lose the sowing', "o.state=(F.p2_hl_benSown||F.p2_hl_gum)?'seeded':'empty';", "o.state='empty';"],
   /* v5.12.5: Christopher's ten */
@@ -1221,6 +1221,30 @@ const M = [
   ["5.14.5 WATCH: no welcome", "if(who==='longsight' && F.p2_hl_partEnd) who='keeneye';", ""],
   ["5.14.5 DECK: the crowd in the dark", "P[f]=warm(P[f],by);", ";"],
   ["5.14.5 DECK: two Strongknots", "  G._deckCrowd=null;                                                    // v5.14.5", ""],
+  /* v5.14.6 */
+  ["5.14.6 PATROL: through the huts", "function hlSlipRoute(from, to){ return hlRouteRound(hlRouteSmooth(hlSlipRouteRaw(from,to))); }", "function hlSlipRoute(from, to){ return hlRouteSmooth(hlSlipRouteRaw(from,to)); }"],
+  ["5.14.6 PATROL: round the back, out of sight", "*(hlBehindHut(p[0],p[1])?5:1)", "*(hlBehindHut(p[0],p[1])?0.2:1)"],
+  ["5.14.6 PATROL: the villagers still go through", "  const pts=hlRouteRound([[da.x,da.y+4],[e1[0],e1[1]],[e2[0],e2[1]],[db.x,db.y+4]]);", "  const pts=[[da.x,da.y+4],[e1[0],e1[1]],[e2[0],e2[1]],[db.x,db.y+4]];"],
+  ["5.14.6 PATROL: painted over the walls", "items.push({y:sd.y,", "items.push({y:sd.y+16,"],
+  ["5.14.6 DRAW: only the stool", "o.tx!==B.drawStool[0]) o.interact='hlDraw'; }", "false) o.interact='hlDraw'; }"],
+  ["5.14.6 BEAM: seen on the way up", "const _op=LX_LIFT.st==='topopening'?LX_LIFT.doors:(K.roll>0?1:0);", "const _op=1;"],
+  ["5.14.6 TELEPOST: walked through", "    if(LX_onTelePost(x,y,LX_pad)) return null; ", "    "],
+  ["5.14.6 TELEPOST: a wall of it", "dx=(x-LX_TELEPOST.x)/(12+p), dy=(y-(LX_TELEPOST.y-8))/(8+p)", "dx=(x-LX_TELEPOST.x)/(30+p), dy=(y-(LX_TELEPOST.y-8))/(8+p)"],
+  ["5.14.6 TELEPOST: not at a TelePost box, at a TelePost box", "  useTravelStamp(h, true);", "  useTravelStamp(h);"],
+  ["5.14.6 ALDRIC: the hollow again", "text:'Twenty years, and no ape has ever worked out why.'", "text:'There is a hollow under it they will not go down.'"],
+  ["5.14.6 ALDRIC: a bird for Mo", "text:'Your answer is no more than ten paces away, lads.'", "text:'Ask the Rookery to send her a bird.'"],
+  ["5.14.6 ALDRIC: round and round", "const more=aldricTrialsLeft().filter(x=>!asked[x]);", "const more=aldricTrialsLeft().filter(x=>x!==name);"],
+  ["5.14.6 ALDRIC: never again", "  G._aldricAsked={};  ", "  "],
+  ["5.14.6 ALDRIC: an empty cart", "(T.late && F.p2_hl_moCalled)?T.late:", "false?T.late:"],
+  ["5.14.6 MO: the cart answers for her", "&&!x.gone); if(_mo){ doInteract(h,_mo); return; }\n      openDialog([{spkr:h.kind", "&&!x.gone); if(false){ doInteract(h,_mo); return; }\n      openDialog([{spkr:h.kind"],
+  ["5.14.6 MO: Axel always speaks", "const lead={spkr:nm,cls:cls},", "const lead={spkr:'Axel',cls:'bram'},"],
+  ["5.14.6 MO: no reason given", "L(mate,'The apes\\u2019 big lift is broken. Mending it is one of our Trials.'),", ""],
+  ["5.14.6 MO: a stranger every time", "F.p2_hl_moSawCog=F.p2_hl_moAsked=true;", "F.p2_hl_moAsked=true;"],
+  ["5.14.6 MO: she forgets being asked", "      F.p2_hl_moAsked=true;                                                // v5.14.6", "      // v5.14.6"],
+  ["5.14.6 MO: paid before the price", "(saw||knew)?[]:[L(MO,'I\\u2019ll need twenty coins", "true?[]:[L(MO,'I\\u2019ll need twenty coins"],
+  ["5.14.6 CAULDRON: over the wall again", "const g=ctx, T=(G&&G.time)||0, cx=sx+15, by=sy+23", "const g=ctx, T=(G&&G.time)||0, cx=sx+8, by=sy+23"],
+  ["5.14.6 TELEPOST: shut in the box", "if(h && LX_onTelePost(h.x+8,h.y+8)) h.y=LX_TELEPOST.y+1-8;", ";"],
+  ["5.14.6 TELEPOST: a stamp from the pack will not work beside it", "return !!(n && n.t==='tp'); }   // v5.14.6", "return false; }   // v5.14.6"],
 ];
 
 let bad = 0;

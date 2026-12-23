@@ -1,4 +1,4 @@
-# Light & Stone — handover (newest section is at the BOTTOM: v5.14.5)
+# Light & Stone — handover (newest section is at the BOTTOM: v5.14.6)
 
 ## Shipped state
 - **Live build: v5.13.2** (see the v5.13.2 section). Before that: **v5.13.1**, **v5.13.0**, then **v5.12.5b.** `index.html` in this bundle is the deployed file; `game.js` is the
@@ -1693,3 +1693,20 @@ The same review run again on the live 5.14.4 found 14 things; Christopher: "Yep 
   still counts them, or winning a Trial would lower the tally and lose the tick).
 - After Brown Owl is told (`p2_ot_part3Seen`): Rusty, Sir Aldric, the carved owl. After the vote: Toot. Slip has "gone", no dawn.
 Tests: v51014check 2,337; harness 4,015; 23 new mutants + 7 re-aimed, all killed; play10 10/10.
+
+## v5.14.6 (23 Dec 2026) — Christopher's ten, from testing 5.14.5
+1. **Nobody walks through a hut.** The routes were door -> bridge -> door in straight lines. `hlRouteRound` walks any leg that is not on open
+   boards round it (`hlDeckPath`, a small A* over the apron, dearer behind a hut: `hlBehindHut`). Used by the patrol, Slip, Inkpaw AND the ten
+   villagers (`LX_walkerRouteFor`, cached now in `_wkRoutes`). Walkers are DRAWN 8px west with their feet on y, so x is +8 and they sort on y.
+2. DRAW from the drawing table too (its blockers and the bench carry `hlDraw`; not the tile under the stool, nobody can reach it).
+3. **The beam in the lift**: drawn only through the gap as the doors part, rolls out from behind the arch (repainted over it, clipped to the
+   beam), rests on the open boards in front of Strongknot. `HL_BEAM_ROLL` 64. "like Arlo said" is gone.
+4. `LX_onTelePost`: the box by the Stores is solid (only the lift platform was asking, and the box moved in v5.12.4a). A boy found inside it
+   (an old save) is set in front of it by `lxFrame`.
+5. The box itself never asks "are we at a box" (`useTravelStamp(h, atBox)`); `tpBoxNear` knows the boards. No-stamps line shortened.
+6-8. Sir Aldric: Wisdom is the QUESTION (why did the Sky Tree stop?); Strength is "no more than ten paces away"; `late` once Mo has the cog;
+   `G._aldricAsked` - each Trial offered once a chat, then "Ask me again if you get stuck" - a new chat brings them back (Christopher chose this).
+9. Tinker Mo's cart passes to Mo from every side (it spoke for itself, as Axel). The cog talk opens with hello from whoever leads, and says what
+   broke if she has not been told: `p2_hl_moAsked`, `p2_hl_moSawCog`. She names the price before it is paid.
+10. The cauldron in the round, over its own two tiles.
+Tests: v51014check 2,406; harness 4,015; 23 new mutants + 2 re-aimed, all killed; play10 10/10. Scenes: `beam_lift.js`, `patrol.js`.

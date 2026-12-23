@@ -1,0 +1,10 @@
+module.exports=async(page,T)=>{ const P=(n)=>T.shot(n);
+ await T.run(`devJumpRenownDone();`); await T.frames(40); await T.run(`Dialogue.close();Object.assign(G.flags,{p2_hl_slip1:true,p2_hl_slip2:true,p2_hl_knotMet:true,p2_hl_knotTold:true,p2_hl_gearAsked:true,p2_hl_drawTold:true});G.map=G.maps.highline;G.mapName='highline';lxSyncMode();G.state='play'`); await T.frames(10);
+ for(const [x,y,q,n] of [[1000,600,[1050,563],'h2'],[1100,322,[1067,290],'h8']]){ await T.run(`LXM.pair.lead.x=${x};LXM.pair.lead.y=${y-16};(()=>{let b=0,bd=1e9;for(let t=0;t<9000;t+=5){const s=hlPatrolSoldiers(t)[1];const d=Math.hypot(s.x-8-${q[0]},s.y-${q[1]});if(d<bd){bd=d;b=t}}G.time=b})()`); await T.frames(3); await P('pat_'+n); }
+ await T.run(`G.flags.p2_hl_beamInCar=true;G._hlKnot=null;LX_arriveVillage()`); let last='';
+ for(let i=0;i<90;i++){ await T.frames(4); const s=await T.ev(`JSON.stringify([LX_LIFT.st,LX_LIFT.rise.toFixed(1),LX_LIFT.doors.toFixed(1),G._hlKnot&&+G._hlKnot.roll.toFixed(1)])`); if(s!==last){ console.log(i,s); last=s; } if([20,35,38,43,46,48,51,56].includes(i)) await P('lift'+i); if(await T.ev(`Dialogue.active`)){ console.log(await T.ev(`Dialogue.pages.map(p=>p.spkr+': '+p.text).join(' | ')`)); await P('liftend'); break; } }
+ const room=async(n,x,y,d)=>{ await T.run(`Dialogue.active=false;G.map=G.maps['${n}'];G.mapName='${n}';lxSyncMode();G.state='play';G.frozen=false;for(const [h,dx] of [[G.finn,0],[G.bram,1]]){h.x=(${x}+dx)*16;h.y=${y}*16;h.dir='${d}';}Cam.follow(G.finn.x,G.finn.y,G.map,true)`); await T.frames(12); };
+ await room('mossmortar',4,3,'up'); await P('pot'); await T.run(`G.map.objects.find(o=>o.kind==='cauldron').rainbowUntil=G.time+600;G.bram.x=16;G.bram.y=32;G.bram.dir='up'`); await T.frames(6); await P('pot2');
+ await room('hlroom_h8',11,8,'down'); for(const x of [9,10,11,12]) console.log('bench',x, await T.ev(`(()=>{const h=G.finn;h.x=${x}*16;h.y=8*16;h.dir='down';return actionLabelFor(h)})()`));
+
+};
