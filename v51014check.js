@@ -55,7 +55,7 @@ has("if(!F.p2_hl_hollowKey){", 'the Hollow is locked pending the key', 1);
 /* ---- 2. on screen ---- */
 require('./loader.js');
 const T=globalThis.__T, haul=require('./haul.js');
-function drain(l){ let n=0; while(T.G.state==='dialog'&&n++<80) T.Dialogue.advance(); if(T.G.state==='dialog') throw new Error('dialogue never ended: '+l); }
+function drain(l){ let n=0; while(T.G.state==='dialog'&&n++<80){ const D=T.getDialogue(), o=(D.pages[D.i]||{}).opts; if(o && o.some(q=>q.t==='Longsight')) T.Dialogue.pick(o.length-1); else T.Dialogue.advance(); } if(T.G.state==='dialog') throw new Error('dialogue never ended: '+l); }
 const NEWV='5.14.0';                                                 // the version this build ships as - GAME_VERSION itself is spliced last, on Christopher's word
 const fresh=(lv)=>{ T.startGame(2); T.devJumpHighLine(); const F=T.G.flags;
   F.p2_hl_registered=true; F.p2_hl_arrived=true; F.p2_hl_knotMet=true; F.p2_hl_knotTold=true;
@@ -886,12 +886,12 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
   T.G.map=T.G.maps.hlroom_council; T.G.mapName='hlroom_council'; T.Dialogue.active=false; T.hlNameScene();
   const toOpts=()=>{ let n=0; while(T.G.state==='dialog'&&n++<30){ const D=T.getDialogue(), pg=D.pages[D.i]; if(pg.opts) return pg; T.Dialogue.advance(); } return null; };
   /* RECONCILED (v5.13.0, Christopher): THE GREAT HALL. The choice is retired - the boys go straight to Longsight. */
-  let pg=toOpts(); ok(!pg, 'NAMING: no menu - the boys go straight to Longsight');
+  let pg=toOpts(); ok(pg && pg.spkr==='Inkpaw' && pg.opts.map(o=>o.t).join()==='Greybrow,Muddyleaf,Longsight', 'NAMING: Inkpaw asks who will lead them, and the player chooses (RECONCILED v5.15.1 #1)');
   T.Dialogue.active=false; T.G.state='play'; T.hlNameScene(); let said=(T.getDialogue().pages||[]).map(p=>p.spkr+': '+p.text).join(' | ');
-  ok(/Inkpaw: Order!/.test(said) && /All three Trials are passed/.test(said) && /Arlo: The one who never asked\. We name Longsight!/.test(said), 'NAMING: Inkpaw calls the hall to order, confirms the Trials, and Arlo names Longsight (RECONCILED v5.13.1)');
+  ok(/Inkpaw: Order!/.test(said) && /All three Trials are passed/.test(said) && /Who will lead us\?/.test(said) && !/Longsight/.test(said), 'NAMING: Inkpaw calls the hall to order, confirms the Trials, and asks - without giving it away (RECONCILED v5.15.1)');
   ok((T.getDialogue().pages||[]).length===3 && !/Obviously me/.test(said), 'NAMING: short - three pages, no claimants (v5.13.1, Christopher #2)');
-  ok(!/opts/.test(JSON.stringify(T.getDialogue().pages)), 'NAMING: name Longsight and it is done - no choices at all');
-  { let n=0; while(T.G.state==='dialog'&&n++<30) T.Dialogue.advance(); } ok(T.G._hallChant && T.G._hallChant.ph==='chant1' && !F.p2_hl_kerchiefs, 'NAMING: ...the hall chants her name, no kerchiefs (RECONCILED v5.13.1)');
+  { const q=toOpts(); q.opts[2].fn(); ok(/^The one who never asked\. We name Longsight!$/.test(T.getDialogue().pages[0].text) && T.getDialogue().pages.length===1, 'NAMING: name Longsight and it is done (RECONCILED v5.15.1)'); }
+  drain('naming'); ok(T.G._hallChant && T.G._hallChant.ph==='chant1' && !F.p2_hl_kerchiefs, 'NAMING: ...the hall chants her name, no kerchiefs (RECONCILED v5.13.1)');
   T.G._hallChant=null; T.G.frozen=false; T.hlHallCheer(false);
   for(const [fn,arg] of [['hlNameScene'],['hlNameRefused','greybrow'],['hlNameRefused','muddyleaf'],['hlNameDone']]) { T.Dialogue.active=false; T.G.state='play'; T[fn](arg); const pages=T.getDialogue().pages||[]; ok(pages.length>0 && pages.length<=14 && pages.every(p=>p.spkr), 'NAMING: '+fn+'('+(arg||'')+') is spoken and within fourteen pages ('+pages.length+')'); T.Dialogue.active=false; T.G.state='play'; }
   /* Aldric, oblique */
@@ -915,7 +915,7 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
   F=fresh(2); F.p2_hl_slip1=F.p2_hl_slip2=F.p2_hl_slip3=true; delete F.p2_hl_slipSeen; F.p2_hl_gearAsked=true; F.p2_hl_moCalled=true;
   ok(/My birds followed her\. North/.test(say('darkfeather')) && F.p2_hl_slipSeen, 'SLIP: Darkfeather\u2019s birds saw where the fish went - north, where the castle is (RECONCILED v5.13.0)');
   ok(!/birds followed her/.test(say('darkfeather')), 'SLIP: ...once');
-  has("{spkr:'Longsight',cls:'',text:'And a fish has been counting us, and has gone to tell him.'},", 'SLIP: the chair knows', 1);
+  ok(!/fish has been counting us/.test(src), 'SLIP: the chair does NOT know - she is not found out until the Big Owl (RECONCILED v5.15.1 #3)');
   has("{spkr:'Rusty',cls:'',text:'A fish came through here not long ago. Asked a lot. Left north, fast.'},", 'SLIP: ...and Rusty saw her pass, north (RECONCILED v5.14.4)', 1);
 }
 
@@ -3018,8 +3018,7 @@ console.log('--- v5.13.0 ---');
     T.setLXM(null); T.G.map=T.G.maps.hlroom_council; T.G.mapName='hlroom_council'; T.G.state='play'; T.Dialogue.active=false; T.hlChamberScene();
     /* RECONCILED (v5.13.1, Christopher #2, #6): the naming is short, the hall CHANTS her name, she walks to the chair
        and sits; her charge is short; and the black end card is a medal ceremony. */
-    const p1=pages(); ok(p1.length===3 && p1.every(p=>p.spkr && words(p.text)<=14) && !p1.some(p=>p.opts), 'HALL: the naming - three spoken pages, no menu');
-    ok(p1.some(p=>p.spkr==='Arlo' && /We name Longsight/.test(p.text)), 'HALL: ...Arlo names Longsight');
+    const p1=pages(); ok(p1.length===3 && p1.every(p=>p.spkr && words(p.text)<=14) && p1[2].opts && p1[2].opts.length===3, 'HALL: the naming - three spoken pages, the last a choice (RECONCILED v5.15.1)');
     const realTimeout=global.setTimeout; global.setTimeout=()=>0; const finish=()=>{ const D=T.getDialogue(), f=D&&D.onDone; if(D) D.onDone=null; if(f) f(); };
     const said=[]; const take=()=>{ if(T.G.state==='dialog') for(const p of (T.getDialogue().pages||[])) said.push(p); };
     take(); drain('hall'); ok(T.G._hallChant && T.G._hallChant.ph==='chant1', 'HALL: ...then the whole house chants');
@@ -3039,8 +3038,8 @@ console.log('--- v5.13.0 ---');
     T.hlCouncilState(cm); ok(ls.throne && ls.tx===10 && ls.ty===4 && ls.px==null, 'HALL: ...drawn IN the chair (#4)');
     ok(Math.abs(ls.px==null?0:1)===0 && T.HL_THRONE.cx===176, 'HALL: the throne pass centres her on the chair');
     take(); const p2=(T.getDialogue().pages||[]);
-    ok(p2.length>0 && p2.length<=8 && p2.every(p=>p.spkr && words(p.text)<=14), 'HALL: her charge - spoken and short');
-    ok(p2.some(p=>/The High Line stands with Owl Town/.test(p.text)) && p2.some(p=>/Go to the Great Owl, inside the Big Owl/.test(p.text)) && p2.some(p=>/Light the Big Owl/.test(p.text)), 'HALL: ...the High Line stands with Owl Town; go to the Great Owl; light the Big Owl');
+    ok(p2.length>0 && p2.length<=8 && p2.every(p=>p.spkr && (words(p.text)<=14 || /^Tell him that the time has come/.test(p.text))), 'HALL: her charge - spoken and short (one page is Christopher\u2019s own words, sixteen of them: v5.15.1)');
+    ok(p2.some(p=>/The High Line stands with Owl Town/.test(p.text)) && p2.some(p=>/^Arlo\. Axel\. Go to the Great Owl of Owl Town\.$/.test(p.text)) && p2.some(p=>p.text==='Tell him that the time has come to light the Big Owl and unite the forest.'), 'HALL: ...the High Line stands with Owl Town; go to the Great Owl; light the Big Owl');
     finish(); drain('charge'); ok(F.p2_hl_support===true && !F.p2_hl_partEnd, 'HALL: ...and the support is granted');
     T.setObjective(); ok(/Go to the Great Hall/.test(T.el.objText.textContent), 'HALL: missed the medals? the banner sends them back');
     ok(T.hlHallGathered(), 'HALL: ...and the village is still gathered');
@@ -3057,7 +3056,7 @@ console.log('--- v5.13.0 ---');
     ok(!T.hlHallGathered(), 'FINALE: ...the village goes home');
     ok(T.packCatalog().some(i=>i.id==='skyseed') && T.packCatalog().some(i=>i.id==='hlmedals'), 'HALL: the seed and the medals are in the pack');
     global.setTimeout=realTimeout;
-    T.setObjective(); ok(/Go to Owl Town and tell the Great Owl/.test(T.el.objText.textContent), 'HALL: the banner carries her charge');
+    T.setObjective(); ok(/^Plant the silver seed in Old Ben/.test(T.el.objText.textContent), 'HALL: the banner sends them to plant the seed - not out of the village, which is shut now (RECONCILED v5.15.1 #6)');
     ok(!/chapterCard\('End of Part 2/.test(src), 'FINALE: the black end card is gone (#1)');
     T.Dialogue.active=false; T.G.state='play'; T.hlChamberScene(); ok(T.G.state!=='dialog' && !T.G.hlFinale, 'HALL: after the ceremony the chamber is quiet'); }
   /* 13. the Big Owl: Part 3's door */
@@ -3120,7 +3119,7 @@ console.log('--- v5.13.1 ---');
   F.p2_hl_support=true; F.p2_hl_partEnd=true; T.hlCouncilState(cm); ok(cm.objects.filter(o=>o.hall).every(o=>o.vhidden), 'GATHER: ...gone home after');
   const lk=T.G.maps.hlroom_h1; F=fresh2(); F.p2_hl_support=true; T.hlLookoutState(lk); ok(lk.objects.find(o=>o.kit==='longsight').vhidden, 'GATHER: Longsight is not in her lamp-room before the medals');
   /* #4 the chair */
-  ok(/g\.rect\(cx-30, cy-60, 60, 59\); g\.clip\(\)/.test(src) && /if\(o && o\.throne && G\.map && G\.map\.name==='hlroom_council'\)\{ hlThroneApe/.test(src), 'THRONE: seated, she is clipped at the cushion and drawn into the chair');
+  ok(/g\.rect\(cx-34, cy-70, 68, 70\); g\.clip\(\)/.test(src) && /if\(o && o\.throne && G\.map && G\.map\.name==='hlroom_council'\)\{ hlThroneApe/.test(src), 'THRONE: seated, she is clipped at the cushion and drawn into the chair');
   ok(T.HL_THRONE.cx===11*16 && T.HL_THRONE.cy===4*16+2, 'THRONE: ...centred on the chair drawCouncilRoom paints');
   /* the chant beat */
   { const C={t:26}; const before=(T.POP||[]).length; T.hlChantBeat(C,26); ok(true, 'CHANT: a beat on the drum'); }
@@ -3165,7 +3164,7 @@ console.log('--- v5.13.1 ---');
   ok(/if\(G\.hlFinale\)\{ try\{ drawHlFinale\(G\.hlFinale\.T\)/.test(src) && /if\(G\.hlFinale\)\{ try\{ updateHlFinale\(hfSteps\(\)\); \}catch\(e\)\{ hlFinaleEnd\(\); \} \}/.test(src), 'FINALE: wired into the frame and the clock, and a fault hands back to play');
   /* every new line spoken, within fourteen */
   { const i0=src.indexOf('function hlNameScene(){'), i1=src.indexOf("SIR ALDRIC'S COUNSEL"), b=src.slice(i0,i1);
-    const L=[...b.matchAll(/text:'([^']+)'/g)].map(m2=>m2[1]); ok(L.length>=15 && L.every(t=>words(t)<=14), 'WORDS: the hall and the ceremony, within fourteen ('+L.length+')');
+    const L=[...b.matchAll(/text:'([^']+)'/g)].map(m2=>m2[1]); ok(L.length>=15 && L.every(t=>words(t)<=14 || /^Tell him that the time has come/.test(t)), 'WORDS: the hall and the ceremony, within fourteen ('+L.length+')');
     ok(!/spkr:'',/.test(b), 'WORDS: nothing narrated'); }
 }
 
@@ -3337,7 +3336,7 @@ console.log('--- v5.14.0 ---');
     F.p2_hl_partEnd=false; T.hlCouncilState(m); ok(T.hlAcrossRail(T.G.finn)===null, 'CHAIR: ...only once it is hers'); F.p2_hl_partEnd=true;
     F.p2_ot_part3Seen=true; ok(/Then it has begun/.test(TX(say('longsight'))), 'CHAIR: ...and she knows when the Great Owl has been told');
     /* 5. the ending */
-    ok(banner()==='The Great Owl is waking. Part 3 is coming soon!', 'END: the banner moves on once Brown Owl is told'); delete F.p2_ot_part3Seen;
+    { const k9=T.G.mapName; T.G.mapName='gateway'; const b9=banner(); T.G.mapName=k9; ok(/^Plant the silver seed|^Part 3: The Castle\. Coming soon!$/.test(banner()), 'END: ...and in the High Line it never sends them out (v5.15.1)'); ok(b9==='The Great Owl is waking. Part 3 is coming soon!', 'END: the banner moves on once Brown Owl is told'); } delete F.p2_ot_part3Seen;
     const ot=T.G.maps.owltown, bo=ot.objects.find(o=>o.id==='brownowl'); T.G.map=ot; T.G.mapName='owltown'; T.G.state='play'; T.Dialogue.active=false; T.G._owlStir=null;
     const rt=global.setTimeout; let later=null; global.setTimeout=f=>{ later=f; return 0; }; T.doTalk(bo,T.G.finn); let n=0; while(T.G.state==='dialog'&&n++<20) T.Dialogue.advance(); global.setTimeout=rt;
     ok(T.G._owlStir && T.G.frozen && T.G.hlLook && T.G.shake>=9 && F.p2_ot_part3Seen, 'END: the ground shakes and the picture goes up to the Big Owl\u2019s face'); later&&later();
@@ -3643,6 +3642,43 @@ console.log('--- v5.15.0 ---');
   { const F=reg(); const m=inRoom('hlhollow'); T.hlHollowFrame(); dr(); const S=F.p2_hl_hw; S.seen=S.enter=S.soilOnce=1; for(const o of m.objects) if(o.kind==='boulder'&&o.hw&&o.v!=='ancient'){ o.gone=true; o.solid=false; } const r=m.objects.find(o=>o.id==='hwrock8'); r.gone=false; r.solid=true; r.tx=15; r.ty=9; F.hasShovel=true; const f=T.G.finn; f.x=14*16; f.y=8*16-1; f.dir='right'; T.G.active='finn'; ok(T.actionLabelFor(f)==='DIG', 'HOLLOW: DIG beats a LOOK at the stone behind him ('+T.actionLabelFor(f)+')'); }
   /* the older saves */
   { const F=reg(); F.p2_hl_hw={A:{tip:[2,7],laid:1,pk:7,pack:1,water:1,lit:1},stream:1,seen:1,enter:1,can:'wall'}; const sv=JSON.parse(JSON.stringify(T.gatherSave())); sv.gv='5.14.7'; T.applySave(sv); inRoom('hlhollow'); T.hlHollowFrame(); for(const q of T.G.map.objects) if(q.kind==='pipetorch') q.lit=true; const S=T.G.flags.p2_hl_hw; ok(S.A.tip.join()===T.HW.home.A.join() && T.hwBedDug('A') && T.hwFlow() && T.hwNext().k==='B', 'SAVE: a Hollow half mended in 5.14.7 goes on from where it was'); dr(); }
+}
+
+/* ===================== v5.15.1 (Christopher's six): who will lead us, her in the chair, the claw, the captions, and the end of the road ===================== */
+console.log('--- v5.15.1 ---');
+{ const pages=()=>(T.getDialogue().pages||[]), DOC=(fn)=>{ const R=[]; global.__REC=R; try{ fn(); }catch(e){ R.push(['ERR',e.message]); } global.__REC=null; return R; };
+  const hall=()=>{ const F=fresh(2); F.p2_hl_registered=F.p2_hl_lawRead=F.p2_ot_westOpen=F.p2_hl_chRenown=F.p2_hl_rung=F.p2_hl_chStrength=F.p2_hl_chWisdom=F.p2_hl_metLongsight=true; T.setLXM(null); T.G.map=T.G.maps.hlroom_council; T.G.mapName='hlroom_council'; T.G.state='play'; T.Dialogue.active=false; T.G.frozen=false; T.G._hallChant=null; return F; };
+  const upTo=()=>{ const out=[]; let n=0; while(T.G.state==='dialog'&&n++<120){ const D=T.getDialogue(), p=D.pages[D.i]; if(out[out.length-1]!==p) out.push(p); if(p.opts) return out; T.Dialogue.advance(); } return out; };
+  const pick=(t)=>{ const p=T.getDialogue().pages[T.getDialogue().i]; T.Dialogue.pick(p.opts.findIndex(o=>o.t===t)); };
+  /* 1. the choice */
+  { const texts={}; for(const order of [['Greybrow','Muddyleaf'],['Muddyleaf','Greybrow']]){ const F=hall(); T.hlNameScene(); let q=upTo().pop(); ok(q.opts.map(o=>o.t).join()==='Greybrow,Muddyleaf,Longsight', 'NAME: three names to choose from');
+      order.forEach((who,k)=>{ pick(who); const pg=upTo(), t=pg.filter(p=>p.spkr===who).map(p=>p.text).join(' '); q=pg[pg.length-1]; texts[who+k]=t; ok(/stand down|step aside|Not me/.test(t) && /village|let them down/.test(t) && pg.every(p=>p.spkr&&words(p.text)<=14), 'NAME: '+who+' ('+(k+1)+') stands down: they have not done their best for the village'); ok(!q.opts.some(o=>o.t===who) && q.opts.length===2-k, 'NAME: ...and is not on the list again'); });
+      ok(q.opts.length===1 && q.opts[0].t==='Longsight' && !T.G._hallChant, 'NAME: only Longsight is left'); pick('Longsight'); ok(/We name Longsight/.test(pages()[0].text), 'NAME: ...and Arlo says it'); drain('name'); ok(T.G._hallChant && T.G._hallChant.ph==='chant1', 'NAME: ...and the hall chants'); }
+    ok(new Set(Object.values(texts)).size===4, 'NAME: nobody says it the same way twice, whichever goes first');
+    let F=hall(); T.hlNameScene(); upTo(); pick('Greybrow'); const sv=JSON.parse(JSON.stringify(T.gatherSave())); T.Dialogue.active=false; T.applySave(sv); T.setLXM(null); T.G.map=T.G.maps.hlroom_council; T.G.mapName='hlroom_council'; T.G.state='play'; T.hlChamberScene(); ok(upTo().pop().opts.map(o=>o.t).join()==='Muddyleaf,Longsight', 'NAME: put down half way, he is still out when they come back');
+    F=hall(); T.hlNameScene(); upTo(); pick('Longsight'); drain('at once'); ok(!!T.G._hallChant && !F.p2_hl_outG && !F.p2_hl_outM, 'NAME: Longsight first time is fine too'); T.G._hallChant=null; T.G.frozen=false; T.hlHallCheer(false); }
+  /* 2. in the chair */
+  { const F=hall(); F.p2_hl_seated=F.p2_hl_nominated=true; const ls=T.G.map.objects.find(o=>o.kit==='longsight'&&!o.hall); T.hlCouncilState(T.G.map); ls.ringT=0; const R=DOC(()=>T.hlThroneApe(ls,0,0,false)); const i=(f)=>R.findIndex(f), last=(f)=>{ let k=-1; R.forEach((r,j)=>{ if(f(r)) k=j; }); return k; };
+    ok(!R.some(r=>r[0]==='ERR'), 'CHAIR: drawn clean'); ok(R.some(r=>r[0]==='scale'&&r[2]>=1.3), 'CHAIR: as big as the guards beside her'); ok(last(r=>r[1]==='#46694c')>last(r=>r[1]==='#2f5e46') && last(r=>r[1]==='#46694c')>last(r=>r[1]==='#7a5f33'), 'CHAIR: her lap and legs are in front of the wood, not behind it');
+    ls.ringT=100; const Q=DOC(()=>T.hlThroneApe(ls,0,0,false)); const ring=Q.findIndex(r=>r[0]==='arc'&&r.includes(23)); ok(ring>0 && Q.slice(0,ring).some(r=>r[1]==='#7a5f33'), 'CHAIR: her ring is whole, over the chair');  ls.ringT=0; }
+  /* 3, 4. the charge */
+  for(const claw of [false,true]){ const F=hall(); F.p2_hl_seated=F.p2_hl_nominated=true; F.p2_hl_clawFound=true; if(claw) F.p2_hl_clawShown=true; const rt=global.setTimeout; global.setTimeout=()=>0; T.hlFirstOrderScene(); const pg=pages().slice(), t=pg.map(p=>p.text).join(' ');
+    ok(!/fish|Slip/i.test(t), 'CHARGE: not a word about Slip'); ok(/Gargoyle who wrecked our Sky Tree/.test(t)===claw && /stone claw/.test(t)===claw, claw?'CHARGE: given the claw, she names Gargoyle and shows the proof':'CHARGE: never given it, she says nothing of it');
+    ok(t.includes('Go to the Great Owl of Owl Town. Tell him that the time has come to light the Big Owl and unite the forest.') && !/inside the Big Owl/.test(t), 'CHARGE: the Great Owl of Owl Town, in Christopher\u2019s words');
+    if(claw){ let n=0, held=0; const ls=T.G.map.objects.find(o=>o.kit==='longsight'&&!o.hall); while(T.G.state==='dialog'&&n++<60){ if(T.G._lsClaw!=null){ if(!held) held=1; const R=DOC(()=>T.hlThroneApe(ls,99999,0,true)); if(!R.some(r=>r[1]==='#8b929c')||R[0][0]==='ERR') held=-9; if(/Go to the Great Owl/.test(T.getDialogue().pages[T.getDialogue().i].text)) held=-9; } T.Dialogue.advance(); } ok(held===1 && T.G._lsClaw==null, 'CHARGE: ...held up for the hall to see, and put away'); } else drain('charge');
+    ok(F.p2_hl_support===true, 'CHARGE: and the support is granted'); global.setTimeout=rt; }
+  ok(![...src.matchAll(/text:'([^']+)'/g)].some(m=>/Great Owl.*(\b(she|her)\b|she\\u2019)/i.test(m[1])), 'OWL: the Great Owl is a he, everywhere');
+  /* 5. the captions */
+  { const css=fs.readFileSync('index.html','utf8').match(/#filmCap\{[^}]*\}/)[0]; ok(!/background/.test(css) && /text-shadow/.test(css), 'FILM: the words stand on the picture, no black box behind them'); ok(/&&!G\.hlFinale\)\?'flex':'none';/.test(src), 'FILM: and no weapon buttons over it'); }
+  /* 6. the end of the road */
+  { const F=hall(); F.p2_hl_support=F.p2_hl_seated=F.p2_hl_nominated=F.p2_hl_medals=true; F.p2_stamps=3; F.p2_seen={gateway:true,owltown:true,highline:true}; F.p2_telepostFixed=true; const S0=()=>T.G._part3Shown|0; const g=T.G.maps.hlground, ex=g.objects.find(o=>o.interact==='owexit'); const stand=(m)=>{ T.setLXM(null); T.G.map=T.G.maps[m]; T.G.mapName=m; T.G.state='play'; T.Dialogue.active=false; T.G.frozen=false; T.G.tpFly=null; };
+    stand('hlground'); ok(!T.hlSealed(), 'ROAD: open until the medals are on'); F.p2_hl_partEnd=true; ok(T.hlSealed(), 'ROAD: ...and shut after');
+    const rt=global.setTimeout, q=[]; global.setTimeout=(f)=>{ q.push(f); return 0; }; const flush=()=>{ let n=0; while(q.length&&n++<20) q.shift()(); };
+    const tries={'the road':()=>{ stand('hlground'); T.doInteract(T.G.finn,ex); }, 'a stamp from the pack':()=>{ stand('hlroom_council'); T.useTravelStamp(T.G.finn); }, 'the TelePost box':()=>{ stand('highline'); T.postboxUse(T.G.finn); }, 'the box, with no stamps':()=>{ stand('highline'); F.p2_stamps=0; T.postboxUse(T.G.finn); F.p2_stamps=3; }, 'the post itself':()=>{ stand('highline'); T.tpGo('gateway'); }, 'the map':()=>{ stand('hlground'); T.enterOverworld('highline'); }};
+    for(const k in tries){ const a=S0(); T.el.chapterCard.style.display='none'; tries[k](); const m=T.G.mapName, up=T.el.chapterCard.style.display==='flex', now=S0(); flush(); ok(up && now===a+1 && S0()===a+1 && T.areaOf(T.G.mapName)==='highline' && T.G.mapName===m && T.G.state==='play' && !T.G.tpFly && !T.G.frozen, 'ROAD: '+k+' - Part 3, coming soon, and they are still here'); }
+    ok(F.p2_stamps===3, 'ROAD: ...and no stamp is spent'); ok(/const PART3_CARD='Part 3: The Castle\\nComing Soon';/.test(src), 'ROAD: the card says so');
+    stand('hlground'); T.setObjective(); ok(/^Plant the silver seed|^Part 3/.test(T.el.objText.textContent), 'ROAD: the banner does not send them out'); F.p2_hl_seedGiven=F.p2_hl_skyPlanted=true; T.setObjective(); ok(T.el.objText.textContent==='Part 3: The Castle. Coming soon!', 'ROAD: ...and with the seed planted, says what is next');
+    stand('gateway'); ok(!T.hlSealed(), 'ROAD: an older save already outside is not stuck there'); global.setTimeout=rt; }
 }
 
 console.log('v51014check: '+pass+' passed, '+failN+' failed'+(skipped?', '+skipped+' layout checks left to the gate':''));

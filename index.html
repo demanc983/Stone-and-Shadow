@@ -390,7 +390,8 @@
   #flash{position:absolute;inset:0;background:#000;opacity:0;z-index:15;pointer-events:none;transition:opacity .5s;}
   /* v5.14.1: the medal ceremony's captions, over the top of the picture */
   #filmCap{position:absolute;display:none;box-sizing:border-box;z-index:14;pointer-events:none;padding:.55em .6em;
-    background:rgba(16,10,4,.84);color:#f4ecd8;font:700 13px/1.25 Helvetica,Arial,sans-serif;text-align:center;}
+    color:#fff8e6;font:700 13px/1.25 Helvetica,Arial,sans-serif;text-align:center;
+    text-shadow:-1px -1px 0 #160d04,1px -1px 0 #160d04,-1px 1px 0 #160d04,1px 1px 0 #160d04,0 -1.5px 0 #160d04,0 1.5px 0 #160d04,-1.5px 0 0 #160d04,1.5px 0 0 #160d04,0 2px 5px rgba(0,0,0,.75);}
   #toast{position:absolute;left:50%;top:61%;transform:translate(-50%,-50%);z-index:14;
     text-align:center;pointer-events:none;display:none;max-width:88vw;}
   #toast.show{display:block;animation:popIn .25s ease-out;}
@@ -11835,25 +11836,41 @@ function hlKit(id){
    chair, lowered so her hips are on the cushion, everything below the seat line is cut away,
    and the seat's front edge is painted back over her with her legs hanging off it. */
 const HL_THRONE={cx:11*16, cy:4*16+2};                       // the chair's centre and seat front, as drawCouncilRoom paints it
+function hlLapTone(P,d){ return d<0?'#33513a':'#46694c'; }
+function hlThroneClaw(cx,cy,T){
+  /* v5.15.1 (Christopher #3): the stone claw, held up over the arm of the chair for the whole hall to see */
+  const g=ctx, a=Math.max(0,Math.min(1,(T-G._lsClaw)/18)), x=cx+17, y=cy-20-10*a*(2-a)+Math.sin(T*0.08)*0.8, P=hlKit('longsight');
+  g.save(); g.globalCompositeOperation='lighter'; const q=g.createRadialGradient(x,y-4,1,x,y-4,17); q.addColorStop(0,'rgba(255,236,190,'+(0.42*a).toFixed(2)+')'); q.addColorStop(1,'rgba(255,220,150,0)'); g.fillStyle=q; g.fillRect(x-17,y-21,34,34); g.restore();
+  g.lineCap='round'; g.strokeStyle=P.furD; g.lineWidth=5; g.beginPath(); g.moveTo(cx+9,cy-14); g.quadraticCurveTo(cx+16,cy-13,x,y+4); g.stroke(); g.strokeStyle='#46694c'; g.lineWidth=3.4; g.beginPath(); g.moveTo(cx+9,cy-14.4); g.quadraticCurveTo(cx+15,cy-13.6,x-0.6,y+7); g.stroke();
+  const claw=(o,c)=>{ g.fillStyle=c; g.beginPath(); g.moveTo(x-5-o,y+2+o); g.quadraticCurveTo(x-7-o,y-9,x+5,y-14-o); g.quadraticCurveTo(x+9+o,y-15-o,x+8+o,y-11); g.quadraticCurveTo(x+1,y-7,x+4+o,y+2+o); g.closePath(); g.fill(); };
+  claw(1,'#25282d'); claw(0,'#8b929c'); g.fillStyle='#c3c9d1'; g.beginPath(); g.moveTo(x-4,y); g.quadraticCurveTo(x-5,y-8,x+4,y-12.6); g.quadraticCurveTo(x-1.6,y-7,x-1.6,y); g.closePath(); g.fill();
+  g.strokeStyle='#5b616a'; g.lineWidth=0.8; g.beginPath(); g.moveTo(x-3,y-5); g.lineTo(x+1.6,y-4); g.moveTo(x-1,y-9); g.lineTo(x+2.6,y-7.6); g.stroke();
+  g.fillStyle=P.fur; g.beginPath(); g.ellipse(x-0.4,y+2.6,4.2,2.8,0,0,7); g.fill(); g.strokeStyle=P.furD; g.lineWidth=0.7; for(const k of [-2,0.2,2.2]){ g.beginPath(); g.moveTo(x+k,y+1); g.lineTo(x+k,y+4.4); g.stroke(); }
+}
+const HL_SIT={k:1.4, drop:8};
 function hlThroneApe(o,T,sd,talking){
   const g=ctx, cx=HL_THRONE.cx, cy=HL_THRONE.cy, P=hlKit(o.kit);
-  g.save(); g.beginPath(); g.rect(cx-30, cy-60, 60, 59); g.clip();   // nothing of her below the cushion
-  try{ LX_drawApe(cx-8, cy-12, 'down', 0, P,
+  /* v5.15.1 (Christopher #2): the chair swallowed her - a head and shoulders over the cushion. She is as big as the
+     guards beside her now, sat UP on it, and her lap and legs come forward over the edge, in front of the wood. */
+  g.fillStyle='#2b2013'; g.fillRect(cx-20, cy+1, 40, 7);
+  g.fillStyle='#6b4a24'; g.fillRect(cx-18, cy+1, 36, 4);
+  g.fillStyle='#2f5e46'; g.fillRect(cx-16, cy-3, 32, 4); g.fillStyle='#3f7a5c'; g.fillRect(cx-16, cy-3, 32, 1);              // the cushion she is sat on
+  g.save(); g.beginPath(); g.rect(cx-34, cy-70, 68, 70); g.clip(); g.translate(cx, cy+HL_SIT.drop); g.scale(HL_SIT.k,HL_SIT.k);
+  try{ LX_drawApe(-8, -16, 'down', 0, P,
         {idle:true, talk:talking, gest:hlGest(o.kit), time:T, seed:sd, hug:!!o.cheer,
          blink:((Math.floor(T)+sd*37)%250)<6}); }catch(e){}
   g.restore();
-  /* the seat's front edge, over her lap */
-  g.fillStyle='#2b2013'; g.fillRect(cx-20, cy+1, 40, 7);
-  g.fillStyle='#6b4a24'; g.fillRect(cx-18, cy+1, 36, 4);
-  g.fillStyle='#2f5e46'; g.fillRect(cx-15, cy-1, 30, 2);              // the cushion's lip
-  /* her shins and feet, hanging over it */
-  g.fillStyle=P.furD; g.fillRect(cx-6, cy+5, 4, 7); g.fillRect(cx+2, cy+5, 4, 7);
-  g.fillStyle=P.fur;  g.fillRect(cx-6, cy+5, 4, 2); g.fillRect(cx+2, cy+5, 4, 2);
-  g.fillStyle=P.furD; g.fillRect(cx-7, cy+11, 5, 2); g.fillRect(cx+2, cy+11, 5, 2);
   /* and the arms of the chair, in front of her sides */
   g.fillStyle='#2b2013'; g.fillRect(cx-24, cy-14, 8, 18); g.fillRect(cx+16, cy-14, 8, 18);
   g.fillStyle='#5e4726'; g.fillRect(cx-23, cy-13, 6, 16); g.fillRect(cx+17, cy-13, 6, 16);
   g.fillStyle='#7a5f33'; g.fillRect(cx-23, cy-13, 6, 2);  g.fillRect(cx+17, cy-13, 6, 2);
+  if(o.ringT>0){ g.save(); g.globalAlpha=0.75+0.25*Math.sin((G.time||0)/4); for(const [c,w] of [['#3a2716',4],['#ffffff',2]]){ g.strokeStyle=c; g.lineWidth=w; g.beginPath(); g.arc(cx,cy-13,23,0,7); g.stroke(); } g.restore(); }
+  /* her lap, in her coat, and her legs hanging clear of the seat */
+  const E=(x,y,rx,ry,c)=>{ g.fillStyle=c; g.beginPath(); g.ellipse(x,y,rx,ry,0,0,7); g.fill(); };
+  for(const q of [-1,1]){ g.fillStyle=P.furD; g.fillRect(cx+q*5-2.6, cy+2, 5.2, 10); g.fillStyle=P.fur; g.fillRect(cx+q*5-1.8, cy+2, 3, 8);
+    E(cx+q*5.6, cy+12.4, 4, 2.1, P.furD); E(cx+q*5.6, cy+11.9, 3.2, 1.4, P.fur);
+    E(cx+q*4.8, cy, 5.2, 4.2, hlLapTone(P,-1)); E(cx+q*4.8, cy-0.8, 4.3, 3.1, hlLapTone(P,0)); }
+  if(G._lsClaw!=null) hlThroneClaw(cx, cy, T);
 }
 const HL_NAME={greybrow:'Greybrow', muddyleaf:'Muddyleaf', inkpaw:'Inkpaw', oakhide:'Oakhide',
   ironback:'Ironback', longsight:'Longsight', warmroost:'Warmroost', strongknot:'Strongknot',
@@ -14789,16 +14806,16 @@ function hlChamberScene(){
   }
 }
 function hlNameScene(){
-  /* THE GREAT HALL. v5.13.1 (Christopher #2): short. Inkpaw confirms the Trials, the boys name
-     her - and then the whole house CHANTS her name until she understands they mean it (the
+  /* THE GREAT HALL. v5.13.1 (Christopher #2): short. Inkpaw confirms the Trials and ASKS THEM who it
+     is to be (v5.15.1, Christopher #1) - and then the whole house CHANTS her name until she understands they mean it (the
      kerchiefs are retired). hlHallChantTick runs the chant, her walk and the crest. */
   const F=G.flags; F.p2_hl_summoned=true; F.p2_hl_inkFan=3;
   hlRingObj('inkpaw');                                                   // v5.9.10 (phone QA P3): he carries the naming
   openDialog([
     {spkr:'Inkpaw',cls:'',text:'Order! Renown, Strength and Wisdom. All three Trials are passed!', gest:'hands'},
     {spkr:'Inkpaw',cls:'',text:'Arlo. Axel. By the Law, you name our leader.', gest:'point'},
-    {spkr:'Arlo',cls:'finn',text:'The one who never asked. We name Longsight!'}
-  ], ()=>{ hlChantStart(); });
+    hlNameChoice()
+  ]);
 }
 function hlHallCheer(on){
   /* every ape on the chamber floor throws their arms up and hops (drawHlApe's cheer) */
@@ -14855,54 +14872,56 @@ function hlHallChantTick(map){
     return; }
 }
 function hlNameChoice(){
-  const F=G.flags; F.p2_hl_nameTries=F.p2_hl_nameTries||0;
-  return {spkr:'Axel',cls:'bram',text:F.p2_hl_nameTries ? 'Think, Arlo. Who never asked?' : 'Well, Arlo? Who do we name?',
-    opts:[{t:'Greybrow',  fn:()=>hlNameRefused('greybrow')},
-          {t:'Muddyleaf', fn:()=>hlNameRefused('muddyleaf')},
-          {t:'Longsight', fn:()=>hlNameDone()}]};
+  /* v5.15.1 (Christopher #1): the player chooses. Name either claimant and he or she STANDS DOWN - the boys have
+     shown them they were not doing their best for the village - and is not on the list again, until only
+     Longsight is left. p2_hl_outG / p2_hl_outM keep it, so a save in the middle asks only what is still open. */
+  const F=G.flags, opts=[];
+  if(!F.p2_hl_outG) opts.push({t:'Greybrow',  fn:()=>hlNameRefused('greybrow')});
+  if(!F.p2_hl_outM) opts.push({t:'Muddyleaf', fn:()=>hlNameRefused('muddyleaf')});
+  opts.push({t:'Longsight', fn:()=>hlNameDone()});
+  return {spkr:'Inkpaw',cls:'',text: opts.length===3 ? 'So, lads. Who will lead us?' : opts.length===2 ? 'Then I must ask again. Who will lead us?' : 'Both of them! Then who is left, lads?', opts,
+    onShow:()=>{ hlRingObj('inkpaw'); }};
 }
 function hlNameRefused(who){
-  const F=G.flags; F.p2_hl_nameTries=(F.p2_hl_nameTries||0)+1; saveGame&&saveGame();
-  hlRingObj('inkpaw');
-  const g=who==='greybrow';
-  openDialog([
-    {spkr:'Arlo',cls:'finn',text:g?'We name Greybrow.':'We name Muddyleaf.'},
-    g ? {spkr:'Greybrow',cls:'',text:'At LAST. Somebody with sense.'} : {spkr:'Muddyleaf',cls:'',text:'Ha! Thank you, lad. I knew it.'},
-    {spkr:'Inkpaw',cls:'',text:g?'He cannot be named. He asked.':'She cannot be named. She asked.', gest:'shake'},
-    g ? {spkr:'Greybrow',cls:'',text:'I... what?'} : {spkr:'Muddyleaf',cls:'',text:'...I what?'},
-    {spkr:'Inkpaw',cls:'',text:'\u201cNever one who asked for the chair.\u201d You read it, lads.', gest:'point'},
-    {spkr:'Arlo',cls:'finn',text:'\u2026Of course. Eleven years of asking.'},
-    hlNameChoice()
-  ]);
+  const F=G.flags, g=who==='greybrow', nm=g?'Greybrow':'Muddyleaf', second=!!(g?F.p2_hl_outM:F.p2_hl_outG);
+  if(g) F.p2_hl_outG=true; else F.p2_hl_outM=true;
+  try{ saveGame&&saveGame(); }catch(e){}
+  const S=(t,gest)=>({spkr:nm,cls:'',text:t,gest,onShow:()=>hlRingObj(who)});
+  const body = g ? [S('Me? At LAST! I have waited eleven years for\u2026','hands'),
+      S('\u2026No. No, I cannot take it.','shake'),
+      S('Eleven years I argued. You two mended everything while I was still talking.')].concat(second
+      ? [S('Muddyleaf is right. I wanted the chair, and forgot the village.'), S('I stand down too. Choose somebody who never forgot it.','point')]
+      : [S('You have shown me. I have not done my best for this village.'), S('I stand down. Name somebody better, lads.','point')])
+    : [S('Ha! I KNEW it! Out of my way, I am\u2026','hands'),
+      S('\u2026Oh. Why does it not feel right?','shake'),
+      S('A dead lift. A hungry tree. I walked past them both, every day.')].concat(second
+      ? [S('Greybrow stood down, and he was right. I have let them down as well.'), S('Not me, lads. Pick the one who was looking after us all along.','point')]
+      : [S('You two stopped, and helped. I only ever shouted. The village deserved better.'), S('So I step aside. Choose again.','point')]);
+  openDialog([{spkr:'Arlo',cls:'finn',text:g?'We name Greybrow.':'We name Muddyleaf.'}].concat(body, [hlNameChoice()]));
 }
 function hlNameDone(){
-  const F=G.flags;
-  hlRingObj('inkpaw');
-  openDialog([
-    {spkr:'Arlo',cls:'finn',text:'We name Longsight.'},
-    {spkr:'Greybrow',cls:'',text:'Longsight? She never asked for it!'},
-    {spkr:'Inkpaw',cls:'',text:'No. She never did. That is the point. Fetch her!', gest:'hands'},
-    {spkr:'Longsight',cls:'',text:'No.'},
-    {spkr:'Muddyleaf',cls:'',text:'She does not want it.'},
-    {spkr:'Greybrow',cls:'',text:'At last. We agree.'},
-    {spkr:'Longsight',cls:'',text:'I am the one who watches. I never thought it should be me.'}
-  ], ()=>{ hlChantStart(); });                                          // v5.13.1: the chant, as the naming does
+  openDialog([{spkr:'Arlo',cls:'finn',text:'The one who never asked. We name Longsight!'}], ()=>{ hlChantStart(); });      // v5.13.1: the chant, as ever
 }
 function hlFirstOrderScene(){
   /* v5.13.1 (Christopher #2): LONGSIGHT'S CHARGE, from the chair - short. The High Line stands
      with Owl Town, the boys are sent to the Great Owl inside the Big Owl, and then: the medals. */
-  const F=G.flags;
+  const F=G.flags; G._lsClaw=null;
   hlRingObj('longsight');
   openDialog([
     {spkr:'Longsight',cls:'',text:'I never asked for this. So I will do it properly.'},
     {spkr:'Longsight',cls:'',text:'Owl Town has stood alone against Gargoyle. No longer.'},
-    {spkr:'Longsight',cls:'',text:'And a fish has been counting us, and has gone to tell him.'},   // v5.10.17: Slip, paid off from the chair
+    /* v5.15.1 (Christopher #3): not a word about Slip - nobody has found her out yet (that is the Big Owl's to tell). Instead,
+       if the boys GAVE her the stone claw, she lays the wrecking of the Sky Tree at Gargoyle's door, and holds up the proof */
+  ].concat(F.p2_hl_clawShown ? [
+    {spkr:'Longsight',cls:'',text:'And it was Gargoyle who wrecked our Sky Tree. I can prove it.'},
+    {spkr:'Longsight',cls:'',text:'This stone claw was wedged in our own beam. It is HIS.', onShow:()=>{ G._lsClaw=hlNow(); try{ Sound.chime&&Sound.chime(); }catch(e){} }},
+    {spkr:'Oakhide',cls:'',text:'So THAT is who starved us! Twenty years!'}] : []).concat([
     {spkr:'Longsight',cls:'',text:'The High Line stands with Owl Town. Every ape!'},
     {spkr:'Oakhide',cls:'',text:'High Line! High Line!'},
-    {spkr:'Longsight',cls:'',text:'Arlo. Axel. Go to the Great Owl, inside the Big Owl.'},
-    {spkr:'Longsight',cls:'',text:'Tell the Great Owl the time has come. Light the Big Owl.'},
+    {spkr:'Longsight',cls:'',text:'Arlo. Axel. Go to the Great Owl of Owl Town.', onShow:()=>{ G._lsClaw=null; }},
+    {spkr:'Longsight',cls:'',text:'Tell him that the time has come to light the Big Owl and unite the forest.'},
     {spkr:'Longsight',cls:'',text:'But first. Come up here, both of you.'}
-  ], ()=>{ F.p2_hl_support=true; Sound.chime&&Sound.chime();
+  ]), ()=>{ G._lsClaw=null; F.p2_hl_support=true; Sound.chime&&Sound.chime();
            setObjective&&setObjective(); saveGame&&saveGame();
            setTimeout(()=>{ if(hlRoomStill('hlroom_council')) startHlFinale(); }, 500); });   // missed? the chamber plays it on the way back in
 }
@@ -14959,7 +14978,7 @@ function hlFinaleEnd(){
   try{ setObjective(); saveGame(); }catch(e){}
   setTimeout(()=>{ try{ if(hlRoomStill('hlroom_council') && !Dialogue.active)
     openDialog([{spkr:'Axel',cls:'bram',text:'Medals, Arlo! Real medals!'},
-                {spkr:'Arlo',cls:'finn',text:'Come on. The Great Owl is waiting.'}]); }catch(e){} }, 400);
+                {spkr:'Arlo',cls:'finn',text:'And a silver seed. Come on, Old Ben\u2019s garden!'}]); }catch(e){} }, 400);
 }
 function hfCapAt(T){ for(const c of HF_CAPS) if(T>=c.a && T<c.b) return c; return null; }
 function hfCaption(T){
@@ -20250,7 +20269,8 @@ function syncWeaponButtons(){                                                   
   for(const [kind,id] of [['bow','btnBow'],['sword','btnBlade']]){
     const b=el[id]; if(!b) continue;
     const inArch=(kind==='bow' && !!A);                                         // Glide lends a bow for the test, so the button shows even unowned
-    const d=(weaponOwned(kind)||inArch)?'flex':'none'; if(b.style.display!==d) b.style.display=d;
+    const d=((weaponOwned(kind)||inArch)&&!G.hlFinale)?'flex':'none';     // v5.15.1: not over the medal ceremony
+    if(b.style.display!==d) b.style.display=d;
     const on=inArch ? !!((G[A.hero]||leadHero())||{}).bow : weaponDrawn(kind);
     if(b.classList){ if(on) b.classList.add('on'); else b.classList.remove('on'); }
   }
@@ -21064,6 +21084,7 @@ function doInteract(h,o){
     openDialog([{spkr:'Arlo',cls:'finn',text:'Heavier than it looks. Now \u2014 how many of them are out there?'}]);
     return; }
   if(o.interact==='owexit'){
+    if(hlSealed()){ hlPart3Card(); return; }                         // v5.15.1 (Christopher #6)
     if(!owexitOpen(o)) return;                                      // v5.9.2 (#7): the road is not open yet
     if(o.gate==='east'){ const m=G.maps&&G.maps.owltown, gt=m&&m.objAt(33,17); if(gt&&!gt.open) openEastGate(false); }
     try{ G._owLeftArea=areaOf(G.mapName); }catch(e){}   // v5.6.4: remember the realm they just walked out of
@@ -21074,7 +21095,7 @@ function doInteract(h,o){
       {spkr:nm,cls:h.kind,text:'Whoa\u2026 the whole library is carved into one enormous owl. It must be three houses tall!'},
       (F.p2_ot_part3Seen ? {spkr:(h.kind==='finn'?'Axel':'Arlo'),cls:(h.kind==='finn'?'bram':'finn'),text:'And look at its eyes now. The Great Owl is waking!'}   // v5.14.5
        : F.p2_hl_support ? {spkr:(h.kind==='finn'?'Axel':'Arlo'),cls:(h.kind==='finn'?'bram':'finn'),text:'The Great Owl is in there. Brown Owl keeps the door.'}   // v5.13.0
-                       : {spkr:(h.kind==='finn'?'Axel':'Arlo'),cls:(h.kind==='finn'?'bram':'finn'),text:'They say the Great Owl lives inside. Shhh \u2014 she\u2019s resting.'})]); return; }
+                       : {spkr:(h.kind==='finn'?'Axel':'Arlo'),cls:(h.kind==='finn'?'bram':'finn'),text:'They say the Great Owl lives inside. Shhh \u2014 he\u2019s resting.'})]); return; }
   if(o.interact==='lookBow'){ const nm=h.kind==='finn'?'Arlo':'Axel'; openDialog([{spkr:nm,cls:h.kind,text:'That bow and arrow set looks so cool!'}]); return; }
   if(o.interact==='lookRecv'){ openDialog([
       {spkr:'Arlo',cls:'finn',text:'It\u2019s pointed straight at the Big Owl \u2014 right at its crown.'},
@@ -22124,6 +22145,11 @@ function openWestGate(go){ const m=G.maps&&G.maps.owltown; if(!m) return;       
   try{ bakeMap(m); saveGame&&saveGame(); }catch(e){}
   if(go) fadeTo(()=>enterOverworld('owltown','west'));
 }
+/* v5.15.1 (Christopher #6): THE END OF PART 2 IS THE END OF THE ROAD, for now. Once the medals are on, nothing takes
+   the boys out of the High Line - not the road out of the forest, nor a stamp. They get the title of what is coming. */
+const PART3_CARD='Part 3: The Castle\nComing Soon';
+function hlSealed(){ const F=G.flags||{}; return !!(G.part===2 && F.p2_hl_partEnd && areaOf(G.mapName)==='highline'); }
+function hlPart3Card(){ if(_cardHold) return; for(const h of heroes()) h.moving=false; G._part3Shown=(G._part3Shown|0)+1; chapterCard(PART3_CARD); }
 function owexitOpen(o){
   /* v5.9.2 (#7): an exit tile is live only if its road has been opened. The South Gate has no
      gate flag and is always live; the East Gate waits on the Captain. */
@@ -22701,7 +22727,7 @@ function doTalk(o,h){ const F=G.flags;
       {spkr:'Orin the Wizard',cls:'',text:'Cloaks & Daggers sells my old staffs now, hung up beside the cloaks. Overpriced, if you ask me. Which you did.'}]); return; }
   if(o.id==='elsbeth'){ openDialog([
       {spkr:'Elsbeth',cls:'',text:'Evening, dears. Mind my cat\u2019s\u2026 oh, no, she\u2019s stayed home tonight. Wise creature.'},
-      {spkr:'Elsbeth',cls:'',text:'If you meet the Great Owl, curtsy. She remembers rudeness for a hundred years.'}]); return; }
+      {spkr:'Elsbeth',cls:'',text:'If you meet the Great Owl, curtsy. He remembers rudeness for a hundred years.'}]); return; }
   if(o.id==='sf_aldric'){
     const S=G.swordTest;
     if(F.p2_swordSeal){ openDialog([{spkr:'Sir Aldric',cls:'',text:'The Seal is yours and the wood is quiet again. Away west, lads, the path takes you home.'}]); return; }
@@ -23474,7 +23500,8 @@ function setObjective(){
     if(F.p2_ot_westOpen && F.p2_hl_support){
       /* v5.9.10 (QA child-sweep): the banner used to fall back to demanding the support a
          child had JUST won. Longsight's first order is the next thing, so it says so. */
-      t=F.p2_ot_part3Seen ? 'The Great Owl is waking. Part 3 is coming soon!'   // v5.14.4: said, so the banner moves on
+      t=hlSealed() ? (F.p2_hl_seedGiven && !F.p2_hl_skyPlanted ? 'Plant the silver seed in Old Ben\u2019s garden.' : 'Part 3: The Castle. Coming soon!')      // v5.15.1 (#6): no sending them where they cannot go
+        : F.p2_ot_part3Seen ? 'The Great Owl is waking. Part 3 is coming soon!'   // v5.14.4: said, so the banner moves on
         : F.p2_hl_partEnd ? 'Go to Owl Town and tell the Great Owl.'   // v5.13.0 (Christopher): Longsight's charge
         : 'Go to the Great Hall. Longsight has something for you.';      // v5.13.1: the medals, if they were missed
       if(el.objText) el.objText.textContent=t; if(el.objective) el.objective.style.display=''; return; }
@@ -23583,7 +23610,7 @@ function gameOver(){ /* no combat in Part 1 */ }
 /* ============================================================================
    UI, DIALOGUE, RENDER, LOOP, INIT
    ============================================================================ */
-const GAME_VERSION='5.15.0';   // set this to match the Release Title on GitHub for each release
+const GAME_VERSION='5.15.1';   // set this to match the Release Title on GitHub for each release
 const el={};
 ['objText','objective','objHint','modePill','dialog','dlgSpkr','dlgText','dlgNext','toast','toastBig','toastSmall',
  'flash','filmCap','overlay','titleCard','panelCard','controlsCard','btnMenu','btnContinue','btnStart','btnPart2','btnSettings','backFromControls','chapterCard','chapterText',
@@ -23750,6 +23777,7 @@ function drawEnvelope(g,cx,cy,scale,fold,spin){                 // fold 0 = an o
 function sparkleAt(x,y){ try{ fxBurst(x,y,16,['#fff6c8','#ffe39a','#bfe0ff','#ffffff'],{up:.4,grav:-0.01,max:34,sp:1.05}); }catch(e){} }
 function tpMid(a,b){ return {x:(a.x+b.x)/2, y:(a.y+b.y)/2}; }
 function tpGo(mapName){
+  if(hlSealed()){ hlPart3Card(); return; }
   const dest=G.maps&&G.maps[mapName], pt=dest&&dest._tpTile; if(!dest||!pt) return;
   const lead=leadHero()||G.finn, fol=other(lead);
   const mid={x:lead.x+8, y:lead.y+4};
@@ -23850,6 +23878,7 @@ function drawTpFly(){
 }
 function useTravelStamp(h, atBox){                             // v5.14.6 (Christopher #5): atBox - the box itself is asking, so do not ask whether we are at one
   h=h||leadHero(); const nm=(h&&h.kind==='finn')?'Arlo':'Axel', F=G.flags||{};
+  if(hlSealed()){ hlPart3Card(); return; }                         // v5.15.1 (Christopher #6)
   if((F.p2_stamps||0)<=0) return;
   if(!tpNetworkOn()){ openDialog([{spkr:nm,cls:(h&&h.kind)||'finn',text:'The TelePost box is dead as a stone \u2014 the whole network is still down.'}]); return; }   // v5.8.1: the box itself has always checked this; USE-ing a stamp from the pack did not, so the boys could post themselves across a dead network
   if(!atBox && !tpBoxNear(h)){ openDialog([{spkr:nm,cls:(h&&h.kind)||'finn',text:'We need to be at a TelePost box to post ourselves anywhere!'}]); return; }
@@ -23897,6 +23926,7 @@ function telepostSell(h,who){                                  // v5.7.1: Scratc
 }
 function postboxUse(h){                                         // v5.7.1: a box is for USING a stamp - choose a destination
   const nm=(h&&h.kind==='finn')?'Arlo':'Axel', F=G.flags||{};
+  if(hlSealed()){ hlPart3Card(); return; }                         // v5.15.1 (Christopher #6): before it sends them to buy a stamp
   if(!tpNetworkOn()){ openDialog([{spkr:nm,cls:(h&&h.kind)||'finn',text:'The TelePost box is dead as a stone \u2014 the whole network is still down.'}]); return; }
   if((F.p2_stamps||0)<=0){ openDialog([{spkr:nm,cls:(h&&h.kind)||'finn',text:(typeof LXM!=='undefined'&&LXM) ? 'We\u2019ve no stamps left. Coppergrip sells them, just inside.' : 'We\u2019ve no stamps left. Scratch, Flip and Flop, or Coppergrip will sell us one.'}]); return; }
   useTravelStamp(h, true);
@@ -24818,7 +24848,7 @@ function updateWish(){ const w=G.wish; if(!w) return;
       openDialog([
         {spkr:nm,cls:bn,italic:true,text:'I wish\u2026 I wish we could just go home. All four of us.'},
         {spkr:oth,cls:on,text:'\u2026You\u2019re meant to keep it secret, or it won\u2019t come true.'},
-        {spkr:nm,cls:bn,text:'I don\u2019t care. If the Great Owl\u2019s listening, she can hear it twice.'}
+        {spkr:nm,cls:bn,text:'I don\u2019t care. If the Great Owl\u2019s listening, he can hear it twice.'}
       ], ()=>{ G.wish=null; G.frozen=false; checkChallengeProgress&&checkChallengeProgress(); saveGame&&saveGame(); });
     } return; } }
 function drawWishCoin(){ const w=G.wish; if(!w||w.phase!=='fly') return; const g=ctx, x=w.x, y=w.y;
@@ -25928,7 +25958,8 @@ function render(){
        so furniture is not ringed. */
     const _ringOK = o.ringOK || o.kind==='npc' || o.kind==='hlape' || o.kind==='gargoyle' || o.kind==='decksteps' || o.id==='hlmo';
     if(o.ringT>0 && !_ringOK) o.ringT=0;
-    if(o.ringT>0){ o.ringT-=0.5; const rx=o.throne?HL_THRONE.cx:(o.px!=null?o.px:sx)+8, ry=o.throne?HL_THRONE.cy-10:(o.py!=null?o.py:sy)+8;   // v5.14.5: round Longsight, not half a tile west of the chair
+    if(o.ringT>0 && o.throne) o.ringT-=0.5;                             // v5.15.1: in the chair her ring is drawn with her, over the wood (hlThroneApe)
+    else if(o.ringT>0){ o.ringT-=0.5; const rx=(o.px!=null?o.px:sx)+8, ry=(o.py!=null?o.py:sy)+8;   // v5.14.5: round Longsight, not half a tile west of the chair
       ctx.globalAlpha=0.75+0.25*Math.sin((G.time||0)/4);
       ctx.strokeStyle='#3a2716'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(rx,ry,14,0,7); ctx.stroke();   // dark halo so it reads on pale stone
       ctx.strokeStyle='#ffffff'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(rx,ry,14,0,7); ctx.stroke();   // the white ring itself
@@ -32960,7 +32991,8 @@ const OW=(function(){
 /* Each town gate points at a realm. Walk out of it and the boys set off for that realm on their own —
    the player can still tap any other node on the forest map to change their minds mid-stride. */
 const GATE_DEST={ east:'fishlake', south:'gateway', west:'highline', north:'dragon' };
-function enterOverworld(nodeId, gate){ const gw=G.maps&&G.maps.gateway;
+function enterOverworld(nodeId, gate){ if(hlSealed()){ hlPart3Card(); return; }
+  const gw=G.maps&&G.maps.gateway;
   if(gw&&gw.spawnExit) gw.spawn=gw.spawnExit;   // once the boys are out on the forest map, ANY return to the Gateway arrives through the north gate (Eric's gate), never the arrival arch
   OW.enter(nodeId||G.owNode||'gateway');
   Music.play&&Music.play('title');                                // the forest map reprises the title theme

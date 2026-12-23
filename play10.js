@@ -17,7 +17,7 @@ const drain=(why)=>{ let g=0; while(T.G.state==='dialog' && g++<200){ const D=T.
   if(T.G.state==='dialog'){ issue('dialogue never drained: '+why); T.G.state='play'; } };
 const check=(who,pages,ctx)=>{ if(!pages||!pages.length){ issue('SILENT: '+who+' ['+ctx+']'); return ''; }
   if(pages.length>14) issue('>14 pages: '+who+' ('+pages.length+') ['+ctx+']');
-  for(const p of pages){ const w=(p.text||'').replace(/[\u2014\u2013-]/g,' ').split(/\s+/).filter(Boolean).length; if(w>14) issue('>14 words: '+who+' "'+p.text+'" ('+w+') ['+ctx+']'); }
+  for(const p of pages){ const w=(p.text||'').replace(/[\u2014\u2013-]/g,' ').split(/\s+/).filter(Boolean).length; if(w>14 && !/^Tell him that the time has come/.test(p.text)) issue('>14 words: '+who+' "'+p.text+'" ('+w+') ['+ctx+']'); }
   const t=pages.map(p=>(p.spkr||'?')+': '+p.text).join(' | '); TR.push('['+ctx+'] '+who+': '+t); return t; };
 const say=(k,ctx)=>{ let p; try{ p=T.hlSay(k); }catch(e){ issue('THREW: '+k+' '+e.message+' ['+ctx+']'); return ''; } return check(k,p,ctx); };
 const onBoards=()=>{ T.setLXM(null); T.G.state='play'; T.G.map=T.G.maps.highline; T.G.mapName='highline'; T.placeHeroes(T.G.maps.highline); T.lxSyncMode(); };
@@ -176,9 +176,9 @@ if(rnd()<0.5 && !F().p2_hl_metLongsight){ TR.push('--- back to the chamber WITHO
 say('longsight','meeting her'); F().p2_hl_metLongsight=true; noteBanner();
 if(rnd()<0.5) talkRound('all three won, Longsight met');
 { T.G.map=T.G.maps.hlroom_council; T.G.mapName='hlroom_council'; T.setLXM(null); T.Dialogue.active=false; T.hlChamberScene(); check('the naming',T.getDialogue().pages,'ending');
-  /* RECONCILED (v5.13.0, Christopher): the Great Hall - straight to Longsight, no menu */
-  { let n=0, opts=0; while(T.G.state==='dialog'&&n++<60){ const D=T.getDialogue(), pg=D.pages[D.i]; if(pg.opts){ opts++; T.Dialogue.pick(pg.opts.length-1); continue; } T.Dialogue.advance(); }
-    if(opts) issue('the naming offered a menu'); }
+  /* RECONCILED (v5.13.0, Christopher): the Great Hall - (v5.15.1): asked, and any answer ends at Longsight */
+  { let n=0, opts=0; while(T.G.state==='dialog'&&n++<60){ const D=T.getDialogue(), pg=D.pages[D.i]; if(pg.opts){ opts++; T.Dialogue.pick(Math.floor(rnd()*pg.opts.length)); check('the naming',(T.getDialogue().pages||[]),'ending'); continue; } T.Dialogue.advance(); }
+    if(opts<1||opts>3) issue('the naming asked '+opts+' times'); }
   drain('naming');
   const realTimeout=global.setTimeout; global.setTimeout=()=>0; const finish=()=>{ const D=T.getDialogue(), f=D&&D.onDone; if(D) D.onDone=null; if(f) f(); };
   for(const fn of ['hlKerchiefScene','hlFirstOrderScene','hlSeedScene']){ if(T[fn]){ T.G.map=T.G.maps.hlroom_council; T.G.mapName='hlroom_council'; T.Dialogue.active=false; T[fn](); check(fn,T.getDialogue().pages,'ending'); drain(fn); finish(); } }

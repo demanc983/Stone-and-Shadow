@@ -1,4 +1,4 @@
-# Light & Stone — handover (newest section is at the BOTTOM: v5.15.0)
+# Light & Stone — handover (newest section is at the BOTTOM: v5.15.1)
 
 ## Shipped state
 - **Live build: v5.13.2** (see the v5.13.2 section). Before that: **v5.13.1**, **v5.13.0**, then **v5.12.5b.** `index.html` in this bundle is the deployed file; `game.js` is the
@@ -1759,3 +1759,18 @@ His two answers: the version, and "Inkpaw completes it there" if the tree is men
 Also: in the Hollow a job he can do beats a thing he can only LOOK at. A Hollow half mended in an older version carries on (snapshot dropped, flags kept).
 Tests: `deckwalk.js` (new, in the mutant sandbox list) plays Inkpaw's meeting for every suite; `wiswalk` USEs the key; `hwwalk` ends in the Hollow. v51014check 2,569; harness 4,016; 76 new mutants + 31 re-aimed, all killed (4 retired); play10 10/10.
 Scenes: `hollow_stages.js`, `key_door.js`, `dig.js`, `inkpaw_deck.js`, `lift_garden.js`.
+
+## v5.15.1 (23 Dec 2026) — Christopher's six: who will lead us, and the end of the road
+His answers: 5.15.1; shut the High Line after the medal ceremony; Greybrow and Muddyleaf are the two wrong names.
+1. **The naming is a choice again.** `hlNameChoice`/`hlNameRefused`/`hlNameDone`: Inkpaw asks; a claimant who is named STANDS DOWN (the boys have shown them they
+   did not do their best for the village), four different speeches (each of them, first or second), `p2_hl_outG`/`p2_hl_outM`, until only Longsight is left. Then the chant as before.
+2. **Longsight in the chair**: `HL_SIT` (1.4x, sat up), lap and legs painted in front of the wood; her white ring is drawn by `hlThroneApe`, over the chair.
+3. **Nobody knows about Slip yet** (she is found out when she sabotages the Big Owl, Part 3). Her line is gone. If the claw was GIVEN (`p2_hl_clawShown`) Longsight names Gargoyle
+   and holds it up (`G._lsClaw`, `hlThroneClaw`); if not, nothing is said.
+4. "Go to the Great Owl of Owl Town." / "Tell him that the time has come to light the Big Owl and unite the forest." - HIS words, sixteen of them: the one page exempt from the
+   fourteen-word rule. THE GREAT OWL IS A HE (three old lines said she).
+5. `#filmCap` has no background: outlined text on the picture. The weapon buttons no longer come back over the film.
+6. **`hlSealed()`**: after `p2_hl_partEnd`, inside the High Line, the forest road, a stamp, the TelePost box, `tpGo` and `enterOverworld` all show the title card
+   "Part 3: The Castle / Coming Soon" (`hlPart3Card`) and nobody goes anywhere; no stamp is spent. The banner says plant the seed, then Part 3 coming soon.
+   Brown Owl's scene in Owl Town (`p2_ot_part3Seen`) is kept for Part 3; only a save already outside can still reach it. TO OPEN PART 3: remove `hlSealed`.
+Tests: v51014check 2,617; harness 4,016; 25 new mutants + 5 re-aimed, all killed (2 retired); play10 10/10, naming anybody. Scene: `name_charge_end.js`.

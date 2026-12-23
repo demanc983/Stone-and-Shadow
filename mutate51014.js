@@ -981,9 +981,9 @@ const M = [
   ['the third Trial calls nobody', "  const F=G.flags; F.p2_hl_summoned=true; try{ setObjective&&setObjective(); }catch(e){}\n  return [{spkr:who,cls:'',text:'Wait. That makes all three Trials!'},", "  const F=G.flags; try{ setObjective&&setObjective(); }catch(e){}\n  return [{spkr:who,cls:'',text:'Wait. That makes all three Trials!'},"],
   ["the banner still says name a leader", ": left===0 ? 'Go to the Great Hall for the announcement.'", ": left===0 ? 'Name a leader of the High Line.'"],   // re-aimed v5.15.0
   ['Inkpaw does not cheer the third', "  if(n===3 && !F.p2_hl_nominated){ F.p2_hl_summoned=true;", "  if(false){ F.p2_hl_summoned=true;"],
-  ['the naming is a menu again', "    {spkr:'Arlo',cls:'finn',text:'The one who never asked. We name Longsight!'}\n  ], ()=>{ hlChantStart(); });", "    hlNameChoice()\n  ], ()=>{ hlChantStart(); });"],   // RE-AIMED (v5.13.1)
-  ['Arlo never names her', "    {spkr:'Arlo',cls:'finn',text:'The one who never asked. We name Longsight!'}\n", "    {spkr:'Arlo',cls:'finn',text:'Hmm.'}\n"],   // RE-AIMED (v5.13.1)
-  ['her charge forgets the Great Owl', "    {spkr:'Longsight',cls:'',text:'Arlo. Axel. Go to the Great Owl, inside the Big Owl.'},", "    {spkr:'Longsight',cls:'',text:'Arlo. Axel. Go home.'},"],
+  /* v5.15.1: retired - the naming is a menu again (it is, by design: Christopher #1) */
+  ["Arlo never names her", "text:'The one who never asked. We name Longsight!'}], ()=>", "text:'Her!'}], ()=>"],   // re-aimed v5.15.1
+  ["her charge forgets the Great Owl", "Arlo. Axel. Go to the Great Owl of Owl Town.", "Arlo. Axel. Go home."],   // re-aimed v5.15.1
   ['the medals are never picked up again', "  if(F.p2_hl_support){ if(!F.p2_hl_partEnd) startHlFinale(); return; }", "  if(F.p2_hl_support) return;"],   // RE-AIMED (v5.13.1)
   ['the ceremony never ends Part 2', "  F.p2_hl_medals=true; F.p2_hl_seedGiven=true; F.p2_hl_partEnd=true;", "  F.p2_hl_medals=true; F.p2_hl_seedGiven=true;"],   // RE-AIMED (v5.13.1)
   ['the seed is not in the pack', "  if(F.p2_hl_seedGiven && !F.p2_hl_skyPlanted) list.push({id:'skyseed'", "  if(false) list.push({id:'skyseed'"],
@@ -1007,7 +1007,7 @@ const M = [
   ['the Hollow narrates', "    openDialog([{spkr:'Arlo',cls:'finn',text:'So dark down here. I can hardly see my feet.'},", "    openDialog([{spkr:'',cls:'',text:'So dark down here. I can hardly see my feet.'},"],
   /* ---- v5.13.1 (Christopher, 22 Dec): the Great Hall and the end of Part 2 ---- */
   ['the naming runs long again', "    {spkr:'Inkpaw',cls:'',text:'Arlo. Axel. By the Law, you name our leader.', gest:'point'},\n", "    {spkr:'Inkpaw',cls:'',text:'Arlo. Axel. By the Law, you name our leader.', gest:'point'},\n    {spkr:'Greybrow',cls:'',text:'Obviously me.'},\n"],
-  ['the naming leads to no chant', "  ], ()=>{ hlChantStart(); });\n}\nfunction hlHallCheer", "  ], ()=>{ });\n}\nfunction hlHallCheer"],
+  ["the naming leads to no chant", "We name Longsight!'}], ()=>{ hlChantStart(); });", "We name Longsight!'}], ()=>{ });"],   // re-aimed v5.15.1
   ['nobody cheers in the chant', "  for(const o of m.objects) if(o.kind==='hlape' && o.kit!=='longsight') o.cheer=!!on;", ""],
   ['the chant never asks her', "    if(C.t>=HL_CHANT1){ C.ph='ask';", "    if(C.t>=HL_CHANT1*99){ C.ph='ask';"],
   ['she never realises', "      openDialog([{spkr:'Longsight',cls:'',text:'Me? You are calling for me?'},", "      openDialog([{spkr:'Longsight',cls:'',text:'Hm.'},"],
@@ -1027,7 +1027,7 @@ const M = [
   ['she starts on the chair', "      const tx=o.throne?10:HL_LS_WAIT[0], ty=o.throne?4:HL_LS_WAIT[1];", "      const tx=10, ty=4;"],
   ["she is never drawn in the chair", "o.throne=!!(F.p2_hl_seated||F.p2_hl_partEnd);", "o.throne=false;"],   // RE-AIMED (v5.14.4)
   ['the throne pass is skipped', "  if(o && o.throne && G.map && G.map.name==='hlroom_council'){ hlThroneApe(", "  if(false){ hlThroneApe("],
-  ['her legs are not clipped at the seat', "  g.save(); g.beginPath(); g.rect(cx-30, cy-60, 60, 59); g.clip();", "  g.save();"],
+  ["her legs are not clipped at the seat", "g.beginPath(); g.rect(cx-34, cy-70, 68, 70); g.clip();", "g.beginPath();"],   // re-aimed v5.15.1
   ["the lamp-room has her back before the medals", "o.vhidden=hlHallGathered() || !!", "o.vhidden=hlCeremonyNow() || !!"],   // RE-AIMED (v5.14.4)
   ['the benches do not jump', "      if(G._hallCheer){ const hp=", "      if(false){ const hp="],
   ['the hall shouts nothing', "fxPop(x, y, 'LONGSIGHT!',", "fxPop(x, y, 'HOORAY!',"],
@@ -1044,7 +1044,7 @@ const M = [
   ['no medals given', "  F.p2_hl_medals=true; F.p2_hl_seedGiven=true; F.p2_hl_partEnd=true;", "  F.p2_hl_seedGiven=true; F.p2_hl_partEnd=true;"],
   ['the film is never drawn', "  if(G.hlFinale){ try{ drawHlFinale(G.hlFinale.T); }", "  if(false){ try{ drawHlFinale(G.hlFinale.T); }"],
   ['the title says nothing', "ctx.fillText('END OF PART 2',160,44);", "ctx.fillText('',160,44);"],
-  ['the charge forgets Slip', "    {spkr:'Longsight',cls:'',text:'And a fish has been counting us, and has gone to tell him.'},   // v5.10.17: Slip, paid off from the chair", ""],
+  /* v5.15.1: retired - the charge forgets Slip (it must: nobody has found her out yet, Christopher #3) */
   ["a long line in the hall", "text:'Every ape in the High Line is!'}", "text:'Every single ape in the whole of the High Line is calling for you right now!'}"],   // RE-AIMED (v5.14.4)
   ['the chant narrates', "      openDialog([{spkr:'Longsight',cls:'',text:'All of you. Truly.'},", "      openDialog([{spkr:'',cls:'',text:'All of you. Truly.'},"],
   /* ---- v5.13.2 (Christopher, 22 Dec): the "High Line: Renown won" test link ---- */
@@ -1162,7 +1162,7 @@ const M = [
   ["CHAIR: she cannot be spoken to", "if((G.flags||{}).p2_hl_partEnd && (ft.x===10||ft.x===11))", "if(false)"],
   ["CHAIR: spoken to before it is hers", "if((G.flags||{}).p2_hl_partEnd && (ft.x===10||ft.x===11))", "if((ft.x===10||ft.x===11))"],
   ["CHAIR: she never hears the news", "if(F.p2_hl_support && F.p2_ot_part3Seen) return", "if(false) return"],
-  ["END: the banner sends them back for ever", "t=F.p2_ot_part3Seen ? 'The Great Owl is waking. Part 3 is coming soon!'", "t=false ? ''"],
+  ["END: the banner sends them back for ever", "        : F.p2_ot_part3Seen ? 'The Great Owl is waking. Part 3 is coming soon!'", "        : false ? ''"],   // re-aimed v5.15.1
   ["END: nothing happens at the Big Owl", "G._owlStir={t0:hlNow()}; G.frozen=true; G.hlLook=", "G.hlLook0="],
   ["END: the boys are left frozen", "setTimeout(()=>{ G.frozen=false; try{ if(G.mapName!=='owltown'", "setTimeout(()=>{ try{ if(G.mapName!=='owltown'"],
   ["END: nobody sees the medals", "text:F.p2_hl_medals?'Mind those medals near my ropes, lads.':", "text:false?'':"],
@@ -1362,6 +1362,31 @@ const M = [
   ["5.15.0 24 END: they are kept down there", "  G.hwWake=null; G.frozen=false; setObjective&&setObjective();", "  G.hwWake=null; setObjective&&setObjective();"],
   ["5.15.0 HOLLOW: LOOK beats DIG", "pri:(pri||5)+(label==='LOOK'?4:0)", "pri:(pri||5)"],
   ["5.15.0 SAVE: a half-mended Hollow forgets", "  for(const k of HW_ROOTS){ const r=S[k]; if(!r.laid) continue; r.tip=HW.home[k].slice();", "  for(const k of []){ const r=S[k]; if(!r.laid) continue; r.tip=HW.home[k].slice();"],
+  ["5.15.1 NAME: he will not stand down", "  if(g) F.p2_hl_outG=true; else F.p2_hl_outM=true;", ""],
+  ["5.15.1 NAME: both go at once", "  if(g) F.p2_hl_outG=true; else F.p2_hl_outM=true;", "  F.p2_hl_outG=F.p2_hl_outM=true;"],
+  ["5.15.1 NAME: always the same words", "second=!!(g?F.p2_hl_outM:F.p2_hl_outG);", "second=false;"],
+  ["5.15.1 NAME: no Longsight", "  opts.push({t:'Longsight', fn:()=>hlNameDone()});", "  if(opts.length<2) opts.push({t:'Longsight', fn:()=>hlNameDone()});"],
+  ["5.15.1 NAME: asked nobody", "    hlNameChoice()\n  ]);\n}\nfunction hlHallCheer", "    {spkr:'Arlo',cls:'finn',text:'Longsight.'}\n  ]);\n}\nfunction hlHallCheer"],
+  ["5.15.1 CHAIR: small again", "const HL_SIT={k:1.4,", "const HL_SIT={k:1,"],
+  ["5.15.1 CHAIR: no lap", "E(cx+q*4.8, cy, 5.2, 4.2, hlLapTone(P,-1)); E(cx+q*4.8, cy-0.8, 4.3, 3.1, hlLapTone(P,0)); }", "}"],
+  ["5.15.1 CHAIR: half a ring", "  if(o.ringT>0){ g.save(); g.globalAlpha", "  if(false){ g.save(); g.globalAlpha"],
+  ["5.15.1 CHARGE: names him without the claw", "  ].concat(F.p2_hl_clawShown ? [", "  ].concat(true ? ["],
+  ["5.15.1 CHARGE: keeps the proof to herself", "  ].concat(F.p2_hl_clawShown ? [", "  ].concat(false ? ["],
+  ["5.15.1 CHARGE: empty-handed", "onShow:()=>{ G._lsClaw=hlNow();", "onShow:()=>{"],
+  ["5.15.1 CHARGE: never puts it down", "text:'Arlo. Axel. Go to the Great Owl of Owl Town.', onShow:()=>{ G._lsClaw=null; }}", "text:'Arlo. Axel. Go to the Great Owl of Owl Town.'}"],
+  ["5.15.1 CHARGE: the claw is not drawn", "  if(G._lsClaw!=null) hlThroneClaw(cx, cy, T);", ""],
+  ["5.15.1 CHARGE: other words", "light the Big Owl and unite the forest.", "light the Big Owl."],
+  ["5.15.1 OWL: a she again", "he\\u2019s resting.'})]); return; }", "she\\u2019s resting.'})]); return; }"],
+  ["5.15.1 FILM: weapons over the film", "&&!G.hlFinale)?'flex':'none';", ")?'flex':'none';"],
+  ["5.15.1 ROAD: the road is open", "    if(hlSealed()){ hlPart3Card(); return; }                         // v5.15.1 (Christopher #6)\n    if(!owexitOpen", "    if(!owexitOpen"],
+  ["5.15.1 ROAD: a stamp gets them out", "  if(hlSealed()){ hlPart3Card(); return; }                         // v5.15.1 (Christopher #6)\n  if((F.p2_stamps", "  if((F.p2_stamps"],
+  ["5.15.1 ROAD: sent to buy a stamp first", "  if(hlSealed()){ hlPart3Card(); return; }                         // v5.15.1 (Christopher #6): before it sends them to buy a stamp\n", ""],
+  ["5.15.1 ROAD: the post slips through", "function tpGo(mapName){\n  if(hlSealed()){ hlPart3Card(); return; }", "function tpGo(mapName){"],
+  ["5.15.1 ROAD: the map slips through", "if(hlSealed()){ hlPart3Card(); return; }\n  const gw", "const gw"],
+  ["5.15.1 ROAD: shut from the start", "G.part===2 && F.p2_hl_partEnd && areaOf", "G.part===2 && areaOf"],
+  ["5.15.1 ROAD: shut outside as well", "&& areaOf(G.mapName)==='highline'); }\nfunction hlPart3Card", "&& true); }\nfunction hlPart3Card"],
+  ["5.15.1 ROAD: turned back without a word", "chapterCard(PART3_CARD); }", "}"],
+  ["5.15.1 ROAD: the banner still sends them out", "      t=hlSealed() ? (", "      t=false ? ("],
 ];
 
 let bad = 0;

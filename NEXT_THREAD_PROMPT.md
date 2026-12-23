@@ -1,6 +1,6 @@
-# NEXT THREAD — Light & Stone, after v5.15.0
+# NEXT THREAD — Light & Stone, after v5.15.1
 
-Read this first, then `HANDOVER.md` (newest sections at the bottom: **v5.15.0**, **v5.14.7**, **v5.14.6**, **v5.14.5**, **v5.14.4**, **v5.14.3**, **v5.14.2**, **v5.14.1**, **v5.14.0**, then v5.13.x and
+Read this first, then `HANDOVER.md` (newest sections at the bottom: **v5.15.1**, **v5.15.0**, **v5.14.7**, **v5.14.6**, **v5.14.5**, **v5.14.4**, **v5.14.3**, **v5.14.2**, **v5.14.1**, **v5.14.0**, then v5.13.x and
 back). Everything lives on GitHub now — there is no zip.
 
 ## Where everything is
@@ -66,8 +66,8 @@ Splice: replace the inner text of the ONE `<script>` containing `const GAME_VERS
 `'\n'+game.js.strip('\n')+'\n'`; then `node build_tsx.js` (reads index.html) and
 `node --check engine_check.js`.
 
-## Live build: v5.15.0 (23 Dec 2026)
-Christopher's twenty-four: the winch again, Inkpaw on the planks, the key in the door, the Hollow re-laid (HANDOVER v5.15.0). Before it, v5.14.7: The follower on the boards, and the Hoist House played out with a winch to wind (HANDOVER v5.14.7). Before it, v5.14.6: Christopher's ten from testing 5.14.5 (HANDOVER v5.14.6). Before it, v5.14.5: The second look (HANDOVER v5.14.5). Before it, v5.14.4: Everything from the review of Renown -> the end of Part 2 (HANDOVER v5.14.4). Before it, v5.14.3: Same game as v5.14.2, compacted (HANDOVER v5.14.3). v5.14.2: Exits inside each building's wall strip (HANDOVER v5.14.2). In v5.14.1: The Part 2 ending re-cut to Christopher's video, and plain black hut exits - see HANDOVER v5.14.1. Not yet eyeballed on
+## Live build: v5.15.1 (23 Dec 2026)
+The leader is the player's choice, and the High Line is shut after the medals: Part 3 coming soon (HANDOVER v5.15.1). Before it, v5.15.0: Christopher's twenty-four: the winch again, Inkpaw on the planks, the key in the door, the Hollow re-laid (HANDOVER v5.15.0). Before it, v5.14.7: The follower on the boards, and the Hoist House played out with a winch to wind (HANDOVER v5.14.7). Before it, v5.14.6: Christopher's ten from testing 5.14.5 (HANDOVER v5.14.6). Before it, v5.14.5: The second look (HANDOVER v5.14.5). Before it, v5.14.4: Everything from the review of Renown -> the end of Part 2 (HANDOVER v5.14.4). Before it, v5.14.3: Same game as v5.14.2, compacted (HANDOVER v5.14.3). v5.14.2: Exits inside each building's wall strip (HANDOVER v5.14.2). In v5.14.1: The Part 2 ending re-cut to Christopher's video, and plain black hut exits - see HANDOVER v5.14.1. Not yet eyeballed on
 screen: the ape-guard patrol on the boards and Longsight's automatic first greeting (both covered by tests).
 
 ## Open items that need Christopher
