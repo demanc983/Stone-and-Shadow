@@ -151,11 +151,12 @@ const win={
     const s=say('strongknot','splice'); if(!F().p2_hl_chStrength) issue('splice did not win');
     if(!F().p2_hl_ascentShown){ T.hlStartAscent(); require('./hoistplay.js')(T,{on:p=>check('ascent',p,'ascent')}); }
     say('mo','after the win'); { const k={m:T.G.map,n:T.G.mapName}; T.G.map=T.G.maps.hlroom_h8; T.G.mapName='hlroom_h8'; if(!F().p2_hl_moGone) issue('Mo never said goodbye'); T.hlHoistScene(); if(T.G.hlPlay||T.G.state==='dialog') issue('the Hoist House plays twice'); T.G.map=k.m; T.G.mapName=k.n; }
+    { const k={m:T.G.map,n:T.G.mapName}; try{ require('./deckwalk.js')(T,drain,{on:p=>check('Inkpaw on the deck',p,'deck')}); }catch(e){ issue('Strength: '+e.message); } T.setLXM(null); T.G.map=k.m; T.G.mapName=k.n; T.G.state='play'; }   // v5.15.0
     atMo('Mo home again'); },
   wisdom:()=>{ const gnd=T.G.maps.hlground, hol=gnd.objects.find(o=>o.interact==='hlHollow'); const k={m:T.G.map,n:T.G.mapName}; T.setLXM(null); T.G.map=gnd; T.G.mapName='hlground'; T.G.state='play';
     T.Dialogue.active=false; T.doInteract(T.G.bram,hol); check('hollow door',T.getDialogue().pages,'hollow'); drain('hollow'); if(T.G.mapName==='hlhollow') issue('hollow opened without the key');
     const order=shuffle(['greybrow','muddyleaf']), askers=shuffle(['downfeather','honeypaw','warmroost','oakhide']).slice(0,1+Math.floor(rnd()*4));
-    try{ require('./wiswalk.js')(T, drain, { say:(kk)=>{ const p=T.hlSay(kk)||[]; check(kk,p,'the key'); return p; }, order, give:shuffle(order), askers, oneAtATime:rnd()<0.5 }); }catch(e){ issue('Wisdom: '+e.message); F().p2_hl_chWisdom=true; }
+    try{ require('./wiswalk.js')(T, drain, { say:(kk)=>{ const p=T.hlSay(kk)||[]; check(kk,p,'the key'); return p; }, order, on:p=>check('Inkpaw on the deck',p,'deck'), give:shuffle(order), askers, oneAtATime:rnd()<0.5 }); }catch(e){ issue('Wisdom: '+e.message); F().p2_hl_chWisdom=true; }
     TR.push('[key] order '+order.join('>')+' askers '+askers.join(','));
     T.G.map=k.m; T.G.mapName=k.n; }
 };

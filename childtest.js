@@ -244,7 +244,8 @@ function childRun(n, cfg){
       const k={m:T.G.map,n:T.G.mapName}; T.G.map=T.G.maps.hlroom_h8; T.G.mapName='hlroom_h8';
       T.hlHoistScene(); require('./hoistplay.js')(T); T.hlHoistScene();     // she walks straight back in (RECONCILED v5.14.7: played)
       require('./hoistplay.js')(T); if(T.G.frozen) log('FAIL','order',label+': the Hoist House never let them go');
-      T.G.map=k.m; T.G.mapName=k.n;
+      try{ require('./deckwalk.js')(T, drain); }catch(e){ log('FAIL','order',label+': Strength: '+e.message); }     // v5.15.0: Inkpaw is waiting outside
+      T.setLXM(null); T.G.map=k.m; T.G.mapName=k.n;
       say('strongknot',1);
       if(!F().p2_hl_chStrength){ log('FAIL','order',label+': the splice never came'); return; }
       say('strongknot',2);                                         // and she keeps talking after

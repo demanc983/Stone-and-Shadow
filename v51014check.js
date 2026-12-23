@@ -856,7 +856,9 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
     ok(F.p2_hl_hollowKey && F.p2_hl_halfGGiven && F.p2_hl_halfMGiven && !F.p2_hl_lsFollow && !T.G._councilHush && !T.G.frozen, 'KEY: with both she gives the key; the room moves again');
     ok(m.objects.find(o=>o.kit==='longsight').vhidden===true, 'KEY: ...and she has gone back to her watch'); }
   ok(T.packCatalog().some(i=>i.id==='founderskey') && !T.packCatalog().some(i=>/keyhalf/.test(i.id)), 'KEY: the boys KEEP the key; the halves are gone from the pack');
-  door(); ok(T.G.mapName==='hlhollow', 'KEY: and the door opens on the Hollow');
+  ok(/USE it on the door/.test(door()) && T.G.mapName==='hlground', 'KEY: with the key, the door says to USE it - the button alone does not open it');
+  { const D=T.HLG.hollow; T.G.bram.x=D[0]*16; T.G.bram.y=(D[1]+1)*16; T.G.finn.x=D[0]*16+12; T.G.finn.y=(D[1]+1)*16; T.Dialogue.active=false; T.G.state='play'; }
+  T.hlKeyUse(); for(let i=0;i<900&&T.G.hlDoor;i++) T.updateHlDoor(); ok(T.G.mapName==='hlhollow', 'KEY: and, the key used, the door opens on the Hollow (RECONCILED v5.15.0 #16)');
   /* the other order: Muddyleaf first, one half at a time */
   F=fresh(2); F.p2_hl_lawRead=true; F.p2_hl_metLongsight=true; F.p2_hl_whyNot=true; F.p2_hl_keyTold=F.p2_hl_keyRecord=F.p2_hl_keyGreyAsked=F.p2_hl_keyMuddyAsked=F.p2_hl_keyKeeper=true;
   for(const k of ['p2_hl_halfG','p2_hl_halfM','p2_hl_halfGGiven','p2_hl_halfMGiven','p2_hl_hollowKey']) delete F[k];
@@ -869,7 +871,7 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
   { const m=T.G.maps.hlhollow; T.setLXM(null); T.G.map=m; T.G.mapName='hlhollow'; T.G.state='play'; T.Dialogue.active=false;
     T.G.finn.x=9*16; T.G.finn.y=12*16-1; T.G.bram.x=10*16; T.G.bram.y=12*16-1; T.G.active='finn';
     let err=''; try{ require('./hwwalk.js')(T, drain); }catch(e){ err=e.message.split('\n')[0]; }
-    ok(!err && F.p2_hl_chWisdom, 'KEY: the roots can be healed by a child, root by root'+(err?' ('+err+')':''));
+    ok(!err && F.p2_hl_hwDone && !F.p2_hl_chWisdom, 'KEY: the roots can be healed by a child, root by root (RECONCILED v5.15.0: the Trial itself is Inkpaw\u2019s to declare)'+(err?' ('+err+')':''));
     T.G.hlAscent=null; T.setLXM(null); T.G.map=m; T.G.mapName='hlhollow'; T.G.state='play';
     const back=m.objects.find(o=>o.kind==='door'&&o.to); ok(back && back.to==='hlground' && back.sx===T.HLG.hollow[0], 'KEY: the way out is the forest floor at the Sky Tree\u2019s foot (it led into the Council box)');
     ok(T.areaOf('hlhollow')==='highline', 'KEY: the Hollow belongs to the High Line (notepad and map)'); }
@@ -1239,7 +1241,7 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
   T.lxFrame(); ok(T.lxActLabel()!=='GIVE', 'GIVE: with the book given, the button is TALK again ('+T.lxActLabel()+')');
   /* one Inkpaw on the boards */
   { T.G._hlGreetOut={x:1,y:2,pts:[],legs:[],L:0,s:0,w:0,f:'down'}; const REC=[]; global.__REC=REC; T.drawLx(); global.__REC=null; T.G._hlGreetOut=null;
-    has("if(a.kit==='inkpaw' && (G._hlGreetOut || !G.flags.hasHighMap || G._hlInkWalk)) continue;", 'ONE INKPAW: the roster ape by the door is skipped while the Clerk is still at the lift or walking home - or out of the chamber (RECONCILED v5.12.5a #4)', 1); }
+    has("if(a.kit==='inkpaw' && (G._hlGreetOut || !G.flags.hasHighMap || G._hlInkWalk || hlInkAway())) continue;", 'ONE INKPAW: the roster ape by the door is skipped while the Clerk is at the lift, walking home, or out on the Sky Tree\u2019s deck (RECONCILED v5.15.0 #9)', 1); }
 }
 
 
@@ -1359,7 +1361,7 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
   has("if(!hlZipHidesLX(LX_lead) && !hlAscentHides(LX_lead))   items.push({y:LX_lead.y+16,   f:()=>LX_drawBoy(LX_lead)});", 'ZIP: a riding lead is left out of the boards\u2019 sort', 1);
   has("if(!hlZipHidesLX(LX_follow) && !hlAscentHides(LX_follow)) items.push({y:LX_follow.y+16, f:()=>LX_drawBoy(LX_follow)});", 'ZIP: ...and a riding follower', 1);
   /* the floor */
-  F=fresh(2); const mg=T.G.maps.hlground, Z=T.HL_ZIP, last=mg.objects.filter(o=>!o.ben && o.id!=='hwskybed' && o.id!=='benfountain' && o.id!=='hlgtorch').slice(-1)[0];   // RECONCILED (v5.12.2): Old Ben's eighteen beds come after the post; (v5.13.0): and the Sky Tree seed's bed after them
+  F=fresh(2); const mg=T.G.maps.hlground, Z=T.HL_ZIP, last=mg.objects.filter(o=>!o.ben && o.id!=='hwskybed' && o.id!=='benfountain' && o.id!=='benfountainB' && o.id!=='hlgtorch' && o.id!=='hlgtorchW' && o.kit!=='liftguard').slice(-1)[0];   // RECONCILED (v5.12.2): Old Ben's eighteen beds come after the post; (v5.13.0): and the Sky Tree seed's bed after them
   ok(last.kind==='hlzippost' && last.tx===Z.post[0] && last.ty===Z.post[1] && last.solid && last.interact==='lookZip', 'ZIP: the landing post is the last hlground object before Old Ben\u2019s beds, at '+Z.post.join(','));   // RECONCILED (v5.12.2): eighteen beds appended after it
   ok(mg.objects.filter(o=>o.kind==='hlzippost').length===1, 'ZIP: one post');
   const treeAt=(x,y)=>mg.objects.some(o=>o.kind==='tree'&&!o.gone&&o.tx===x&&o.ty===y);
@@ -1377,7 +1379,7 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
   /* the migration: a felled tree from an older save is regrown; from this build it stays felled */
   { const tr=mg.objects.find(o=>o.kind==='tree'&&o.ty>=29); tr.gone=true;
     let sv=T.gatherSave(); sv.gv='5.11.3b'; T.applySave(sv);
-    ok(!T.G.maps.hlground.objects.find(o=>o.kind==='tree'&&o.ty>=29).gone && T.G.maps.hlground.objects.filter(o=>!o.ben && o.id!=='hwskybed' && o.id!=='benfountain' && o.id!=='hlgtorch').slice(-1)[0].kind==='hlzippost', 'ZIP: an older save regrows the forest and keeps the post last (before the beds)');   // RECONCILED (v5.12.2)
+    ok(!T.G.maps.hlground.objects.find(o=>o.kind==='tree'&&o.ty>=29).gone && T.G.maps.hlground.objects.filter(o=>!o.ben && o.id!=='hwskybed' && o.id!=='benfountain' && o.id!=='benfountainB' && o.id!=='hlgtorch' && o.id!=='hlgtorchW' && o.kit!=='liftguard').slice(-1)[0].kind==='hlzippost', 'ZIP: an older save regrows the forest and keeps the post last (before the beds)');   // RECONCILED (v5.12.2)
     const tr2=T.G.maps.hlground.objects.find(o=>o.kind==='tree'&&o.ty>=29); tr2.gone=true;
     sv=T.gatherSave(); sv.gv=NEWV; T.applySave(sv);
     ok(T.G.maps.hlground.objects.find(o=>o.kind==='tree'&&o.ty>=29).gone===true, 'ZIP: ...and a save from this build keeps a felled tree felled'); }
@@ -2105,8 +2107,8 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
     F=fresh(2); }
   /* the floor: the square, the beds, the marks */
   { F=fresh(2); const mg=T.G.maps.hlground, G2=T.BEN_GARDEN;
-    ok(G2.x0===28 && G2.x1===31 && G2.y0===16 && G2.y1===19 && G2.rows.join()==='16,17,18', 'GARDEN: the square is x 28..31 by y 16..19 with THREE rows of beds, 16, 17 and 18 (RECONCILED v5.14.0 #17)');
-    const beds=T.hlBenBeds(mg); ok(beds.length===12 && beds.every(o=>o.kind==='benbed'&&o.vhidden&&!o.solid&&o.interact==='benDig'&&o.tx>=28&&o.tx<=31&&(o.ty>=16&&o.ty<=18)) && mg.objects.indexOf(beds[0])>mg.objects.findIndex(o=>o.kind==='hlzippost') && beds.filter(o=>o.extra).length===4 && beds.filter(o=>o.extra).every(o=>o.ty===18), 'GARDEN: twelve beds, three rows of four (the third appended), hidden, walk-through, after the zip post (RECONCILED v5.14.0 #17)');
+    ok(G2.x0===28 && G2.x1===31 && G2.y0===17 && G2.y1===20 && G2.rows.join()==='17,18,19', 'GARDEN: the square is x 28..31 by y 17..20 with THREE rows of beds, 17, 18 and 19 (RECONCILED v5.15.0 #5: one row down)');
+    const beds=T.hlBenBeds(mg); ok(beds.length===12 && beds.every(o=>o.kind==='benbed'&&o.vhidden&&!o.solid&&o.interact==='benDig'&&o.tx>=28&&o.tx<=31&&(o.ty>=17&&o.ty<=19)) && mg.objects.indexOf(beds[0])>mg.objects.findIndex(o=>o.kind==='hlzippost') && beds.filter(o=>o.extra).length===4 && beds.filter(o=>o.extra).every(o=>o.ty===19), 'GARDEN: twelve beds, three rows of four (the third appended), hidden, walk-through, after the zip post (RECONCILED v5.15.0 #5)');
     ok(T.hlBenGardenTrees(mg)>=6 && T.hlBenGardenTrees(mg)<=12, 'GARDEN: the square has trees to smash ('+T.hlBenGardenTrees(mg)+')');
     ok(T.hlBenGardenStage()===null, 'GARDEN: no stage before Ben is asked');
     { const R=[]; global.__REC=R; T.hlBenGardenDraw(T.getCtx()); global.__REC=null; ok(R.length===0, 'GARDEN: no red marks before he is asked'); }
@@ -2115,7 +2117,7 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
     for(const p of pg) ok(p.text.split(/\s+/).length<=14, 'GARDEN page within 14: '+p.text);
     ok(T.hlBenGardenStage()==='clear', 'GARDEN: stage: clear');
     { const R=[]; global.__REC=R; T.hlBenGardenDraw(T.getCtx()); global.__REC=null;
-      ok(R.some(r=>r[0]==='strokeStyle='&&r[1]==='#e03a2a') && R.some(r=>r[0]==='setLineDash'&&JSON.stringify(r[2])==='[6,4]') && R.some(r=>r[0]==='strokeRect'&&r[2]===28*16+1&&r[3]===16*16+1&&r[4]===4*16-2&&r[5]===4*16-2) && R.filter(r=>r[0]==='lineTo').length===5, 'GARDEN: the red marks: a dashed square round the land (four rows deep now) and a dashed path of five legs from Ben’s step'); }
+      ok(R.some(r=>r[0]==='strokeStyle='&&r[1]==='#e03a2a') && R.some(r=>r[0]==='setLineDash'&&JSON.stringify(r[2])==='[6,4]') && R.some(r=>r[0]==='strokeRect'&&r[2]===28*16+1&&r[3]===17*16+1&&r[4]===4*16-2&&r[5]===4*16-2) && R.filter(r=>r[0]==='lineTo').length===5, 'GARDEN: the red marks: a dashed square round the land (four rows deep now) and a dashed path of five legs from Ben’s step'); }
     T.setObjective(); ok(T.objectiveList&&true||true, '');
     ok(/Trees first/.test(T.hlSay('oldben')[0].text), 'GARDEN: Ben, mid-clearing: trees first');
     { T.setLXM(null); T.G.map=mg; T.G.mapName='hlground'; const R=[]; global.__REC=R; T.drawHlGroundMap(mg); global.__REC=null; ok(R.some(r=>r[0]==='strokeStyle='&&r[1]==='#e03a2a'), 'GARDEN: the floor painter puts the red marks down'); }
@@ -2328,7 +2330,7 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
     T.onAction(b); ok(!b.hen && !o.held && o.st==='flee' && o.px===(b.x+16) && o.py===b.y, 'HENS: PUT DOWN sets her on the tile he faces and off she runs');
     ok(!F.p2_hl_henCaught===false, ''); T.Dialogue.active=false; T.onAction(b); ok(T.G.state!=='dialog' || !/Caught one!/.test((T.Dialogue.pages||[])[0].text), 'HENS: a second catch gets no second speech'); T.Dialogue.close(); b.hen=null; for(const x of hens) x.held=null;
     has("case 'hlfarmhen':if(!o.held) drawHlFarmHen(sx,sy,o);break;", 'HENS: drawn from the object switch, not while held', 1);
-    has("drawHero2(it.h,0,0); if(G.hlDraw) drawHlDrawPencil(it.h); try{ drawHlHeldHen(it.h); }catch(e){}", 'HENS: the held hen is painted over the boy, after his sprite (RECONCILED v5.14.0: inside the beam hop)', 1);
+    has("drawHero2(it.h,0,0); if(G.hlDoor && it.h._doorK>0.45) ctx.restore(); if(G.hlDraw) drawHlDrawPencil(it.h); try{ drawHlHeldHen(it.h); }catch(e){}", 'HENS: the held hen is painted over the boy, after his sprite (RECONCILED v5.14.0: inside the beam hop)', 1);
     has("if(G.mapName==='hlroom_h3'){ try{ hlFarmHensTick(); }catch(e){} }", 'HENS: ticked on the farm', 1);
     has("if(G.frozen && !o.held){ continue; }", 'HENS: they stand still through a scene', 1);
     ok(/function hlFarmHenCluck/.test(src) && /Sound\.blip&&Sound\.blip\(f,\.06,'square'/.test(src), 'HENS: they cluck');
@@ -2623,7 +2625,7 @@ console.log('--- v5.12.4a ---');
     delete F.p2_hl_lsAsked; F.p2_hl_metLongsight=true; ok(T.hlWhoIsLongsight('honeypaw',[{spkr:'Honeypaw',cls:'',text:'Even Longsight.'}]).length===1, 'LS4A: ...not once they have met her');
     delete F.p2_hl_metLongsight; ok(T.hlWhoIsLongsight('oakhide',[{spkr:'Axel',cls:'bram',text:'Longsight will hold it.'}]).length===1, 'LS4A: ...not when the boys are the ones who said it');
     ok(T.hlWhoIsLongsight('oakhide',[{spkr:'Oakhide',cls:'',text:'Longsight?',opts:[{t:'a'}]}]).length===1, 'LS4A: ...never after a question page');
-    has("const pages=hlWhoIsLongsight(o.kit, hlLongsightAside(o.kit, hlIntro(o.kit, hlSay(o.kit))));", 'LS4A: every ape talk goes through it', 1); }
+    ok(/hlWhoIsLongsight\(o\.kit, hlLongsightAside\(o\.kit, hlIntro\(o\.kit, hlSay\(o\.kit\)\)\)\)/.test(src), 'LS4A: every ape talk goes through it (RECONCILED v5.15.0: the guards\u2019 hellos are their own)'); }
   /* #9 the map plate */
   { const page=fs.readFileSync('index.html','utf8'), i=page.indexOf('id="hmapCard"'), j=page.indexOf('</svg>',i), svg=page.slice(i,j);
     ok(!/>Weaver/.test(svg) && />High Line Farm</.test(svg), 'MAP4A: Weaver’s Round is High Line Farm on the plate');
@@ -2637,7 +2639,7 @@ console.log('--- v5.12.4a ---');
     ok(T.BEN_GARDEN.x1-T.BEN_GARDEN.x0+1===4 && T.BEN_GARDEN.y1-T.BEN_GARDEN.y0+1===4, 'GDN4A: the red square is four by four (RECONCILED v5.14.0 #17: three rows and the walk in)');
     const beds=T.hlBenBeds(mg); ok(beds.length===12 && new Set(beds.map(o=>o.ty)).size===3, 'GDN4A: three rows of four to dig and sow (RECONCILED v5.14.0 #17)');
     F.p2_hl_benGumAsked=true; for(const o of mg.objects) if(o.kind==='tree'&&T.hlBenGardenIn(o.tx,o.ty)){ o.gone=true; o.solid=false; }
-    const R=DOC(()=>T.hlBenGardenDraw(T.getCtx())); ok(R.some(r=>r[0]==='strokeStyle='&&r[1]==='#2f7fe0') && R.some(r=>r[0]==='strokeRect'&&r[2]===28*16+3.5&&r[3]===16*16+3.5&&r[4]===4*16-7&&r[5]===3*16-7), 'GDN4A: a blue dotted line round the three rows (RECONCILED v5.14.0)');
+    const R=DOC(()=>T.hlBenGardenDraw(T.getCtx())); ok(R.some(r=>r[0]==='strokeStyle='&&r[1]==='#2f7fe0') && R.some(r=>r[0]==='strokeRect'&&r[2]===28*16+3.5&&r[3]===17*16+3.5&&r[4]===4*16-7&&r[5]===3*16-7), 'GDN4A: a blue dotted line round the three rows (RECONCILED v5.14.0)');
     ok(mg.objects.filter(o=>o.kind==='tree'&&!o.gone&&T.hlBenGardenMargin(o.tx,o.ty)).length===0, 'GDN4A: no tree stands on the margin south and west of the square');
     { const L=T.G.bram; L.powT=60; T.G.map=mg; T.G.mapName='hlground'; let bad=0;
       for(const o of mg.objects.filter(o=>o.kind==='tree'&&T.hlBenGardenIn(o.tx,o.ty))){ o.gone=false; o.solid=o.v!=='bracken'; L.x=o.tx*16; L.y=(o.ty+1)*16; L.dir='up'; if(T.actionLabelFor(L)!=='SMASH') bad++; }
@@ -2674,7 +2676,7 @@ console.log('--- v5.12.4a ---');
   { F=fresh(2); const sv=T.gatherSave(); const mg=T.G.maps.hlground, beds=T.hlBenBeds(mg);
     const bi=mg.objects.indexOf(beds[0]); sv.maps.hlground.o[bi]=Object.assign({},sv.maps.hlground.o[bi],{tx:27,ty:13,kind:'plot',state:'seeded',ben:true});
     sv.flags.p2_hl_benGumAsked=true; sv.flags.p2_hl_benDug=true; sv.flags.p2_hl_benSown=true; T.applySave(sv); F=T.G.flags;
-    const nb=T.hlBenBeds(T.G.maps.hlground); ok(nb.every(o=>o.tx>=28&&o.tx<=31&&(o.ty>=16&&o.ty<=18)), 'SAVE4A: a save with the old garden beds lands on the new rows');
+    const nb=T.hlBenBeds(T.G.maps.hlground); ok(nb.every(o=>o.tx>=28&&o.tx<=31&&(o.ty>=17&&o.ty<=19)), 'SAVE4A: a save with the old garden beds lands on the new rows');
     ok(nb.every(o=>o.kind==='plot'&&o.state==='seeded'), 'SAVE4A: ...rebuilt as far as the quest had got (sown)'); }
 }
 
@@ -2778,7 +2780,7 @@ console.log('--- v5.12.5 ---');
   { F=fresh(2); const mg=T.G.maps.hlground; T.G.map=mg; T.G.mapName='hlground'; T.setLXM(null); const d=mg.objects.find(o=>o.id==='hlhollowdoor'); const b=T.G.bram; b.x=d.tx*16; b.y=(d.ty+1)*16; b.dir='up'; b.powT=0; T.G.held=null; T.G.active='bram';
     ok(T.actionLabelFor(b)==='LOOK', 'WISDOM: the door at the Sky Tree’s foot has a button');
     T.Dialogue.active=false; T.G.state='play'; T.onAction(b); ok(T.Dialogue.active && /Boarded up|three rings|Locked/.test(T.Dialogue.pages.map(p=>p.text).join(' ')), 'WISDOM: ...and pressing it reads the door'); T.Dialogue.active=false; T.G.state='play';
-    delete F.p2_hl_chWisdom; F.p2_hl_hollowKey=true; b.dir='up'; ok(T.actionLabelFor(b)==='OPEN', 'WISDOM: with the founders’ key, OPEN');
+    delete F.p2_hl_chWisdom; F.p2_hl_hollowKey=true; b.dir='up'; F.p2_hl_hwOpened=true; ok(T.actionLabelFor(b)==='ENTER', 'WISDOM: once the key has opened it, ENTER (RECONCILED v5.15.0 #16)');
     const mh=T.G.maps.hlhollow; T.G.map=mh; T.G.mapName='hlhollow'; const f=T.G.finn; f.x=8*16; f.y=8*16; f.dir='up'; T.G.active='finn';
     /* RECONCILED (v5.13.0): the mirrors are gone - the Hollow's first button is a lamp by the stair */
     const lp=mh.objects.find(o=>o.kind==='pipetorch'&&o.hw); f.x=lp.tx*16; f.y=(lp.ty-1)*16; f.dir='down'; f.powT=200;
@@ -2824,7 +2826,7 @@ console.log('--- v5.12.5a ---');
   /* #7 Longsight agrees, follows - and stops them going the wrong way */
   { F=keyF(fresh(2)); F.p2_hl_keyTrust=F.p2_hl_greyLS=F.p2_hl_muddyLS=true; const pg=T.hlSay('longsight')||[];
     const txt=pg.map(p=>p.text).join(' ');
-    ok(/trials/i.test(txt) && /Hollow/.test(txt) && /both halves/i.test(txt) && /chair/i.test(txt) && W14(pg), 'FOLLOW #7: the boys explain - the trials, the Hollow, both halves, the chair');
+    ok(/Sky Tree/.test(txt) && !/\btrials?\b|wisdom/i.test(txt) && /Hollow/.test(txt) && /both halves/i.test(txt) && /chair/i.test(txt) && W14(pg), 'FOLLOW #7: the boys explain - the Sky Tree, the Hollow, both halves, the chair; not winning anything (RECONCILED v5.15.0 #14)');
     ok(pg.some(p=>p.spkr==='Arlo'&&/come to the Council with us\?/.test(p.text)) && pg[pg.length-1].spkr==='Longsight' && pg[pg.length-1].text==='OK… I will follow you.', 'FOLLOW #7: ...ask her to come, and she will follow');
     ok(F.p2_hl_lsFollow && T.hlKeyStage()==='follow' && T.hlLsEscorting(), 'FOLLOW #7: she is following');
     onBoards(); const LXM=T.getLXM(), L=LXM.pair.lead, Fo=LXM.pair.follow, h1=T.LX_HUTS.find(h=>h.id==='h1'), d=T.LX_hutDoor(h1);
@@ -2907,6 +2909,7 @@ console.log('--- v5.13.0 ---');
   const pages=()=>(T.getDialogue().pages||[]);
   const into=()=>{ T.setLXM(null); const m=T.G.maps.hlhollow; T.G.map=m; T.G.mapName='hlhollow'; T.G.state='play'; T.Dialogue.active=false;
     T.G.finn.x=9*16; T.G.finn.y=12*16-1; T.G.bram.x=10*16; T.G.bram.y=12*16-1; T.G.active='finn'; T.G.finn.powT=0; T.G.bram.powT=0; T.G.finn.powCd=0; T.G.bram.powCd=0; return m; };
+  const DOC=(fn)=>{ const R=[]; global.__REC=R; try{ fn(); }catch(e){} global.__REC=null; return R; };
   const at=(h,x,y,dir)=>{ h.x=x*16; h.y=y*16-1; h.dir=dir||'down'; };
   const tick=(n)=>{ for(let i=0;i<(n||1);i++){ T.G.time=(T.G.time||0)+1; T.hlHollowFrame(); } };
   const lit=(m)=>{ for(const o of m.objects) if(o.kind==='pipetorch'&&o.hw) o.lit=true; };
@@ -2947,7 +2950,7 @@ console.log('--- v5.13.0 ---');
     b.powCd=0; b.powT=200; at(b,3,8,'up');
     ok(T.actionLabelFor(b)==='LIFT', 'HOLLOW: the dropped root can be lifted again where it fell'); T.onAction(b); drain('lift2');
     at(b,3,8,'up'); tick(1); ok(T.actionLabelFor(b)==='LAY', 'HOLLOW: at a ready bed the button says LAY'); T.onAction(b);
-    ok(S().A.laid===1 && !S().carry && S().A.tip[0]===3 && S().A.tip[1]===7, 'HOLLOW: ...and the root goes home to its bed'); drain('laid'); }
+    ok(S().A.laid===1 && !S().carry && S().A.tip[0]===T.HW.home.A[0] && S().A.tip[1]===7, 'HOLLOW: ...and the root goes home to its bed'); drain('laid'); }
   /* 5. packing: Arlo walks the three squares */
   { const f=T.G.finn; T.G.active='finn'; let i=0;
     for(const [x,y] of T.HW.beds.A){ at(f,x,y+0.05,'down'); f.y=y*16-1; T.G.state='play'; T.Dialogue.active=false; tick(1); drain('pack');
@@ -2960,34 +2963,33 @@ console.log('--- v5.13.0 ---');
     ok(S().stream===1 && /WATER!/.test(pages()[0].text), 'HOLLOW: the stream bursts out'); drain('water');
     ok(!T.hwFlow(), 'HOLLOW: ...but stops at the grit');
     const f=T.G.finn; T.G.active='finn'; at(f,T.HW.can[0],T.HW.can[1]+1,'up'); T.Dialogue.active=false; T.G.state='play';
-    ok(T.actionLabelFor(f)==='TAKE', 'HOLLOW: the Great Ape\u2019s can, under the carving'); T.onAction(f); ok(S().can==='finn' && /Great Ape\u2019s watering can/.test(pages()[0].text), 'HOLLOW: ...taken, and named'); drain('can');
+    ok(T.actionLabelFor(f)==='TAKE', 'HOLLOW: the Great Ape\u2019s can, beside the book'); T.onAction(f); ok(S().can==='finn' && /Great Ape\u2019s own watering can/.test(pages()[0].text), 'HOLLOW: ...taken, and named'); drain('can');
     tick(1); ok(f.can===true, 'HOLLOW: it is drawn in his hand');
     at(f,T.HW.basin[0],T.HW.basin[1]-1,'down'); T.Dialogue.active=false; T.G.state='play';
     ok(T.actionLabelFor(f)!=='FILL', 'HOLLOW: no FILL while the basin is dry');
     for(const o of m.objects) if(o.kind==='hwgrit'&&o.bed==='S') o.dug=true; ok(T.hwFlow(), 'HOLLOW: dug, it reaches the basin');
+    tick(3); ok(T.hwFill()>0&&T.hwFill()<0.1&&T.actionLabelFor(f)==='FILL', 'HOLLOW: the water starts round the ring, no faster than you can watch');
+    T.onAction(f); ok(!S().full && /Nearly round/.test(pages()[0].text), 'HOLLOW: ...and there is none to dip until it is right round (RECONCILED v5.15.0 #20)'); drain('wait'); for(let i=0;i<400&&T.hwFill()<1;i++) tick(1); ok(T.hwFill()===1, 'HOLLOW: ...the ring closes');
     ok(T.actionLabelFor(f)==='FILL', 'HOLLOW: FILL at the basin'); T.onAction(f); drain('fill'); ok(S().full===1, 'HOLLOW: ...full');
     { const B2=S().B; B2.laid=1; B2.tip=T.HW.home.B.slice(); for(const o of m.objects) if(o.id==='hwboulder'){ S().rolled=1; S().rolledTo=12; }
       at(f,9,10,'down'); T.G.state='play'; T.Dialogue.active=false; tick(1); drain('unpacked');
       ok(!B2.water && S().full===1, 'HOLLOW: the can does not water a bed that is not packed'); B2.laid=0; B2.tip=T.HW.wreck.B.slice(); B2.pk=0; }
-    at(f,3,7,'down'); T.G.state='play'; T.Dialogue.active=false; tick(1); drain('water bed'); ok(S().A.water===1 && !S().full, 'HOLLOW: walking the full can over a packed bed waters it'); }
-  /* 7. light: Arlo, with his Light */
-  { const f=T.G.finn, b=T.G.bram; at(f,3,8,'up'); f.powT=0; T.G.active='finn'; T.Dialogue.active=false; T.G.state='play';
-    ok(T.actionLabelFor(f)==='LOOK', 'HOLLOW: a watered root has no LIGHT until Arlo calls his');
-    f.powT=200; ok(T.actionLabelFor(f)==='LIGHT', 'HOLLOW: ...LIGHT with it'); T.onAction(f); drain('light'); ok(S().A.lit===1, 'HOLLOW: ...and the root is lit');
-    at(b,4,8,'up'); T.G.active='bram'; ok(T.actionLabelFor(b)!=='LIGHT', 'HOLLOW: Axel never has LIGHT'); }
-  /* 8. the heart waits for all three, and wakes the tree */
-  { const f=T.G.finn; T.G.active='finn'; at(f,9,3,'up'); f.powT=200; T.Dialogue.active=false; T.G.state='play';
-    ok(T.actionLabelFor(f)==='LOOK', 'HOLLOW: the heart is LOOK until all three roots are well');
-    for(const k of ['B','C']){ const r=S()[k]; r.laid=r.pack=r.water=r.lit=1; r.pk=7; r.tip=T.HW.home[k].slice(); }
-    ok(T.actionLabelFor(f)==='LIGHT', 'HOLLOW: ...then LIGHT'); T.onAction(f);
-    ok(F.p2_hl_chWisdom===true && /Now drink\. And wake up\./.test(pages()[0].text), 'HOLLOW: lighting the heart wins Wisdom'); drain('heart');
-    ok(!!T.G.hwWake && T.G.frozen===true, 'HOLLOW: ...and the roots wake, with no input'); let n=0, saw=[];
-    while(T.G.hwWake && n++<800){ T.G.time++; T.hlHollowFrame(); if(T.G.state==='dialog'){ saw=pages().map(p=>p.spkr+': '+p.text); drain('waking'); } }
-    ok(saw.some(t=>/going SILVER/.test(t)) && saw.includes('Arlo: It\u2019s magic again.') && saw.length<=14, 'HOLLOW: the waking is spoken: silver, and Arlo: magic again');
-    ok(T.G.mapName==='highline' && T.G.hlAscent && T.G.hlAscent.mode==='wake', 'HOLLOW: ...then up the trunk, out on the High Line');
-    let land=[]; n=0; while(T.G.hlAscent && n++<3000){ if(T.G.state==='dialog'){ land=land.concat(pages().map(p=>p.spkr+': '+p.text)); drain('silver ride'); } else T.hlAscentFrame(); }
-    ok(!T.G.hlAscent && land.some(t=>/silver right up to the crown/.test(t)) && land.some(t=>/^Strongknot: Silver seeds!/.test(t)), 'HOLLOW: the silver ride: the crown, and Strongknot on the deck');
-    ok(!F.p2_hl_summoned && !land.some(t=>/Great Hall/.test(t)), 'HOLLOW: with Trials still to win, no summons yet'); }
+    at(f,3,7,'down'); T.G.state='play'; T.Dialogue.active=false; tick(1);
+    ok(T.G.hwPour && T.G.hwPour.k==='A' && T.G.frozen && !S().A.water && S().full===1, 'HOLLOW: walking the full can on to a packed bed TIPS it - nothing is watered until it pours (RECONCILED v5.15.0 #21)');
+    { const R=DOC(()=>T.drawHwPour(T.getCtx())); ok(!R.some(r=>r[0]==='fillStyle='&&r[1]==='#7cc6e8'), 'HOLLOW: ...(no water on the first frame: the can has only begun to tip)'); tick(30); const R2=DOC(()=>T.drawHwPour(T.getCtx())); ok(R2.filter(r=>r[0]==='fillRect').length>=22 && R2.some(r=>r[0]==='fillStyle='&&r[1]==='#7cc6e8'), 'HOLLOW: ...and the water is seen falling from it'); }
+    ok(S().A.water===1 && !S().full && T.G.hwPour, 'HOLLOW: ...the bed is wet and the can empty while it is still pouring'); tick(60); drain('water bed'); ok(!T.G.hwPour && !T.G.frozen, 'HOLLOW: ...then he is let go');
+    { const d0=T.hwDrink('A'), N=1, tip=T.hwRootColourAt('A',0), top=T.hwRootColourAt('A',1); ok(d0>0&&d0<1&&tip===1&&top===0, 'HOLLOW: the root drinks: its tip has its own colour back while the trunk end is still grey'); const w0=T.hwWell(); tick(200); drain('drink'); ok(T.hwDrink('A')===1 && T.hwRootColourAt('A',1)===1 && T.hwWell()>w0, 'HOLLOW: ...and it climbs, all the way up'); } }
+  /* 7. RECONCILED (v5.15.0 #22): no Light for the roots - a queer little covered stove, and that is Arlo's */
+  { const f=T.G.finn, b=T.G.bram; at(f,3,8,'up'); f.powT=200; T.G.active='finn'; T.Dialogue.active=false; T.G.state='play';
+    ok(T.actionLabelFor(f)!=='LIGHT', 'HOLLOW: a watered root asks for no Light'); const V=T.HW.stove, so=m.objects.find(o=>o.id==='hwstove'); ok(so && so.solid && so.part==='stove' && Math.abs(V[0]-T.HW.heart[0])<=3 && Math.abs(V[1]-T.HW.heart[1]-T.HW.heart[3])<=2, 'HOLLOW: the stove stands near the base of the tree');
+    at(b,V[0]-1,V[1]+1,'up'); at(b,V[0],V[1]+1,'up'); b.powT=200; T.G.active='bram'; ok(T.actionLabelFor(b)==='LOOK', 'HOLLOW: Axel never has LIGHT'); T.onAction(b); ok(/little stove/.test(pages()[0].text) && /keep them warm/.test(pages()[1].text), 'HOLLOW: ...what it is, and what it is for'); drain('stove'); T.onAction(b); ok(/My turn!/.test(pages()[0].text) && pages()[0].spkr==='Arlo' && !S().stove, 'HOLLOW: ...Arlo calls for it'); drain('turn');
+    at(b,12,12); at(f,V[0],V[1]+1,'up'); f.powT=0; T.G.active='finn'; ok(T.actionLabelFor(f)==='LOOK', 'HOLLOW: cold, no LIGHT until Arlo calls his'); f.powT=200; ok(T.actionLabelFor(f)==='LIGHT', 'HOLLOW: ...LIGHT with it'); const w0=T.hwWell(); T.onAction(f); drain('lit'); ok(S().stove===1 && T.hwWell()>w0 && !F.p2_hl_hwDone, 'HOLLOW: ...FOOMP, and it is lit - but the other roots still wait'); }
+  /* 8. RECONCILED (v5.15.0 #24): the last job done, the grey goes - and nothing else. No cut, no silver, no Trial yet */
+  { for(const k of ['B','C']){ const r=S()[k]; r.laid=r.pack=r.water=1; r.pk=7; r.tip=T.HW.home[k].slice(); }
+    T.G.state='play'; T.Dialogue.active=false; tick(1); ok(!!T.G.hwWake && T.G.frozen===true && F.p2_hl_hwDone===true, 'HOLLOW: every root watered and the stove lit - it is mended, and the last grey goes'); let n=0, saw=[];
+    while(T.G.hwWake && n++<800) tick(1); saw=pages().map(p=>p.spkr+': '+p.text); ok(T.G.state==='dialog' && saw.some(t=>/grey is going/.test(t)) && saw.some(t=>/Clear roots, deep soil, and water/.test(t)) && !saw.some(t=>/silver|magic/i.test(t)), 'HOLLOW: ...they say what did it: the three rules'); drain('waking');
+    ok(T.G.mapName==='hlhollow' && !T.G.hlAscent && !T.G.frozen && !F.p2_hl_chWisdom && !F.p2_hl_summoned, 'HOLLOW: ...and they are still down there, free to walk out; the Trial is not won yet');
+    F.p2_ot_westOpen=true; T.setObjective(); ok(/go up and look at the Sky Tree/.test(T.el.objText.textContent), 'HOLLOW: ...the banner sends them up to look'); }
   /* 9. the Hollow's rules for switching */
   { F=fresh(2); m=into(); T.G.mode=1;
     ok(T.powCdMax()===180, 'RULES: down here an amulet refills in three seconds');
@@ -2998,7 +3000,7 @@ console.log('--- v5.13.0 ---');
     at(b,2,4); T.followLeader(m,f,b); ok(!T.G._hwStay, 'RULES: ...until you walk well away from him'); }
   /* 10. the old ways in: a mirror-era Wisdom lands healed; a pre-5.13.0 Hollow snapshot is dropped; a mid-way save keeps its place */
   { F=fresh(2); m=into(); F.p2_hl_chWisdom=true; T.hlHollowFrame(); const S2=F.p2_hl_hw;
-    ok(S2.heart===1 && T.HW_ROOTS.every(k=>S2[k].lit===1) && m.objects.filter(o=>o.kind==='hwgrit').every(o=>o.dug) && !m.objects.some(o=>o.kind==='boulder'&&o.hw&&o.v!=='ancient'&&!o.gone), 'SAVE: a Wisdom won the old way finds the Hollow healed');
+    ok(S2.stove===1 && T.HW_ROOTS.every(k=>S2[k].water===1) && m.objects.filter(o=>o.kind==='hwgrit').every(o=>o.dug) && !m.objects.some(o=>o.kind==='boulder'&&o.hw&&o.v!=='ancient'&&!o.gone), 'SAVE: a Wisdom won the old way finds the Hollow healed');
     F=fresh(2); m=into(); m.objects.find(o=>o.id==='hwrock3').gone=true; let sv=JSON.parse(JSON.stringify(T.gatherSave())); T.applySave(sv);
     ok(T.G.maps.hlhollow.objects.find(o=>o.id==='hwrock3').gone===true, 'SAVE: a stone cracked in this build stays cracked');
     sv=JSON.parse(JSON.stringify(T.gatherSave())); sv.gv='5.12.5b'; T.applySave(sv);
@@ -3006,8 +3008,8 @@ console.log('--- v5.13.0 ---');
     T.G.flags.p2_hl_hw=T.G.flags.p2_hl_hw||{}; T.G.flags.p2_hl_hw.can='bram'; T.G.flags.p2_hl_hw.full=1; T.G.flags.p2_hl_hw.carry='B'; T.G.mapName='hlground'; T.hlHollowFrame();
     ok(T.G.flags.p2_hl_hw.can==='wall' && !T.G.flags.p2_hl_hw.full && !T.G.flags.p2_hl_hw.carry, 'SAVE: leaving the Hollow puts the can back and lets go of a root'); }
   /* 11. the third Trial won: every ape to the Great Hall */
-  { F=fresh(2); F.p2_hl_chRenown=F.p2_hl_chStrength=F.p2_hl_chWisdom=true; const pg=T.hwWakeLanding();
-    ok(pg.some(p=>/Every ape to the Great Hall/.test(p.text)) && pg.some(p=>/you two must come/.test(p.text)) && F.p2_hl_summoned, 'SUMMONS: the third Trial won - every ape to the Great Hall, and the boys must come');
+  { F=fresh(2); F.p2_hl_chRenown=F.p2_hl_chStrength=F.p2_hl_chWisdom=true; F.p2_hl_inkMeet='wisdom'; F.p2_hl_hwDone=F.p2_hl_hwTold=true; delete F.p2_hl_chWisdom; const pg=T.hlInkMeetPages('wisdom');
+    ok(F.p2_hl_chWisdom && pg.every(p=>p.spkr) && pg.some(p=>p.spkr==='Inkpaw'&&/Great Hall/.test(p.text)) && F.p2_hl_summoned, 'SUMMONS: the third Trial entered, on the planks - Inkpaw calls them to the Great Hall (RECONCILED v5.15.0 #24)');
     F.p2_ot_westOpen=true; T.setObjective(); ok(/Go to the Great Hall/.test(T.el.objText.textContent), 'SUMMONS: ...and the banner says so');
     F.p2_hl_inkFan=2; const fan=T.hlInkFanfare(); ok(fan && fan.some(p=>/ALL THREE/.test(p.text)) && fan.some(p=>/Great Hall/.test(p.text)), 'SUMMONS: Inkpaw cheers the third, and calls the hall too');
     ok(/Great Hall\. Now/.test(say('ironback')), 'SUMMONS: Ironback sends them in'); }
@@ -3066,7 +3068,7 @@ console.log('--- v5.13.0 ---');
     const lo=ot.objects.find(o=>o.interact==='lookOwl'); T.Dialogue.active=false; T.G.state='play'; T.doInteract(T.G.finn,lo); ok(/look at its eyes now/.test(pages().map(p=>p.text).join(' ')), 'BIG OWL: the carved owl is waking, once told (RECONCILED v5.14.5)'); drain('look owl'); }
   /* 14. the first seed, in Old Ben's garden */
   { const mg=T.G.maps.hlground, bed=mg.objects.find(o=>o.id==='hwskybed'); T.setLXM(null); T.G.map=mg; T.G.mapName='hlground'; T.G.state='play';
-    ok(bed && bed.tx===T.HL_SKYBED[0] && bed.ty===T.HL_SKYBED[1] && mg.objects.indexOf(bed)===mg.objects.length-7 && mg.objects.slice(-6).every(o=>o.extra||o.id==='benfountain'||o.id==='hlgtorch') && mg.objects[mg.objects.length-1].id==='hlgtorch', 'SEED: its bed is appended after the beds, before the third row, the fountain and the east torch (RECONCILED v5.14.0)');
+    ok(bed && bed.tx===T.HL_SKYBED[0] && bed.ty===T.HL_SKYBED[1] && mg.objects.slice(mg.objects.indexOf(bed)+1).map(o=>o.extra?'row3':o.id||o.kit).join()==='row3,row3,row3,row3,benfountain,hlgtorch,hlgtorchW,benfountainB,hlguard0,hlguard1', 'SEED: its bed is appended after the beds, before the third row, the fountain and torches, and the lift\u2019s two guards (RECONCILED v5.15.0: '+mg.objects.slice(mg.objects.indexOf(bed)+1).map(o=>o.extra?'row3':o.id||o.kit).join()+')');
     T.hlSkyBedFrame(mg); ok(bed.vhidden===false, 'SEED: ...shown once the seed is given');
     F.p2_hl_benMet=true; ok(/Sky Tree seed! I have not seen one/.test(say('oldben')), 'SEED: Old Ben knows it');
     at(T.G.finn,bed.tx,bed.ty+1,'up'); T.Dialogue.active=false; ok(T.actionLabelFor(T.G.finn)==='PLANT', 'SEED: PLANT at the bed'); T.onAction(T.G.finn); drain('plant');
@@ -3225,7 +3227,7 @@ console.log('--- v5.14.0 ---');
     F.p2_hl_hoistGear=true; F.p2_hl_beamWow={}; ok(!/found the Sky Tree beam/.test((T.hlSay('oakhide')||[]).map(x=>x.text).join(' ')), 'BEAM: ...and not once the cog is in'); }
   /* #19 the claw */
   ok(/Something is jammed in the iron strap\. A claw, made of stone!/.test(src) && !/A little brass medal/.test(src), 'CLAW: the beam holds a stone claw, not a medal (#19)');
-  { let F=fresh(2); F.p2_hl_clawFound=true; F.p2_hl_metLongsight=true; F.p2_hl_registered=true; const t=(T.hlSay('longsight')||[]).map(x=>x.text).join(' ');
+  { let F=fresh(2); F.p2_hl_clawFound=true; F.p2_hl_metLongsight=true; F.p2_hl_registered=true; ok(!/Gargoyle stone/.test((T.hlSay('longsight')||[]).map(x=>x.text).join(' ')) && !F.p2_hl_clawShown, 'CLAW: only talking to her does not hand it over (v5.15.0 #13)'); T.G.state='play'; T.Dialogue.active=false; T.setLXM(null); T.G.map=T.G.maps.hlroom_council; T.G.mapName='hlroom_council'; { const ls=T.G.map.objects.find(o=>o.kit==='longsight'&&!o.hall); ls.vhidden=false; T.G.bram.x=T.G.finn.x=ls.tx*16; T.G.bram.y=T.G.finn.y=(ls.ty+1)*16; } T.hlGiveClaw(); const t=(T.getDialogue().pages||[]).map(x=>x.text).join(' '); T.G.state='play'; T.Dialogue.active=false;
     ok(/Gargoyle stone\. In OUR beam\./.test(t) && /So it did not simply fall/.test(t) && F.p2_hl_clawShown, 'CLAW: Longsight sees what it means');
     ok(T.packCatalog().some(i=>i.id==='gargclaw'), 'CLAW: ...it is in the pack'); }
   { let F=fresh(2); F.p2_hl_medalFound=true; F.p2_hl_registered=true; const t=(T.hlSay('coppergrip')||[]).map(x=>x.text).join(' '); ok(!/Council Service/.test(t), 'CLAW: Coppergrip\u2019s medal scene is retired'); }
@@ -3244,7 +3246,7 @@ console.log('--- v5.14.0 ---');
   ok(/I\\u2019ve just the gadget to roll this back to my hut\./.test(src) && !/You can carry that\?/.test(src) && /Beam AND cog! Meet me at my hut, lads\./.test(src), 'GADGET: rolled home, no carrying, and what is left to do (#23)');
   /* #24 */ ok(/if\(el\.btnSw && el\.btnSw\.style\.display==='none' && !G\.hlFinale\) el\.btnSw\.style\.display='flex';/.test(src), 'SWITCH: back on every room map (#24)');
   /* #25 */ ok(T.hlgPosts().some(p=>p.east && p.lit), 'TORCH: lit on the east side of the lift too (#25)');
-  { let F=fresh(2); const mg=T.G.maps.hlground, t=mg.objects.find(o=>o.id==='hlgtorch'), cp=mg.objects.find(o=>o.kind==='hlcall'), ep=T.hlgPosts().find(p=>p.east), wp=T.hlgPosts()[0];
+  { let F=fresh(2); const mg=T.G.maps.hlground, t=mg.objects.find(o=>o.id==='hlgtorch'), cp=mg.objects.find(o=>o.kind==='hlcall'), ep=T.hlgPosts().find(p=>p.east&&!p.west), wp=T.hlgPosts()[0], tw=mg.objects.find(o=>o.id==='hlgtorchW');
     ok(t && !t.solid && t.px===ep.x && t.py===ep.y && ep.y===wp.y && t.baseY>ep.y, 'TORCH: ...an object level with the west one, painted in depth order (in front of the pines)');
     ok(cp && Math.abs(ep.x-(cp.tx*16+8))>=12, 'TORCH: ...clear of the CALL post'); }
   /* #26 */ { T.G._barBaby=null; T.G.mapName='hlroom_h5'; T.hlBarBabyTick(); const P=T.hlBarBabyPos(); ok(P && P.hang===1 && Math.abs(P.y-(T.HL_BARS.barY+13))<6, 'BARS: a little one is on the bars as the boys walk in (#26)');
@@ -3252,8 +3254,8 @@ console.log('--- v5.14.0 ---');
   /* #13 */ { const sd=T.hlPatrolSoldiers(500); ok(sd.length===3 && sd.every(x=>x.kit.staff && isFinite(x.x)) && new Set(sd.map(x=>Math.round(x.x)+','+Math.round(x.y))).size===3, 'PATROL: three soldiers in Oakhide\u2019s kit, in file (#13)'); }
   /* #12 */ ok(/else if\(outfit==='ape'\)\{ P\.tunic='#9aa3ae';/.test(src) && /const ST='#9aa3ae', SD='#6e7681', SL='#d6dde6';/.test(src), 'COSTUME: the ape suit is a guard\u2019s, steel cap and plates (#12)');
   /* #11 */ { let F=fresh(2); F.p2_costumes=['knight']; const h=T.G.finn; h.outfit='knight'; h.outfitOwned=true; T.tryOutfitOn(h,'ninja'); ok(h.outfit==='ninja' && !h.outfitOwned, 'COSTUME: trying one on over his own swaps them, and the tried one is not his (#11)'); h.outfit=null; }
-  /* #17 #18 */ { let F=fresh(2); const mg=T.G.maps.hlground, fn=mg.objects.find(o=>o.id==='benfountain'); ok(fn && fn.water && fn.solid && fn.tx===37 && fn.ty===18, 'FOUNTAIN: in Old Ben\u2019s clearing (#18)');
-    T.setLXM(null); T.G.map=mg; T.G.mapName='hlground'; const h=T.G.finn; h.x=37*16; h.y=19*16; h.dir='up'; ok(T.nearWater(h), 'FOUNTAIN: ...water for the can');
+  /* #17 #18 */ { let F=fresh(2); const mg=T.G.maps.hlground, fn=mg.objects.find(o=>o.id==='benfountain'); ok(fn && fn.water && fn.solid && fn.tx===T.BEN_FOUNTAIN[0] && fn.ty===T.BEN_FOUNTAIN[1], 'FOUNTAIN: in Old Ben\u2019s clearing (#18)');
+    T.setLXM(null); T.G.map=mg; T.G.mapName='hlground'; const h=T.G.finn; h.x=fn.tx*16; h.y=(fn.ty+1)*16; h.dir='up'; ok(T.nearWater(h), 'FOUNTAIN: ...water for the can');
     F.p2_hasCan=true; ok(T.actionLabelFor(h)==='FILL', 'FOUNTAIN: ...FILL'); }
   /* #10 */ { let F=fresh(2); const mg=T.G.maps.hlground; T.setLXM(null); T.G.map=mg; T.G.mapName='hlground'; F.p2_hl_benGumAsked=true;
     for(const o of mg.objects){ if(o.kind==='tree'&&T.hlBenGardenIn(o.tx,o.ty)){ o.gone=true; o.solid=false; } if(o.ben){ o.kind='plot'; o.interact='plot'; o.state='empty'; o.vhidden=false; } }
@@ -3287,7 +3289,7 @@ console.log('--- v5.14.0 ---');
   ok(!T.offPic(mk(0.85,-400,0),500,50,520,70) && T.offPic(mk(0.85,-400,0),400,50,420,70), 'OFFPIC: ...by where the camera and the zoom put it');
   ok(!T.offPic(mk(0.85,0,0),350,50,370,70) && T.offPic(mk(0.85,0,0),382,50,400,70), 'OFFPIC: ...at the right-hand edge too');
   ok(!T.offPic({getTransform:()=>({a:1,b:0.5,c:0,d:1,e:0,f:0}),canvas:{width:320,height:240}},900,900,910,910), 'OFFPIC: a turned picture is never guessed at');
-  ok(/function drawTree\(sx,sy,o\)\{\n  if\(offPic\(ctx,sx-24,sy-40,sx\+40,sy\+32\)\) return;/.test(src), 'OFFPIC: trees ask it, with room to spare all round');
+  ok(/function drawTree\(sx,sy,o\)\{\n(?:  if\(o\.v==='lowfern'\)[^\n]*\n)?  if\(offPic\(ctx,sx-24,sy-40,sx\+40,sy\+32\)\) return;/.test(src), 'OFFPIC: trees ask it, with room to spare all round');
   ok(/const far=len\*1\.9\+4; if\(cx\+far<0\|\|cy\+far<0\|\|cx-far>LX_VIEW\.w\|\|cy-far>LX_VIEW\.h\) return;/.test(src), 'OFFPIC: ...and the canopy fronds'); }
 
 /* ==================== v5.14.4: everything he would have taken issue with, after Renown ==================== */
@@ -3310,8 +3312,9 @@ console.log('--- v5.14.0 ---');
     { const n=T.G._deckCrowd.apes.find(a=>a.kit==='hlfan5'); T.LXMnpc=null; ok(!!n && T.hlTalkNpc(n) && /Smallpaw/.test(TX(T.getDialogue().pages)), 'DECK: ...and can be talked to'); dr(); }
     const it=[]; T.hlDeckCrowdDraw(it); ok(it.length===T.G._deckCrowd.apes.length+1 && it.slice(1).every((x,i)=>x.y===T.G._deckCrowd.apes[i].fy) && it[0].y<it[1].y, 'DECK: sorted by their feet with everybody else');
     T.LX_Cam.x=h8.x-900; T.hlDeckCrowdTick(); ok(!T.G._deckCrowd, 'DECK: ...and gone once the deck is out of the picture');
-    T.G.hlAscent=null; F.p2_hl_chWisdom=true; T.hwToVillage(); T.setLXMap('village'); land=null; for(let i=0;i<900&&T.G.hlAscent;i++){ T.hlAscentFrame(); if(T.G.state==='dialog'){ if(T.G.hlAscent.ph==='land') land=(T.G._deckCrowd||{apes:[]}).apes.slice(); dr(); } }
-    ok(land && land.length>=8, 'DECK: they come out for the silver, too'); T.G._deckCrowd=null; }
+    /* RECONCILED (v5.15.0 #24): there is no silver ride - with the Hollow mended they are out there already, when the boys come up */
+    T.G.hlAscent=null; T.G._deckCrowd=null; F.p2_hl_inkMeet=null; delete F.p2_hl_chWisdom; delete F.p2_hl_hwTold; F.p2_hl_hwDone=true; T.setLXMap('village'); T.G.state='play'; T.hlInkMeetFrame();
+    ok(T.G._deckCrowd && T.G._deckCrowd.apes.length>=8 && T.G._hlInkMeet, 'DECK: they are out for the harvest, too, and Inkpaw with them'); T.G._hlInkMeet=null; delete F.p2_hl_hwDone; F.p2_hl_chWisdom=true; T.G._deckCrowd=null; }
   /* 2. the crown */
   { const F=reg(); const draw=()=>{ global.__REC=[]; T.LX_skyCrown(160,120,1); const r=global.__REC; global.__REC=null; return r; };
     const bare=draw(), petals=r=>r.filter(e=>e[0]==='arc'&&(e[1]==='#ffe3ef'||e[1]==='#ffc4dc')).length;
@@ -3345,13 +3348,14 @@ console.log('--- v5.14.0 ---');
   /* 6. eleven years is the empty chair; the lift has been dead for twenty */
   ok(/Twenty years I have waited to see that/.test(src) && /Twenty years I hauled that by hand\. Twenty\./.test(src) && /Twenty years dead, and you two got it turning/.test(src) && !/Eleven years (I looked at that|I hauled|dead)/.test(src), 'YEARS: twenty for the lift, from everybody');
   /* 7. the claw and the Hollow */
-  { let F=reg(); F.p2_hl_metLongsight=true; F.p2_hl_whyNot=true; F.p2_hl_clawFound=true; F.p2_hl_hoistBeam=true; let t=TX(say('longsight')); ok(/Gargoyle stone/.test(t) && !/Is it true/.test(t), 'CLAW: she does not ask whether the beam is found, with its claw in her hand'); ok(!/Is it true/.test(TX(say('longsight'))), 'CLAW: ...nor the next time');
+  { const give=()=>{ T.G._hlClawGive=true; try{ return say('longsight'); } finally{ T.G._hlClawGive=false; } };   // RECONCILED (v5.15.0 #13): the claw is GIVEN to her
+    let F=reg(); F.p2_hl_metLongsight=true; F.p2_hl_whyNot=true; F.p2_hl_clawFound=true; F.p2_hl_hoistBeam=true; let t=TX(give()); ok(/Gargoyle stone/.test(t) && !/Is it true/.test(t), 'CLAW: she does not ask whether the beam is found, with its claw in her hand'); ok(!/Is it true/.test(TX(say('longsight'))), 'CLAW: ...nor the next time');
     F.p2_hl_hw={seen:1}; F.p2_hl_hollowKey=true; t=TX(say('longsight')); ok(/left that claw in our beam/.test(t) && !/can\u2019t prove/.test(t), 'CLAW: shown first, it answers who wrecked the Hollow'); ok(!/wager/.test(TX(say('longsight'))), 'CLAW: ...no wager needed after');
-    F=reg(); F.p2_hl_metLongsight=true; F.p2_hl_whyNot=true; F.p2_hl_hollowKey=true; F.p2_hl_hw={seen:1}; t=TX(say('longsight')); ok(/can\u2019t prove it/.test(t), 'CLAW: the Hollow first - she can only suspect'); F.p2_hl_clawFound=true; t=TX(say('longsight')); ok(/there is my proof/.test(t), 'CLAW: ...and then the claw is her proof');
-    F=reg(); F.p2_hl_metLongsight=true; F.p2_hl_whyNot=true; F.p2_hl_hollowKey=true; F.p2_hl_hw={seen:1}; F.p2_hl_clawFound=true; const p=say('longsight'); t=TX(p); ok(t.indexOf('prove it')>=0 && t.indexOf('there is my proof')>t.indexOf('prove it') && p.length<=14 && p.every(x=>words(x.text)<=14), 'CLAW: both at once - the suspicion, then the proof'); }
+    F=reg(); F.p2_hl_metLongsight=true; F.p2_hl_whyNot=true; F.p2_hl_hollowKey=true; F.p2_hl_hw={seen:1}; t=TX(say('longsight')); ok(/can\u2019t prove it/.test(t), 'CLAW: the Hollow first - she can only suspect'); F.p2_hl_clawFound=true; t=TX(give()); ok(/there is my proof/.test(t), 'CLAW: ...and then the claw is her proof');
+    F=reg(); F.p2_hl_metLongsight=true; F.p2_hl_whyNot=true; F.p2_hl_hollowKey=true; F.p2_hl_hw={seen:1}; F.p2_hl_clawFound=true; const p=give(); t=TX(p); ok(t.indexOf('prove it')>=0 && t.indexOf('there is my proof')>t.indexOf('prove it') && p.length<=14 && p.every(x=>words(x.text)<=14), 'CLAW: both at once - the suspicion, then the proof'); }
   /* 8. */ ok(/fish has gone down the lift/.test(src) && /fish came through here not long ago/.test(src), 'SLIP: down the lift, and through Owl Town not long after (RECONCILED v5.14.5)');
   /* 10. */ ok(/Every ape in the High Line is!'\},\s*\{spkr:'Greybrow',cls:'',text:'\\u2026Even me\.'\},[^\n]*\s*\{spkr:'Muddyleaf',cls:'',text:'Even ME\.'\}\]/.test(src), 'NAMING: the two who asked for the chair come round, in two words each');
-  /* 11. */ ok(!/Water\. Stone\. Wing/.test(src) && /A sun, a stone, a drop\. Light\. Stone\. Water\./.test(src) && /Light, stone, water\. It was carved on the door!/.test(src), 'DOOR: the carving names what the Hollow asks for, and the boys say so at the end');
+  /* 11. */ ok(!/Water\. Stone\. Wing/.test(src) && /A sun, a stone, a drop\. Light\. Stone\. Water\./.test(src) && /Light, stone, water\. It was on the door!/.test(src), 'DOOR: the carving names what the Hollow asks for, and the boys say so at the end');
   /* 13, 14. the splice */
   { const F=reg(); F.p2_hl_knotTold=F.p2_hl_knotMet=F.p2_hl_gearAsked=F.p2_hl_hoistBeam=F.p2_hl_hoistGear=true; const m=T.G.maps.hlroom_h8; T.setLXM(null); T.G.map=m; T.G.mapName='hlroom_h8'; F.p2_hl_ascentShown=true;
     /* RECONCILED v5.14.7: he hauls it in, heave by heave, instead of winding it on while he talks */
@@ -3362,10 +3366,10 @@ console.log('--- v5.14.0 ---');
   /* 15. */ { const L=[]; for(let i=0;i<40;i++) L.push(JSON.stringify(T.hlPewLook(i%2?30+i:i))); ok(new Set(L).size>=16 && L.every((x,i)=>!i||x!==L[i-1]), 'PEWS: no two neighbours alike ('+new Set(L).size+' looks)'); }
   /* 16. the banner, step by step */
   { let F=reg(); ok(banner()==='Next Trial: see Strongknot at the Ropewright\u2019s.', 'BANNER: between Trials, where to go (RECONCILED v5.14.5)'); F.p2_hl_gearAsked=true; ok(/^Strength: find the beam/.test(banner()), 'BANNER: Strength - the beam');
-    const S=[[{p2_hl_beamCarry:1},/carry the beam/],[{p2_hl_beamCarry:0,p2_hl_beamInCar:1},/ride up/],[{p2_hl_beamInCar:0,p2_hl_hoistBeam:1},/ask Darkfeather/],[{p2_hl_birdSent:1},/sell the flowers/],[{p2_hl_dkSold:1},/five coins/],[{p2_hl_moUp:1},/old cog and 20 coins/],[{p2_hl_moCalled:1},/meet Tinker Mo/],[{p2_hl_hoistGear:1},/talk to Strongknot/]];
+    const S=[[{p2_hl_beamCarry:1},/carry the beam/],[{p2_hl_beamCarry:0,p2_hl_beamInCar:1},/ride up/],[{p2_hl_beamInCar:0,p2_hl_hoistBeam:1},/^Contact Tinker Mo about the cog\.$/],[{p2_hl_birdSent:1},/sell the flowers/],[{p2_hl_dkSold:1},/five coins/],[{p2_hl_moUp:1},/old cog and 20 coins/],[{p2_hl_moCalled:1},/meet Tinker Mo/],[{p2_hl_hoistGear:1},/talk to Strongknot/]];
     for(const [f,re] of S){ Object.assign(F,f); const b=banner(); ok(re.test(b) && b.length<=48, 'BANNER: '+b); }
     F.p2_hl_keyTold=true; ok(/^Wisdom: ask Inkpaw/.test(banner()), 'BANNER: ...follows whichever Trial moved last'); 
-    const W=[[{p2_hl_keyRecord:1},/Greybrow and Muddyleaf/],[{p2_hl_keyGreyAsked:1,p2_hl_keyMuddyAsked:1},/both said no/],[{p2_hl_keyTrust:1},/trust Longsight/],[{p2_hl_greyLS:1,p2_hl_muddyLS:1},/fetch Longsight/],[{p2_hl_lsFollow:1},/to the Council/],[{p2_hl_hollowKey:1},/open the Hollow/],[{p2_hl_hwOpened:1},/mend the roots/]];
+    const W=[[{p2_hl_keyRecord:1},/Greybrow and Muddyleaf/],[{p2_hl_keyGreyAsked:1,p2_hl_keyMuddyAsked:1},/both said no/],[{p2_hl_keyTrust:1},/trust Longsight/],[{p2_hl_greyLS:1,p2_hl_muddyLS:1},/fetch Longsight/],[{p2_hl_lsFollow:1},/to the Council/],[{p2_hl_hollowKey:1},/USE the key in the Hollow/],[{p2_hl_hwOpened:1},/mend the roots/]];
     for(const [f,re] of W){ Object.assign(F,f); const b=banner(); ok(re.test(b) && b.length<=48, 'BANNER: '+b); }
     F.p2_hl_chWisdom=true; ok(/^Strength/.test(banner()), 'BANNER: Wisdom won, back to Strength');
     F.p2_hl_chStrength=true; ok(/Great Hall/.test(banner()), 'BANNER: ...and the hall');
@@ -3507,7 +3511,7 @@ console.log('--- v5.14.0 ---');
     ok(T.G.mapName==='hlroom_h8' && !T.G.frozen && !T.G.hlPlay && F.p2_hl_ascentShown && F.p2_hl_moGone && F.p2_hl_chStrength && ape('strongknot').tx===7 && ape('strongknot').px==null, 'HOIST: ...back in the hut, everybody home, and the boys let go');
     T.hlHoistState(T.G.map); ok(ape('hlmo').vhidden && T.itemCount('skyflower')>=1, 'HOIST: Mo gone, one flower'); T.hlHoistScene(); ok(!T.G.hlPlay && T.G.state==='play', 'HOIST: once only'); }
   /* the third Trial: the hall is called after Mo has gone */
-  { const F=set(); F.p2_hl_moCalled=F.p2_hl_chRenown=F.p2_hl_rung=F.p2_hl_chWisdom=true; T.hlHoistScene(); const t=TX(PLAY(T)); ok(t.indexOf('all three Trials')>t.indexOf('Thank you!') && t.indexOf('Thank you!')>0, 'HOIST: won last, the Great Hall is called once Mo is away'); }
+  { const F=set(); F.p2_hl_moCalled=F.p2_hl_chRenown=F.p2_hl_rung=F.p2_hl_chWisdom=true; T.hlHoistScene(); const t=TX(PLAY(T)); ok(!/Great Hall/.test(t) && t.indexOf('Thank you!')>0 && F.p2_hl_inkMeet==='strength' && !F.p2_hl_summoned, 'HOIST: won last, the hut does not call the hall (RECONCILED v5.15.0 #9)'); const u=require('./deckwalk.js')(T,()=>{ let n=0; while(T.G.state==='dialog'&&n++<60) T.Dialogue.advance(); }).join(' '); ok(/Great Hall/.test(u) && F.p2_hl_summoned && !T.hlInkWant(), 'HOIST: ...Inkpaw does, outside, on the planks'); }
   /* no beam yet */
   { const F=set(); delete F.p2_hl_hoistBeam; F.p2_hl_moCalled=true; T.hlHoistScene(); const t=TX(PLAY(T)); ok(/only need that beam/.test(t) && !F.p2_hl_chStrength && !T.G.frozen, 'HOIST: the cog before the beam: he asks for the beam'); 
     F.p2_hl_hoistBeam=true; T.hlHoistScene(); ok(!!T.G.hlPlay && /Beam in\. Cog in\. Now for the rope/.test(TX(PLAY(T,{until:()=>F.p2_hl_chStrength}))), 'HOIST: ...and with it in, the rope begins as they walk in'); }
@@ -3535,6 +3539,110 @@ console.log('--- v5.14.0 ---');
   { const K=T.hlKit('strongknot'); ok(!K.fem && K.grey && /^#4b72a8/.test(K.apron) && K.apronMark==='denim' && K.rope, 'KNOT: he, going grey, in a blue denim apron, his rope still on his shoulder');
     for(const d of ['down','left','up']) ok(DOC(()=>T.LX_drawApe(20,20,d,0,K,{idle:true})).some(r=>r[1]===K.grey), 'KNOT: grey seen from '+d); ok(/rope is his\./.test(src) && !/rope is hers/.test(src), 'KNOT: ...and spoken of so'); }
   for(const k in keep) S[k]=keep[k];
+}
+
+/* ===================== v5.15.0 (Christopher's twenty-four): the lift, the guards, the winch again, Inkpaw on the planks, the key in the door, and the Hollow re-laid ===================== */
+console.log('--- v5.15.0 ---');
+{ const TX=(p)=>(p||[]).map(x=>x.text).join(' '), pages=()=>(T.getDialogue().pages||[]), dr=()=>{ let n=0; while(T.G.state==='dialog'&&n++<80) T.Dialogue.advance(); };
+  const DOC=(fn)=>{ const R=[]; global.__REC=R; try{ fn(); }catch(e){ R.push(['ERR',e.message]); } global.__REC=null; return R; }, sane=(R)=>!R.some(r=>r[0]==='ERR') && !R.some(r=>r.slice(1).some(v=>typeof v==='number'&&isNaN(v)));
+  const reg=()=>{ const F=fresh(2); F.p2_hl_registered=F.p2_hl_lawRead=F.p2_ot_westOpen=true; T.G.state='play'; T.Dialogue.active=false; T.G.frozen=false; T.G._hlInkMeet=T.G._deckCrowd=T.G._hlInkWalk=null; return F; };
+  const inRoom=(nm)=>{ T.setLXM(null); T.G.map=T.G.maps[nm]; T.G.mapName=nm; T.G.state='play'; T.Dialogue.active=false; return T.G.map; };
+  const boards=()=>{ T.setLXM(null); T.G.map=T.G.maps.highline; T.G.mapName='highline'; T.G.state='play'; T.Dialogue.active=false; T.lxSyncMode(); T.lxFrame(); };
+  const PLAY=require('./hoistplay.js');
+  /* 1. up again */
+  { const F=reg(); const talk=()=>{ inRoom('hlroom_h8'); T.hlTalkNpc(T.G.map.objects.find(o=>o.kit==='strongknot')); return pages(); };
+    F.p2_hl_chStrength=true; F.p2_hl_moGone=true; F.p2_hl_ascentShown=true; F.p2_hl_hoistBeam=F.p2_hl_hoistGear=F.p2_hl_moCalled=true;
+    const p=talk(), q=p[p.length-1]; ok(q.spkr==='Arlo' && /go up the Sky Tree again/.test(q.text) && q.opts.length===2 && q.opts[0].t==='Wind the winch!', '1 AGAIN: Strongknot\u2019s talk ends with the boys asking to go up again');
+    T.Dialogue.active=false; T.G.state='play'; q.opts[1].fn(); ok(!T.G.hlPlay, '1 AGAIN: ...Not now is not now'); q.opts[0].fn(); ok(!!T.G.hlPlay && T.G._rideAgain, '1 AGAIN: ...and winding starts it');
+    const medals=T.itemCount('skyflower'); const said=PLAY(T).join(' '); ok(T.G.mapName==='hlroom_h8' && !T.G.frozen && !T.G.hlPlay && !T.G.hlAscent && /arms are like jelly/.test(said) && !/Thank you!/.test(said), '1 AGAIN: up, down and back in the hut, without the first day\u2019s goodbyes'); ok(T.itemCount('skyflower')===medals && !F.p2_hl_inkMeet, '1 AGAIN: ...no second flower, and Inkpaw has nothing to enter');
+    const F2=reg(); F2.p2_hl_gearAsked=true; ok(!talk().some(x=>x.opts&&/winch/i.test(x.opts[0].t)) && !T.hlRideAgain(), '1 AGAIN: not before the winch is mended'); }
+  /* 2. solid, and polite */
+  { reg(); boards(); const near=(p,b)=>Math.abs(p.x-b.x)<T.HL_BODY[0]-0.5 && Math.abs(p.y-b.y)<T.HL_BODY[1]-0.5;
+    let hit=0, met=0, held=0; for(let q=0;q<13;q++){ T.LX_Lag.fill(0); T.LX_Lean.fill(0); let t0=0; const at=(t)=>q<10?T.LX_villageWalkers(t)[q]:T.hlPatrolSoldiers(t)[q-10];
+        for(t0=200;t0<9000;t0+=50){ const a=at(t0), b=at(t0+60); if(a&&b&&!a.hidden&&!b.hidden&&Math.hypot(a.x-b.x,a.y-b.y)>14) break; } const c=at(t0+60), me={x:c.x-8,y:c.y};   // stood square in his road
+        for(let t=t0;t<t0+400;t++){ T.hlGiveWay(t,[me,me]); const p=at(t); const P={x:p.x-8,y:p.y}; if(near(P,me)&&!p.hidden) hit++; if(Math.hypot(P.x-me.x,P.y-me.y)<26) met++; if(T.LX_Held[q]) held++; } }
+    ok(met>100 && hit===0, '2 SOLID: ten villagers and three soldiers walk at a boy stood in the road, and not one goes through him ('+hit+' of '+met+')'); ok(held>20, '2 SOLID: ...they stop and wait if there is no way by');
+    T.LX_Lag.fill(0); T.LX_Lean.fill(0); boards(); const s=T.getLXM().solids; ok(s.filter(x=>x.npc&&x.npc.kit==='patrol').length===3 && s.filter(x=>x.npc&&x.npc.kit==='patrol').every(x=>x.rx>0), '2 SOLID: the soldiers are in the way like anybody else'); }
+  /* 3. nobody into the Ropewright's */
+  ok(T.LX_WALKER_LINK.length===10 && T.LX_WALKER_LINK.every(r=>r[0]!=='h8'&&r[r.length-1]!=='h8'), '3 HUT: no round begins or ends at Strongknot\u2019s');
+  { reg(); T.LX_Lag.fill(0); const h8=T.LX_HUTS.find(h=>h.id==='h8'), d=T.LX_hutDoor(h8); let n=0; for(let t=0;t<30000;t+=11) for(const w of T.LX_villageWalkers(t)) if(!w.hidden && Math.hypot(w.x-8-d.x,w.y-d.y)<9) n++; ok(n===0, '3 HUT: ...nor does anybody so much as stand in his doorway ('+n+')'); }
+  /* 4, 5. Old Ben */
+  { reg(); const mg=T.G.maps.hlground, G2=T.BEN_GARDEN; ok(T.BEN_FOUNTAIN.join()==='39,17' && mg.objects.find(o=>o.id==='benfountainB').tx===40, '4 FOUNTAIN: north-east, inside the corner of his path, two tiles across');
+    const R=DOC(()=>T.drawBenFountain(100,100)); ok(sane(R) && R.filter(r=>r[0]==='ellipse').length>=8, '4 FOUNTAIN: drawn in the round, and cleanly');
+    ok(!mg.objects.some(o=>o.kind==='tree'&&!o.gone&&G2.path.some(p=>p[0]===o.tx&&p[1]===o.ty)), '5 GARDEN: no tree stands on Ben\u2019s red path');
+    { const nb=T.buildHlGround(); ok(!nb.objects.some(o=>o.kind==='tree'&&!o.gone&&(T.hlBenGardenMargin(o.tx,o.ty))), '5 GARDEN: ...nor on the margin, from the moment the floor is built'); }
+    const sv=JSON.parse(JSON.stringify(T.gatherSave())), bi=mg.objects.findIndex(o=>o.ben); for(let i=bi;i<bi+8;i++) sv.maps.hlground.o[i]=Object.assign({},sv.maps.hlground.o[i],{ty:16+((i-bi)/4|0)}); sv.gv='5.14.7'; sv.flags.p2_hl_benDug=true; T.applySave(sv);
+    const m2=T.G.maps.hlground; ok(T.hlBenBeds(m2).map(o=>o.ty).filter(y=>y===16).length===0 && T.hlBenGardenTrees(m2)===0, '5 GARDEN: an old save\u2019s beds move down with the rest, and no crown hangs over them'); }
+  /* 6. in after the beam */
+  { const F=reg(); inRoom('hlground'); F.p2_hl_beamCarry=true; T.hlBeamLoad(T.G.bram); ok(F.p2_hl_beamInCar && !T.G.hlLift, '6 BEAM: loaded; they say so'); dr(); ok(!!T.G.hlLift, '6 BEAM: ...and follow it in, nothing more to press'); T.G.hlLift=null; T.G.frozen=false; }
+  /* 8. the reminder */
+  { const F=reg(); F.p2_hl_gearAsked=true; F.p2_hl_beamInCar=true; T.setKnot(null); boards(); for(let i=0;i<400&&T.G.state==='play';i++) T.hlKnotFrame(); const t=TX(pages()); dr(); T.setKnot(null); T.G.frozen=false; ok(/a bird from Darkfeather\u2019s rookery\. Or visit her at the Gateway/.test(t), '8 KNOT: beam in, he says how to reach Mo: the bird, or Gateway'); }
+  /* 9. Inkpaw on the planks */
+  { const F=reg(); F.p2_hl_chStrength=true; T.G.G; T.hlDeckCrowdStart(T.LX_HUTS.find(h=>h.id==='h8'),true); ok(T.G._deckCrowd.apes.some(a=>a.kit==='inkpaw'), '9 INKPAW: he is on the planks when the lift goes up'); T.G._deckCrowd=null; }
+  { const F=reg(); F.p2_hl_chRenown=F.p2_hl_rung=F.p2_hl_slip1=true; F.p2_hl_chStrength=true; F.p2_hl_inkMeet='strength'; T.setObjective(); ok(/Go outside and see Inkpaw/.test(T.el.objText.textContent), '9 INKPAW: the banner sends them out to him');
+    boards(); const L=T.getLXLead(), h8=T.LX_HUTS.find(h=>h.id==='h8'); L.x=h8.x+500; L.y=h8.y; for(let i=0;i<200;i++) T.hlInkMeetFrame(); ok(T.G._hlInkMeet.ph==='post' && !T.G.frozen, '9 INKPAW: he waits by the hut - no shouting across the village');
+    ok(T.hlSlipPending()===2, '9 INKPAW: (Slip is due)'); for(let i=0;i<200;i++){ T.G._deckCrowd=null; T.hlSlipFrame(); } ok(!T.G._hlSlipWalk, '9 INKPAW: ...but she does not come while he is waiting');
+    const said=require('./deckwalk.js')(T,dr).join(' '); ok(/I saw it ALL/.test(said) && /TWO Trials/.test(said) && !/Great Hall/.test(said) && !F.p2_hl_inkMeet, '9 INKPAW: he enters the second Trial, and the hall is not called yet'); }
+  /* 24. told on the planks, seen from the top, entered on the planks */
+  { const F=reg(); F.p2_hl_chStrength=F.p2_hl_ascentShown=F.p2_hl_moGone=F.p2_hl_hoistBeam=F.p2_hl_hoistGear=F.p2_hl_moCalled=F.p2_hl_slip1=true; F.p2_hl_hwDone=true; const pg=[]; const said=require('./deckwalk.js')(T,dr,{on:p=>pg.push(...p)}), t=said.join(' '); const at=(x)=>t.indexOf(x);
+    ok(at('It is HARVESTING')>=0 && at('Get up there and see it')>at('It is HARVESTING') && at('On EVERY branch')>at('Get up there') && at('A harvest. I never thought')>at('On EVERY branch') && at('Is it true? Right to the top')>at('A harvest. I never') && at('WISDOM! In the record')>at('Right to the top') && F.p2_hl_chWisdom, '24 END: Inkpaw tells them, they ride up and see it, Strongknot hears it, and only then is Wisdom entered'); ok(pg.every(p=>p.spkr&&words(p.text)<=14), '24 END: all of it spoken, fourteen words a page');
+    boards(); T.G._hlInkMeet={ph:'talk',x:500,y:400,f:'left'}; const q=T.hlClerkWhere(); ok(q.x===492 && q.y===400, '9 INKPAW: the ring is round his feet'); T.G._hlInkMeet=null; }
+  /* 10. the guards */
+  { const F=reg(); inRoom('hlground'); const gs=T.G.map.objects.filter(o=>o.gj!=null), dx=T.HLG.shaft.x/16; T.hlGroundGuards(T.G.map); ok(gs.length===2 && gs.every(o=>o.solid) && Math.abs((gs[0].px+gs[1].px)/2+8-T.HLG.shaft.x)<=8 && gs[0].px<T.HLG.shaft.x-20 && gs[1].px>T.HLG.shaft.x+4, '10 GUARDS: one either side of the lift on the ground');
+    const x0=gs.map(o=>o.px); T.G.hlLift={}; for(let i=0;i<60;i++) T.hlGroundGuards(T.G.map); ok(gs[0].px<x0[0]-8 && gs[1].px>x0[1]+8, '10 GUARDS: ...they step aside while it is in use'); T.G.hlLift=null; for(let i=0;i<60;i++) T.hlGroundGuards(T.G.map); ok(gs.every((o,i)=>o.px===x0[i]), '10 GUARDS: ...and back');
+    boards(); const ug=T.getLXM().solids.filter(s=>s.npc&&s.npc.kit==='liftguard'); ok(ug.length===2 && (ug[0].x-T.LX_SHAFT.head.x)*(ug[1].x-T.LX_SHAFT.head.x)<0, '10 GUARDS: two up at the top, one each side');
+    ok(T.HL_GUARD_LINES.length>=4 && T.HL_GUARD_LINES.every(v=>/leader/i.test(TX(v.map(l=>({text:l[0]})))) && /village/i.test(v.map(l=>l[0]).join(' ')) && v.every(l=>words(l[0])<=14)), '10 GUARDS: every one says hello, whom they serve, and that they need a leader'); F.p2_hl_support=true; ok(/now we have a leader/.test(TX(T.hlGuardSay(0))), '10 GUARDS: ...until they have one'); }
+  /* 11. the torches */
+  { const p=T.hlgPosts(), e=p.find(q=>q.east&&!q.west), w=p.find(q=>q.west), mid=(T.HLG.road.vx0+T.HLG.road.vx1)/2; ok(e&&w&&e.y===w.y&&e.x-mid===mid-w.x&&e.lit&&w.lit, '11 TORCH: the west one stands exactly as far from the doors as the east'); reg(); const mg=T.G.maps.hlground, tw=mg.objects.find(o=>o.id==='hlgtorchW'), te=mg.objects.find(o=>o.id==='hlgtorch'); ok(tw&&tw.kind===te.kind&&tw.py===te.py, '11 TORCH: ...the same torch');
+    ok(mg.objects.filter(o=>o.kind==='tree'&&T.hlgTorchVerge(o.tx,o.ty)).length>5 && mg.objects.filter(o=>o.kind==='tree'&&!o.gone&&T.hlgTorchVerge(o.tx,o.ty)).every(o=>o.v==='lowfern'&&o.solid), '11 TORCH: nothing taller than a fern round it - and still no way in through there'); ok(T.buildHlGround().objects.filter(o=>o.kind==='tree'&&!o.gone&&T.hlgTorchVerge(o.tx,o.ty)).every(o=>o.v==='lowfern'), '11 TORCH: ...from the moment the floor is built'); }
+  /* 12. his own turn */
+  { const F=reg(); F.p2_hl_metLongsight=F.p2_hl_whyNot=F.p2_hl_keyTold=F.p2_hl_keyRecord=F.p2_hl_keyGreyAsked=true; const m=inRoom('hlroom_council'); const mu=m.objects.find(o=>o.kit==='muddyleaf'); T.hlTalkNpc(mu); let all='', n=0, who=''; while(T.G.state==='dialog'&&n++<60){ const D=T.getDialogue(), t=TX(D.pages); if(all.indexOf(t)<0){ all+=' '+t; who=D.pages[0].spkr; } T.Dialogue.advance(); }
+    ok(F.p2_hl_keyMuddyAsked && F.p2_hl_keyTrust && /Longsight/.test(all), '12 INKPAW: both have refused - he speaks up by himself, and names Longsight ('+who+')'); }
+  /* 13. the claw */
+  { const F=reg(); F.p2_hl_clawFound=true; F.p2_hl_metLongsight=F.p2_hl_whyNot=true; const it=T.packCatalog().find(i=>i.id==='gargclaw'); ok(it && it.acts.join()==='give', '13 CLAW: GIVE is on it, in the pack');
+    const m=inRoom('hlroom_council'), at=(o)=>{ for(const h of [T.G.finn,T.G.bram]){ h.x=(o.px!=null?o.px:o.tx*16); h.y=(o.py!=null?o.py:o.ty*16)+14; } }; at(m.objects.find(o=>o.kit==='greybrow')); T.hlGiveClaw(); ok(pages()[0].spkr==='Greybrow' && /Longsight/.test(TX(pages())) && !F.p2_hl_clawShown, '13 CLAW: anybody else says: Longsight'); dr();
+    const ls=m.objects.find(o=>o.kit==='longsight'&&!o.hall); ls.vhidden=false; at(ls); T.hlGiveClaw(); ok(F.p2_hl_clawShown && /Gargoyle stone/.test(TX(pages())), '13 CLAW: given to her, it begins'); dr(); }
+  /* 14. why, not what for */
+  { const lines=[...src.matchAll(/spkr:'(?:Axel|Arlo)',cls:'\w+',text:'([^']+)'/g)].map(m=>m[1]); ok(!lines.some(t=>/\bwin Wisdom|for (the )?(Trial of )?Wisdom|Wisdom Trial|need it for/i.test(t)), '14 WHY: no boy says he wants the key to win Wisdom'); ok(lines.filter(t=>/Sky Tree (has )?stop(ped)? harvesting/.test(t)).length>=2, '14 WHY: ...he wants to know why the Sky Tree stopped harvesting ('+lines.filter(t=>/stop(ped)? harvesting/.test(t)).length+')'); }
+  /* 15. the zip */
+  { const F=reg(); boards(); T.hlZipAsk(); ok(T.G.state==='dialog' && !T.G.hlZip, '15 ZIP: the first time, they talk it over'); T.Dialogue.active=false; T.G.state='play'; F.p2_hl_zipRides=1; T.hlZipAsk(); ok(!!T.G.hlZip && !T.Dialogue.active, '15 ZIP: after that, the button is the ride'); T.G.hlZip=null; T.G.state='play'; T.G.frozen=false; }
+  /* 16. the key in the door */
+  { const F=reg(), m=inRoom('hlground'), D=T.HLG.hollow, d=m.objects.find(o=>o.interact==='hlHollow'); F.p2_hl_hollowKey=true; const put=(x,y)=>{ T.G.bram.x=x*16; T.G.bram.y=y*16; T.G.finn.x=x*16+14; T.G.finn.y=y*16; };
+    ok(T.packCatalog().find(i=>i.id==='founderskey').acts.join()==='use', '16 KEY: USE is on it, in the pack'); put(20,22); T.hlKeyUse(); ok(!T.G.hlDoor && /door at the foot/.test(TX(pages())), '16 KEY: used anywhere else, they say where'); dr();
+    put(D[0],D[1]+1); T.G.bram.dir='up'; T.G.active='bram'; T.G.held=null; ok(T.actionLabelFor(T.G.bram)==='LOOK', '16 KEY: the shut door is not opened by its button'); put(D[0]+1,D[1]+2); T.hlKeyUse(); ok(T.G.hlDoor && T.G.frozen, '16 KEY: used at the door, it begins');
+    const ph=[], open=[]; let n=0, spoke=0, flag=-1; while(T.G.hlDoor && n++<900){ const K=T.G.hlDoor; if(ph[ph.length-1]!==K.ph) ph.push(K.ph); open.push(K.open); if(T.G.state==='dialog') spoke++; if(flag<0&&F.p2_hl_hwOpened) flag=K.open; if(n%40===0&&K.ph!=='walk') ok(sane(DOC(()=>{ T.drawHlKeyScene(T.getCtx()); T.drawHlHollowDoor(100,100,K.open); })), '16 KEY: drawn clean ('+K.ph+')'); T.updateHlDoor(); }
+    ok(ph.join()==='walk,fly,turn,rings,swing,in' && n>200 && n<420, '16 KEY: up to it, the key in, turned, the three rings, the door swings, and in ('+n+' frames)'); ok(open.every((v,i)=>!i||v>=open[i-1]) && open[open.length-1]===1 && flag===1, '16 KEY: ...it opens smoothly, and stays open'); ok(!spoke && T.G.mapName==='hlhollow' && !T.G.frozen && T.G.state!=='dialog', '16 KEY: ...and in they walk without a word');
+    ok(T.packCatalog().find(i=>i.id==='founderskey').acts.length===0, '16 KEY: nothing left to use it on'); inRoom('hlground'); put(D[0],D[1]+1); T.G.bram.dir='up'; T.doInteract(T.G.bram,d); ok(T.G.mapName==='hlhollow', '16 KEY: next time they just go in');
+    const shut=DOC(()=>T.drawHlHollowDoor(100,100,0)), op=DOC(()=>T.drawHlHollowDoor(100,100,1)); ok(!shut.some(r=>r[0]==='scale') && op.some(r=>r[0]==='scale'&&r[2]<0.3), '16 KEY: the boards are swung back on their hinge'); }
+  /* 17. the book */
+  { const F=reg(); inRoom('hlhollow'); T.hlHollowFrame(); dr(); const o=T.G.map.objects.find(q=>q.id==='hwcarve'); ok(o.part==='book', '17 BOOK: a book, where the carving was'); F.p2_hl_hw.seen=1; const p=T.hwCarvePages(), t=TX(p); ok(/Great Ape wrote it himself/.test(t) && p.filter(x=>/ONE\.|TWO\.|THREE\./.test(x.text)).length===3 && /roots CLEAR/.test(t) && /soil DEEP/.test(t) && /WATER, always/.test(t) && /stove/.test(t), '17 BOOK: three clear rules in the Great Ape\u2019s own hand - clear, deep, water - and the stove'); ok(p.every(x=>x.spkr&&words(x.text)<=14), '17 BOOK: read aloud, fourteen words a page');
+    ok(!/wrote it himself/.test(TX(T.hwCarvePages())), '17 BOOK: ...the find is only once'); ok(sane(DOC(()=>T.drawHwProp(20,20,o))), '17 BOOK: drawn clean'); }
+  /* 18. the shovel */
+  { reg(); const m=inRoom('hlground'), h=T.G.finn; h.x=20*16; h.y=22*16; const o={kind:'digspot',tx:21,ty:22}; T.G._digHeaps=[]; T.startDig(h,o); ok(h.dir==='right', '18 DIG: he turns to it'); let ys=[], heap=[], last=null, n=0, bad=0;
+    while(T.G.dig && n++<200){ const K=T.digStroke(); if(K){ last=K; } const R=DOC(()=>T.drawDigShovel(h)); if(!sane(R)) bad++; const tr=R.find(r=>r[0]==='translate'); if(tr) ys.push(tr[3]!=null?tr[3]:tr[2]); heap.push((T.G._digHeaps[0]||{}).n); T.tickDig(); }
+    ok(n===T.DIG_T && !bad && last.i===2, '18 DIG: three strokes, cleanly drawn ('+n+')'); const lo=Math.max(...ys), hi=Math.min(...ys); ok(lo-hi>12 && ys.filter((y,i)=>i&&i<ys.length-1&&y>=lo-0.01&&ys[i-1]<lo-0.01).length>=2, '18 DIG: the blade goes down into the ground and comes up again, over and over ('+(lo-hi).toFixed(1)+')');
+    ok(heap[0]===0 && Math.max(...heap)>=2 && T.G._digHeaps[0].n===3, '18 DIG: and the soil piles up as it lands'); const H=DOC(()=>T.drawDigHeaps(m)); ok(sane(H) && H.filter(r=>r[0]==='ellipse').length>=27, '18 DIG: ...heaps either side of the hole'); for(let i=0;i<500;i++) T.drawDigHeaps(m); ok(T.G._digHeaps.length===0, '18 DIG: ...that are gone again after a while'); T.Dialogue.active=false; T.G.state='play';
+    T.G._digHeaps=[]; h.x=o.tx*16; h.y=o.ty*16-1; T.startDig(h,o); ok(T.G.dig.on===true, '18 DIG: stood right on the spot, he digs at his feet, not through himself'); T.G.dig=null;
+    ok(/if\(G\.held && !\(G\.dig&&G\.dig\.h===h\) && h===leadHero\(\)\)/.test(src), '18 DIG: one shovel, not two'); }
+  /* 19, 20. over they go */
+  { const F=reg(); const m=inRoom('hlhollow'); T.hlHollowFrame(); dr(); const S=F.p2_hl_hw; S.enter=S.seen=S.soilOnce=1; for(const o of m.objects) if(o.kind==='pipetorch') o.lit=true; for(const o of m.objects) if(o.kind==='boulder'&&o.hw){ o.gone=true; o.solid=false; }
+    const h=T.G.finn; T.G.bram.x=2*16; T.G.bram.y=12*16; const run=(x,y,dx,dy,n)=>{ h.x=x; h.y=y; h.hopZ=0; h._hx=null; let top=0; for(let i=0;i<n;i++){ h.x+=dx; h.y+=dy; T.hlHollowFrame(); dr(); top=Math.max(top,h.hopZ||0); } return top; };
+    const R=T.HW.ring; ok(run(R.x-8, R.y+R.ry-14-26, 0, 1.3, 40)>7 && h.hopZ===0, '20 RING: he hops over the channel, and lands'); ok(run(12*16+8, 8*16, -0.0, 0.0, 30)===0, '20 RING: ...and does not hop about on the spare floor');
+    for(const k of T.HW_ROOTS){ S[k].laid=1; S[k].tip=T.HW.home[k].slice(); } const rp=T.hwRootPts('B'), mid=rp[(rp.length/2)|0]; ok(run(mid[0]-8-26, mid[1]-14, 1.3, 0, 40)>7 && h.hopZ<1, '19 ROOTS: he hops over a root'); ok(run(mid[0]-8, mid[1]-14, 0, 0, 40)<4, '19 ROOTS: ...stood still on one, he is only as high as it is');
+    ok(/_hop=\(map\.name==='hlground'\)\?hlBeamHop\(it\.h\):\(map\.name==='hlhollow'\)\?\(it\.h\.hopZ\|\|0\):0/.test(src), '19 ROOTS: and he is seen to');
+    for(const k of T.HW_ROOTS) for(const [x,y] of T.HW.beds[k]) ok(T.hwRingDist(x*16+8,y*16+8)>12 && ((x*16+8-R.x)/R.rx)**2+((y*16+8-R.y)/R.ry)**2<1, '20 RING: bed '+k+' lies inside it');
+    S.stream=1; for(const o of m.objects) if(o.kind==='hwgrit') o.dug=true; S.fl=0; const el=()=>DOC(()=>T.drawHwRing(T.getCtx(),T.G.time)).filter(r=>r[0]==='ellipse'), sweep=()=>Math.max(...el().map(r=>0)); const span=()=>{ const R2=DOC(()=>T.drawHwRing(T.getCtx(),T.G.time)); let c='', best=0; for(const r of R2){ if(r[0]==='strokeStyle=') c=r[1]; if(r[0]==='ellipse'&&c==='#4597ba'){ const a=r.slice(2).filter(v=>typeof v==='number'); best=Math.max(best,Math.abs(a[a.length-1]-a[a.length-2])); } } return best; };
+    const s0=span(); S.fl=0.5; const s1=span(); S.fl=1; const s2=span(); ok(s0===0 && Math.abs(s1-Math.PI)<0.05 && Math.abs(s2-2*Math.PI)<0.05, '20 RING: the water creeps both ways round until it meets ('+[s0,s1,s2].map(v=>v.toFixed(2))+')'); }
+  /* 21, 23. grey to green */
+  { const F=reg(); inRoom('hlhollow'); T.hlHollowFrame(); dr(); const S=F.p2_hl_hw; S.seen=S.enter=1; const heart=T.G.map.objects.find(o=>o.id==='hwheart'); const stops=()=>DOC(()=>T.drawHwProp(128,16,heart)).filter(r=>r[0]==='addColorStop'); 
+    ok(T.HW_BARK.body===T.HL_SKY_BARK_FLOOR.body, '23 TREE: the bark is the colour it is above ground'); ok(T.hwWell()===0, '23 TREE: at the start the foot of it is all grey'); for(const k of T.HW_ROOTS){ S[k].laid=S[k].pack=S[k].water=1; } const w=T.hwWell(); S.stove=1; ok(w>0.6 && w<0.8 && Math.abs(T.hwWell()-1)<1e-9, '23 TREE: ...each root brings some of it back, and the stove the last'); }
+  /* 22. the stove */
+  { const F=reg(); inRoom('hlhollow'); T.hlHollowFrame(); dr(); const S=F.p2_hl_hw, o=T.G.map.objects.find(q=>q.id==='hwstove'); const cold=DOC(()=>T.drawHwProp(96,48,o)); S.stove=1; const hot=DOC(()=>T.drawHwProp(96,48,o)); ok(sane(cold)&&sane(hot)&&hot.length>cold.length+8, '22 STOVE: cold and alight are not the same picture');
+    S.stove=0; S.seen=S.enter=1; for(const q of T.G.map.objects) if(q.kind==='pipetorch') q.lit=true; for(const k of T.HW_ROOTS){ S[k].laid=S[k].pack=S[k].water=1; S[k].pk=7; S[k].tip=T.HW.home[k].slice(); } const n=T.hwNext(); ok(n&&n.what==='stove'&&n.who==='finn', '22 STOVE: with the roots all watered, it is the one thing left - Arlo\u2019s'); for(let i=0;i<5;i++) T.hlHollowFrame(); ok(!F.p2_hl_hwDone && !T.G.hwWake, '22 STOVE: ...and nothing is finished without it'); }
+  /* a boy with a job beside him is offered the job, not the scenery */
+  { const F=reg(); const m=inRoom('hlhollow'); T.hlHollowFrame(); dr(); const S=F.p2_hl_hw; S.seen=S.enter=S.soilOnce=1; for(const o of m.objects) if(o.kind==='boulder'&&o.hw&&o.v!=='ancient'){ o.gone=true; o.solid=false; } const r=m.objects.find(o=>o.id==='hwrock8'); r.gone=false; r.solid=true; r.tx=15; r.ty=9; F.hasShovel=true; const f=T.G.finn; f.x=14*16; f.y=8*16-1; f.dir='right'; T.G.active='finn'; ok(T.actionLabelFor(f)==='DIG', 'HOLLOW: DIG beats a LOOK at the stone behind him ('+T.actionLabelFor(f)+')'); }
+  /* the older saves */
+  { const F=reg(); F.p2_hl_hw={A:{tip:[2,7],laid:1,pk:7,pack:1,water:1,lit:1},stream:1,seen:1,enter:1,can:'wall'}; const sv=JSON.parse(JSON.stringify(T.gatherSave())); sv.gv='5.14.7'; T.applySave(sv); inRoom('hlhollow'); T.hlHollowFrame(); for(const q of T.G.map.objects) if(q.kind==='pipetorch') q.lit=true; const S=T.G.flags.p2_hl_hw; ok(S.A.tip.join()===T.HW.home.A.join() && T.hwBedDug('A') && T.hwFlow() && T.hwNext().k==='B', 'SAVE: a Hollow half mended in 5.14.7 goes on from where it was'); dr(); }
 }
 
 console.log('v51014check: '+pass+' passed, '+failN+' failed'+(skipped?', '+skipped+' layout checks left to the gate':''));

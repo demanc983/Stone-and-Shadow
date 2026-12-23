@@ -24,13 +24,14 @@ module.exports=function(T, drain, opts){
     if(T.G._lsC) fail('the chamber scene never ended'); }
   if(!F().p2_hl_hollowKey) fail('the key was never joined');
   if(!T.packCatalog().some(i=>i.id==='founderskey')) fail('the key is not in the pack');
-  door(); if(T.G.mapName!=='hlhollow') fail('the door did not open with the key');
+  if(!/USE it/.test(door())||T.G.mapName==='hlhollow') fail('the door does not say to USE the key');      // v5.15.0: the key is used, from the pack
+  T.hlKeyUse(); { let n=0; while(T.G.hlDoor&&n++<900){ if(T.G.state==='dialog') fail('they were to walk in without a word'); T.updateHlDoor(); } } if(T.G.mapName!=='hlhollow') fail('the door did not open with the key');
   /* v5.13.0 (Christopher): the mirrors are gone - the roots are healed, played as a child would (hwwalk) */
   const m=T.G.maps.hlhollow;
-  try{ require('./hwwalk.js')(T, drain, opts); }catch(e){ fail(e.message.split('\n')[0]); }
-  if(!F().p2_hl_chWisdom) fail('healing the roots did not win Wisdom');
-  { let n=0; while(T.G.hlAscent && n++<3000){ if(T.G.state==='dialog') drain('the silver ride'); else T.hlAscentFrame(); } if(T.G.hlAscent) fail('the silver ride never ended'); }
+  try{ require('./hwwalk.js')(T, drain, opts); }catch(e){ fail(process.env.HWLOG?e.message:e.message.split('\n')[0]); }
+  if(!F().p2_hl_hwDone||F().p2_hl_chWisdom) fail('healing the roots did not finish the Hollow, and only the Hollow');
   T.setLXM(null); T.G.map=m; T.G.mapName='hlhollow'; T.G.state='play'; T.Dialogue.active=false;
   const back=m.objects.find(o=>o.kind==='door'&&o.to); T.Dialogue.active=false; T.enterDoor(back); if(T.G.mapName!=='hlground') fail('the way out did not reach the floor');
+  const heard=require('./deckwalk.js')(T, drain, opts); if(!F().p2_hl_chWisdom) fail('Inkpaw never entered Wisdom'); if(!/HARVESTING/.test(heard.join(' '))) fail('nobody said the tree is harvesting');
   return true;
 };

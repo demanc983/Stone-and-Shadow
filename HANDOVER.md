@@ -1,4 +1,4 @@
-# Light & Stone — handover (newest section is at the BOTTOM: v5.14.7)
+# Light & Stone — handover (newest section is at the BOTTOM: v5.15.0)
 
 ## Shipped state
 - **Live build: v5.13.2** (see the v5.13.2 section). Before that: **v5.13.1**, **v5.13.0**, then **v5.12.5b.** `index.html` in this bundle is the deployed file; `game.js` is the
@@ -1731,3 +1731,31 @@ a step that opens a box waits for it. Off the room's map it lets go. `hlHoistSce
 5. Then Mo: "And we’re done! ..." and Strongknot thanks her for the village. If it was the last Trial, the Great Hall is called after she has gone.
 Tests: `hoistplay.js` plays all of it (and winds) for every suite - the mutant sandbox copies it too. v51014check 2,455; harness 4,016; 33 new mutants + 14 re-aimed, all killed.
 Scenes: `hoist_house.js`, `winch_thumb.js` (a real finger on the real stick).
+
+## v5.15.0 (23 Dec 2026) — Christopher's twenty-four: the lift, the winch again, Inkpaw on the planks, and the Hollow re-laid
+His two answers: the version, and "Inkpaw completes it there" if the tree is mended before the winch is.
+**Village and lift**
+1. Up again: Strongknot's talk ends with "Can we go up the Sky Tree again?" (`hlRideOffer`, `hlRideAgain`, `G._rideAgain`, `hlAgainPages`).
+2. Nobody is walked through. `hlGiveWay` (once a frame, before the solids are built): each villager 0-9 and soldier 10-12 leans aside (`LX_Lean`), and if there
+   is no room stops and waits (`LX_Lag`, `LX_Held`; the file halts together). `mv:true` solids let a cornered boy turn sideways round them on a narrow bridge.
+   A passer-by never answers TALK for the ape he is in front of (`lxNpcHere`).
+3. No round begins or ends at h8 (`LX_WALKER_LINK`); some cross its deck, because the bridges run through it.
+4/5. `BEN_FOUNTAIN` [39,17], two tiles, drawn in the round; `BEN_GARDEN` one row down. `hlGroundHomes` puts beds, fountain, ferns and margins right in an old save.
+6. The beam's box closes on `hlLiftStart('up')`. 7. Banner: "Contact Tinker Mo about the cog." 8. Strongknot says bird from the rookery, or Gateway.
+9/24. **Inkpaw meets them on the deck.** `p2_hl_inkMeet` ('strength'|'wisdom'), `hlInkWant/hlInkMeetFrame/hlInkMeetPages`. The Great Hall is only ever called by him, out there.
+   The Hollow sets `p2_hl_hwDone` (tree mended: `hlTreeWell()`), NOT `p2_hl_chWisdom`. Then: come up -> crowd + Inkpaw "It is HARVESTING!" (`p2_hl_hwTold`) -> ride the winch
+   -> Inkpaw enters Wisdom. No winch yet: he enters it on the spot. Slip waits for him. No silver, no cut, no "magic again".
+10. Four lift guards: `hlLiftGuards` (boards), `hlGroundGuards` (floor, objects `hlguard0/1`), step aside while it runs. `HL_GUARD_LINES`.
+11. West torch is the east one's mirror (`hlgtorchW`); the trees there are knee-high `lowfern`, still solid.
+12. Both claimants have refused -> Inkpaw speaks up by himself. 13. The claw is GIVEn (`hlGiveClaw`, `G._hlClawGive`); everybody else says Longsight.
+14. The boys want to know why the Sky Tree stopped harvesting, never "for Wisdom". 15. The zip asks once.
+**The Hollow**
+16. USE the Founders' Key at the door: `G.hlDoor` {walk, fly, turn, rings, swing, in}, `updateHlDoor`, `drawHlKeyScene`, `drawHlHollowDoor(sx,sy,open)`. No words. `p2_hl_hwOpened`; then ENTER.
+17. The carving is the Great Ape's BOOK (`part:'book'`, id still `hwcarve`): three rules read aloud, and a PS about the stove.
+18. Every dig: `startDig`/`tickDig` are three strokes over `DIG_T`; `drawDigShovel`, `drawDigHeaps` (`G._digHeaps`, they fade).
+19/20. `hwHopFrame` sets `h.hopZ` near a root or the ring (`hwOver`, `hwRingDist`). `HW.ring` is an ellipse, filled both ways from the fall by `hwFill()` (S.fl). FILL anywhere along it once it is full.
+21. `G.hwPour` tips the can; `hwDrink(k)` 0..1 climbs the root and `hwRootColourAt` colours it behind. 22. The stove (`hwstove`, Arlo's Light) replaces lighting roots and heart.
+23. Trunk and roots in the Sky Tree's own bark (`HW_BARK`), greyed from the foot, less with each job (`hwWell`).
+Also: in the Hollow a job he can do beats a thing he can only LOOK at. A Hollow half mended in an older version carries on (snapshot dropped, flags kept).
+Tests: `deckwalk.js` (new, in the mutant sandbox list) plays Inkpaw's meeting for every suite; `wiswalk` USEs the key; `hwwalk` ends in the Hollow. v51014check 2,569; harness 4,016; 76 new mutants + 31 re-aimed, all killed (4 retired); play10 10/10.
+Scenes: `hollow_stages.js`, `key_door.js`, `dig.js`, `inkpaw_deck.js`, `lift_garden.js`.

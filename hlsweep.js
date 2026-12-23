@@ -162,7 +162,7 @@ const winStrength=(route)=>{ say('strongknot','the ask');
     if(!F().p2_hl_moCalled) log('FAIL','playtest','Mo never agreed to cut the cog');
     else if(T.G.coins!==c0-20) log('FAIL','playtest','Mo took the wrong fee ('+(c0-T.G.coins)+' coins)'); }
   { const k={m:T.G.map,n:T.G.mapName}; T.G.map=T.G.maps.hlroom_h8; T.G.mapName='hlroom_h8';
-    T.hlHoistScene(); const all=require('./hoistplay.js')(T).join(' | '); T.G.map=k.m; T.G.mapName=k.n; T.setLXM(null);   // RECONCILED v5.14.7: the cog, the rope, the winch and the goodbyes, played
+    T.hlHoistScene(); const all=require('./hoistplay.js')(T).join(' | '); try{ require('./deckwalk.js')(T, drain); }catch(e){ log('FAIL','playtest','Strength: '+e.message); } T.G.map=k.m; T.G.mapName=k.n; T.setLXM(null);   // RECONCILED v5.14.7: the cog, the rope, the winch and the goodbyes, played
     if(!/Hold on tight/.test(all)) log('WARN','playtest','the splice did not end at the crank'); }
   const s=say('strongknot','splice');
   /* v5.9.10b: the ride itself - start it, run it through, and prove it lands clean */

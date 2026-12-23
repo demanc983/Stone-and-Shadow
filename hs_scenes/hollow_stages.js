@@ -1,0 +1,10 @@
+module.exports=async(page,T)=>{ await T.run(`devJumpRenownDone();`); await T.frames(40);
+ const hush=`Dialogue.active&&Dialogue.close();G.state='play';G.frozen=false;`;
+ await T.run(hush+`Object.assign(G.flags,{p2_hl_slip1:true,p2_hl_slip2:true,p2_hl_registered:true,p2_hl_hollowKey:true,p2_hl_hwOpened:true,p2_hl_metLongsight:true});G.map=G.maps.hlhollow;G.mapName='hlhollow';lxSyncMode();placeHeroes(G.map);`); await T.frames(5);
+ await T.run(hush+`G.map.objects.forEach(o=>{if(o.kind==='pipetorch')o.lit=true});var S=hwS();S.seen=1;S.enter=1;S.carveSeen=1;S.soilOnce=1;S.packOnce=S.waterOnce=S.filledOnce=S.laidOnce=1;G.finn.x=5*16;G.finn.y=4*16;G.bram.x=9*16;G.bram.y=11*16;G.active='finn';Cam.follow(160,120,G.map,true);`); await T.frames(8); await T.run(hush); await T.frames(4); await T.shot('a_broken');
+ await T.run(`var S=hwS();S.stream=1;S.beam=1;G.map.objects.forEach(o=>{if(o.kind==='hwgrit'){o.dug=true} if(o.hw&&o.kind==='boulder'){o.gone=true;o.solid=false}});HW_ROOTS.forEach(k=>{S[k].laid=1;S[k].tip=HW.home[k].slice();S[k].pack=1});S.can='finn';S.fl=0.45;hwSync();`); await T.frames(2); await T.shot('b_fill');
+ await T.run(`var S=hwS();S.fl=1;S.full=1;G.finn.x=HW.home.A[0]*16-14;G.finn.y=HW.home.A[1]*16-2;hwPourStart('A',G.finn);G.hwPour.t=20;`); await T.frames(18); await T.shot('c_pour'); await T.frames(75); await T.shot('d_drink');
+ await T.run(hush+`var S=hwS();S.A.water=S.B.water=1;S.C.water=0;S.stove=1;G._hwDrink=null;G.finn.x=9*16;G.finn.y=12*16;G.bram.x=5*16;G.bram.y=3*16;`); await T.frames(10); await T.shot('e_two');
+ // hop over root A & ring
+ await T.run(hush+`globalThis.S=hwS();G.finn.x=9*16;G.finn.y=10.95*16;`); for(let i=0;i<4;i++){ await T.run(`G.finn.y+=1.6;G.finn.moving=true;G.finn.dir='down'`); await T.frames(1);} await T.shot('f_hop'); console.log(await T.ev(`G.finn.hopZ`), await T.ev(`G.frozen+' '+G.state`));
+ await T.run(`var S=hwS();S.C.water=1;G.flags.p2_hl_hwDone=true;`); await T.frames(8); await T.run(hush); await T.frames(4); await T.shot('g_done'); };
