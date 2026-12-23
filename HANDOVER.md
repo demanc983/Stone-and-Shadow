@@ -1,4 +1,4 @@
-# Light & Stone — handover (newest section is at the BOTTOM: v5.14.6)
+# Light & Stone — handover (newest section is at the BOTTOM: v5.14.7)
 
 ## Shipped state
 - **Live build: v5.13.2** (see the v5.13.2 section). Before that: **v5.13.1**, **v5.13.0**, then **v5.12.5b.** `index.html` in this bundle is the deployed file; `game.js` is the
@@ -1711,10 +1711,23 @@ Tests: v51014check 2,337; harness 4,015; 23 new mutants + 7 re-aimed, all killed
 10. The cauldron in the round, over its own two tiles.
 Tests: v51014check 2,406; harness 4,015; 23 new mutants + 2 re-aimed, all killed; play10 10/10. Scenes: `beam_lift.js`, `patrol.js`.
 
-## NEXT VERSION, IN HAND (23 Dec 2026) — built and tested, NOT PUBLISHED: Christopher is holding it for his next set (code comments say v5.14.7; ask the number)
+## v5.14.7 (23 Dec 2026) — the follower on the boards, and the Hoist House played out
 **The brother who marched in, and jittered** (his recording, High Line, after a restart).
 - `applySave` ran `freeUpHero` on the High Line. The boards are not a tile map, so good planks read as wall and a boy was flung up to the lift.
   Skipped there now; `lxSnapIn` puts a brother who is off the boards, or > `LX_FOLLOW_FAR` (90) away, beside the lead ON planks.
 - `LX_updateFollow` aimed at trail MARKS five pixels apart: 0 to 2.18 px/frame, with stops. Now `LX_trailAt(LX_FOLLOW_GAP)`, a point a set distance
   back along the lead's steps: a constant 1.85. Longsight's escort uses it too. `LX_faceAlong` stops the facing flickering on slanted bridges.
 Tests: v51014check 2,416; harness 4,015; 9 new mutants + 1 re-aimed, all killed.
+
+**The Hoist House (Christopher's five).** `G.hlPlay={steps,i,t}` is a little stage: `updateHlPlay` runs the current step each frame until it says true;
+a step that opens a box waits for it. Off the room's map it lets go. `hlHoistScene` picks what is next: cog -> rope -> winch -> goodbyes, one straight after another.
+1. Mo: "Absolutely — give me just two secs…", saws and hammers (`hlMoWork`), "Done!", fits it. "HALF cut it" and the pages after the fitting are gone.
+2. Strongknot, straight on: "Amazing, now for the rope." Makes it at his rope bench (`hlRopeMake`), throws it over the beam, three heaves (`hlRopePull`; `hlSpliceK` is the
+   drum filling). Then `hlSay('strongknot')` for the "Done." pages, which still grants Strength (headless callers unchanged).
+3. STRONGKNOT IS A HE (Christopher, 23 Dec). Kit: `grey`, denim apron (`apronMark:'denim'`), no `fem`. Old code comments still say she.
+4. The winch (`hlWinchTurn`): the stick round and round, either way; only NEW ground counts, letting go never drops him. 8 turns. The grip follows the thumb.
+   Then `hlStartAscent` outdoors: `LX_openRoof` swings the red roof open in two halves, the village watching (not Strongknot: he is inside), up, the shout, down, shut, and
+   `hlWinchLand` lowers him back into the hut. `p2_hl_ascentShown` is set when he LANDS, so a save from the middle picks up the winch again by itself.
+5. Then Mo: "And we’re done! ..." and Strongknot thanks her for the village. If it was the last Trial, the Great Hall is called after she has gone.
+Tests: `hoistplay.js` plays all of it (and winds) for every suite - the mutant sandbox copies it too. v51014check 2,455; harness 4,016; 33 new mutants + 14 re-aimed, all killed.
+Scenes: `hoist_house.js`, `winch_thumb.js` (a real finger on the real stick).

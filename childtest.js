@@ -242,8 +242,8 @@ function childRun(n, cfg){
         T.G.map=g.m; T.G.mapName=g.n; }
       if(!F().p2_hl_moCalled) log('FAIL','order',label+': Mo never agreed to come up');
       const k={m:T.G.map,n:T.G.mapName}; T.G.map=T.G.maps.hlroom_h8; T.G.mapName='hlroom_h8';
-      T.hlHoistScene(); drain('mo arrives'); T.hlHoistScene();     // she walks straight back in
-      drain('nothing should replay');
+      T.hlHoistScene(); require('./hoistplay.js')(T); T.hlHoistScene();     // she walks straight back in (RECONCILED v5.14.7: played)
+      require('./hoistplay.js')(T); if(T.G.frozen) log('FAIL','order',label+': the Hoist House never let them go');
       T.G.map=k.m; T.G.mapName=k.n;
       say('strongknot',1);
       if(!F().p2_hl_chStrength){ log('FAIL','order',label+': the splice never came'); return; }

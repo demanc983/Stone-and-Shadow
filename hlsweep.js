@@ -162,13 +162,12 @@ const winStrength=(route)=>{ say('strongknot','the ask');
     if(!F().p2_hl_moCalled) log('FAIL','playtest','Mo never agreed to cut the cog');
     else if(T.G.coins!==c0-20) log('FAIL','playtest','Mo took the wrong fee ('+(c0-T.G.coins)+' coins)'); }
   { const k={m:T.G.map,n:T.G.mapName}; T.G.map=T.G.maps.hlroom_h8; T.G.mapName='hlroom_h8';
-    T.hlHoistScene(); drain('mo arrival'); T.G.map=k.m; T.G.mapName=k.n; }
+    T.hlHoistScene(); const all=require('./hoistplay.js')(T).join(' | '); T.G.map=k.m; T.G.mapName=k.n; T.setLXM(null);   // RECONCILED v5.14.7: the cog, the rope, the winch and the goodbyes, played
+    if(!/Hold on tight/.test(all)) log('WARN','playtest','the splice did not end at the crank'); }
   const s=say('strongknot','splice');
-  if(!/Hold on tight/.test(s)) log('WARN','playtest','the splice did not end at the crank');
   /* v5.9.10b: the ride itself - start it, run it through, and prove it lands clean */
   if(F().p2_hl_chStrength && !F().p2_hl_ascentShown){
-    T.hlStartAscent();
-    for(let i=0;i<900 && T.G.hlAscent; i++){ T.hlAscentFrame(); if(T.G.state==='dialog') drain('ascent beat'); }
+    T.hlStartAscent(); require('./hoistplay.js')(T);
     if(T.G.hlAscent){ log('FAIL','playtest','the first ascent never landed'); T.G.hlAscent=null; }
     if(!F().p2_hl_ascentShown) log('FAIL','playtest','the ascent latch never set'); } };
 const wiswalk=require('./wiswalk.js');   // v5.10.17: the Founders' Key, walked

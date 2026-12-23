@@ -147,10 +147,10 @@ const win={
     const c=T.G.coins|0; const t=atMo('Mo with cog, coins='+c); if(c<20 && F().p2_hl_moCalled) issue('Mo took a cog for less than twenty'); if(c<20){ T.G.coins=20; atMo('Mo, funded'); }
     if(!F().p2_hl_moCalled) issue('Mo never agreed');
     say('strongknot','cog on its way'); say('darkfeather','after Mo agreed');
-    { const k={m:T.G.map,n:T.G.mapName}; T.G.map=T.G.maps.hlroom_h8; T.G.mapName='hlroom_h8'; T.hlHoistScene(); check('mo arrives',T.getDialogue().pages,'hoist'); drain('arrival'); say('mo','at the bench'); T.G.map=k.m; T.G.mapName=k.n; }
+    { const k={m:T.G.map,n:T.G.mapName}; T.G.map=T.G.maps.hlroom_h8; T.G.mapName='hlroom_h8'; T.hlHoistScene(); require('./hoistplay.js')(T,{way:rnd()<0.5?1:-1,on:p=>check('hoist house',p,'hoist')}); if(T.G.frozen||T.G.hlPlay) issue('the Hoist House never let them go'); say('mo','at the bench'); T.G.map=k.m; T.G.mapName=k.n; }
     const s=say('strongknot','splice'); if(!F().p2_hl_chStrength) issue('splice did not win');
-    if(!F().p2_hl_ascentShown){ T.hlStartAscent(); for(let i=0;i<900&&T.G.hlAscent;i++){ T.hlAscentFrame(); if(T.G.state==='dialog'){ check('ascent',T.getDialogue().pages,'ascent'); drain('ascent'); } } }
-    say('mo','after the win'); { const k={m:T.G.map,n:T.G.mapName}; T.G.map=T.G.maps.hlroom_h8; T.G.mapName='hlroom_h8'; T.hlHoistScene(); check('mo goodbyes',T.getDialogue().pages,'hoist'); drain('goodbye'); T.G.map=k.m; T.G.mapName=k.n; }
+    if(!F().p2_hl_ascentShown){ T.hlStartAscent(); require('./hoistplay.js')(T,{on:p=>check('ascent',p,'ascent')}); }
+    say('mo','after the win'); { const k={m:T.G.map,n:T.G.mapName}; T.G.map=T.G.maps.hlroom_h8; T.G.mapName='hlroom_h8'; if(!F().p2_hl_moGone) issue('Mo never said goodbye'); T.hlHoistScene(); if(T.G.hlPlay||T.G.state==='dialog') issue('the Hoist House plays twice'); T.G.map=k.m; T.G.mapName=k.n; }
     atMo('Mo home again'); },
   wisdom:()=>{ const gnd=T.G.maps.hlground, hol=gnd.objects.find(o=>o.interact==='hlHollow'); const k={m:T.G.map,n:T.G.mapName}; T.setLXM(null); T.G.map=gnd; T.G.mapName='hlground'; T.G.state='play';
     T.Dialogue.active=false; T.doInteract(T.G.bram,hol); check('hollow door',T.getDialogue().pages,'hollow'); drain('hollow'); if(T.G.mapName==='hlhollow') issue('hollow opened without the key');

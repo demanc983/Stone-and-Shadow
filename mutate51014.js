@@ -5,7 +5,7 @@ const fs = require('fs'), cp = require('child_process'), path = require('path');
 const DIR = process.env.MUTDIR || '/tmp/mut51014';   // v5.12.0: MUTDIR lets two slices run side by side without clobbering each other's game.js
 fs.rmSync(DIR, { recursive: true, force: true }); fs.mkdirSync(DIR, { recursive: true });
 for (const f of ['loader.js', 'v51014check.js', 'haul.js', 'bengarden.js']) fs.copyFileSync(f, path.join(DIR, f));
-for (const f of ['index.html', 'wiswalk.js', 'hwwalk.js']) if (fs.existsSync(f)) fs.copyFileSync(f, path.join(DIR, f));   // v5.13.0: the Hollow walk too - without it the clean run dies of ENOENT and every mutant 'dies' with it   // v5.12.5a: the suite reads the page (the map plate) - without it every mutant 'died' of ENOENT   // v5.12.2: the suite walks Old Ben's garden through bengarden.js
+for (const f of ['index.html', 'wiswalk.js', 'hwwalk.js', 'hoistplay.js']) if (fs.existsSync(f)) fs.copyFileSync(f, path.join(DIR, f));   // v5.13.0: the Hollow walk too - without it the clean run dies of ENOENT and every mutant 'dies' with it   // v5.12.5a: the suite reads the page (the map plate) - without it every mutant 'died' of ENOENT   // v5.12.2: the suite walks Old Ben's garden through bengarden.js
 const GAME = fs.readFileSync('game.js', 'utf8');
 
 const M = [
@@ -161,7 +161,7 @@ const M = [
   ['Longsight asks them to name somebody after they named her', "    if(F.p2_hl_nominated) return [{spkr:'Longsight',cls:'',text:'Me. You named ME.'},", "    if(false) return [{spkr:'Longsight',cls:'',text:'Me. You named ME.'},"],
   ['Muddystep answers the Honeypaw question nobody asked', "      return (F.p2_hl_hpTold ? [{spkr:'Muddystep',cls:'',text:'Honeypaw sent you? Not even she has had any luck with this one.'}] : []).concat([", "      return (true ? [{spkr:'Muddystep',cls:'',text:'Honeypaw sent you? Not even she has had any luck with this one.'}] : []).concat(["],   // re-aimed v5.12.3 #9
   ["Aldric falls through to the dug key after the vote", "    if(F.p2_hl_support){\n      if(F.p2_ot_part3Seen){ openDialog([{spkr:'Sir Aldric'", "    if(false){\n      if(F.p2_ot_part3Seen){ openDialog([{spkr:'Sir Aldric'"],   // RE-AIMED (v5.14.5)
-  ['the landing narrates again', "{spkr:'Axel',cls:'bram',text:'Arlo! The whole village is on the deck to meet you!'},", "{spkr:'',cls:'',text:'The first basket in eleven years comes down.'},"],
+  ["the landing narrates again", "text:'Arlo! The whole village came out to watch you!'", "text:'The whole village has come out onto the deck.'"],   // RE-AIMED (v5.14.7)
   ['Rusty runs long again', "{spkr:'Rusty',cls:'',text:'A leader in that hall, and the apes coming down. You did it, lads.'},", "{spkr:'Rusty',cls:'',text:'A leader in that hall at last, and the apes coming down with you. You did it, lads.'},"],
   ['Softbark goes quiet about the brass', "    if(F.p2_hl_rung) return [{spkr:'Softbark',cls:'',text:'Two names at the same mark. I never thought I would see it.'},", "    if(false) return [{spkr:'Softbark',cls:'',text:'Two names at the same mark. I never thought I would see it.'},"],   // re-aimed v5.12.2
   /* v5.10.17 — the Founders' Key */
@@ -236,7 +236,7 @@ const M = [
   ['Arlo always asks at the doors', "      const ln=(lk==='bram')?'Axel':'Arlo';", "      const ln='Arlo'; lk='finn';"],
   ['the boards are back to full pace', "const LX_SP=()=> LX_wideMode?2.7:1.85;", "const LX_SP=()=> LX_wideMode?3.0:2.05;"],
   ["the follower hangs back again", "LX_FOLLOW_GAP=42", "LX_FOLLOW_GAP=88"],
-  ['the follower cannot catch up', "  if(d>10){ const sp=Math.min(LX_SP()*1.18, d*0.16);", "  if(d>10){ const sp=Math.min(LX_SP()*0.5, d*0.16);"],
+  ["the follower cannot catch up", "const sp=Math.min(LX_SP()*1.18, d);", "const sp=Math.min(LX_SP()*0.8, d);"],   // RE-AIMED (v5.14.7)
   ['the book hides in the title overlay again', "  const host=document.body;\n  const wrap=document.createElement('div'); wrap.id='lawBook';", "  const host=document.getElementById('overlay') || document.body;\n  const wrap=document.createElement('div'); wrap.id='lawBook';"],
   ['the book sits under the menu', "wrap.style.cssText='position:fixed;inset:0;z-index:30;display:none;", "wrap.style.cssText='position:absolute;inset:0;z-index:16;display:none;"],
   ['the book is sized by width alone again', "cv.style.cssText='width:min(96vw,900px,calc(92vh * '+ratio+'));max-width:96vw;max-height:92vh;height:auto;", "cv.style.cssText='width:min(96vw,900px);height:auto;"],
@@ -272,7 +272,7 @@ const M = [
   ['drawHero2 ignores the doors', "  if(G.mapName==='hlground' && G.hlLift && hlBoysBehindDoors()) return;   // v5.11.3: behind the shut lift doors", "  "],
   /* v5.11.3b */
   ['the dome washes out the shut doors again', "  if((hlBoysInCar() || hlBoysInDoorway()) && !hlBoysBehindDoors()) drawHlCartGlass();", "  if(hlBoysInCar() || hlBoysInDoorway()) drawHlCartGlass();"],
-  ['the hearts float over the shut doors', "if(h.arrHide || _behindDoors || (G.swing&&G.swing.h===h)) continue; drawHeartsOver(h,camx,camy,Z);", "if(h.arrHide || (G.swing&&G.swing.h===h)) continue; drawHeartsOver(h,camx,camy,Z);"],   // re-aimed v5.12.3 #10
+  ["the hearts float over the shut doors", "if(h.arrHide || G.hlPlay || _behindDoors ||", "if(h.arrHide || G.hlPlay ||"],   // RE-AIMED (v5.14.7)
   ['the camera ignores the lift', "      const S=HLG.shaft; Cam.follow(S.x, S.y+34-28, G.map, false);\n    } else if(G.state==='dialog'){", "    } else if(G.state==='dialog'){"],
   ['the forest floor goes dead again', "  try{ hlgDrawFauna(ctx, G.time||0); }catch(e){}", "  "],   // v5.10.17
   ['the nappy swells back to a white blob', "const cx=fx+8, by=fy+16, hipY=by-Z*5.2, hw=Z*4.8;", "const cx=fx+8, by=fy+16, hipY=by-Z*7.2, hw=Z*7.0;"],   // v5.10.17
@@ -294,7 +294,7 @@ const M = [
   ['the A-frame can be walked through', "    if(LX_onZipPost(x,y,LX_pad)) return null;                           // v5.12.0: and so is the zip line's A-frame", "  "],
   ['the button never says ZIP', "  if(n.t==='zip') return 'ZIP';                                        // v5.12.0 (Christopher #3)", "  "],
   ['a boy on the cable is drawn twice', "  if(G.mapName==='hlground' && G.hlZip && G.hlZip.r[h.kind] && G.hlZip.r[h.kind].ph==='gnd') return;   // v5.12.0: on the zip line - hlZipDrawGround paints him hanging, over the trees", "  "],
-  ['the riding lead stays in the boards sort', "if(!hlZipHidesLX(LX_lead))   items.push({y:LX_lead.y+16,   f:()=>LX_drawBoy(LX_lead)});", "if(true)   items.push({y:LX_lead.y+16,   f:()=>LX_drawBoy(LX_lead)});"],
+  ["the riding lead stays in the boards sort", "if(!hlZipHidesLX(LX_lead) && !hlAscentHides(LX_lead))", "if(!hlAscentHides(LX_lead))"],   // RE-AIMED (v5.14.7)
   ['the camera stays on the deck', "    try{ LX_Cam.x+=((camOn.x+8)-LX_Cam.x)*0.14; LX_Cam.y+=((camOn.y+8)-LX_Cam.y)*0.14; }catch(e){}", "  "],
   ['both boys land on the one tile', "const pad=r.isF?HL_ZIP.padF:HL_ZIP.pad;", "const pad=HL_ZIP.pad;"],
   ['the cable is not drawn on the floor', "  try{ hlZipDrawGround(); }catch(e){}                        // v5.12.0 (Christopher #3): the zip line's cable, and the riders coming down it", "  "],
@@ -643,7 +643,7 @@ const M = [
   ['the HUD is not painted', "try{ drawHlSwingHud(); }catch(e){}", ""],
   ['the frame is not painted', "try{ drawHlBarsFrame(); }catch(e){}", ""],
   ['the finger is gone', "    g.fillStyle='#f6d8c0'; g.beginPath(); g.roundRect ? g.roundRect(fx-4,fy-11,8,13,3) : g.rect(fx-4,fy-11,8,13); g.fill();", ""],
-  ['the hearts float over the hanging boy', "if(h.arrHide || _behindDoors || (G.swing&&G.swing.h===h)) continue; drawHeartsOver(h,camx,camy,Z);", "if(h.arrHide || _behindDoors) continue; drawHeartsOver(h,camx,camy,Z);"],
+  ["the hearts float over the hanging boy", "|| _behindDoors || (G.swing&&G.swing.h===h)) continue; drawHeartsOver", "|| _behindDoors) continue; drawHeartsOver"],   // RE-AIMED (v5.14.7)
   ['Oakhide names Toot himself', "            /* v5.12.4 (Christopher #11): Inkpaw is stood right there, and simply carries on */\n            {spkr:'Inkpaw',cls:'',text:'The Laws of the Apes? Toot in Owl Town collects old books.'},", "            {spkr:'Oakhide',cls:'',text:'The Laws of the Apes? Toot in Owl Town collects old books.'},"],   // re-aimed v5.12.4 #11
   ['Oakhide’s reminder sends them to Inkpaw again', "      return [{spkr:'Oakhide',cls:'',text:'The Laws of the Apes, lad. Toot\\u2019s books, in Owl Town.'},   // v5.12.4 (#11): he heard Inkpaw say it", "      return [{spkr:'Oakhide',cls:'',text:'The Laws of the Apes, lad. Ask Inkpaw.'},"],   // re-aimed v5.12.4 #11
   ['Inkpaw does not name Toot', "      return [{spkr:'Inkpaw',cls:'',text:'The Laws of the Apes? Toot in Owl Town collects old books.'},\n", "      return ["],
@@ -893,11 +893,11 @@ const M = [
   ['the brass does not rock', "G.spitRing=(G.time||0)+48; S.ringWait=HL_SPIT_RING_WAIT;", "S.ringWait=HL_SPIT_RING_WAIT;"],
   ['the cheer never comes', "  if(!S.fly){ if(S.ringWait>0 && --S.ringWait===0) spitLanded(S); return; }", "  if(!S.fly){ return; }"],
   ['the speaking ring goes out mid-page', "o.ringT=Math.max(o.ringT||0, 40);", ""],
-  ['Mo does not walk to the drum', "      hlMoWalkStart(mo, HL_MO_FIT.to, ()=>{", "      (function(a,b,fn){ fn(); })(mo, HL_MO_FIT.to, ()=>{"],
-  ['the cog is on the drum before she brings it', "    G._moFitting=true;\n    openDialog([", "    openDialog(["],
-  ['the cog is painted while she carries it', "    if(GEAR && !(G._moFitting && (G.moWalk || (Dialogue && Dialogue.active)))){", "    if(GEAR){"],
+  ["Mo does not walk to the drum", "    hlStepGo(mo,px(HL_MO_FIT.to),HL_MO_SP,'right'),\n", ""],   // RE-AIMED (v5.14.7)
+  ["the cog is on the drum before she brings it", "    G._moFitting=true;                                                   //", "    //"],   // RE-AIMED (v5.14.7)
+  ["the cog is painted while she carries it", "if(GEAR && !(G._moFitting && (G.hlPlay || G.moWalk || (Dialogue && Dialogue.active)))){", "if(GEAR){"],   // RE-AIMED (v5.14.7)
   ['Mo vanishes as she says goodbye', "(!!F.p2_hl_moGone && !G._moLeaving)", "!!F.p2_hl_moGone"],
-  ['Mo never walks out', "      hlMoWalkStart(mo, HL_MO_FIT.out, ()=>{", "      (function(a,b,fn){ fn(); })(mo, HL_MO_FIT.out, ()=>{"],
+  ["Mo never walks out", "    hlStepGo(mo,out,HL_MO_SP),\n", ""],   // RE-AIMED (v5.14.7)
   ['an npc falls through into the football', "/* v5.12.5 (Christopher #8): Tinker Mo, walking in the Hoist House */ else if(o.rest==='sit'", "// v5.12.5 broken else if(o.rest==='sit'"],
   ['the Sky Tree foot is red-brown again', "const HL_SKY_BARK_FLOOR={ body:'#57685a',", "const HL_SKY_BARK_FLOOR={ body:'#4a2a1e',"],
   ['the Hollow door has no button', "    if(o.interact==='hlHollow') return (", "    if(o.interact==='hlHollowX') return ("],
@@ -1141,7 +1141,7 @@ const M = [
   ["OFFPIC: trees never ask", "  if(offPic(ctx,sx-24,sy-40,sx+40,sy+32)) return;", ""],
   ["OFFPIC: fronds cut close", "const far=len*1.9+4;", "const far=len*0.5;"],
   /* v5.14.4 */
-  ["DECK: nobody comes out for the basket", "A.ph='shout'; A.t=0; hlDeckCrowdStart(A.h8);", "A.ph='shout'; A.t=0;"],
+  ["DECK: nobody comes out for the basket", "  hlDeckCrowdStart(h8,true);\n", ""],   // RE-AIMED (v5.14.7)
   ["DECK: nobody comes out for the silver", "A.ph='hold'; A.t=0; hlDeckCrowdStart(A.h8);", "A.ph='hold'; A.t=0;"],
   ["DECK: one stands off the boards", "['hlfan1',78,16,'left']", "['hlfan1',118,16,'left']"],
   ["DECK: one stands in the doorway", "['strongknot',-49,49,'right']", "['strongknot',-9,40,'right']"],
@@ -1152,7 +1152,7 @@ const M = [
   ["CROWN: the camera stops short", "const HL_CROWN_CAM=2;", "const HL_CROWN_CAM=90;"],
   ["CROWN: no flower left at all", "LX_skyFlower(24, 12, 1.5, 0.3);", ";"],
   ["CROWN: healed, but bare", "  const fed=!!F.p2_hl_chWisdom, tips=[];", "  const fed=false, tips=[];"],
-  ["CROWN: Arlo rides behind the roof", "if(A.ph!=='pan' && LX_lead) try{ LX_drawBoy(G.finn); }catch(e){}", ""],
+  ["CROWN: Arlo rides behind the roof", "  if(A.by<A.rimY-8){ const P=LX_W2S(A.h8.x, A.by);", "  if(false){ const P=LX_W2S(A.h8.x, A.by);"],   // RE-AIMED (v5.14.7)
   ["KNOT: she forgets the tree woke", "    const start=F.p2_hl_chWisdom ? [", "    const start=false ? ["],
   ["KNOT: fifteen taps", "      {spkr:'Axel',cls:'bram',text:'We are officially Ape Trial Challengers.'},\n", "      {spkr:'Axel',cls:'bram',text:'We are officially Ape Trial Challengers.'},\n      {spkr:'Axel',cls:'bram',text:'Truly.'},\n"],
   ["CHAIR: empty after the medals", "o.vhidden=!full && !(k==='longsight' && F.p2_hl_partEnd);", "o.vhidden=!full;"],
@@ -1178,9 +1178,9 @@ const M = [
   ["SLIP: two different nights", "A fish came through here not long ago.", "A fish came through here last night."],   // RE-AIMED (v5.14.5)
   ["NAMING: the two of them say nothing", "{spkr:'Greybrow',cls:'',text:'\\u2026Even me.'},", ""],
   ["DOOR: the carving pays off nowhere", "text:'Light, stone, water. It was carved on the door!'", "text:'It worked!'"],
-  ["SPLICE: the rope is there already", "  if(Dialogue.i<at) return 0;\n", ""],
-  ["SPLICE: the rope never winds", "  const S=G._splice; if(!S) return 1;", "  const S=G._splice; return 1;"],
-  ["SPLICE: it never finishes", "Math.min(1,(hlNow()-S.t0)/HL_SPLICE_T)", "Math.min(0.5,(hlNow()-S.t0)/HL_SPLICE_T)"],
+  ["SPLICE: the rope is there already", "if(G.hlPlay && G.hlPlay.rope!=null) return G.hlPlay.rope;\n  return (G.flags||{}).p2_hl_chStrength ? 1 : 0;", "return 1;"],   // RE-AIMED (v5.14.7)
+  ["SPLICE: the rope never winds", "  if(G.hlPlay && G.hlPlay.rope!=null) return G.hlPlay.rope;\n", ""],   // RE-AIMED (v5.14.7)
+  ["SPLICE: it never finishes", "return (G.flags||{}).p2_hl_chStrength ? 1 : 0;", "return 0;"],   // RE-AIMED (v5.14.7)
   ["SPLICE: the board says GEAR", "word('COG',", "word('GEAR',"],
   ["PEWS: all alike", "  const f=HL_PEW_FUR[(sd*5+((sd/7)|0))%HL_PEW_FUR.length];", "  sd=1; const f=HL_PEW_FUR[(sd*5+((sd/7)|0))%HL_PEW_FUR.length];"],
   ["BANNER: Strength gives no steps", "  if(s!==K.s){ K.s=s; if(s) K.on='s'; }", "  if(s!==K.s){ K.s=s; if(s) K.on='w'; }"],
@@ -1254,6 +1254,39 @@ const M = [
   ["5.14.7 FOLLOW: onto his brother's feet", "if(d<0.05 || (want.short && Math.hypot(LX_lead.x-f.x,LX_lead.y-f.y)<=LX_FOLLOW_NEAR))", "if(d<0.05)"],
   ["5.14.7 FOLLOW: flickers round", "if(dir===h && ax>ay*0.7) return h;", ""],
   ["5.14.7 FOLLOW: Longsight surges", "let want=LX_trailAt(HL_LS_TRAIL*5.5);", "let want=LX_TRAIL[Math.min(LX_TRAIL.length-1,HL_LS_TRAIL)]||fol;"],
+  ["5.14.7 HOIST: she still says it is half cut", "text:'Absolutely \\u2014 give me just two secs\\u2026'", "text:'Cut it? HALF cut it.'"],
+  ["5.14.7 HOIST: no Done", "hlStepSay([{spkr:'Tinker Mo',cls:'',text:'Done!'}]),", ""],
+  ["5.14.7 HOIST: the cog is not cut", "hlStepWatch(), hlMoWork, hlStepDo(", "hlStepWatch(), hlStepDo("],
+  ["5.14.7 HOIST: Strongknot waits to be asked", "hlRopeReady() ? hlRopeSteps('Amazing, now for the rope.')", "false ? []"],
+  ["5.14.7 HOIST: the rope is not made", "0,'left'), hlRopeMake,", "0,'left'),"],
+  ["5.14.7 HOIST: nor thrown", "0,'up'), hlRopeThrow, hlRopePull,", "0,'up'), hlRopePull,"],
+  ["5.14.7 HOIST: no trouble again", "text:'Mo, your services are appreciated by the whole village. Thank you!'", "text:'There will be no cog trouble.'"],
+  ["5.14.7 HOIST: he throws it from the bench", ",HL_ROPE_AT],0,'up'), hlRopeThrow", "],0,'up'), hlRopeThrow"],
+  ["5.14.7 HOIST: the ride is never marked seen", "hlStepDo(()=>{ F.p2_hl_ascentShown=true;", "hlStepDo(()=>{"],
+  ["5.14.7 HOIST: the hall is called over Mo's head", "if(!F.p2_hl_moHere || F.p2_hl_moGone) return summon;\n  return [ ", "if(!F.p2_hl_moHere || F.p2_hl_moGone) return summon;\n  return [ ...summon, "],
+  ["5.14.7 HOIST: the beam is not asked for", "'Amazing! Now we only need that beam.'", "'Amazing.'"],
+  ["5.14.7 HOIST: the room keeps hold of them", "  if(G.mapName!=='hlroom_h8'){ hlPlayStop(); return; }                    //", "  if(false){ hlPlayStop(); return; }                    //"],
+  ["5.14.7 HOIST: silent saw", "try{ Sound.rasp(); }catch(e){}", ""],
+  ["5.14.7 HOIST: silent hammer", "{ try{ Sound.hammer(); }catch(e){} G.shake", "{ G.shake"],
+  ["5.14.7 WINCH: one way only", "  W.net+=d; if(!W.way && Math.abs(W.net)>Math.PI/2){ W.way=W.net>0?1:-1;", "  W.net+=d; if(!W.way && Math.abs(W.net)>Math.PI/2){ W.way=1;"],
+  ["5.14.7 WINCH: wagging winds it", "  if(f<=W.far) return 0;\n  const g=f-W.far; W.far=f;", "  if(d*W.way<=0) return 0;\n  const g=d*W.way; W.far=f;"],
+  ["5.14.7 WINCH: straight across counts", "  if(Math.abs(d)>2.4) return 0; ", "  "],
+  ["5.14.7 WINCH: he drops when you let go", "  if(a==null){ W.last=null; return 0; }", "  if(a==null){ W.last=null; W.far=0; return 0; }"],
+  ["5.14.7 WINCH: stuck if you change direction", "  if(f<W.far-Math.PI*1.5){ W.way=-W.way; W.net=0; W.far=0; return 0; }", ""],
+  ["5.14.7 WINCH: it winds itself", "  const W=P.winch, g=hlWinchTurn(P,hlWinchFeel());", "  const W=P.winch, g=0.2;"],
+  ["5.14.7 WINCH: it takes for ever", "const HL_WINCH={ turns:8,", "const HL_WINCH={ turns:40,"],
+  ["5.14.7 WINCH: two Arlos", "return !!(G.hlPlay && G.hlPlay.winch && h===G.finn);", "return false;"],
+  ["5.14.7 WINCH: nobody says how", "    if(!W.down) drawHlWinchFace(g,W); }", "    }"],
+  ["5.14.7 RESTART: the winch is forgotten", "if((G._hoistIdle=(G._hoistIdle|0)+1)>90){", "if(false){"],
+  ["5.14.7 RESTART: Strongknot stranded", "  if(!G.hlPlay && !G.moWalk && !G._moFitting) hlHomeApes();", ""],
+  ["5.14.7 ROOF: it never opens", "if(op>0) LX_openRoof", "if(false) LX_openRoof"],
+  ["5.14.7 ROOF: the boys stand on the deck too", "return !!(A && A.mode!=='wake'); }      // one", "return false; }      // one"],
+  ["5.14.7 ROOF: Strongknot in two places", "!(knotIn && c[0]==='strongknot')", "true"],
+  ["5.14.7 KNOT: a she again", "return kp({rope:true, mouth:'smile', grey:", "return kp({rope:true, fem:true, mouth:'smile', grey:"],
+  ["5.14.7 KNOT: not a grey hair", "    if(P.grey){ E(cx-3.5,hy+0.4,", "    if(false){ E(cx-3.5,hy+0.4,"],
+  ["5.14.7 KNOT: the rope is hers", "the rope is his.'", "the rope is hers.'"],
+  ["5.14.7 BANNER: on to the next Trial already", "  if(G.hlPlay && hlWinchDue()) return 'Strength: wind Arlo up the Sky Tree!';", ""],
+  ["5.14.7 WINCH: the grip a quarter turn from the thumb", "let d=W.last-W.ang; d-=", "let d=W.last-1.57-W.ang; d-="],
 ];
 
 let bad = 0;

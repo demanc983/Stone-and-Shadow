@@ -17,7 +17,7 @@ brambleApprovePotion, updateBrambleSeq, swapRecipeToStrongPower, pondNear, packC
   startLookoutDefence, resolveLookoutShot, interactableAt, get LOOK_MARCH(){return LOOK_MARCH;}, bowSold, packCatalog,
   LX_bind, LX_LIFT, LX_LM, LX_G, LX_KIT, LX_START, LX_BANANA, LX_update, LX_render, LX_updateLift, LX_liftPress, LX_liftCanPress, LX_renderLift, LX_doAct, LX_drawHero, LX_drawTree, drawTree, drawHero,
   getLXMap:()=>LX_MAP, setLXMap:m=>{LX_MAP=m;}, getLXLead:()=>LX_lead, LX_VIEW, LX_keys,\n  setLXLive:v=>{LX__live=!!v;}, getLXAmulets:()=>LX__amuletsDrawn,
-  getLXM:()=>LXM, setLXM:v=>{LXM=v; LX__live=!!v;}, getLXLive:()=>LX__live, lxSyncMode, lxFrame, lxAct, lxActLabel, lxEnter, drawLx, LX_SHAFT, LX_HUTS, LX_hutDoor, getInput:()=>Input, LX_walkableAt, LX_hutSignPos, LX_TELEPOST, LX_vineSpots, get LX_BRIDGES(){return LX_BRIDGES;}, LX_lmEdgePosts, LX_COUNCIL, tpNetworkOn, postboxUse, getLXFauna:()=>LX__faunaDrawn, getHlgFauna:()=>hlg__faunaDrawn, hlCallPostNear, hlCartDown, LX_atHutDoor, hlgHiddenWay, hlClerkWhere, hlClerkHome, LX_SP, hlBoardsApe, hlInkpawAsk, hlBoysBehindDoors, hlNudgeDraw2:hlNudgeDraw, hlZipDrawLX, hlZipAsk, hlZipStart, updateHlZip, hlZipRiding, get HL_ZIP(){return HL_ZIP;}, hlgZipClear, drawHlZipPost, drawHlZipTopPost, drawHeroHang, LX_nearZip, LX_onZipPost, lxScriptedNow, get LX_LIFT_ST(){return LX_LIFT.st;}, drawHlParrot, hlParrotSay, routeControls, loop, drawFlame, drawPipeTorch, drawHlBenHut, drawHlApe, hlgBenClearing, hlBenState, drawHlRocker, drawHlIronFire, hlKit, get HL_ROOF(){return HL_ROOF;}, getCtx:()=>ctx, hlNameRefused, hlNameDone, hlKeyStage, sellFlowers, hlBlocksTick, hlgDrawFauna, drawHlGroundOverlay, getLXApes:()=>LX__apesDrawn, LX_drawApe, get LX_APE_KIT(){return LX_APE_KIT;}, getLXChimps:()=>LX__chimpsDrawn, LX_drawChimp, councilChimps, drawCouncilRoom, LX_villageWalkers, LX_APE_PREVIEW, getLXWalkers:()=>LX__walkersDrawn, lxNpcHere, lxTalk, getDialogue:()=>Dialogue, lxHutHere, LX_councilDoor, lxDoorDist, hlSay, hlTrialsLeft, hlChamberScene, hlFirstOrderScene, hlHoistScene, hlHoistState, hlWinchLook, hlBeamHaul, drawHoistHouse, drawHlBeam, drawHlGroundMap, updateGatewayDeer, doTalk, hlSlipFrame, hlSlipDraw, hlSlipPending, LX_LIFT, lxTalk, hlGreetFrame, hlGreetDraw, hlNudgeDraw, hlOakhideNudge, hlRingObj, hlTalkRingLX, hlNameScene, hlRoomStill, hlCouncilState, hlLookoutState, hlCeremonyNow, drawHlLoom, drawHlNest, drawHlHen, drawHlPerch, drawHlCrate, drawHlBarrel, hlStampOffer, hlPitchLook, hlHenLook, currentAreaMapHeld, challengesFor, freeUpHero, hlStartAscent, hlAscentFrame, hlAscentDraw, hlEndAscent, hlBirdFrame, hlBirdDraw, hlTalkNpc, setObjective, itemCount, hlHollowFrame, drawSpitHall, hlSpitHallState, doInteract, spitThrow, spitFrame, getSpit:()=>G.spit, spitDistance, hlAcrossCounter, hlAcrossRail, hlApeNear, mapPinFor, buyBanana, useBanana, hlSpitDemo, spitStartGauge, spitNearLine, spitEligible, get SPIT_LINE(){return SPIT_LINE;}, spitLaunch, spitBand, drawSpitGauge, onAction, LX_drawOwlW, drawHlApe, hlShopMenu, hlShopWelcome, hlKnotWelcome, hlIntro, hlGreetPost, hlClerkHome, camZoom, hlRouteTo, hlBridgeGraph, hlStandLook, hlStandBuy, hlStandOwned, outfitPal, hlLoanTake, hlLoanOut, hlLoanReturnAll, drawHlStand, drawHeldWeapons, skyBowOwned, skyBowBand, skyBowCut, get HLSTOCK(){return HL_STOCK;}, startHlRide, updateHlRide, ambCpuDefend, ambSpawn, mortarGreet, hlSpeakerSync, hlSpeakerKit, ambHurt2:ambHurt, get HLR2(){return HLR;}, get TILEFN2(){return TILEFN;}, get SOLID2(){return SOLID_GROUND;}, getObjText:()=>el.objText&&el.objText.textContent, get LX_Cam(){return LX_Cam;},
+  getLXM:()=>LXM, setLXM:v=>{LXM=v; LX__live=!!v;}, getLXLive:()=>LX__live, lxSyncMode, lxFrame, lxAct, lxActLabel, lxEnter, drawLx, updateHlPlay, hlPlayStart, hlPlayStop, hlWinchTurn, hlRopeReady, hlWinchStart, hlRopeStart, hlHomeApes, HL_WINCH, hlStepGo, hlRoofOpen, hlAscentHides, hlPlayHides, drawHlPlayOver, drawHlPlayUnder, LX_drawHutBuilding, hlByeSteps, hlDeckCrowdStart, LX_SHAFT, LX_HUTS, LX_hutDoor, getInput:()=>Input, LX_walkableAt, LX_hutSignPos, LX_TELEPOST, LX_vineSpots, get LX_BRIDGES(){return LX_BRIDGES;}, LX_lmEdgePosts, LX_COUNCIL, tpNetworkOn, postboxUse, getLXFauna:()=>LX__faunaDrawn, getHlgFauna:()=>hlg__faunaDrawn, hlCallPostNear, hlCartDown, LX_atHutDoor, hlgHiddenWay, hlClerkWhere, hlClerkHome, LX_SP, hlBoardsApe, hlInkpawAsk, hlBoysBehindDoors, hlNudgeDraw2:hlNudgeDraw, hlZipDrawLX, hlZipAsk, hlZipStart, updateHlZip, hlZipRiding, get HL_ZIP(){return HL_ZIP;}, hlgZipClear, drawHlZipPost, drawHlZipTopPost, drawHeroHang, LX_nearZip, LX_onZipPost, lxScriptedNow, get LX_LIFT_ST(){return LX_LIFT.st;}, drawHlParrot, hlParrotSay, routeControls, loop, drawFlame, drawPipeTorch, drawHlBenHut, drawHlApe, hlgBenClearing, hlBenState, drawHlRocker, drawHlIronFire, hlKit, get HL_ROOF(){return HL_ROOF;}, getCtx:()=>ctx, hlNameRefused, hlNameDone, hlKeyStage, sellFlowers, hlBlocksTick, hlgDrawFauna, drawHlGroundOverlay, getLXApes:()=>LX__apesDrawn, LX_drawApe, get LX_APE_KIT(){return LX_APE_KIT;}, getLXChimps:()=>LX__chimpsDrawn, LX_drawChimp, councilChimps, drawCouncilRoom, LX_villageWalkers, LX_APE_PREVIEW, getLXWalkers:()=>LX__walkersDrawn, lxNpcHere, lxTalk, getDialogue:()=>Dialogue, lxHutHere, LX_councilDoor, lxDoorDist, hlSay, hlTrialsLeft, hlChamberScene, hlFirstOrderScene, hlHoistScene, hlHoistState, hlWinchLook, hlBeamHaul, drawHoistHouse, drawHlBeam, drawHlGroundMap, updateGatewayDeer, doTalk, hlSlipFrame, hlSlipDraw, hlSlipPending, LX_LIFT, lxTalk, hlGreetFrame, hlGreetDraw, hlNudgeDraw, hlOakhideNudge, hlRingObj, hlTalkRingLX, hlNameScene, hlRoomStill, hlCouncilState, hlLookoutState, hlCeremonyNow, drawHlLoom, drawHlNest, drawHlHen, drawHlPerch, drawHlCrate, drawHlBarrel, hlStampOffer, hlPitchLook, hlHenLook, currentAreaMapHeld, challengesFor, freeUpHero, hlStartAscent, hlAscentFrame, hlAscentDraw, hlEndAscent, hlBirdFrame, hlBirdDraw, hlTalkNpc, setObjective, itemCount, hlHollowFrame, drawSpitHall, hlSpitHallState, doInteract, spitThrow, spitFrame, getSpit:()=>G.spit, spitDistance, hlAcrossCounter, hlAcrossRail, hlApeNear, mapPinFor, buyBanana, useBanana, hlSpitDemo, spitStartGauge, spitNearLine, spitEligible, get SPIT_LINE(){return SPIT_LINE;}, spitLaunch, spitBand, drawSpitGauge, onAction, LX_drawOwlW, drawHlApe, hlShopMenu, hlShopWelcome, hlKnotWelcome, hlIntro, hlGreetPost, hlClerkHome, camZoom, hlRouteTo, hlBridgeGraph, hlStandLook, hlStandBuy, hlStandOwned, outfitPal, hlLoanTake, hlLoanOut, hlLoanReturnAll, drawHlStand, drawHeldWeapons, skyBowOwned, skyBowBand, skyBowCut, get HLSTOCK(){return HL_STOCK;}, startHlRide, updateHlRide, ambCpuDefend, ambSpawn, mortarGreet, hlSpeakerSync, hlSpeakerKit, ambHurt2:ambHurt, get HLR2(){return HLR;}, get TILEFN2(){return TILEFN;}, get SOLID2(){return SOLID_GROUND;}, getObjText:()=>el.objText&&el.objText.textContent, get LX_Cam(){return LX_Cam;},
   tootWelcome, tootLead, tootLawTime, tootObj, updateOwlWander, aldricAskWhich, aldricAdvise, aldricTrialsLeft, hlOakhideGreet, hlHutWelcome, hlLongsightAside, HL_LONGSIGHT_ASIDE, drawNestwarden, hlGest, hlNow, hlFaceBoys, hlFaceRestore, hlKitchenState, hlNurseryState, hlEggTake, hlPayPot, useSpitDrink, readApeLaw, tootAtShelf, LX_moveHero, boysFaceEachOther, pagesAreBoysTalking,   // v5.10.14: the bootstrap had fallen behind loader.js - the sweeps crashed at useSpitDrink
   CHIPTUNES, hzOf:_hz, musicForMap,
   hlCartRect, drawHlShaftGlass, drawHlCartGlass, drawHlLiftDoor, drawHlGroundOverlay, drawHlBanana, hlBananaAngle, HLS, HL_BANANA,
@@ -6639,10 +6639,10 @@ console.log('ALL v5.4 CHECKS PASSED (north lookout + BOW/TARGET/SET/FIRE + the n
           F.p2_moMet=true; T.Dialogue.active=false; T.doTalk(mo, T.G.bram); drain('mo at the Gateway');
           T.G.map=keep.m; T.G.mapName=keep.n; }
         { const keep={m:T.G.map,n:T.G.mapName}; T.G.map=T.G.maps.hlroom_h8; T.G.mapName='hlroom_h8';
-          T.hlHoistScene(); drain('mo arrival'); T.G.map=keep.m; T.G.mapName=keep.n; }
+          T.hlHoistScene(); require('./hoistplay.js')(T); T.G.map=keep.m; T.G.mapName=keep.n; T.setLXM(null); }   // RECONCILED v5.14.7: played
         T.hlSay('strongknot');                                     // the splice
         if(F.p2_hl_chStrength && !F.p2_hl_ascentShown){            // and the first ascent, the harness's own way
-          T.hlStartAscent(); for(let i=0;i<900 && T.G.hlAscent;i++){ T.hlAscentFrame(); if(T.G.state==='dialog') drain('ascent beat'); } }
+          T.hlStartAscent(); require('./hoistplay.js')(T); }
       };
       /* RENOWN since v5.10.5-12 (Christopher): ONE ingredient. Warmroost says the spit is too
          watery, Honeypaw names her price, the hen pecks whoever she can see - Arlo unseen takes
@@ -7009,7 +7009,7 @@ console.log('ALL v5.4 CHECKS PASSED (north lookout + BOW/TARGET/SET/FIRE + the n
           const said=(T.getDialogue().pages||[]).map(p=>p.text).join(' ');
           assert(/Who let it rot/.test(said) && /met your Council/.test(said),
             'HL: Mo arrives with her own opinion of the Council');
-          drain('mo arrival');
+          require('./hoistplay.js')(T);
           assert(F.p2_hl_moHere && F.p2_hl_hoistGear, 'HL: \u2026and her arrival IS the gear');
           T.hlHoistState(H8());
           assert(!H8().objects.find(o=>o.id==='hlmo').vhidden, 'HL: \u2026she stands at the bench from then on');
@@ -7037,7 +7037,7 @@ console.log('ALL v5.4 CHECKS PASSED (north lookout + BOW/TARGET/SET/FIRE + the n
 
         /* her goodbyes free her home: hidden at the bench, back at her cart */
         { const k={m:T.G.map,n:T.G.mapName}; T.G.map=H8(); T.G.mapName='hlroom_h8';
-          T.hlHoistScene(); drain('mo goodbyes');
+          T.hlHoistScene(); require('./hoistplay.js')(T);   // RECONCILED v5.14.7: the winch, the ride and then her goodbyes
           assert(F.p2_hl_moGone, 'HL: a visit after the win plays Mo\u2019s goodbyes');
           T.hlHoistState(H8()); for(let i=0;i<900 && T.G.moWalk;i++) T.hlHoistState(H8());   /* RECONCILED v5.12.5 #8: she walks out of the door first */
           assert(H8().objects.find(o=>o.id==='hlmo').vhidden, 'HL: \u2026and her bench place empties ('+!!T.G.moWalk+')');
@@ -8284,18 +8284,18 @@ console.log('ALL v5.4 CHECKS PASSED (north lookout + BOW/TARGET/SET/FIRE + the n
           T.Dialogue.active=false; T.hlHoistScene();
           assert(T.Dialogue.active && mo && mo.ringT>0 && !mo.vhidden,
             'phone QA P3: Mo\u2019s arrival rings her, in plain sight');
-          drain('mo arrives');
-          F.p2_hl_chStrength=true; mo.ringT=0;
-          T.Dialogue.active=false; T.hlHoistScene();
+          require('./hoistplay.js')(T);
+          F.p2_hl_chStrength=true; F.p2_hl_ascentShown=true; mo.ringT=0;   // RECONCILED v5.14.7: the ride seen, only her goodbyes are left
+          T.Dialogue.active=false; T.hlHoistScene(); T.updateHlPlay(); T.updateHlPlay();
           assert(T.Dialogue.active && mo.ringT>0, 'phone QA P3: \u2026and her goodbye rings her too');
           assert(!F.p2_hl_moGone, 'phone QA P4: the goodbye latch WAITS - moGone is not set while she is still speaking');
           T.hlHoistState(T.G.maps.hlroom_h8);
           assert(!mo.vhidden, 'phone QA P4: \u2026so she is seen saying it, not hidden mid-line');
-          drain('mo\u2019s goodbye');
+          require('./hoistplay.js')(T,{until:t=>F.p2_hl_moGone});
           assert(F.p2_hl_moGone===true, 'phone QA P4: the close sets the latch');
           T.hlHoistState(T.G.maps.hlroom_h8);
-          assert(mo.vhidden===false && !!T.G.moWalk, 'phone QA P4 (RECONCILED v5.12.5 #8): \u2026she WALKS out first, seen all the way');
-          for(let i=0;i<900 && T.G.moWalk;i++) T.hlHoistState(T.G.maps.hlroom_h8);
+          assert(mo.vhidden===false && !!T.G.hlPlay, 'phone QA P4 (RECONCILED v5.12.5 #8): \u2026she WALKS out first, seen all the way');
+          require('./hoistplay.js')(T);
           assert(mo.vhidden===true, 'phone QA P4: \u2026and only then is she off down the basket');
           T.G.map=k2.m; T.G.mapName=k2.n; }
         /* Oakhide's step-out nudge rings HIM - a module solid, ringed on the LX frame */
@@ -8436,9 +8436,9 @@ console.log('ALL v5.4 CHECKS PASSED (north lookout + BOW/TARGET/SET/FIRE + the n
           T.G.map=T.G.maps.hlroom_h8; T.G.mapName='hlroom_h8';
           const sk=T.G.maps.hlroom_h8.objects.find(o=>o.kit==='strongknot');
           T.Dialogue.active=false; T.hlTalkNpc(sk);
-          assert(F.p2_hl_chStrength && !F.p2_hl_ascentShown, 'RIDE: the splice wins it; the ride waits for the dialogue to close');
-          drain('the splice');
-          assert(!!T.G.hlAscent && F.p2_hl_ascentShown, 'RIDE: \u2026and the dialogue\u2019s close cues the first ascent');
+          assert(!F.p2_hl_chStrength && !!T.G.hlPlay, 'RIDE: talking to him starts the rope (RECONCILED v5.14.7)');
+          require('./hoistplay.js')(T,{until:t=>t.G.hlAscent});
+          assert(!!T.G.hlAscent && F.p2_hl_chStrength && !F.p2_hl_ascentShown, 'RIDE: \u2026the winch wound, and out through the roof (RECONCILED v5.14.7)');
           assert(T.G.mapName==='highline', 'RIDE: \u2026outdoors, on the boards');
           const phases=new Set(); let flower='', landing='';
           for(let i2=0;i2<900 && T.G.hlAscent; i2++){
@@ -8446,13 +8446,13 @@ console.log('ALL v5.4 CHECKS PASSED (north lookout + BOW/TARGET/SET/FIRE + the n
             if(T.G.state==='dialog'){ const s=(T.getDialogue().pages||[]).map(p=>p.text).join(' ');
               if(/flower/i.test(s) && !flower) flower=s; if(/fortnight/.test(s)) landing=s;
               drain('ascent beat'); } }
-          assert(!T.G.hlAscent, 'RIDE: the ride lands and lets go');
-          assert(phases.has('pan')&&phases.has('rise')&&phases.has('descend'), 'RIDE: \u2026through its phases ('+[...phases].join(',')+')');
+          assert(!T.G.hlAscent && T.G.mapName==='hlroom_h8', 'RIDE: the ride lands, back in the hut (RECONCILED v5.14.7)'); require('./hoistplay.js')(T,{on:p=>{ const s=p.map(x=>x.text).join(' '); if(/fortnight/.test(s)) landing=s; }}); assert(F.p2_hl_ascentShown && !T.G.frozen, 'RIDE: \u2026and lets go');
+          assert(phases.has('roof')&&phases.has('shut')&&phases.has('rise')&&phases.has('descend'), 'RIDE: \u2026through its phases ('+[...phases].join(',')+')');
           /* RECONCILED (v5.13.0, Christopher): before Wisdom the Sky Tree is hungry - one flower left, the rest bare */
           assert(/Only one flower left up here/.test(flower), 'RIDE: the shout comes from the crown now - a hungry crown before Wisdom (RECONCILED v5.13.0)');
           assert(/Two boys and a fortnight/.test(landing) && /tree looks so hungry/.test(landing), 'RIDE: \u2026and the landing carries the closing lines (RECONCILED v5.13.0)');
           T.hlStartAscent(); assert(!T.G.hlAscent, 'RIDE: it plays ONCE - the latch holds');
-          T.G.hlAscent={ph:'rise',t:10,h8:T.LX_HUTS.find(h=>h.id==='h8'),deckY:0,topY:-100,by:150};
+          T.G.map=T.G.maps.highline; T.G.mapName='highline'; T.lxSyncMode(); T.G.hlAscent={ph:'rise',t:10,h8:T.LX_HUTS.find(h=>h.id==='h8'),rimY:300,topY:-100,by:150,open:1,fade:0};
           global.__REC=[]; T.hlAscentDraw(); const brec=global.__REC; global.__REC=null;
           assert(brec.some(e=>e[0]==='fillRect'&&e[1]==='#6b4a24'), 'RIDE: \u2026the basket\u2019s boards are on the trunk');
           T.G.hlAscent=null;
