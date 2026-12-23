@@ -1710,3 +1710,11 @@ Tests: v51014check 2,337; harness 4,015; 23 new mutants + 7 re-aimed, all killed
    broke if she has not been told: `p2_hl_moAsked`, `p2_hl_moSawCog`. She names the price before it is paid.
 10. The cauldron in the round, over its own two tiles.
 Tests: v51014check 2,406; harness 4,015; 23 new mutants + 2 re-aimed, all killed; play10 10/10. Scenes: `beam_lift.js`, `patrol.js`.
+
+## NEXT VERSION, IN HAND (23 Dec 2026) — built and tested, NOT PUBLISHED: Christopher is holding it for his next set (code comments say v5.14.7; ask the number)
+**The brother who marched in, and jittered** (his recording, High Line, after a restart).
+- `applySave` ran `freeUpHero` on the High Line. The boards are not a tile map, so good planks read as wall and a boy was flung up to the lift.
+  Skipped there now; `lxSnapIn` puts a brother who is off the boards, or > `LX_FOLLOW_FAR` (90) away, beside the lead ON planks.
+- `LX_updateFollow` aimed at trail MARKS five pixels apart: 0 to 2.18 px/frame, with stops. Now `LX_trailAt(LX_FOLLOW_GAP)`, a point a set distance
+  back along the lead's steps: a constant 1.85. Longsight's escort uses it too. `LX_faceAlong` stops the facing flickering on slanted bridges.
+Tests: v51014check 2,416; harness 4,015; 9 new mutants + 1 re-aimed, all killed.

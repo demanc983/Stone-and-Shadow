@@ -235,7 +235,7 @@ const M = [
   ['the Ape Trials page comes back', "              {spkr:'Inkpaw',cls:'',text:'Maybe he has them. Visit Toot and tell us what you find out!', gest:'point'}];", "              {spkr:'Inkpaw',cls:'',text:'Maybe he has them. Visit Toot and tell us what you find out!', gest:'point'},{spkr:'Inkpaw',cls:'',text:'About the Ape Trials, lads. I will be waiting.', gest:'hands'}];"],   // re-aimed v5.12.3 #1
   ['Arlo always asks at the doors', "      const ln=(lk==='bram')?'Axel':'Arlo';", "      const ln='Arlo'; lk='finn';"],
   ['the boards are back to full pace', "const LX_SP=()=> LX_wideMode?2.7:1.85;", "const LX_SP=()=> LX_wideMode?3.0:2.05;"],
-  ['the follower hangs back again', "  const want=LX_TRAIL[Math.min(LX_TRAIL.length-1,7)];", "  const want=LX_TRAIL[Math.min(LX_TRAIL.length-1,16)];"],
+  ["the follower hangs back again", "LX_FOLLOW_GAP=42", "LX_FOLLOW_GAP=88"],
   ['the follower cannot catch up', "  if(d>10){ const sp=Math.min(LX_SP()*1.18, d*0.16);", "  if(d>10){ const sp=Math.min(LX_SP()*0.5, d*0.16);"],
   ['the book hides in the title overlay again', "  const host=document.body;\n  const wrap=document.createElement('div'); wrap.id='lawBook';", "  const host=document.getElementById('overlay') || document.body;\n  const wrap=document.createElement('div'); wrap.id='lawBook';"],
   ['the book sits under the menu', "wrap.style.cssText='position:fixed;inset:0;z-index:30;display:none;", "wrap.style.cssText='position:absolute;inset:0;z-index:16;display:none;"],
@@ -1245,6 +1245,15 @@ const M = [
   ["5.14.6 CAULDRON: over the wall again", "const g=ctx, T=(G&&G.time)||0, cx=sx+15, by=sy+23", "const g=ctx, T=(G&&G.time)||0, cx=sx+8, by=sy+23"],
   ["5.14.6 TELEPOST: shut in the box", "if(h && LX_onTelePost(h.x+8,h.y+8)) h.y=LX_TELEPOST.y+1-8;", ";"],
   ["5.14.6 TELEPOST: a stamp from the pack will not work beside it", "return !!(n && n.t==='tp'); }   // v5.14.6", "return false; }   // v5.14.6"],
+  ["5.14.7 RESTART: the tile map has its say", "if(G.mapName!=='highline') for(const h of [G.bram,G.finn])", "for(const h of [G.bram,G.finn])"],
+  ["5.14.7 RESTART: he marches in from afar", "if(!ok(fol) || Math.hypot(fol.x-lead.x,fol.y-lead.y)>LX_FOLLOW_FAR){", "if(!ok(fol)){"],
+  ["5.14.7 RESTART: put down off the planks", "find(p=>LX_walkableAt(lead.x+p[0]+8,lead.y+p[1]+8,0))||[0,0]", "find(p=>true)||[0,0]"],
+  ["5.14.7 RESTART: snatched up when he is only just behind", "LX_FOLLOW_FAR=90", "LX_FOLLOW_FAR=40"],
+  ["5.14.7 FOLLOW: mark to mark again", "return {x:x+(m.x-x)*left/L, y:y+(m.y-y)*left/L, short:false};", "return {x:m.x, y:m.y, short:false};"],
+  ["5.14.7 FOLLOW: surges and sags", "const sp=Math.min(LX_SP()*1.18, d);", "const sp=Math.min(LX_SP()*1.18, d*0.16);"],
+  ["5.14.7 FOLLOW: onto his brother's feet", "if(d<0.05 || (want.short && Math.hypot(LX_lead.x-f.x,LX_lead.y-f.y)<=LX_FOLLOW_NEAR))", "if(d<0.05)"],
+  ["5.14.7 FOLLOW: flickers round", "if(dir===h && ax>ay*0.7) return h;", ""],
+  ["5.14.7 FOLLOW: Longsight surges", "let want=LX_trailAt(HL_LS_TRAIL*5.5);", "let want=LX_TRAIL[Math.min(LX_TRAIL.length-1,HL_LS_TRAIL)]||fol;"],
 ];
 
 let bad = 0;

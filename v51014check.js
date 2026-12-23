@@ -11,6 +11,7 @@ const ok=(c,msg)=>{ if(!c && process.env.GAME_RUN && LAYOUT.test(msg)){ skipped+
 const has=(re,msg,n)=>{ const m=src.match(re instanceof RegExp?re:new RegExp(re.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g')); const c=m?m.length:0; ok(n==null?c>=1:c===n, msg+' ('+c+')'); };
 const words=t=>t.replace(/[\u2014\u2013-]/g,' ').split(/\s+/).filter(Boolean).length;
 
+const T0GAP=()=>+(src.match(/LX_FOLLOW_GAP=(\d+)/)||[0,999])[1];
 /* ---- 1. source pins ---- */
 has("const want=(nm==='highline') && G.state!=='overworld' && !G.hlRide;", 'lxSyncMode keeps only the boards', 1);
 has("if(LX_MAP==='village' && LX_liftCanPressDown()){ LX_liftPressDown(); return; }", 'CALL on the platform runs the module\'s own departure', 1);
@@ -1169,7 +1170,7 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
     T.G._hlNudge=false; T.G.state='play'; T.Dialogue.pages=[]; }
   /* the pace */
   ok(Math.abs(T.LX_SP()-1.85)<1e-9, 'PACE: the module mover is 1.85 px/frame (a tenth under 2.05)');
-  has("const want=LX_TRAIL[Math.min(LX_TRAIL.length-1,7)];", 'PACE: the follower aims seven marks back, not sixteen', 1);
+  has("want=LX_trailAt(LX_FOLLOW_GAP);", 'PACE: the follower keeps close (RECONCILED v5.14.7: a set distance along the trail, not the seventh mark of it)', 1); ok(T0GAP()<=45, 'PACE: ...forty-odd pixels, not eighty');
   { T.setLXM(null); T.G.state='play'; T.G.map=T.G.maps.highline; T.G.mapName='highline'; T.placeHeroes(T.G.maps.highline); T.lxSyncMode();
     for(let i=0;i<1500 && T.lxScriptedNow(); i++) T.lxFrame();   // let any scripted arrival run out first
     ok(!T.lxScriptedNow(), 'PACE: the boards are unscripted ('+T.LX_LIFT_ST+')');
@@ -2842,7 +2843,9 @@ console.log('--- v5.12.5a ---');
       ok(!alarm, 'FOLLOW #7: the boys walking the road the right way are never told it is the wrong way'); T.Dialogue.active=false; T.G.state='play'; T.G._lsFol=S; }
     /* she keeps a little behind the second brother */
     for(let i=0;i<40;i++){ T.LX_TRAIL.unshift({x:L.x-i*5,y:L.y}); } T.LX_TRAIL.length=40; S.x=T.LX_TRAIL[30].x; S.y=T.LX_TRAIL[30].y;
+    T.LX_bind({finn:L,bram:Fo,time:0},{w:320,h:240},T.ctx||null);                     // RECONCILED v5.14.7: the trail is measured from the lead himself
     for(let i=0;i<200;i++) T.hlLsFollowFrame();
+    { S.x=L.x-150; S.y=L.y; let lo=9,hi=0; for(let i=0;i<260;i++){ L.x+=1.85; if(Math.hypot(L.x-T.LX_TRAIL[0].x,L.y-T.LX_TRAIL[0].y)>5) T.LX_TRAIL.unshift({x:L.x,y:L.y}); const x0=S.x; S.chk=0; T.hlLsFollowFrame(); if(i>200){ lo=Math.min(lo,S.x-x0); hi=Math.max(hi,S.x-x0); } } ok(hi-lo<0.05 && Math.abs(hi-1.85)<0.05, 'FOLLOW: Longsight keeps an even pace behind them ('+lo.toFixed(2)+'..'+hi.toFixed(2)+')'); L.x-=260*1.85; T.LX_TRAIL.length=0; for(let i=0;i<40;i++) T.LX_TRAIL.push({x:L.x-i*5,y:L.y}); S.x=L.x-150; for(let i=0;i<200;i++) T.hlLsFollowFrame(); }
     const want=T.LX_TRAIL[T.HL_LS_TRAIL]; ok(T.HL_LS_TRAIL>7 && T.HL_LS_TRAIL<=12 && Math.hypot(S.x-want.x,S.y-want.y)<=8.5, 'FOLLOW #7: she walks up to a few steps behind the second brother (mark '+T.HL_LS_TRAIL+'), and no closer');
     /* the wrong way */
     S.best=100; S.bestPos={lx:11,ly:12,fx:13,fy:14}; S.chk=5; T.G.state='play'; T.Dialogue.active=false; L.x=d.x-8; L.y=d.y-4; T.hlLsFollowFrame();
@@ -3462,6 +3465,27 @@ console.log('--- v5.14.0 ---');
   { reg(); const m=T.G.maps.mossmortar, c=m.objects.find(o=>o.kind==='cauldron'); global.__REC=[]; T.drawCauldron(c.tx*16,c.ty*16,c); const rec=global.__REC; global.__REC=null; const el=rec.filter(e=>e[0]==='ellipse'); ok(el.length>=12, 'CAULDRON: round ('+el.length+' curves) (#10)');
     ok(/cx=sx\+15, by=sy\+23, rimY=sy\+4, rx=10\.5/.test(src) && 15-13.4>=0 && 15+13.4<=32, 'CAULDRON: ...and all of it on the shop floor, over the two tiles it stands on'); }
 }
+
+/* ==================== v5.14.7: the brother who marched in, and jittered, 23 Dec ==================== */
+{ const F=fresh(2); T.G.active='finn'; T.G.mode=1; Object.assign(F,{p2_ot_westOpen:true,p2_hl_arrived:true,p2_hl_slip1:true,p2_hl_slip2:true}); try{ T.Dialogue.active=false; }catch(e){}
+  const on=()=>{ T.setLXM(null); T.G.map=T.G.maps.highline; T.G.mapName='highline'; T.G.state='play'; T.G.frozen=false; }, pair=()=>{ const g=T.G, L=g[g.active]; return [L, L===g.bram?g.finn:g.bram]; };
+  on(); T.lxSyncMode();
+  let n=0, far=0, apart=0, off=0; const at=[]; for(const h of T.LX_HUTS) for(let a=0;a<6.28;a+=0.4) at.push([h.x+Math.cos(a)*h.r*1.25, h.y+Math.sin(a)*h.r*1.25]);
+  for(const b of T.LX_BRIDGES) for(const u of [0.2,0.5,0.8]) at.push([b.a[0]+(b.b[0]-b.a[0])*u, b.a[1]+(b.b[1]-b.a[1])*u]);
+  for(const [x,y] of at){ if(!T.LX_walkableAt(x,y,0) || !T.LX_walkableAt(x+4,y,0)) continue; on(); let [L,f]=pair(); L.x=x-8; L.y=y-8; f.x=x-4; f.y=y-8;
+    const sv=JSON.parse(JSON.stringify(T.gatherSave())); T.applySave(sv); T.setLXM(null); T.lxSyncMode(); [L,f]=pair(); n++; if(Math.hypot(L.x+8-x,L.y+8-y)>0.5) far++; if(Math.hypot(f.x+4-x,f.y+8-y)>0.5) apart++; }
+  ok(n>40 && !far && !apart, 'RESTART: a save on the boards puts both boys back exactly where they stood ('+far+' and '+apart+' moved, of '+n+')');
+  { on(); const [L,f]=pair(), S=T.LX_SHAFT.out; L.x=S.x-8; L.y=S.y-60; f.x=L.x; f.y=S.y+10; const d0=Math.hypot(L.x-f.x,L.y-f.y); T.lxSyncMode(); ok(d0<90 && f.y===S.y+10, 'RESTART: ...a brother a little way behind is left alone');
+    let bad=0, m=0; for(const [x,y] of at){ if(!T.LX_walkableAt(x,y,0)) continue; on(); L.x=x-8; L.y=y-8; f.x=S.x-8; f.y=S.y-8; if(Math.hypot(L.x-f.x,L.y-f.y)<=90) continue; T.lxSyncMode(); m++; if(Math.hypot(L.x-f.x,L.y-f.y)>17 || !T.LX_walkableAt(f.x+8,f.y+8,0)) bad++; }
+    ok(m>40 && !bad, 'RESTART: ...one left far off starts beside his brother, on planks ('+bad+' of '+m+')'); }
+  const walk=(x,y,ax,ay,fr)=>{ on(); const [L,f]=pair(); L.x=x; L.y=y; f.x=x-ax*16; f.y=y-ay*16; T.lxSyncMode(); let lo=9, hi=0, stop=0, turn=0; for(let i=0;i<fr;i++){ const px=f.x, py=f.y, pd=f.dir, lx=L.x, ly=L.y; T.LX_moveHero(L,ax,ay); if(Math.hypot(L.x-lx,L.y-ly)<0.01) break; T.LX_updateFollow(); if(i>34){ const s=Math.hypot(f.x-px,f.y-py); lo=Math.min(lo,s); hi=Math.max(hi,s); if(!f.moving) stop++; if(f.dir!==pd) turn++; } } return {lo,hi,stop,turn,L,f}; };
+  const S=T.LX_SHAFT.out, W=walk(S.x-8,S.y-40,0,-1,90); ok(W.hi>1.5 && W.hi-W.lo<0.05 && !W.stop, 'FOLLOW: he walks at one even pace behind his brother ('+W.lo.toFixed(2)+'..'+W.hi.toFixed(2)+', '+W.stop+' stops)');
+  { for(let i=0;i<60;i++) T.LX_updateFollow(); const y=W.f.y; T.LX_updateFollow(); const g=Math.hypot(W.L.x-W.f.x,W.L.y-W.f.y); ok(!W.f.moving && W.f.y===y && g>30 && g<46, 'FOLLOW: ...and stands still when his brother does ('+Math.round(g)+'px back)'); }
+  let span=0, bad=0; for(const b of T.LX_BRIDGES) for(const e of [[b.a,b.b],[b.b,b.a]]){ const dx=e[1][0]-e[0][0], dy=e[1][1]-e[0][1], d=Math.hypot(dx,dy), q=walk(e[0][0]+dx*0.08-8,e[0][1]+dy*0.08-8,dx/d,dy/d,Math.min(90,Math.floor(d*0.84/1.85))); if(q.hi<1) continue; span++; if(q.stop || q.turn>1 || q.hi>2.2 || q.lo<1.4) bad++; }
+  ok(span>=8 && !bad, 'FOLLOW: ...and over every bridge long enough to tell, no stops and no flickering round ('+bad+' of '+span+')');
+  { on(); const [L,f]=pair(); L.x=S.x-8; L.y=S.y-40; f.x=L.x+14; f.y=L.y+8; T.lxSyncMode(); const x=f.x; for(let i=0;i<30;i++) T.LX_updateFollow(); ok(f.x===x, 'FOLLOW: put down beside each other, he does not shuffle onto his brother\'s feet'); }
+  ok(T.LX_faceAlong('left',-10,-11)==='left' && T.LX_faceAlong('up',-11,-10)==='up' && T.LX_faceAlong('left',-2,-10)==='up' && T.LX_faceAlong('left',10,-3)==='right', 'FOLLOW: he holds the way he faces until the walk has turned');
+  T.setLXM(null); }
 
 console.log('v51014check: '+pass+' passed, '+failN+' failed'+(skipped?', '+skipped+' layout checks left to the gate':''));
 if(failN) process.exit(1);

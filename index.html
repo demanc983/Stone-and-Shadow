@@ -7705,21 +7705,34 @@ function LX_moveHero(h,ax,ay){
   /* he still FACES the way he was asked to go, not the way the rope bent him */
   h.dir = Math.abs(dx)>Math.abs(dy) ? (dx<0?'left':'right') : (dy<0?'up':'down');
 }
+const LX_FOLLOW_GAP=42, LX_FOLLOW_NEAR=20, LX_FOLLOW_FAR=90;   // v5.14.7: how far back he walks; close enough to stand still; too far to have been left there on purpose
+function LX_trailAt(dist){
+  /* v5.14.7 (Christopher: "walking jittery behind"): the followers used to aim at the nearest MARK of the trail, and
+     the marks are five pixels apart - so the thing they walked at jumped every third frame and they surged and
+     sagged after it. This is the point exactly dist back along the lead's own footsteps, so it moves as he moves. */
+  let x=LX_lead.x, y=LX_lead.y, left=dist;
+  for(const m of LX_TRAIL){ const L=Math.hypot(m.x-x,m.y-y);
+    if(L>=left && L>0) return {x:x+(m.x-x)*left/L, y:y+(m.y-y)*left/L, short:false};
+    left-=L; x=m.x; y=m.y; }
+  return {x,y,short:true};
+}
+function LX_faceAlong(dir,dx,dy){                 // keeps the way he is facing until the walk has clearly turned - on a slanting bridge it flickered between two
+  const ax=Math.abs(dx), ay=Math.abs(dy), h=dx<0?'left':'right', v=dy<0?'up':'down';
+  if(dir===h && ax>ay*0.7) return h;
+  if(dir===v && ay>ax*0.7) return v;
+  return ax>ay?h:v;
+}
 function LX_updateFollow(){
   /* the follower walks the trail the lead leaves, so he never cuts across the void */
   const head={x:LX_lead.x,y:LX_lead.y};
   if(!LX_TRAIL.length || Math.hypot(head.x-LX_TRAIL[0].x,head.y-LX_TRAIL[0].y)>5) LX_TRAIL.unshift(head);
   if(LX_TRAIL.length>90) LX_TRAIL.length=90;
-  /* v5.11.2b (Christopher): the follower keeps CLOSER - he aims at the trail seven marks back
-     (about thirty-five pixels; it was sixteen, eighty pixels) and may walk a shade faster than
-     the lead to make the ground up, so he is never left behind on a bridge. */
-  const want=LX_TRAIL[Math.min(LX_TRAIL.length-1,7)];
-  if(!want) return;
-  const dx=want.x-LX_follow.x, dy=want.y-LX_follow.y, d=Math.hypot(dx,dy);
-  if(d>10){ const sp=Math.min(LX_SP()*1.18, d*0.16);
-    LX_follow.x+=dx/d*sp; LX_follow.y+=dy/d*sp; LX_follow.moving=true; LX_follow.walk+=0.22;
-    LX_follow.dir = Math.abs(dx)>Math.abs(dy) ? (dx<0?'left':'right') : (dy<0?'up':'down'); }
-  else LX_follow.moving=false;
+  /* v5.11.2b (Christopher): the follower keeps CLOSER, and may walk a shade faster than the lead to make ground up */
+  const f=LX_follow, want=LX_trailAt(LX_FOLLOW_GAP);
+  const dx=want.x-f.x, dy=want.y-f.y, d=Math.hypot(dx,dy);
+  if(d<0.05 || (want.short && Math.hypot(LX_lead.x-f.x,LX_lead.y-f.y)<=LX_FOLLOW_NEAR)){ f.moving=false; return; }
+  const sp=Math.min(LX_SP()*1.18, d);
+  f.x+=dx/d*sp; f.y+=dy/d*sp; f.moving=true; f.walk+=0.22; f.dir=LX_faceAlong(f.dir,dx,dy);
 }
 const LX_NESTS=LX_HUTS.map((h,i)=>({                                   // a stick bowl on each roof, offset round the cone
   x:h.x+Math.cos(i*2.4)*h.r*0.55, y:h.y-h.r*0.62-h.r*0.5+Math.abs(Math.sin(i*2.4))*h.r*0.2, eggs:(i%3===0) }));
@@ -10420,7 +10433,10 @@ function lxSnapIn(which){
   if(which==='lift'){ if(!ok(lead)){ lead.x=LX_START.x; lead.y=LX_START.y; }
                       if(!ok(fol)){  fol.x=lead.x+14;  fol.y=lead.y+6; } }
   else {              if(!ok(lead)){ lead.x=LX_SHAFT.out.x; lead.y=LX_SHAFT.out.y; }
-                      if(!ok(fol)){  fol.x=lead.x+14;  fol.y=lead.y+8; } }
+                      /* v5.14.7 (Christopher: he marched in from off the screen): a brother off the boards, or a long way from the other, starts beside him - and on planks */
+                      if(!ok(fol) || Math.hypot(fol.x-lead.x,fol.y-lead.y)>LX_FOLLOW_FAR){
+                        const o=[[14,8],[-14,8],[0,16],[0,-16],[16,0],[-16,0],[0,0]].find(p=>LX_walkableAt(lead.x+p[0]+8,lead.y+p[1]+8,0))||[0,0];
+                        fol.x=lead.x+o[0]; fol.y=lead.y+o[1]; } }
 }
 function lxEnter(which){
   LXM={on:true, pair:null};
@@ -27120,7 +27136,8 @@ function applySave(s){
   for(const h of [G.bram,G.finn]){ const key=(h===G.bram?'bram':'finn'); const sp=(G.map.spawn&&G.map.spawn[key])||{x:0,y:0};
     if(typeof h.x!=='number'||!isFinite(h.x)) h.x=sp.x; if(typeof h.y!=='number'||!isFinite(h.y)) h.y=sp.y; }
   // if a saved position sits inside a wall/object (e.g. an older map layout), nudge to the nearest free tile so the boys aren't wedged
-  for(const h of [G.bram,G.finn]){ if(boxBlocked(G.map,h.x,h.y)) freeUpHero(G.map,h); }
+  // v5.14.7: not on the High Line's boards - they are no tile map, so it called good planks a wall and flung a boy as far as the lift. lxSnapIn looks after them there
+  if(G.mapName!=='highline') for(const h of [G.bram,G.finn]){ if(boxBlocked(G.map,h.x,h.y)) freeUpHero(G.map,h); }
   const c=camTarget(); Cam.follow(c.x,c.y,G.map,true);
   if(!isFinite(Cam.x)||!isFinite(Cam.y)){ Cam.x=0; Cam.y=0; }
   fitCanvas(); updateStats(); setObjective();
@@ -30193,10 +30210,11 @@ function hlLsFollowFrame(){
     G._lsFol={ x: near? d.x-8 : fol.x, y: near? d.y-16 : fol.y+10, w:0, f:'down', moving:false, best:1e9, bestPos:null, chk:0 }; }
   const S=G._lsFol;
   if(G.state!=='play' || lxScriptedNow()) return;
-  const want=LX_TRAIL[Math.min(LX_TRAIL.length-1,HL_LS_TRAIL)] || fol;   // a few steps behind the second brother
+  let want=LX_trailAt(HL_LS_TRAIL*5.5);                                 // a few steps behind the second brother
+  if(want.short && Math.hypot(fol.x-S.x,fol.y-S.y)<=LX_FOLLOW_NEAR+6) want=S;   // v5.14.7: near enough, while there is no trail yet
   const dx=want.x-S.x, dy=want.y-S.y, d=Math.hypot(dx,dy);
-  if(d>8){ const sp=Math.min(LX_SP()*1.3, Math.max(0.6, d*0.2)); S.x+=dx/d*sp; S.y+=dy/d*sp; S.w+=0.22; S.moving=true;
-    S.f=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down'); }
+  if(d>0.05){ const sp=Math.min(LX_SP()*1.3, d); S.x+=dx/d*sp; S.y+=dy/d*sp; S.w+=0.22; S.moving=true;
+    S.f=LX_faceAlong(S.f,dx,dy); }
   else S.moving=false;
   if(++S.chk>=6){ S.chk=0; let L=null;
     try{ L=hlRouteLeft(lead.x+8, lead.y+16, 'council'); }catch(e){}
