@@ -1,4 +1,4 @@
-# Light & Stone — handover (newest section is at the BOTTOM: v5.15.4)
+# Light & Stone — handover (newest section is at the BOTTOM: v5.16.0)
 
 ## Shipped state
 - **Live build: v5.13.2** (see the v5.13.2 section). Before that: **v5.13.1**, **v5.13.0**, then **v5.12.5b.** `index.html` in this bundle is the deployed file; `game.js` is the
@@ -1801,3 +1801,19 @@ Tests: v51014check 2,717; harness 4,017; 4 new mutants, all killed (2 retired).
 1. The notepad's cave line is hidden until `p2_hl_haulRoadKnown` (Strongknot has told them, so the trees can be cut), or the cave has been found.
 2. `#fs-intro .fs-prompt` in landscape: `bottom:min(30px,3.8%)`. It sat on STUDIOS at phone height. Portrait is unchanged. (index.html, not game.js.)
 Tests: v51014check 2,719; harness 4,017; 1 new mutant + 2 re-aimed, all killed.
+
+## v5.16.0 (24 Dec 2026) — the roads open, the forest talks, and two lessons
+His answers: 5.16.0; whoever is leading learns for both; as soon as they own the weapon; rumours split, nobody knows.
+1. **The High Line is no longer shut after the medals.** `hlSealed`, `hlPart3Card` and the card are GONE. **Part 3 waits behind Brown Owl** (doTalk 'brownowl'): first time the message and the shake
+   (`p2_ot_part3Seen`), then four rotating answers (`p2_boN`) - the Great Owl and Part 3 are still being readied. TO OPEN PART 3: start there. Banner order after the medals: seed, plant, tell the Great Owl,
+   sword to Sir Aldric, bow to Glide, Part 3 coming soon.
+2. **THE SKY TREE LESSONS** (`SKL`, `G.skyLes`, `skyLessonAsk/Start/Tick/Won/End`): Glide teaches the Volley on her range (`p2_skyVolley`), Sir Aldric the Whirl in his clearing (`p2_skyWhirl`, `skyLessonTrip/Home`).
+   gather > show (the teacher does it) > aside > ring (eight that stand still) > waves (6, 7, 8 from every side; more than three reach him and it starts again). `sklLive(k)` lets him use it before it is his.
+   The brother stands back; no SWITCH in a lesson. Straw is `S.marks`, hit through `skyFoes`. Notepads: Owl Town and the Gateway list the lessons once the weapon is owned.
+3. **THE FOREST TALKS** (`FR`, `frTalk`, called first thing in doTalk): 45+ speakers, three moods - `a` tree awake (p2_hl_chWisdom), `b` leader named (p2_hl_support), `c` Great Owl stirred. `FR_CHAT` people cycle; keepers with work
+   say one, then do their job. `frReady` lets quest talk go first. Two owls/villagers share an id: `@0/@1` is their order in the map, NOT their tile (they wander). RULE: nobody knows when, where, or about Slip or the castle.
+4. The quality check: only Honeypaw ever rang the brass; Strongknot is a he in Mo's lines; Ironback; the hen is new; Coppergrip and Rusty suspect nobody; the second egg is Two; Honeypaw gasps once; Inkpaw wants each Trial told;
+   Downfeather knows the order of things and varies; Brackenfoot and Smallpaw keep up; Strongknot does not repeat a job; shelves by trade (`v:'feed'|'tins'|'odds'`); the bow is 125.
+   (Axel in the medal film is right: his TUNIC is rust orange, his pack is burgundy.)
+Test links: `#dev-lessons` (after the medals, both weapons, neither lesson), `#dev-sky` (both already learned).
+Tests: v51014check 2,827; harness 4,016; 43 new mutants + 13 re-aimed, all killed (9 retired); play10 10/10. Scene: `sky_lessons.js`.

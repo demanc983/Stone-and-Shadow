@@ -5070,6 +5070,10 @@ function drawShelfX(sx,sy,o){ const g=ctx, by=sy+TILE, v=(o&&o.v)||'bottles';
   if(v==='bottles'){ const cols=['#c05a9e','#4f79c9','#5a9e50','#d09a2f','#8f7ae0'];
     for(let i=0;i<5;i++){ const x=sx+2+i*3; g.fillStyle=cols[i]; g.fillRect(x,by-18,2,4); g.fillRect(x,by-19,1,1);
       g.fillStyle=cols[(i+2)%5]; g.fillRect(x,by-12,2,4); } }
+  else if(v==='feed'){ const row=(y,k)=>{ for(let i=0;i<3;i++){ const x=sx+2+i*4+(i>>1); g.fillStyle=((i+k)%2)?'#c9a86a':'#b08d52'; g.fillRect(x,y+1,4,3); g.fillRect(x+1,y,2,1); g.fillStyle='#e6cf95'; g.fillRect(x+1,y+1,2,1); } }; row(by-18,0); row(by-12,1); }   // v5.16.0: little sacks of grain
+  else if(v==='tins'){ const row=(y,k)=>{ const c=['#8f4a3a','#c9b27a','#5f7a5a','#a86f3a']; for(let i=0;i<4;i++){ const x=sx+2+i*3, h2=((i+k)%3)?4:3; g.fillStyle=c[(i+k)%4]; g.fillRect(x,y+4-h2,3-((i+k)%2),h2); g.fillStyle='#e9dcb8'; g.fillRect(x,y+5-h2,3-((i+k)%2),1); } }; row(by-18,0); row(by-12,2); }          // tins and stone jars
+  else if(v==='odds'){ g.fillStyle='#a8875a'; for(const [x,y] of [[2,-17],[10,-11]]){ g.beginPath(); g.arc(sx+x+2,by+y+1,2.2,0,7); g.fill(); g.fillStyle='#6e4e2e'; g.fillRect(sx+x+1,by+y+1,2,1); g.fillStyle='#a8875a'; }                                       // rope, blankets, brass
+    g.fillStyle='#5f7a8a'; g.fillRect(sx+7,by-16,6,2); g.fillStyle='#9a5a4a'; g.fillRect(sx+7,by-18,6,2); g.fillStyle='#d4af37'; g.fillRect(sx+3,by-10,2,2); g.fillRect(sx+6,by-11,1,3); }
   else if(v==='wands'){ g.fillStyle='#8a6a42'; for(let i=0;i<5;i++){ g.fillRect(sx+2+i*3,by-18,1,4); g.fillRect(sx+3+i*3,by-12,1,4); }
     g.fillStyle='#ffe9a8'; g.fillRect(sx+2,by-19,1,1); g.fillRect(sx+9,by-13,1,1); }
   else if(v==='scrolls'){ g.fillStyle='#e8dfc8'; for(let i=0;i<4;i++){ g.fillRect(sx+2+i*3,by-17,3,3); g.fillRect(sx+2+i*3,by-11,3,3); }
@@ -12326,11 +12330,15 @@ function hlEggTake(h,o){
                        : [stone ? {spkr:'Arlo',cls:'finn',text:'Pocket it, Axel. Somebody will want an egg.'} : {spkr:'Axel',cls:'bram',text:'Pocket it, Arlo. Somebody will want an egg.'},
                           {spkr:'Muddystep',cls:'',text:'Mind how you carry it. She will not lay you another.'}]));
     else if(stone)
-      openDialog([{spkr:'Axel',cls:'bram',text:'Peck away. I cannot feel a thing.'},
+      openDialog(got ? [{spkr:'Axel',cls:'bram',text:'Two! Still warm. She pecks like a feather.'},       // v5.16.0: the second egg said "One" again
+                  {spkr:'Arlo',cls:'finn',text:'One more, Axel. Quick, while the Stone lasts.'}]
+               : [{spkr:'Axel',cls:'bram',text:'Peck away. I cannot feel a thing.'},
                   {spkr:'Axel',cls:'bram',text:'One. Still warm.'},
                   {spkr:'Arlo',cls:'finn',text:'Two more, Axel. Quick, while the Stone lasts.'}]);
     else
-      openDialog([{spkr:'Arlo',cls:'finn',text:'She is looking straight through me.'},
+      openDialog(got ? [{spkr:'Arlo',cls:'finn',text:'Two! Still warm. She has not seen me yet.'},
+                  {spkr:'Axel',cls:'bram',text:'One more, Arlo. Quick, before she turns.'}]
+               : [{spkr:'Arlo',cls:'finn',text:'She is looking straight through me.'},
                   {spkr:'Arlo',cls:'finn',text:'One. Still warm.'},
                   {spkr:'Axel',cls:'bram',text:'Two more, Arlo. Quick, before she turns.'}]);
     return; }
@@ -12356,7 +12364,7 @@ function hlEggTake(h,o){
 const HL_STOCK={
   /* v5.9.13 (Christopher #3): Coppergrip's own stock, shown on stands the way Cloaks & Daggers
      shows its cloaks - the boys walk up, look, and decide. */
-  skybow:{ name:'Sky Tree Bow', cost:100, flag:'p2_skyBow',
+  skybow:{ name:'Sky Tree Bow', cost:125, flag:'p2_skyBow',
     look:'A bow cut from the crown of the Sky Tree itself. It shimmers, even in the dark.',
     sold:'That is the last bow of Sky Tree wood in the forest. Look after it.' },
   ninja:{ name:'Black Ninja Costume', cost:30, outfit:'ninja',
@@ -13297,10 +13305,11 @@ function hlInkFanfare(){
 function hlHpEggPages(){
   /* v5.10.12 (Christopher #12, #13, #14): what Honeypaw says when the egg is in front of her -
      and what she thinks of the two who got it, which is where the Longsight line went. */
-  return [{spkr:'Honeypaw',cls:'',text:'You GOT it? Off that hen?'},
-          {spkr:'Honeypaw',cls:'',text:'Nobody has taken an egg off her in years.'},
-          {spkr:'Honeypaw',cls:'',text:'You two have the bravery and the smarts of our best apes. Even Longsight.'},
-          {spkr:'Honeypaw',cls:'',text:'Honey, tree gum, and your egg. Wait there.'}];
+  return (((G.flags||{}).p2_hl_hpEggSeen) ? [{spkr:'Honeypaw',cls:'',text:'The egg AND the gum! That is everything.'}]      // v5.16.0: she has gasped at the egg already
+        : [{spkr:'Honeypaw',cls:'',text:'You GOT it? Off that hen?'},
+           {spkr:'Honeypaw',cls:'',text:'Nobody has EVER taken an egg off her.'}]).concat([
+          {spkr:'Honeypaw',cls:'',text:'You two are as brave and smart as our best apes. Even Longsight.'},
+          {spkr:'Honeypaw',cls:'',text:'Honey, tree gum, and your egg. Wait there.'}]);
 }
 function hlWarmroostDemoOffer(F, pages){
   /* v5.12.2 (Christopher #1): a "We will manage" is not the end of it. Until he has shown
@@ -13330,8 +13339,8 @@ const HL_TREE_LINES={
   downfeather:['Downfeather','The little ones are trying to catch the silver. Bless them.'],
   darkfeather:['Darkfeather','My birds will not stop singing. They know, you see.'],
   strongknot:['Strongknot','The harvest is back! Twenty years, and it is back!'],
-  oldben:['Old Ben','I saw that silver once before. When I was small.'],
-  hlfan1:['Brackenfoot','Silver seeds all over the forest floor. I nearly wept.'],
+  oldben:['Old Ben','There is that silver again! Oh, I have missed it.'],
+  hlfan1:['Brackenfoot','Silver light all over the forest floor. I nearly wept.'],
   hlfan2:['Quickthumb','I have chalked today on the wall. Tree Day.'],
   hlfan3:['Softbark','Silver up the bark. Twenty years, and there it is again.'],
   hlfan4:['Mosstooth','Seed baskets to haul. Best ache I ever had.'],
@@ -13430,7 +13439,7 @@ function hlSayCore(id){
                         {spkr:'Inkpaw',cls:'',text:'Nobody has had two. Go and have two.'}];
       return [{spkr:'Inkpaw',cls:'',text:'Three Trials. Any order you like.'},
               {spkr:'Inkpaw',cls:'',text:'Renown. Strength. Wisdom.'},
-              {spkr:'Inkpaw',cls:'',text:'Come back when you have all three.'}]; }
+              {spkr:'Inkpaw',cls:'',text:'Come and tell me each time you win one.'}]; }
     /* v5.9.12 (Christopher): this sits ABOVE the lawRead branch on purpose. A player who
        hears the rumour from Oakhide at the door, walks to Owl Town, reads the Law and only
        THEN finds the clerk used to be met with "You read it? Stamp. Stamp." - the whole
@@ -13575,7 +13584,7 @@ function hlSayCore(id){
             /* v5.12.1c (Christopher): the Ape Army, in two pages of fourteen; the "But..." page
                became "So if you mean to make a difference..."; two legend pages tightened to keep
                the scene at fourteen */
-            {spkr:'Oakhide',cls:'',text:'Ironhide and I lead the Ape Army and we know how much'},
+            {spkr:'Oakhide',cls:'',text:'Ironback and I lead the Ape Army and we know how much'},
             {spkr:'Oakhide',cls:'',text:'this village will soon need protecting.'},
             {spkr:'Oakhide',cls:'',text:'So if you mean to make a difference boys, perhaps you can explore\u2026another way.'},
             {spkr:'Oakhide',cls:'',text:'There is a legend, older than this council. Leaders chosen by the Ape Trials.'},   // v5.12.4 (#11): one page, was two
@@ -13723,7 +13732,7 @@ function hlSayCore(id){
                 : {spkr:'Axel',cls:'bram',text:'Everything. The whole forest.'},
               {spkr:'Longsight',cls:'',text:'Good. Most people do not look.'},
               {spkr:'Longsight',cls:'',text:'They call me Longsight. I watch, so the village sleeps.'},
-              {spkr:'Longsight',cls:'',text:'Lord Gargoyle don\u2019t want a village. He wants a forest with nothing in it.'},
+              {spkr:'Longsight',cls:'',text:'Gargoyle does not want a village. He wants a forest with nothing in it.'},
               {spkr:'Axel',cls:'bram',text:'He took our Mamma and Pappa.'},
               {spkr:'Arlo',cls:'finn',text:'We are going to stop him. Owl Town needs the council to pledge support.'}];
       if(A && F.p2_hl_registered){
@@ -13984,8 +13993,7 @@ function hlSayCore(id){
     if((F.p2_hl_slip2||F.p2_hl_slip3) && !F.p2_hl_slipNoted){   // v5.13.0: after her second visit - she is gone
       F.p2_hl_slipNoted=true; saveGame&&saveGame();
       return [{spkr:'Coppergrip',cls:'',text:'That fish of yours has been in four times.'},
-              {spkr:'Coppergrip',cls:'',text:'Bought nothing. Asked about you twice.'},
-              {spkr:'Coppergrip',cls:'',text:'Asked how many apes we\u2019ve got, and all.'},
+              {spkr:'Coppergrip',cls:'',text:'Bought nothing. Dripped on everything.'},
               {spkr:'Arlo',cls:'finn',text:'...She is not OUR fish.'}];
     }
     /* v5.14.4: his two lines about the brass and the chair are said ONCE each; after that he is a shopkeeper */
@@ -13993,10 +14001,10 @@ function hlSayCore(id){
     if(F.p2_hl_support ? F.p2_hl_cgSaid.support : (F.p2_hl_rung && F.p2_hl_cgSaid.rung))
       return [{spkr:'Coppergrip',cls:'',text:'What would you like?', opts:hlShopMenu()}];
     F.p2_hl_cgSaid[F.p2_hl_support?'support':F.p2_hl_rung?'rung':'none']=true;
-    if(F.p2_hl_support) return hlStampOffer([{spkr:'Coppergrip',cls:'',text:'A leader in the chair and my spittoon rung.'},   // v5.9.10 (QA M4): he no longer tells them to ring a bell they have rung
+    if(F.p2_hl_support) return hlStampOffer([{spkr:'Coppergrip',cls:'',text:'A leader in the chair, and the brass rung.'},   // v5.9.10 (QA M4): he no longer tells them to ring a bell they have rung
                                 {spkr:'Coppergrip',cls:'',text:'Best month this shop has ever had.'}]);
-    if(F.p2_hl_rung) return hlStampOffer([{spkr:'Coppergrip',cls:'',text:'You RANG it. Forty years I waited to hear that.'},
-                                 {spkr:'Coppergrip',cls:'',text:'My recipe. Your arm. I am claiming half.'}]);
+    if(F.p2_hl_rung) return hlStampOffer([{spkr:'Coppergrip',cls:'',text:'You RANG it! I heard it from behind my counter.'},
+                                 {spkr:'Coppergrip',cls:'',text:'Best sound in the village. I told you to see Honeypaw!'}]);
     if(F.p2_hl_draught) return hlStampOffer([{spkr:'Coppergrip',cls:'',text:'You have got it. Now go and ring that thing.'}]);
     if(F.p2_hl_secret){
       /* v5.10.5 (Christopher): the shopping list is gone with the errand. He kept a tally of
@@ -14005,7 +14013,7 @@ function hlSayCore(id){
          what Honeypaw wants, he knows that hen, and he says so. */
       if(F.p2_hl_egg) return [{spkr:'Coppergrip',cls:'',text:'You have it? Sky Kitchen. Hold your nose.'}];
       if(F.p2_hl_henCross) return [{spkr:'Coppergrip',cls:'',text:'She had a go at you, did she. She has had us all.'},
-                                 {spkr:'Coppergrip',cls:'',text:'Forty years and nobody has got past those eyes.'}];
+                                 {spkr:'Coppergrip',cls:'',text:'Not one of us has got past those eyes.'}];
       return [{spkr:'Coppergrip',cls:'',text:'Honeypaw wants an egg. That hen guards every one.'},
               {spkr:'Coppergrip',cls:'',text:'Work that out and the brass is yours.'}];
     }
@@ -14025,7 +14033,7 @@ function hlSayCore(id){
             {spkr:'Coppergrip',cls:'',text:'Course it did. You drink water.'},
             {spkr:'Coppergrip',cls:'',text:'In my day we had a drink first. Thick as rope.'},
             {spkr:'Coppergrip',cls:'',text:'Honeypaw mixes one. She is the ape to see.'},
-            {spkr:'Coppergrip',cls:'',text:'I am not being kind. I want that brass rung before I die.'}];
+            {spkr:'Coppergrip',cls:'',text:'I am not being kind. I want that brass rung again before I die.'}];
 
   case 'honeypaw':
     /* v5.10.17: the Founders' Key - asked who both claimants trust, the village gives one name */
@@ -14056,7 +14064,7 @@ function hlSayCore(id){
     if(F.p2_hl_egg && !F.p2_hl_gum && F.p2_hl_hpTold && !F.p2_hl_draughtItem && !F.p2_hl_draught){
       if(!F.p2_hl_hpEggSeen){ F.p2_hl_hpEggSeen=true; try{ saveGame&&saveGame(); }catch(e){}
         return [{spkr:'Honeypaw',cls:'',text:'You GOT it? Off that hen?'},
-                {spkr:'Honeypaw',cls:'',text:'Nobody has taken an egg off her in years.'},
+                {spkr:'Honeypaw',cls:'',text:'Nobody has EVER taken an egg off her.'},
                 {spkr:'Honeypaw',cls:'',text:'Now the gum. Fresh, from Old Ben\u2019s cold box. Then I mix.'}]; }
       return [{spkr:'Honeypaw',cls:'',text:'Fresh gum off Old Ben, loves. Down the lift. Then I mix.'}]; }
     /* v5.9.12 (Christopher): THE TURN. She used to hand over the honey the instant they walked
@@ -14160,11 +14168,10 @@ function hlSayCore(id){
       /* v5.12.3d (Christopher): his words - the stubborn layer, the dangerous peck, one egg in
          three; and Arlo wonders aloud whether the boys' POWERS might be the way. The player decides:
          Arlo unseen or Axel unbreakable both get past her (hlEggTake). */
-      return [{spkr:'Muddystep',cls:'',text:'I manage the village\u2019s hens, lads. My latest layer is proving very stubborn.'},
+      return [{spkr:'Muddystep',cls:'',text:'My latest layer is proving very stubborn, lads.'},
               {spkr:'Muddystep',cls:'',text:'No one has been able to take her eggs. She protects them.'},
               {spkr:'Muddystep',cls:'',text:'And she pecks dangerously!'},
-              {spkr:'Muddystep',cls:'',text:'If you can somehow manage it, you are welcome to keep one egg'},
-              {spkr:'Muddystep',cls:'',text:'in every three you can collect from her.'},
+              {spkr:'Muddystep',cls:'',text:'If you can manage it, one egg in every three is yours.'},
               {spkr:'Muddystep',cls:'',text:'Not even Honeypaw has had any luck with her, and she has tried.'},
               {spkr:'Arlo',cls:'finn',text:'I wonder how we can get the eggs. Maybe our powers could help?'}]; }
     if((F.p2_hl_eggN|0)>0 && !F.p2_hl_egg)
@@ -14205,13 +14212,16 @@ function hlSayCore(id){
        so every follow-up visit pushes them one step further down the road they are actually
        on - see it, sign on, win them, name her - until the support is granted and she can stop
        pushing and be pleased instead. v5.12.3: with the room's offer said again each time. */
-    const rest={spkr:'Downfeather',cls:'',text:'Tired? The beds are made. Bored? The bars are up.'};
+    F.p2_hl_dfN=(F.p2_hl_dfN|0)+1;                            // v5.16.0: she does not open every talk with the beds
+    const rest={spkr:'Downfeather',cls:'',text:['Tired? The beds are made. Bored? The bars are up.','The little ones have been asking for you two.','Sit down a minute, loves. The world can wait.','Mind the blocks. They have built it up again.'][(F.p2_hl_dfN-1)%4]};
     if(F.p2_hl_support)
       return [{spkr:'Downfeather',cls:'',text:'A leader, and the forest standing up at last.'},
               {spkr:'Downfeather',cls:'',text:'I told you I would shout. I shouted.'}, rest];
     if(!F.p2_hl_arrived)
       return [rest, {spkr:'Downfeather',cls:'',text:'Go and see that Council for yourselves, loves.'},
               {spkr:'Downfeather',cls:'',text:'Down the big bridge. You cannot miss the noise.'}];
+    if(!F.p2_hl_registered && !F.p2_hl_lawRead && !F.p2_hl_lawRumour) return [rest, {spkr:'Downfeather',cls:'',text:'Have a word with Oakhide, at the door. He hates waiting too.'}];      // v5.16.0: nobody can sign on before the Laws are found
+    if(!F.p2_hl_registered && !F.p2_hl_lawRead) return [rest, {spkr:'Downfeather',cls:'',text:'An old book, down in Owl Town? Then off you go, loves.'}];
     if(!F.p2_hl_registered)
       return [rest, {spkr:'Downfeather',cls:'',text:'Sign on with Inkpaw. Get your names in his book.'},
               {spkr:'Downfeather',cls:'',text:'Nobody can shout you down once you are Challengers.'}];
@@ -14399,7 +14409,9 @@ function hlSayCore(id){
     /* v5.11.2b (Christopher #4); v5.12.5 (Christopher #5): she asks only for what is still missing - with the
        beam in, she was still telling them to sort the beam */
     { const need=(!F.p2_hl_hoistBeam && !F.p2_hl_hoistGear) ? 'the beam and cog' : (!F.p2_hl_hoistBeam ? 'the beam' : 'the cog');
-      out.push({spkr:'Strongknot',cls:'',text:'I\u2019ll focus on the rope - you boys sort '+need+'!'}); }
+      out.push({spkr:'Strongknot',cls:'',text:'I\u2019ll focus on the rope - you boys sort '+need+'!'});
+      const sig=out.map(p=>p.text).join('|'); if(!first && F.p2_hl_knotSig===sig) return [{spkr:'Strongknot',cls:'',text:'Still splicing, lads. How goes it with '+need+'?'}];      // v5.16.0: the same job is not laid out twice
+      F.p2_hl_knotSig=sig; }
     return out;
   }
 
@@ -14410,8 +14422,8 @@ function hlSayCore(id){
     if(F.p2_hl_chStrength) return [{spkr:'Tinker Mo',cls:'',text:'Hear that drum run? Sweet as a watch.'},
                                    {spkr:'Tinker Mo',cls:'',text:'Right \u2014 home to Barley. He will have missed me.'}];
     if(!F.p2_hl_hoistGear) return [{spkr:'Tinker Mo',cls:'',text:'Measuring. Do not jog my elbow.'}];   // v5.9.10 (QA N4): unreachable in play, guarded all the same
-    return [{spkr:'Tinker Mo',cls:'',text:'Cog is in and true. The rope is her department.'},
-            {spkr:'Tinker Mo',cls:'',text:'Splicing, she calls it. Knitting, I call it. Do not tell her.'}];
+    return [{spkr:'Tinker Mo',cls:'',text:'Cog is in and true. The rope is his department.'},
+            {spkr:'Tinker Mo',cls:'',text:'Splicing, he calls it. Knitting, I call it. Do not tell him.'}];
 
   /* v5.9.12 (Christopher): the Spit Hall regulars, NAMED, each with a trade and a history.
      They are also where the QUIET GROUNDSWELL lives. Most of this village already agrees with
@@ -14429,6 +14441,10 @@ function hlSayCore(id){
     return [{spkr:'Keeneye',cls:'',text:F.p2_ot_part3Seen?'I saw the Big Owl\u2019s eyes light up. From HERE!':'All quiet, sirs. I am watching the whole forest.'}];
   case 'hlfan1':                                            // BRACKENFOOT - forager, walks the understorey
     if(F.p2_hl_support) return [{spkr:'Brackenfoot',cls:'',text:'A leader at last. I have waited a long while for that.'}];
+    if(F.p2_hl_registered && hlTrialsLeft()===0) return [{spkr:'Brackenfoot',cls:'',text:'I shall be at the Great Hall. I might even say something.'}];      // v5.16.0: he keeps up with the story
+    if(F.p2_hl_chWisdom) return [{spkr:'Brackenfoot',cls:'',text:'The bracken is coming up green again. I noticed first.'}];
+    if(F.p2_hl_beamCarry||F.p2_hl_hoistBeam) return [{spkr:'Brackenfoot',cls:'',text:'I walked past that old road for years. I never thought to look.'}];
+    if(F.p2_hl_registered) return [{spkr:'Brackenfoot',cls:'',text:'Challengers. Good. I will keep an ear to the ground for you.'}];
     if(F.p2_hl_metLongsight) return [{spkr:'Brackenfoot',cls:'',text:'I forage the forest floor. I see his work down there.'},
                                      {spkr:'Brackenfoot',cls:'',text:'Longsight is right about him. I have never said so out loud.'}];
     return [{spkr:'Brackenfoot',cls:'',text:'I walk the understorey every morning for the hall.'},
@@ -14437,9 +14453,9 @@ function hlSayCore(id){
     if(F.p2_hl_support) return [{spkr:'Quickthumb',cls:'',text:F.p2_hl_medals?'Two medals. I have chalked them up, one each.':'One leader. I have chalked it up. Twice.'},   // v5.14.4
                                 {spkr:'Quickthumb',cls:'',text:'Best tally this wall has ever had.'}];
     if(F.p2_hl_rung) return [{spkr:'Quickthumb',cls:'',text:'You rang it! I was STOOD here!'},
-                                 {spkr:'Quickthumb',cls:'',text:'I keep the chalk. That mark has not moved in my lifetime.'}];
+                                 {spkr:'Quickthumb',cls:'',text:'I keep the chalk. That mark has not moved in years.'}];
     return [{spkr:'Quickthumb',cls:'',text:'I keep the tally here, and the counts at the Stores.'},
-            {spkr:'Quickthumb',cls:'',text:'Nobody has ever rung the brass. Nobody.'}];
+            {spkr:'Quickthumb',cls:'',text:'Only Honeypaw has ever rung the brass. Nobody since.'}];
   case 'oldben':                                            // v5.11.1: OLD BEN, in his chair on the forest floor
     /* v5.12.2 (Christopher): the first time, he introduces his PARROT - very wise, when fed */
     if(!F.p2_hl_benMet){ F.p2_hl_benMet=true; saveGame&&saveGame();
@@ -14483,7 +14499,7 @@ function hlSayCore(id){
               {spkr:'Petey',cls:'',text:'Gum! Gum!'}]; }
     /* v5.13.0 (Christopher): the first Sky Tree seed, planted in his garden */
     { const st=hlSkyBedState();
-      if(st==='bare') return [{spkr:'Old Ben',cls:'',text:'A Sky Tree seed! I have not seen one in twenty years.'},
+      if(st==='bare') return [{spkr:'Old Ben',cls:'',text:'A Sky Tree seed! I have not held one in twenty years.'},
                               {spkr:'Old Ben',cls:'',text:'Plant it in my garden. Any bed you like.'},
                               {spkr:'Old Ben',cls:'',text:'Then stand back. You never know what comes up.'},
                               {spkr:'Petey',cls:'',text:'Seed! Magic! Seed!'}];
@@ -14500,10 +14516,10 @@ function hlSayCore(id){
   case 'hlfan3':                                            // SOFTBARK - oldest regular
     /* v5.10.17 (QA): she said the same two lines through the whole arc. The oldest regular in
        the hall has an opinion on the brass being rung, and on the vote. */
-    if(F.p2_hl_support) return [{spkr:'Softbark',cls:'',text:'A leader. His mother would have roared the roof off.'},
+    if(F.p2_hl_support) return [{spkr:'Softbark',cls:'',text:'A leader. Warmroost\u2019s mother would have roared the roof off.'},
                                 {spkr:'Softbark',cls:'',text:'Feet behind the line, mind. Even on a night like this.'}];
     if(F.p2_hl_rung) return [{spkr:'Softbark',cls:'',text:'Two names at the same mark. I never thought I would see it.'},
-                                 {spkr:'Softbark',cls:'',text:'His mother rang it once. Nobody since, till you.'}];
+                                 {spkr:'Softbark',cls:'',text:'Honeypaw rang it once. Nobody since, till you.'}];
     if(F.p2_hl_metLongsight) return [{spkr:'Softbark',cls:'',text:'I remember when this forest still argued about resisting him.'},
                                      {spkr:'Softbark',cls:'',text:'We stopped arguing. That was the mistake, not the losing.'}];
     return [{spkr:'Softbark',cls:'',text:'I sat here when Warmroost\u2019s mother ran this hall.'},
@@ -14518,6 +14534,10 @@ function hlSayCore(id){
   case 'hlfan5':                                            // SMALLPAW - youngest, Downfeather's charge
     if(F.p2_hl_support) return (F.p2_hl_medals?[{spkr:'Smallpaw',cls:'',text:'Is that a REAL medal? Can I hold it?'}]:[]).concat(   // v5.14.4
       [{spkr:'Smallpaw',cls:'',text:'Everyone is talking at once and nobody is cross!'}]);
+    if(F.p2_hl_registered && hlTrialsLeft()===0) return [{spkr:'Smallpaw',cls:'',text:'Everybody is going to the Great Hall! I am sitting at the FRONT.'}];
+    if(F.p2_hl_rung) return [{spkr:'Smallpaw',cls:'',text:'You rang it! I practised all night. I hit my own foot.'}];
+    if(F.p2_hl_registered) return [{spkr:'Smallpaw',cls:'',text:'Are you Challengers? REAL ones? Can I be one?'},
+                                   {spkr:'Smallpaw',cls:'',text:'Downfeather says when I am bigger. I am bigger NOW.'}];
     if(F.p2_hl_metLongsight) return [{spkr:'Smallpaw',cls:'',text:'Downfeather says I am too young to sit in here.'},
                                      {spkr:'Smallpaw',cls:'',text:'Why does nobody just DO what Longsight says?'}];
     return [{spkr:'Smallpaw',cls:'',text:'Downfeather lets me watch. Not spit. Only watch.'},
@@ -21097,7 +21117,6 @@ function doInteract(h,o){
     openDialog([{spkr:'Arlo',cls:'finn',text:'Heavier than it looks. Now \u2014 how many of them are out there?'}]);
     return; }
   if(o.interact==='owexit'){
-    if(hlSealed()){ hlPart3Card(); return; }                         // v5.15.1 (Christopher #6)
     if(!owexitOpen(o)) return;                                      // v5.9.2 (#7): the road is not open yet
     if(o.gate==='east'){ const m=G.maps&&G.maps.owltown, gt=m&&m.objAt(33,17); if(gt&&!gt.open) openEastGate(false); }
     try{ G._owLeftArea=areaOf(G.mapName); }catch(e){}   // v5.6.4: remember the realm they just walked out of
@@ -22089,7 +22108,7 @@ function _drawOrnateBow(x,y){ const g=ctx;                                  // a
   g.fillStyle='#e8556d'; g.fillRect(x-4.6,y+1.1,1.6,1.8);                                                                  // red fletching
   g.restore(); }
 function drawHeldWeapons(){ const g=ctx;                                        // a bow or sword the boys are carrying to look at / wielding (cosmetic
-  if(G.mapName==='swordfield') return;                                         // v5.7.7: the lesson draws the blade here (drawSwordWorld) - don't double it up — no attacking)
+  if(G.mapName==='swordfield' && !G.skyLes) return;                                         // v5.7.7: the lesson draws the blade here (drawSwordWorld) - don't double it up — no attacking)
   for(const h of heroes()){ if(!h || !h.dispWeapon || h.hidden || h.arrHide) continue; const x=h.x+8, y=h.y+7;
     if(skyDrawHeld(h,x,y)) continue;                                                        // v5.15.2: the Sky Tree pair
     if(h.dispWeapon==='bow'){ g.save(); g.lineCap='round';
@@ -22145,11 +22164,6 @@ function openWestGate(go){ const m=G.maps&&G.maps.owltown; if(!m) return;       
   try{ bakeMap(m); saveGame&&saveGame(); }catch(e){}
   if(go) fadeTo(()=>enterOverworld('owltown','west'));
 }
-/* v5.15.1 (Christopher #6): THE END OF PART 2 IS THE END OF THE ROAD, for now. Once the medals are on, nothing takes
-   the boys out of the High Line - not the road out of the forest, nor a stamp. They get the title of what is coming. */
-const PART3_CARD='Part 3: The Castle\nComing Soon';
-function hlSealed(){ const F=G.flags||{}; return !!(G.part===2 && F.p2_hl_partEnd && areaOf(G.mapName)==='highline'); }
-function hlPart3Card(){ if(_cardHold) return; for(const h of heroes()) h.moving=false; G._part3Shown=(G._part3Shown|0)+1; chapterCard(PART3_CARD); }
 function owexitOpen(o){
   /* v5.9.2 (#7): an exit tile is live only if its road has been opened. The South Gate has no
      gate flag and is always live; the East Gate waits on the Captain. */
@@ -22185,6 +22199,8 @@ function doTalk(o,h){ const F=G.flags;
       {spkr:o.name||'Brown Owl',cls:'',text:'Who said that?! Who\u2019s there? Show yourself!'}]); return; }
     openDialog([{spkr:o.name||'',cls:'',text:'Who said that?!'}]); return;
   }
+  if(G.skyLes && o.id===SKL[G.skyLes.k].id){ openDialog([sklT(G.skyLes.k,'Eyes on the straw, not on me!')]); return; }      // v5.16.0
+  if(frTalk(o,h)) return;                              // v5.16.0 (Christopher): the forest talks
   if(o.kind==='hlape' && hlTalkNpc(o)) return;          // v5.9.10 (phone QA P1): the High Line's own, spoken to on the TALK button - hlSay() holds every line, and the ascent cue rides on hlTalkNpc exactly as before
   if(o.id==='fkprince'){
     // returned with the FIXED shower: hand it over, he wears it, then Axel holds the gate for the escape
@@ -22287,11 +22303,11 @@ function doTalk(o,h){ const F=G.flags;
       openDialog([{spkr:'Rusty',cls:'',text:'Did you feel that? The whole tower shook!'}].concat(F.p2_ot_rustyFish?[]:[
                   {spkr:'Rusty',cls:'',text:'And a fish went through, not long ago. In a great hurry.'}]).concat([
                   {spkr:'Rusty',cls:'',text:'The Great Owl, waking. I never thought I would see it.'},
-                  {spkr:'Rusty',cls:'',text:'I have doubled the watch. Rest while you can, lads.'}])); F.p2_ot_rustyFish=true; return; }
+                  {spkr:'Rusty',cls:'',text:'I have doubled the watch. Rest while you can, lads.'}])); F.p2_ot_rustyFish=F.p2_ot_rustyWoke=true; return; }
     if(F.p2_ot_westOpen && F.p2_hl_support){ F.p2_ot_rustyFish=true;
       openDialog([{spkr:'Rusty',cls:'',text:'A leader in that hall, and the apes coming down. You did it, lads.'},
                   {spkr:'Rusty',cls:'',text:'A fish came through here not long ago. In a great hurry.'},   // v5.13.0: north, where the castle is
-                  {spkr:'Rusty',cls:'',text:'So he knows. Let him count. Owl Town does not stand alone now.'},
+                  {spkr:'Rusty',cls:'',text:'Everybody is in a hurry now. But Owl Town does not stand alone.'},
                   {spkr:'Rusty',cls:'',text:'Now go to the Big Owl. The Great Owl must hear it from you.'}]); return; }
     if(F.p2_ot_westOpen && F.p2_hl_registered){
       const won=[]; if(F.p2_hl_chRenown) won.push('Renown');
@@ -22409,8 +22425,14 @@ function doTalk(o,h){ const F=G.flags;
       {spkr:'Arlo',cls:'finn',text:'And give the Great Owl this. A Gargoyle claw, from the apes\u2019 broken lift.'},
       {spkr:'Brown Owl',cls:'',text:'Stone! So it WAS him. I will take it in myself.'}] : [];
     if(clawPg.length) F.p2_hl_clawGiven=true;
-    if(F.p2_ot_part3Seen){ openDialog(clawPg.concat([{spkr:'Brown Owl',cls:'',text:'The Great Owl is waking, slowly. Come back very soon.'},
-                                       {spkr:'Brown Owl',cls:'',text:'Look at those eyes. I have never seen them so bright!'}])); return; }
+    if(F.p2_ot_part3Seen){      // v5.16.0 (Christopher): THIS is Part 3's door now - the roads are open, and he says why the Great Owl cannot see them yet
+      const n=F.p2_boN=(F.p2_boN|0)+1, B=t=>({spkr:'Brown Owl',cls:'',text:t}), L=leadHero(), who=L.kind==='finn'?'Arlo':'Axel';
+      openDialog([{spkr:who,cls:L.kind,text:'Can we speak to the Great Owl yet?'}].concat(clawPg, [
+        [B('Not yet. The Great Owl is still being made ready.'), B('So is Part 3! Come back soon, boys.')],
+        [B('He opened one eye today. Then he closed it again.'), B('He is not ready. Part 3 is not ready. But soon!')],
+        [B('He asked for his slippers. That is a very good sign.'), B('Part 3 is still being readied. So is he.')],
+        [B('Shh. He is practising being awake.'), B('Part 3 will begin when he is ready. Not long now!')]
+      ][(n-1)%4])); return; }
     openDialog([
       {spkr:'Arlo',cls:'finn',text:'Please! Longsight sent us. The apes are coming!'},
       {spkr:'Brown Owl',cls:'',text:'The APES? Coming HERE? To stand with us?'},
@@ -22423,7 +22445,8 @@ function doTalk(o,h){ const F=G.flags;
         openDialog([
           {spkr:'Axel',cls:'bram',text:'The ground shook! Arlo, look at its eyes!'},
           {spkr:'Brown Owl',cls:'',text:'That was the Great Owl. The Great Owl has HEARD you!'},
-          {spkr:'Brown Owl',cls:'',text:'Waking takes a while, after so long asleep. Go and explore.'},
+          {spkr:'Brown Owl',cls:'',text:'But he must be made ready, and so must Part 3.'},
+          {spkr:'Brown Owl',cls:'',text:'Go and explore. Come back soon!'},
           {spkr:'Arlo',cls:'finn',text:'We will be ready.'}]); }, 1500); }); return; }
   if(o.id==='brownowl'){
     if(F.p2_ot_metBrownOwl){                                        // he has said his piece
@@ -22450,6 +22473,7 @@ function doTalk(o,h){ const F=G.flags;
         {spkr:'Glide',cls:'',text:'Now THAT is a fletcher\u2019s green. You look the part, I\u2019ll give you that.'},
         {spkr:'Glide',cls:'',text:'The kit does not loose the arrow, mind. But it does not hurt to look like you know how.'}
       ]); return; }
+    if(skyLessonAsk('bow')) return;                                     // v5.16.0 (Christopher): the volley
     if(F.p2_ot_badgeLv>=2){ openDialog([{spkr:'Glide',cls:'',text:'Level Two, and gargoyles broken on the road below. There\u2019s little more I can teach you.'}]); return; }
     if(F.p2_ot_archeryCert){                                            // Level 1 in hand — what stands between them and Level 2?
       if(!F.p2_ot_eastOpen){ openDialog([{spkr:'Glide',cls:'',text:'A natural with the bow! Go show Captain Rusty your badge \u2014 the eastern road awaits.'}]); return; }
@@ -22539,7 +22563,7 @@ function doTalk(o,h){ const F=G.flags;
        Law, he cannot go back to "Sorry, too busy right now!" - he has just spent ten minutes
        being the most helpful ape in the forest. He wishes them luck instead, which is the only
        thing left he can usefully say, and it stays true for the rest of the arc. */
-    if(G.flags.p2_hl_support){                                              // v5.14.5: the Trials are over
+    if(G.flags.p2_hl_support){ G.flags.p2_tootLed=true;                      // v5.14.5: the Trials are over
       openDialog([{spkr:'Toot',cls:'',text:'A leader at last, and it all began with a book!'},
                   {spkr:'Toot',cls:'',text:'I tell everybody. Nobody listens. You two did.'}]); return; }
     if(G.flags.p2_hl_lawRead){
@@ -22730,6 +22754,7 @@ function doTalk(o,h){ const F=G.flags;
       {spkr:'Elsbeth',cls:'',text:'If you meet the Great Owl, curtsy. He remembers rudeness for a hundred years.'}]); return; }
   if(o.id==='sf_aldric'){
     const S=G.swordTest;
+    if(sklPending('blade')){ skyLessonStart('blade'); return; }         // v5.16.0
     if(F.p2_swordSeal){ openDialog([{spkr:'Sir Aldric',cls:'',text:'The Seal is yours and the wood is quiet again. Away west, lads, the path takes you home.'}]); return; }
     if(S && S.phase==='done'){ sfArrive(); return; }
     if(S && S.phase==='run'){ openDialog([{spkr:'Sir Aldric',cls:'',text:'Not NOW, lad! Behind you!'}]); return; }
@@ -22817,6 +22842,7 @@ function aldricClimbTalk(){
   if(o.id==='aldric'){
     /* v5.10.4 (Christopher): the middle of the climb - the boys report, he answers. Sits ABOVE
        everything else of his so no older errand of the Gateway arc can talk over it. */
+    if(skyLessonAsk('blade')) return;                                   // v5.16.0 (Christopher): the whirl
     if(aldricClimbTalk()) return;
     /* v5.9.10 (QA N2): the design's testimony beat - Aldric TELLS the boys to name
        Longsight. Once, the moment they are Challengers; a short reminder after. Gated on
@@ -22839,6 +22865,7 @@ function aldricClimbTalk(){
     /* v5.10.17 (QA #8): with the vote won he fell through to his old Gateway errands - "it must
        open something here, surely!" about a key dug up weeks ago. He gets his say first. */
     if(F.p2_hl_support){
+      if(!F.p2_ot_part3Seen) F.p2_aldricLed=true; else F.p2_aldricLed=F.p2_aldricWoke=true;
       if(F.p2_ot_part3Seen){ openDialog([{spkr:'Sir Aldric',cls:'',text:'I felt the ground move, lads. The Great Owl is waking?'},   // v5.14.5
                   {spkr:'Arlo',cls:'finn',text:'And the apes are with us, Sir Aldric.'},
                   {spkr:'Sir Aldric',cls:'',text:'Then keep those swords sharp. It has begun.'}]); return; }
@@ -22870,7 +22897,7 @@ function aldricClimbTalk(){
           {spkr:'Sir Aldric',cls:'',text:'Only '+left[0]+' left between you and a voice in that chamber.'},
           {spkr:'Arlo',cls:'finn',text:'And then they will help us against Lord Gargoyle?'},
           {spkr:'Sir Aldric',cls:'',text:'Then they will have to LISTEN, lad. That is where it starts.'},
-          {spkr:'Sir Aldric',cls:'',text:'Go on. Finish it. And remember the name I gave you.'}]); }
+          {spkr:'Sir Aldric',cls:'',text:'Go on. Finish it. And watch for the one who never asks.'}]); }
       if(won.length===1 && !F.p2_hl_aldricSeen1){
         F.p2_hl_aldricSeen1=true; try{ saveGame&&saveGame(); }catch(e){}
         return openDialog([
@@ -23128,7 +23155,7 @@ function aldricClimbTalk(){
         {spkr:'Arlo',cls:'finn',text:'The apes need a leader before they can vote to help Owl Town.'},
         {spkr:'Arlo',cls:'finn',text:'Mending the lift is one of their Trials. So we are mending it.'},
         {spkr:'Tinker Mo',cls:'',text:'THE big lift? The dead one up the tree?'},
-        {spkr:'Tinker Mo',cls:'',text:'She\u2019s right, and I can. Oh, I\u2019ve ALWAYS wanted a look at that lift!'},
+        {spkr:'Tinker Mo',cls:'',text:'He\u2019s right, and I can. Oh, I\u2019ve ALWAYS wanted a look at that lift!'},
         {spkr:'Tinker Mo',cls:'',text:'I\u2019ll not cut one blind. Bring the broken one. I count its teeth.'},
         {spkr:'Tinker Mo',cls:'',text:'It\u2019ll be under that old beam, if it fell where I think it fell.'},
         {spkr:'Tinker Mo',cls:'',text:'And I\u2019ll need twenty coins. The right parts and tools are not free, love.'}
@@ -23500,7 +23527,12 @@ function setObjective(){
     if(F.p2_ot_westOpen && F.p2_hl_support){
       /* v5.9.10 (QA child-sweep): the banner used to fall back to demanding the support a
          child had JUST won. Longsight's first order is the next thing, so it says so. */
-      t=hlSealed() ? (F.p2_hl_seedGiven && !F.p2_hl_skyPlanted ? 'Plant the silver seed in Old Ben\u2019s garden.' : F.p2_hl_skyPlanted && !F.p2_hl_skySword ? 'See what grows in Old Ben\u2019s garden.' : 'Part 3: The Castle. Coming soon!')      // v5.15.1 (#6): no sending them where they cannot go
+      const inHL=areaOf(G.mapName)==='highline';                 // v5.16.0 (Christopher): the roads are open after the medals - Part 3 waits behind Brown Owl instead
+      t=(inHL && F.p2_hl_partEnd && F.p2_hl_seedGiven && !F.p2_hl_skyPlanted) ? 'Plant the silver seed in Old Ben\u2019s garden.'
+        : (inHL && F.p2_hl_partEnd && F.p2_hl_skyPlanted && !F.p2_hl_skySword) ? 'See what grows in Old Ben\u2019s garden.'
+        : (F.p2_hl_partEnd && !F.p2_ot_part3Seen) ? 'Go to Owl Town and tell the Great Owl.'
+        : (F.p2_ot_part3Seen && F.p2_hl_skySword && !F.p2_skyWhirl) ? 'Show Sir Aldric the Sky Tree sword.'
+        : (F.p2_ot_part3Seen && F.p2_skyBow && !F.p2_skyVolley) ? 'Ask Glide about the Sky Tree bow.'
         : F.p2_ot_part3Seen ? 'The Great Owl is waking. Part 3 is coming soon!'   // v5.14.4: said, so the banner moves on
         : F.p2_hl_partEnd ? 'Go to Owl Town and tell the Great Owl.'   // v5.13.0 (Christopher): Longsight's charge
         : 'Go to the Great Hall. Longsight has something for you.';      // v5.13.1: the medals, if they were missed
@@ -23610,7 +23642,7 @@ function gameOver(){ /* no combat in Part 1 */ }
 /* ============================================================================
    UI, DIALOGUE, RENDER, LOOP, INIT
    ============================================================================ */
-const GAME_VERSION='5.15.4';   // set this to match the Release Title on GitHub for each release
+const GAME_VERSION='5.16.0';   // set this to match the Release Title on GitHub for each release
 const el={};
 ['objText','objective','objHint','modePill','dialog','dlgSpkr','dlgText','dlgNext','toast','toastBig','toastSmall',
  'flash','filmCap','overlay','titleCard','panelCard','controlsCard','btnMenu','btnContinue','btnStart','btnPart2','btnSettings','backFromControls','chapterCard','chapterText',
@@ -23777,7 +23809,6 @@ function drawEnvelope(g,cx,cy,scale,fold,spin){                 // fold 0 = an o
 function sparkleAt(x,y){ try{ fxBurst(x,y,16,['#fff6c8','#ffe39a','#bfe0ff','#ffffff'],{up:.4,grav:-0.01,max:34,sp:1.05}); }catch(e){} }
 function tpMid(a,b){ return {x:(a.x+b.x)/2, y:(a.y+b.y)/2}; }
 function tpGo(mapName){
-  if(hlSealed()){ hlPart3Card(); return; }
   const dest=G.maps&&G.maps[mapName], pt=dest&&dest._tpTile; if(!dest||!pt) return;
   const lead=leadHero()||G.finn, fol=other(lead);
   const mid={x:lead.x+8, y:lead.y+4};
@@ -23878,7 +23909,6 @@ function drawTpFly(){
 }
 function useTravelStamp(h, atBox){                             // v5.14.6 (Christopher #5): atBox - the box itself is asking, so do not ask whether we are at one
   h=h||leadHero(); const nm=(h&&h.kind==='finn')?'Arlo':'Axel', F=G.flags||{};
-  if(hlSealed()){ hlPart3Card(); return; }                         // v5.15.1 (Christopher #6)
   if((F.p2_stamps||0)<=0) return;
   if(!tpNetworkOn()){ openDialog([{spkr:nm,cls:(h&&h.kind)||'finn',text:'The TelePost box is dead as a stone \u2014 the whole network is still down.'}]); return; }   // v5.8.1: the box itself has always checked this; USE-ing a stamp from the pack did not, so the boys could post themselves across a dead network
   if(!atBox && !tpBoxNear(h)){ openDialog([{spkr:nm,cls:(h&&h.kind)||'finn',text:'We need to be at a TelePost box to post ourselves anywhere!'}]); return; }
@@ -23926,7 +23956,6 @@ function telepostSell(h,who){                                  // v5.7.1: Scratc
 }
 function postboxUse(h){                                         // v5.7.1: a box is for USING a stamp - choose a destination
   const nm=(h&&h.kind==='finn')?'Arlo':'Axel', F=G.flags||{};
-  if(hlSealed()){ hlPart3Card(); return; }                         // v5.15.1 (Christopher #6): before it sends them to buy a stamp
   if(!tpNetworkOn()){ openDialog([{spkr:nm,cls:(h&&h.kind)||'finn',text:'The TelePost box is dead as a stone \u2014 the whole network is still down.'}]); return; }
   if((F.p2_stamps||0)<=0){ openDialog([{spkr:nm,cls:(h&&h.kind)||'finn',text:(typeof LXM!=='undefined'&&LXM) ? 'We\u2019ve no stamps left. Coppergrip sells them, just inside.' : 'We\u2019ve no stamps left. Scratch, Flip and Flop, or Coppergrip will sell us one.'}]); return; }
   useTravelStamp(h, true);
@@ -24056,16 +24085,18 @@ function challengesFor(){ const F=G.flags||{};
       {t:'Open the eastern road with Rusty', done:!!F.p2_ot_eastOpen},
       {t:'Find the joke book at Toot\u2019s Bookshop', done:!!F.p2_readJokes},
       {t:'Collect Scratch\u2019s owl tears', done:!!(F.p2_ot_tearsDone||F.p2_flaskTears)},
-      {t:'Make a wish at a fountain', done:!!F.p2_ot_wished}
-    ];
+      {t:'Make a wish at a fountain', done:!!F.p2_ot_wished},
+      {t:'Learn the Sky Tree Volley from Glide', done:!!F.p2_skyVolley, hide:!F.p2_skyBow}      // v5.16.0
+    ].filter(c=>!c.hide);
     return [                                                       // Forest Gateway notepad
       {t:'Feed Mo\u2019s horse', done:!!F.p2_horseFed},
       {t:'Get a potion recipe from Bramble', done:!!F.p2_gotRecipe},
       {t:'Grow 6 fruit \u0026 vegetables ('+Math.min(6,F.p2_gwHarvest||0)+'/6)', done:(F.p2_gwHarvest||0)>=6},
       {t:'Find Sir Aldric\u2019s treasure', done:!!F.p2_chestOpen},
       {t:'Fix Eric\u2019s festoon lights', done:!!F.p2_lightFixed},
-      {t:'Sleep at the inn', done:!!F.p2_sleptInn}
-    ];
+      {t:'Sleep at the inn', done:!!F.p2_sleptInn},
+      {t:'Learn the Sky Tree Whirl from Sir Aldric', done:!!F.p2_skyWhirl, hide:!F.p2_hl_skySword}      // v5.16.0
+    ].filter(c=>!c.hide);
   }
   return [
     {t:'Feed Pickles \u0026 Pebbles', done:!!F.catsFed},
@@ -25926,6 +25957,7 @@ function render(){
   const list=[];
   for(const o of map.objects){ if(o.gone||o.vhidden)continue; list.push({y:(o.kind==='door'&&o.wide)?-1e6:o.baseY,o}); }   // v5.14.2 (Christopher): an exit is a hole in the building - always UNDER the boys, never over them
   for(const e of map.enemies){ if(!e.dead) list.push({y:e.y+16,e}); }
+  if(G.skyLes){ for(const mk of G.skyLes.marks) if(!(mk.dead&&mk.fall>=1)) list.push({y:mk.y+8,mk}); if(G.skyLes.ph==='show'){ const b=G.skyLes.o.py; list.push({y:b+15.5,sl:1}); list.push({y:b+16.5,sl:2}); } }
   for(const h of heroes()){ if(h.arrHide || hlPlayHides(h)) continue; list.push({y:h.y+16,h}); }
   if(map.name==='village'&&G.cats) for(const c of G.cats) list.push({y:c.y+14,c});
   if(map.name==='village'&&G.traffic) for(const v of G.traffic.vs) list.push({y:v.y+TILE+2,veh:v});
@@ -25937,6 +25969,7 @@ function render(){
   list.sort((a,b)=>a.y-b.y);
   for(const it of list){
    try{
+    if(it.mk){ drawSkyDummy(it.mk); continue; } if(it.sl){ drawSkyLesson(it.sl===2); continue; }      // v5.16.0: a Sky Tree lesson
     if(it.h){ if(map.name==='gwtower'||map.name==='fktower'||map.name==='hlroom_h1'){ const _h=it.h, _cx=_h.x+8, _by=_h.y+15;   // the lamp-room is drawn at cinematic scale, so the boys stand up to match it
         ctx.save(); ctx.translate(_cx,_by); ctx.scale(2,2); ctx.translate(-_cx,-_by); drawHero2(_h,0,0); ctx.restore(); }
       else if(G.swing && G.swing.h===it.h){ drawHlSwingBoy(it.h); }                      // v5.12.3 (Christopher #10): hanging from the bars
@@ -26150,7 +26183,7 @@ function render(){
   if(vignette){ ctx.fillStyle=vignette; ctx.fillRect(0,0,NW,NH); }
   drawTpFlurry();                                                      // v5.7.2 (#7): letters filling the sky
   try{ drawHlRestDark(); }catch(e){}                                   // v5.12.4 (Christopher #10): Nestwarden's nap - black, with zzz drifting up it
-  drawLookoutHUD(); drawSwordHUD();                                    // the red line on the north lookout
+  drawLookoutHUD(); drawSwordHUD(); drawSkyLessonHUD();                                    // the red line on the north lookout
   drawArcheryHUD();                                     // the aim prompt / power gauge sit above the vignette
   // (v3.5.1) the in-world action bubble above the heroes was removed — the on-screen ACT button is enough
   // location name labels removed (v3.2.1) — label objects remain only to carry interactions (e.g. the forest entrance)
@@ -26170,12 +26203,12 @@ function routeControls(){
     moveHero(G.map,a,clamp(d.x+td.x,-1,1),clamp(d.y+td.y,-1,1));
     if(ke('Space')||ke('KeyJ')||Input.touch.actionEdge) onAction(a);
     if(ke('KeyE')||Input.touch.powerEdge) onPower(a);
-    if((ke('ShiftLeft')||ke('ShiftRight')||ke('Tab')||Input.touch.switchEdge) && !a.swimming && !a.diveT && !a.climbT){
+    if((ke('ShiftLeft')||ke('ShiftRight')||ke('Tab')||Input.touch.switchEdge) && !a.swimming && !a.diveT && !a.climbT && !G.skyLes){
       G.active=G.active==='bram'?'finn':'bram';
       if(G.mapName==='hlhollow') G._hwStay=true;           // v5.13.0: in the Hollow the other boy stays at his job
       const na=G[G.active]; fxPop(na.x+8,na.y,(G.active==='bram'?'Axel':'Arlo'),G.active==='bram'?'#ff9a78':'#9be0ef'); Sound.talk(); }
     if(a.swimming){ const f=other(a); if(f&&f.swimming&&!f.diveT&&!f.climbT&&!a.diveT&&!a.climbT){ G.swimming=true; followLeader(G.map,f,a); G.swimming=false; } }   // the other brother swims along behind
-    else followLeader(G.map, other(a), a);
+    else if(!G.skyLes) followLeader(G.map, other(a), a);         // v5.16.0: in a Sky Tree lesson he stands back and watches
   } else {
     const db=dirFrom(WASD.u,WASD.d,WASD.l,WASD.r), td=tdir();
     moveHero(G.map,G.bram,clamp(db.x+td.x,-1,1),clamp(db.y+td.y,-1,1));
@@ -27034,7 +27067,7 @@ function loop(){
     try{ hlHollowFrame(); }catch(e){}                    // v5.9.9: three rings lit at once opens the door
     try{ spitFrame(); }catch(e){}                        // v5.9.9: the spit in flight                      // stage 2: LX mode follows the map name — on for the High Line exteriors, off everywhere else
     if(G.state==='play'){
-      G.time++; try{ skyTick(); }catch(e){ G.sky=null; G.skyRaise=null; }                 // v5.15.2: the Sky Tree weapons
+      G.time++; try{ skyTick(); }catch(e){ G.sky=null; G.skyRaise=null; } try{ skyLessonTick(); }catch(e){ skyLessonEnd(); }                 // v5.15.2: the Sky Tree weapons
       try{ princeStallGuard(); }catch(e){}   // v5.6: never leave the boys frozen at the prince's bars
       try{ markAreaSeen(); }catch(e){}       // v5.6.1: the TelePost only posts you somewhere you have already been
       if(G.mapName==='owllookout'){ lookSetProps(); stepLookShot(); }   // v5.6.6/5.6.7: watch props, and Glide's own arrow
@@ -28106,7 +28139,8 @@ function buildHlRoom(h){
      paired with its blocker and the shelves carry LOOK texts, exactly as Wand & Whisk's do.
      The bare crates-and-a-barrel shell is retired. */
   const fx=(kind,x,y,opts)=>{ m.obj(kind,x,y,opts||{}); m.obj('blocker',x,y,{}); };
-  const shelf=(x,y,txt,ret)=>fx('shelfx',x,y,{interact:ret?null:'lookShelf',lookText:txt,gone:!!ret});   // v5.9.14: ret=true retires the slot in place
+  let shN=0; const shV={h3:['feed'],h4:['tins','lamps','odds'],h6:['tins'],h7:['scrolls']}[h.id]||['bottles'];      // v5.16.0: each keeper's shelves hold that keeper's things
+  const shelf=(x,y,txt,ret)=>fx('shelfx',x,y,{v:shV[(shN++)%shV.length],interact:ret?null:'lookShelf',lookText:txt,gone:!!ret});   // v5.9.14: ret=true retires the slot in place
   if(h.id==='h3'){                                               // v5.12.3 (Christopher #9): HIGH LINE FARM - Muddystep, and the hens
     /* the coop along the north wall, PORTED tile for tile from the nursery (v5.10.15): three
        nests, the young hen with her back to her own clutch, and the clutch the boys PICK from.
@@ -29764,7 +29798,7 @@ function spitLanded(S){
       {spkr:'Warmroost',cls:'',text:'He has rung it! A human has rung it!'},
       {spkr:'Quickthumb',cls:'',text:'I was STOOD here! I saw it! The whole length!'},
       {spkr:'Mosstooth',cls:'',text:'Chalk it, Quickthumb! Chalk it before anyone blinks!'},
-      {spkr:'Softbark',cls:'',text:'His mother rang it once. Nobody since. Till now.'},
+      {spkr:'Softbark',cls:'',text:'Honeypaw rang it once. Nobody since. Till now.'},
       {spkr:'Warmroost',cls:'',text:'New line on my floor. New name on my wall.'},
       {spkr:'Warmroost',cls:'',text:'That is renown, lads. The whole hall just wrote your name down.'},
       {spkr:'Warmroost',cls:'',text:'Right! Everybody up! Who is next?'},
@@ -31288,7 +31322,7 @@ function buildBenHut(){
   const d=addDoor(m,6,10,'hlground',BEN.door[0],BEN.door[1]+1); d.exit=true; d.wide=true; d.full=true;   // v5.12.3 (Christopher #1, #8): twice as wide, and the black opening the other huts have; the second tile is appended at the end
   m.spawn.bram=tilepx(6,9); m.spawn.finn=tilepx(7,9);
   /* the kitchen along the north wall, in the north-west */
-  m.obj('shelfx',1,2,{interact:'lookShelf', lookText:'Tins, a tea caddy, and a photograph of a much younger monkey in the same hat.'});
+  m.obj('shelfx',1,2,{v:'tins', interact:'lookShelf', lookText:'Tins, a tea caddy, and a photograph of a much younger monkey in the same hat.'});
   m.obj('worktop',2,2,{}); m.obj('stove',3,2,{}); m.obj('worktop',4,2,{}); m.obj('worktop',5,2,{});
   /* the parrot, in the north-east corner */
   m.obj('hlparrot',11,2,{id:'benparrot', solid:true, interact:'lookParrot', baseY:3*TILE, head:0, wing:0, nextHead:120, nextWing:200, nextSquawk:420});
@@ -31828,15 +31862,15 @@ let SkyHold=null, _skyUI='';                                 // the finger on th
 function skySwordOwned(){ return !!((G&&G.flags)||{}).p2_hl_skySword; }
 function skyHas(k){ return k==='blade'?skySwordOwned():skyBowOwned(); }
 /* v5.15.2 (Christopher): OWNING one is not KNOWING it. The whirl is Sir Aldric's to teach and the volley is Glide's, both in
-   Part 3 - which has only to set p2_skyWhirl / p2_skyVolley. Till then it is a weapon like any other: a press draws or swings it, and holding
-   the button down does nothing at all (v5.15.3, Christopher). */
-function skyKnows(k){ const F=(G&&G.flags)||{}; return skyHas(k) && !!(k==='blade'?F.p2_skyWhirl:F.p2_skyVolley); }
+   flagged p2_skyWhirl / p2_skyVolley. Till then it is a weapon like any other: a press draws or swings it, and holding
+   the button down does nothing at all (v5.15.3, Christopher). v5.16.0: and here ARE the lessons - see THE SKY TREE LESSONS. */
+function skyKnows(k){ const F=(G&&G.flags)||{}; return skyHas(k) && (sklLive(k) || !!(k==='blade'?F.p2_skyWhirl:F.p2_skyVolley)); }
 function skyBit(x,y,vx,vy,c,l){ const B=G.skyBits=G.skyBits||[]; B.push({x,y,vx,vy,c,l,r:Math.random()*6}); if(B.length>170) B.shift(); }
 function skyStick(){ const t=Input.touch.vec||{x:0,y:0}; let x=t.x+((kd('ArrowRight')||kd('KeyD'))?1:0)-((kd('ArrowLeft')||kd('KeyA'))?1:0), y=t.y+((kd('ArrowDown')||kd('KeyS'))?1:0)-((kd('ArrowUp')||kd('KeyW'))?1:0); const n=Math.hypot(x,y); return n>1?{x:x/n,y:y/n}:{x,y}; }
 function skyCan(h){
   if(!h || G.sky || (G.skyRest||0)>0 || G.skyRaise || Dialogue.active || h.downed || h.hidden) return false;
   if(G.state==='ambush') return !!(G.ambush && G.ambush.phase==='fight');
-  return G.state==='play' && !G.frozen && !LXM && !G.archery && !G.dig && !h.swimming && !h.carrying && !(h.playT>0) && !(G.flags||{}).p2_hl_beamCarry && G.mapName!=='lantern' && G.mapName!=='swordfield';
+  return G.state==='play' && !G.frozen && !LXM && !G.archery && !G.dig && !h.swimming && !h.carrying && !(h.playT>0) && !(G.flags||{}).p2_hl_beamCarry && G.mapName!=='lantern' && (G.mapName!=='swordfield' || !!G.skyLes);
 }
 function skyStart(k){
   const h=leadHero(); if(!skyKnows(k) || !skyCan(h)) return false;
@@ -31851,6 +31885,7 @@ function skyMayFell(o){
   if(!o || o.kind!=='tree' || o.gone || o.keep) return false; const F=G.flags||{};
   if(G.mapName==='hlground' && !F.p2_hl_haulRoadKnown && hlgHiddenWay(o.tx,o.ty)) return false;
   if(G.mapName==='gateway' && (F.p2_treesFelled||0)>=20) return false;
+  if(G.mapName==='swordfield') return false;                 // v5.16.0: Sir Aldric's clearing keeps its trees
   return true;
 }
 function skyFell(x,y,R2){
@@ -31861,7 +31896,8 @@ function skyFell(x,y,R2){
 }
 function skyFoes(){                                           // whoever is there to be hit: [centre x, centre y, what happens]
   if(G.state==='ambush') return G.ambush ? G.ambush.garg.filter(g=>!g.dead).map(g=>[g.x+8,g.y+9,()=>ambKill(g,g.x+8,g.y+9)]) : [];
-  return (G.map.enemies||[]).filter(e=>!e.dead&&e.active).map(e=>[e.x+8,e.y+8,()=>hurtEnemy(e,99,leadHero())]);
+  const les=(G.skyLes&&G.skyLes.marks||[]).filter(m=>!m.dead&&m.up>0.6).map(m=>[m.x,m.y,()=>sklHit(m)]);      // v5.16.0: straw, in a lesson
+  return les.concat((G.map.enemies||[]).filter(e=>!e.dead&&e.active).map(e=>[e.x+8,e.y+8,()=>hurtEnemy(e,99,leadHero())]));
 }
 function skyTick(){
   if((G.skyRest||0)>0) G.skyRest--;
@@ -31941,6 +31977,172 @@ function skyDrawHero(h){
 function skyDrawFx(){ const g=ctx;
   for(const a of G.skyAr||[]){ g.save(); g.globalAlpha=Math.min(1,a.l/8); g.fillStyle='rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(a.x,a.y+8,5,1.3,0,0,7); g.fill(); g.translate(a.x,a.y); g.rotate(a.a); g.strokeStyle='rgba(222,245,230,.65)'; g.lineWidth=1.6; g.beginPath(); g.moveTo(-13,0); g.lineTo(-1,0); g.stroke(); drawSkyArrow(g,1); g.restore(); }
   for(const b of G.skyBits||[]){ g.save(); g.globalAlpha=Math.min(1,b.l/12); g.translate(b.x,b.y); g.rotate(b.r); g.fillStyle=b.c; g.fillRect(-1.4,-0.8,2.8,1.6); g.restore(); } }
+/* ============================================================================
+   THE SKY TREE LESSONS  (v5.16.0, Christopher): what the pair can do is TAUGHT - the volley by Glide on her own range, the
+   whirl by Sir Aldric in his clearing. The same shape for both, and whoever is leading learns it for the two of them:
+     the teacher shows it  ->  a ring of straw gargoyles that stand still  ->  three waves that come at him from every side.
+   G.skyLes = {k:'bow'|'blade', ph, t, marks, wave, bop, down}. Never saved: walk away and it is simply over.
+   ============================================================================ */
+const SKL={ bow:{map:'owltown', id:'glide', flag:'p2_skyVolley', spot:[28,19], home:[26,12], watch:[[26,15],[27,14]], stand:[28,12], face:'right', ring:38, far:92, btn:'BOW', name:'Glide'},
+          blade:{map:'swordfield', id:'sf_aldric', flag:'p2_skyWhirl', spot:[10,10], home:[5,10], watch:[[14,10],[14,11]], stand:[16,10], face:'left', ring:21, far:96, btn:'BLADE', name:'Sir Aldric'} };
+const SKL_WAVES=[6,7,8], SKL_PACE=0.46, SKL_LET=3;             // how many a wave, how fast they come, how many may reach him
+function sklT(k,t){ return {spkr:SKL[k].name,cls:'',text:t}; }
+function sklMe(t){ const L=leadHero(); return {spkr:L.kind==='finn'?'Arlo':'Axel',cls:L.kind,text:t}; }
+function sklLive(k){ const S=G&&G.skyLes; return !!(S && S.k===k && (S.ph==='ring'||S.ph==='waves')); }
+function sklPending(k){ const F=G.flags||{}; return k==='bow' ? (!!F.p2_skyBow && !F.p2_skyVolley) : (!!F.p2_hl_skySword && !F.p2_skyWhirl); }
+function sklMark(x,y,o){ return Object.assign({x,y,up:0,dead:false,fall:0,vx:0,vy:0,sd:(Math.random()*9)|0},o||{}); }
+function sklRing(S){ const C=SKL[S.k], cx=C.spot[0]*TILE+8, cy=C.spot[1]*TILE+9; S.marks=[]; for(let i=0;i<8;i++){ const a=i*0.7854+0.39; S.marks.push(sklMark(cx+Math.cos(a)*C.ring,cy+Math.sin(a)*C.ring*0.82)); } }
+function sklReach(cx,cy,a,far){ let r=24; while(r<far && !tileBlocked(G.map,(cx+Math.cos(a)*(r+8))/TILE|0,(cy+Math.sin(a)*(r+8))/TILE|0)) r+=4; return r; }      // as far out as the open ground goes
+function sklWave(S){ const h=leadHero(), cx=h.x+8, cy=h.y+9, n=SKL_WAVES[S.wave], a0=Math.random()*6.283; S.marks=[]; S.t=0;
+  for(let i=0;i<n;i++){ const a=a0+i/n*6.283, r=sklReach(cx,cy,a,SKL[S.k].far); S.marks.push(sklMark(cx+Math.cos(a)*r,cy+Math.sin(a)*r,{go:true,sp:SKL_PACE*Math.max(0.42,r/SKL[S.k].far)})); }
+  fxPop(h.x+8,h.y-16,'Wave '+(S.wave+1)+' of '+SKL_WAVES.length,'#ffe39a'); try{ Sound.chime&&Sound.chime(); }catch(e){} }
+function sklHit(m){ if(m.dead) return; m.dead=true; m.fall=0; const S=G.skyLes; if(S) S.down=(S.down|0)+1; try{ fxBurst(m.x,m.y-6,9,['#e6cf95','#c9a86a','#8f939c'],{up:.6,grav:.07,max:24}); Sound.hit&&Sound.hit(); }catch(e){} }
+function skyLessonAsk(k){                                     // the talk that starts it. true if he or she had something to say
+  const F=G.flags; if(!sklPending(k) || G.skyLes) return false;
+  const again=!!(F.p2_sklMet||{})[k]; F.p2_sklMet=F.p2_sklMet||{}; F.p2_sklMet[k]=true; try{ saveGame&&saveGame(); }catch(e){}
+  const q=k==='bow'
+    ? (again ? [sklT(k,'Ready to loose that bow in every direction?')]
+      : [sklMe('Glide! Coppergrip sold us a Sky Tree bow.'), sklT(k,'Let me see that. Oh, my. I have not held one since I was a chick.'),
+         sklT(k,'Any bow can shoot forwards. This one can shoot ALL the way round.'), sklT(k,'We call it the Volley. Shall I teach you?')])
+    : (again ? [sklT(k,'Back for the Whirl, are we? The clearing is waiting.')]
+      : [sklMe('Sir Aldric, look! It grew from a Sky Tree seed.'), sklT(k,'A Sky Tree blade. Well, bless my boots. I thought they were a story.'),
+         sklT(k,'My own teacher had one. He did not swing it, lads. He SPUN with it.'), sklT(k,'The Whirl. One against many. Shall I show you?')]);
+  const L=q[q.length-1]; L.opts=[{t:'Yes please!', fn:()=>{ if(k==='bow') skyLessonStart('bow'); else skyLessonTrip(); }},
+    {t:'Not right now', fn:()=>openDialog([sklT(k,k==='bow'?'It will keep. So will I. Come back when you are ready.':'No hurry. I have been sat here for years.')])}];
+  openDialog(q); return true; }
+function skyLessonTrip(){ chapterCard('A short forest walk later\u2026.', ()=>fadeTo(()=>{ const m=G.maps.swordfield; if(!m) return; G.swordTest=null;
+    G.map=m; G.mapName='swordfield'; const w=SKL.blade.watch; G.finn.x=w[0][0]*TILE; G.finn.y=w[0][1]*TILE; G.bram.x=w[1][0]*TILE; G.bram.y=w[1][1]*TILE; for(const h of heroes()){ h.dir='left'; h.moving=false; }
+    for(const o of m.objects) if(o.kind==='swordbox'||o.kind==='swordtrack') o.gone=true;
+    G.userZoom=1; try{ const c=camTarget(); Cam.follow(c.x,c.y,m,true); musicForMap&&musicForMap('swordfield'); setObjective&&setObjective(); }catch(e){} skyLessonStart('blade'); })); }
+function skyLessonStart(k){ const C=SKL[k], o=(G.map.objects||[]).find(q=>q.id===C.id); if(!o || G.mapName!==C.map) return false;
+  skyClear(); G.skyLes={k,o,ph:'gather',t:0,marks:[],wave:0,bop:0,down:0,solid:o.solid}; o.solid=false; G.frozen=true; return true; }
+function skyLessonEnd(){ const S=G.skyLes; if(!S) return; G.skyLes=null; if(S.o){ S.o.solid=S.solid; const C=SKL[S.k]; S.o.px=C.home[0]*TILE; S.o.py=C.home[1]*TILE; S.o.tx=C.home[0]; S.o.ty=C.home[1]; S.o.baseY=S.o.py+16; S.o.walk=0; S.o.facing=C.face; } G.frozen=false; skyClear(); }
+function skyLessonTick(){
+  const S=G.skyLes; if(!S) return; const k=S.k, C=SKL[k];
+  if(G.mapName!==C.map){ skyLessonEnd(); return; }                                      // a door, a stamp: it is over
+  for(const m of S.marks){ m.up=Math.min(1,m.up+0.06); if(m.dead) m.fall=Math.min(1,m.fall+0.09); }
+  if(Dialogue.active) return; S.t++; const h=leadHero(), f=other(h);
+  if(S.ph==='gather'){ const a=_glideStep(S.o,C.spot[0],C.spot[1],1.5), b=_archStep(h,C.watch[0][0],C.watch[0][1],1.6), c=_archStep(f,C.watch[1][0],C.watch[1][1],1.6);
+    if((a&&b&&c)||S.t>420){ S.o.px=C.spot[0]*TILE; S.o.py=C.spot[1]*TILE; S.o.baseY=S.o.py+16; S.o.walk=0; for(const x of [h,f]){ x.dir=k==='bow'?'down':'left'; x.moving=false; } sklRing(S); S.ph='show'; S.t=0; S.a=0; S.next=30;
+      openDialog([sklT(k,k==='bow'?'Straw gargoyles, on every side of me. Now watch.':'Straw gargoyles, all round me. Watch my feet, not the blade.')]); }
+    return; }
+  if(S.ph==='show'){                                                                   // the teacher does it, start to finish
+    if(S.t<26) return; const cx=S.o.px+8, cy=S.o.py+9; if(S.t===26) try{ Sound.swoosh&&Sound.swoosh(); }catch(e){}
+    if(k==='bow'){ S.a+=SKY.VSPIN; if(S.t>=S.next){ S.next+=SKY.EVERY; for(let i=0;i<4;i++){ const a=S.a+i*1.5708; (G.skyAr=G.skyAr||[]).push({x:cx+Math.cos(a)*9,y:cy+Math.sin(a)*7,a,l:SKY.RANGE}); } if(((S.n=(S.n|0)+1)%2)) try{ Sound.swoosh&&Sound.swoosh(); }catch(e){} } }
+    else { S.a+=SKY.SPIN; if(S.t%12===0) try{ Sound.swoosh&&Sound.swoosh(); }catch(e){} for(const m of S.marks) if(S.t>40+m.sd*4 && Math.hypot(m.x-cx,(m.y-cy)*1.3)<SKY.R+8) sklHit(m); }
+    S.o.facing=['right','down','left','up'][((Math.round(S.a/1.5708)%4)+4)%4];
+    if(S.t>130){ for(const m of S.marks) sklHit(m); S.ph='aside'; S.t=0; } return; }
+  if(S.ph==='aside'){ if(S.t<24) return; const a=_glideStep(S.o,C.home[0],C.home[1],1.5), b=_archStep(h,C.spot[0],C.spot[1],1.6), c=_archStep(f,C.stand[0],C.stand[1],1.6);
+    if((a&&b&&c)||S.t>420){ S.o.facing=C.face; f.dir=S.k==='bow'?'down':'left'; f.moving=false; h.dir='down'; h.moving=false; S.marks=[];
+      openDialog([sklT(k,k==='bow'?'Your turn. Hold BOW down, and keep on holding.':'Your turn. Hold BLADE down, and keep on holding.'), sklT(k,'Do not let go till every one of them is down.')], ()=>{ if(G.skyLes!==S) return; sklRing(S); S.ph='ring'; S.t=0; G.frozen=false; }); }
+    return; }
+  if(S.ph==='ring'){ const up=S.marks.filter(m=>!m.dead).length;
+    if(!up && !G.sky && !(G.skyAr||[]).length){ S.ph='brief'; G.frozen=true; openDialog([sklT(k,k==='bow'?'Every one! But straw stands still. Gargoyles do not.':'HA! Round like a sycamore seed! But they will not stand still for you.'),
+        sklT(k,'Three waves, from every side. Let them come CLOSE, then hold.'), sklT(k,'Three may reach you. No more than that.')], ()=>{ if(G.skyLes!==S) return; S.ph='waves'; S.wave=0; S.bop=0; G.frozen=false; sklWave(S); }); return; }
+    if(up && up<8 && !G.sky && !SkyHold && !(G.skyAr||[]).length && S.t>40){ fxPop(h.x+8,h.y-16,'Hold it for longer!','#ffe39a'); sklRing(S); S.t=0; }
+    else if(up===8 && !SkyHold && !G.sky && S.t%240===100) fxPop(h.x+8,h.y-16,'Hold '+C.btn+' down!','#eef8f0');
+    return; }
+  if(S.ph==='waves'){ const cx=h.x+8, cy=h.y+9;
+    for(const m of S.marks){ if(m.dead||S.t<34) continue; const dx=cx-m.x, dy=cy-m.y, d=Math.hypot(dx,dy)||1; m.x+=dx/d*m.sp; m.y+=dy/d*m.sp;
+      if(d<11){ m.dead=true; m.bop=true; S.bop++; fxPop(cx,h.y-14,'Bop!','#ff9a78'); G.shake=Math.max(G.shake||0,2); try{ Sound.kick&&Sound.kick(); }catch(e){} } }
+    if(S.bop>SKL_LET){ S.ph='brief'; G.frozen=true; skyClear(); S.marks=[]; openDialog([sklT(k,k==='bow'?'Too many got through! You held too soon, I think.':'Buried in straw, lad! You spun too soon, I think.'),
+        Object.assign(sklT(k,'Wait until they are close. Again?'),{opts:[{t:'Again!', fn:()=>{ if(G.skyLes!==S) return; S.ph='waves'; S.wave=0; S.bop=0; G.frozen=false; G.skyRest=0; sklWave(S); }},{t:'Later', fn:()=>skyLessonLeave(S)}]})]); return; }
+    if(S.marks.length && S.marks.every(m=>m.dead) && S.t>50){ S.gap=(S.gap|0)+1; if(S.gap<46) return; S.gap=0;
+      if(++S.wave<SKL_WAVES.length) sklWave(S); else skyLessonWon(S); }
+    return; }
+}
+function skyLessonLeave(S){ const k=S.k; skyLessonEnd(); if(k==='blade') skyLessonHome(); }
+function skyLessonHome(){ fadeTo(()=>{ const m=G.maps.gateway; if(!m) return; G.map=m; G.mapName='gateway'; G.finn.x=11*TILE; G.finn.y=20*TILE; G.bram.x=13*TILE; G.bram.y=20*TILE; for(const h of heroes()){ h.dir='up'; h.moving=false; } try{ const c=camTarget(); Cam.follow(c.x,c.y,m,true); musicForMap&&musicForMap('gateway'); setObjective&&setObjective(); saveGame&&saveGame(); }catch(e){} }); }
+function skyLessonWon(S){ const k=S.k, F=G.flags; S.ph='won'; G.frozen=true; F[SKL[k].flag]=true; try{ saveGame&&saveGame(); setObjective&&setObjective(); Sound.celebrate&&Sound.celebrate(); confettiBlast&&confettiBlast(); }catch(e){}
+  openDialog(k==='bow' ? [sklT(k,'MAGNIFICENT! Not a straw left standing!'), sklT(k,'That is the Sky Tree Volley, and now it is yours. Both of you.'), sklT(k,'Hold BOW, and nobody can creep up on you. Not ever.'), sklMe('Thank you, Glide!')]
+    : [sklT(k,'HA! Did you see that, wood? All of them!'), sklT(k,'That is the Sky Tree Whirl. It is yours now, both of you.'), sklT(k,'Keep it for the day you are alone, and they are many.'), sklMe('We will remember, Sir Aldric.')], ()=>skyLessonLeave(S)); }
+function drawSkyDummy(m){                                     // a gargoyle of straw and painted board, on a stick
+  const g=ctx, T=(G.time||0), k=m.up, w=m.go&&!m.dead?Math.sin((T+m.sd*7)*0.25)*1.2:0; g.save(); g.globalAlpha=m.dead?Math.max(0,1-m.fall*1.05):1; g.fillStyle='rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(m.x,m.y+7,6,2,0,0,7); g.fill();
+  g.translate(m.x,m.y+7); if(m.dead) g.rotate(m.fall*1.4*(m.sd%2?1:-1)); g.scale(1,k); g.translate(0,w);
+  g.fillStyle='#7a5a36'; g.fillRect(-0.9,-6,1.8,6); g.fillStyle='#d9bd7c'; g.fillRect(-4,-15,8,10); g.fillStyle='#b9985a'; for(let i=0;i<4;i++) g.fillRect(-4+i*2.2,-15+(i%2),0.8,9);
+  g.fillStyle='#8f939c'; g.beginPath(); g.moveTo(-4,-13); g.lineTo(-10,-17); g.lineTo(-8.6,-11); g.lineTo(-10,-8); g.lineTo(-4,-8.6); g.fill(); g.beginPath(); g.moveTo(4,-13); g.lineTo(10,-17); g.lineTo(8.6,-11); g.lineTo(10,-8); g.lineTo(4,-8.6); g.fill();
+  g.fillStyle='#a5a9b2'; g.fillRect(-3.6,-20,7.2,6); g.fillStyle='#8f939c'; g.fillRect(-4.6,-22,1.8,3); g.fillRect(2.8,-22,1.8,3); g.fillStyle='#c43a2e'; g.fillRect(-2.4,-18.4,1.6,1.6); g.fillRect(0.8,-18.4,1.6,1.6); g.fillStyle='#4a4e57'; g.fillRect(-2,-15.8,4,0.9);
+  g.restore(); }
+function drawSkyLesson(front){                                // the teacher's own go at it: the same arc, the same bow
+  const S=G.skyLes; if(!S || S.ph!=='show' || S.t<26) return; const g=ctx, h={x:S.o.px,y:S.o.py};
+  if(S.k==='blade'){ const keep=G.sky; G.sky={t:Math.min(SKY.T-14,S.t-12),a:S.a}; try{ skyArc(h,front); }finally{ G.sky=keep; } }
+  else if(front===(Math.sin(S.a)>=-0.2)){ g.save(); g.translate(h.x+8+Math.cos(S.a)*8,h.y+8+Math.sin(S.a)*5); g.rotate(S.a); drawSkyBow(g,0.86,0.5); g.restore(); } }
+function drawSkyLessonHUD(){ const S=G.skyLes; if(!S || S.ph!=='waves') return; const g=ctx; g.save(); g.font='8px monospace'; g.fillStyle='rgba(0,0,0,.55)'; g.fillRect(6,6,86,24); g.fillStyle='#ffe39a'; g.textAlign='left'; g.fillText('Wave '+(S.wave+1)+' of '+SKL_WAVES.length,10,15); g.fillStyle='#ff9a78'; g.fillText('Reached you '+S.bop,10,26); g.restore(); }
+/* ============================================================================
+   THE FOREST TALKS  (v5.16.0, Christopher): from the day the Sky Tree wakes, everybody in the Gateway, Owl Town and Fish King
+   Lake has something to say about it - and nobody knows what comes next. Three moods: `a` the tree has woken; `b` the forest
+   has a leader and stands together; `c` the Great Owl has stirred. They disagree on purpose: strike first, sit tight, he is
+   frightened, he is only waiting. NOBODY knows where or when, and nobody mentions a fish in a shower: that is Part 3's.
+   Each speaker works through their own lines in order. `|` turns the page; `Arlo:`/`Axel:`/`Flip:` changes who is talking.
+   ============================================================================ */
+const FR={
+  /* --- the Forest Gateway --- */
+  eric:{a:['Silver light over the trees last night! My lamps looked dull beside it.','Folk say the Sky Tree woke. I thought it was a bedtime story.'],
+        b:['Owls, fish and apes on one side! I shall need a bigger gate.','Nobody has knocked for days. I do not like it.|A quiet gargoyle is a busy gargoyle, my old dad said.'],
+        c:['The ground shook and all my lamps danced. Was that the Great Owl?','Lock the gates and wait, I say. But nobody asks the gatekeeper.']},
+  registrar:{a:['A tree that wakes up? There is no form for that. I looked.'], b:['The whole forest joining together! Think of the PAPERWORK!','Thirty-one visitors today. Thirty asked if a battle is coming.|The other one asked for the toilet.'], c:['I have made a new form. It says: are you ready? Yes or no.']},
+  wren:{a:['Everybody wants seeds since that tree lit up. Everybody!','My beans grew a foot overnight. Something is in the soil again.'], b:['The owls want bread. The apes want bananas. Who feeds a fish army?','Nobody should march on an empty tummy. That is my only advice.'], c:['Half my customers say attack now. The other half bought padlocks.']},
+  moss:{a:['That tree is humming, loves. I can hear it down my spanner.','Twenty years cold, and now it glows. I would love a look inside!'], b:['If it comes to a fight, stone cracks. And I own big hammers.','The apes want carts. The owls want bolts. I want a cup of tea.'], c:['Every spoon on my cart rattled. That was no ordinary shake!','Go to him, or wait for him? Me, I am building for both.']},
+  orin:{a:['The festoon lights are blinking faster. The Sky Tree set them off.','Old magic is awake. My left eyebrow has tingled all week.'], b:['I asked my crystal ball who strikes first. It asked ME.','Some see a battle in the stars. I see a very large spoon.'], c:['The stars have all gone quiet. Even they are waiting.','Something moved in my crystal ball. Then it hid. Rude.']},
+  elsbeth:{a:['Silver leaves on the wind, dears. My cat brought one home.','When the Sky Tree wakes, old things stir. Good ones AND bad ones.'], b:['The whole forest, holding hands. I have waited years for that.','My cat stares at the door all night. At nothing.|At least, I hope it is nothing.'], c:['He remembers everything, the Great Owl. I do hope I was polite.','Will they come to us, or we to them? The tea leaves say yes.']},
+  aldric:{b:['Strike first, say the young. Wait, say the old. I am both.','Axel: Should we attack him first, Sir Aldric?|Be ready, lad. Ready beats first.','An enemy who goes quiet is not asleep, lads. He is thinking.'], c:['The whole wood holds its breath. I have felt that only once before.','It may be tomorrow. It may be spring. Sleep well either way.']},
+  rose:{a:['Travellers came in covered in silver dust! I swept up a bucketful.'], b:['Every bed is full. They all want to be near friends tonight.','The soup table says attack. The pie table says wait. I just serve.'], c:['My glasses rang all by themselves when the ground shook!']},
+  pat1:{a:['I walked here under silver trees. Best road I ever took.'], b:['I met an ape, an owl and a fish on the road.|It sounds like a joke. It was lovely.','Odd, the roads. Full of raiders one day, empty the next.'], c:['My boots are packed. I just do not know which way to run.']},
+  pat2:{a:['Last time that tree shone, I still had hair.'], b:['We beat him once, twenty years back. He will not have forgotten.','Old Rocky growls at the window lately. He never growls.'], c:['Rocky hid under my chair when it shook. So did I.']},
+  bard:{a:['I have a new song. The Tree That Woke. It needs a chorus.'], b:['I am writing a battle song. I do hope nobody needs it.'], c:['I cannot finish my song. Nobody knows how it ends.']},
+  luna:{a:['Silver cloaks are in this week! Everybody wants to match the tree.'], b:['The apes ordered forty capes. Extra long in the arms.','I sell swords, and I hope they all stay on the wall.'], c:['The mirrors shook, and every one showed an owl. Just for a moment!']},
+  moon:{a:['My wands all pointed at the tree. All at once.'], b:['If we all hide very well, perhaps he will go away.'], c:['Luna says be brave. I am being brave behind this rack.']},
+  mortar:{a:['Sky Tree dust in the air! My potions all taste of honey.'], b:['Everyone wants bravery by the bottle. You two grew your own.'], c:['My cauldron bubbled when the ground shook. It was not even lit!']},
+  /* --- Owl Town --- */
+  rusty:{b:['Some of my guards want to march tonight. Brave lads. Wrong, but brave.','Three nights, and nothing at the north gate. Not one stone footprint.|I would sleep better if they knocked.'], c:['We hold the walls until the Great Owl speaks. That is my order.','Axel: Will he attack us, Captain?|If I knew that, lad, I would take my boots off.']},
+  glide:{b:['Strike first, I say! An arrow does not wait to be asked.|Rusty says wait. We have agreed to disagree. Loudly.','I have counted my arrows twice. I never count them twice.'], c:['The Great Owl will know what to do. I hope he says attack.','Owls see in the dark. Tonight we see nothing. That bothers me.']},
+  gale:{a:['The whole wall glowed silver last night. Even my patched bit!'], b:['I am building the wall higher. Nobody has told me to stop.'], c:['The wall shook, and it HELD! That is your bit, lad. Good work.']},
+  watchE:{a:['Something lit up the west last night. A tree, the Captain says.'], b:['Apes on patrol with owls! One tried on my helmet.'], c:['I felt the tower move. I did not scream. Somebody else did.']},
+  watchW:{a:['Best post in town, this. I watched the Sky Tree light up!'], b:['The apes wave at me from the trees now. I wave back.'], c:['March out or stay in? I have packed for both. Two hats.']},
+  watchS:{a:['Silver in the sky, and I was facing the wrong way.'], b:['They say the lake is sending fish. How do fish MARCH?'], c:['Quiet road, quiet night. I do not trust either of them.']},
+  scratch:{a:['Every letter today says the same thing. The tree, the tree, the tree!'], b:['Twelve letters say attack. Twelve say wait. One says happy birthday.','Post from the lake arrives damp, but it says they are with us!'], c:['That shake knocked my stamps into next week!']},
+  toot:{a:['The Sky Tree! It is in the oldest book I have. Page one!'], b:['I looked it up. Forests that stand together last longer.','The war books are all borrowed. So are the books on hiding.'], c:['No book says what happens next. I have checked them all.']},
+  'townowl@0':{a:['My chicks saw silver in the sky. They will not go to bed!'], b:['My sister says attack. My brother says under the bed.'], c:['The Great Owl moved! I dropped all my shopping!']},
+  'townowl@1':{a:['They say the apes might choose a leader. Hoo would believe it?'], b:['Owls and apes, friends again! Grandmother will be so pleased.'], c:['They say he only wakes when the whole forest needs him.']},
+  'townfolk@0':{a:['The air smells of honey since that tree woke up.'], b:['I heard he is frightened of us now. I also heard the opposite.'], c:['I unbarred one shutter today. Just the little one.']},
+  'townfolk@1':{a:['Is it good magic? It looks like good magic.'], b:['It is too quiet. Even the crickets are whispering.'], c:['Do we go and find him, or does he come and find us?']},
+  /* --- Fish King Lake --- */
+  flipflop:{a:['Flip: A silver light, right across the water! Flop fell in.'], b:['Flop: The whole forest, together! We have run out of welcome maps.','Flip: I say swim at him now!|Flop: You say that about lunch.'], c:['Flip: The lake went all wobbly! Was that an owl? From HERE?']},
+  steward:{a:['A shining tree? Most improper. Nobody asked His Majesty.'], b:['The war schools are drilling. LEFT fin! RIGHT fin! Quite splendid.','His Majesty may attack. Or he may wait. He is being KINGLY about it.'], c:['The water trembled. I did NOT tremble. That was the water.']},
+  marina:{a:['The fish were all jumping last night. They liked the light.'], b:['The far shore is ever so still lately. I keep looking at it.'], c:['Not a ripple all day. Then one big wobble. What WAS it?']},
+  wavy:{a:['The Sky Tree is blooming again! That is, like, the biggest flower EVER.'], b:['Apes, owls, fish, all one big garland. Beautiful, friends.','Could we give Gargoyle a flower? Has anybody tried that?'], c:['The ground hummed and my petals stood up. Groovy. Scary. Both.']},
+  capnred:{a:['Silver on the water, and not one bit of it fish!'], b:['I\u2019d sail at him tomorrow. If only he lived in a lake.'], c:['That wobble tipped my tea. There will be a reckoning.']},
+  sue:{a:['I put a silver leaf in the maki. It tastes of summer.'], b:['I am packing lunch for a whole forest. Battle or picnic, who knows?'], c:['My rolls ROLLED! Right off the counter!']},
+  'sunfish:sun1':{a:['I dreamed of a silver tree. Then I woke up. Still there!'], b:['Should I cut my holiday short? Nobody will tell me.'], c:['Did the beach just move?']},
+  'sunfish:sun2':{a:['Everybody is looking west. I shall look west too.'], b:['The King\u2019s army swam past at breakfast. Very shiny. Very wet.'], c:['I am not worried. I am only lying here with my eyes open.']},
+  'sunfish:sun3':{a:['Nothing beats a warm shower. Except maybe that light.'], b:['They say he has gone. They also said the caf\u00e9 was open.'], c:['A big shower of ripples, that was. Too big.']},
+  'sunbather:sun1':{a:['That tree is brighter than the sun. I may need a hat.'], b:['If there is a battle, please do it quietly.'], c:['Somebody turned the sand over. With me on it.']},
+  'sunbather:sun2':{a:['Wake me if the tree does anything else.'], b:['Wake me if they attack. Wake me if WE attack. Actually, do not.'], c:['I am awake. Who shook me?']},
+  tour1:{a:['We came for the lake, and got a magic tree as well!'], b:['We nearly went home. Then we thought, no. We are safer together.'], c:['The children loved the wobble. They want another one.']},
+  tour2:{a:['Is the tree for sale? Only asking.'], b:['One fish says attack. One says wait. I only asked the time.'], c:['I have packed, unpacked, and packed again.']},
+  tour3:{a:['Wavy says the flowers can feel it too.'], b:['I made friends with an ape. He ate my crown.'], c:['Is he coming, or is he running? Nobody can say.']},
+  tour4:{a:['Pure bliss, and now with sparkles!'], b:['Not a care in the world. Well, one. A big stone one.'], c:['I am very relaxed. VERY relaxed. Was that a noise?']},
+  tour5:{a:['Best holiday ever. Free lights every night!'], b:['My boys play owls and gargoyles. Nobody wants to be gargoyle.'], c:['Will it be all right? You two look like you would know.']},
+  owl1:{a:['I flew over that tree. Silver, all the way down. Hoo!'], b:['From up high I see campfires. Ours, I think. I hope.'], c:['That was HIM. I know that hoot in my feathers.']},
+  owl2:{a:['My crown turned silver for a minute. A whole minute!'], b:['Go at night, I say. We can see in the dark. Can he?'], c:['Should I fly home to Owl Town? Or is it safer here?']},
+  owl3:{a:['A garland AND a glowing tree. What a week.'], b:['I wrote home. Mother says stay put. Father says charge.'], c:['Every owl on the lake looked up at once. Even me.']}
+};
+const FR_CHAT={orin:1,elsbeth:1,pat1:1,pat2:1,bard:1,townowl:1,townfolk:1,aldric:1,rusty:1,glide:1,toot:1};      // they have nothing else left to do: a rumour IS the talk. Everybody else says theirs, then gets on with it
+function frStage(){ const F=(G&&G.flags)||{}; if(!G || G.part!==2) return ''; if(F.p2_ot_part3Seen) return 'c'; if(F.p2_hl_support) return 'b'; return F.p2_hl_chWisdom?'a':''; }
+function frTwin(o){ let n=0; for(const q of (G.map&&G.map.objects)||[]){ if(q===o) return n; if(q.id===o.id) n++; } return 0; }      // which of the two: they wander, so never by where they stand
+function frKey(o){ return FR[o.kind+':'+o.id]?o.kind+':'+o.id : FR[o.id+'@0']?o.id+'@'+frTwin(o) : (FR[o.id]&&o.id!=='sun1')?o.id : ''; }
+function frReady(id,st){ const F=G.flags;                       // the ones with news or work of their own say that first
+  if(id==='rusty') return st==='b'?!!F.p2_ot_rustyFish:!!F.p2_ot_rustyWoke; if(id==='aldric') return !sklPending('blade') && (st==='b'?!!F.p2_aldricLed:!!F.p2_aldricWoke);
+  if(id==='glide') return !sklPending('bow'); if(id==='toot') return st==='a'||!!F.p2_tootLed; if(id==='gale') return !!F.p2_ot_wallFixed; if(id==='moss') return !!F.p2_moMet && (st!=='a' || !!F.p2_hl_hoistGear);
+  if(id==='registrar') return !!F.p2_registered; if(id==='eric') return !!F.p2_doorOpen; if(id==='wavy') return !!F.p2_metWavy; if(id==='marina') return !!F.p2_metMarina; if(id==='sue') return !!F.p2_metSue; if(id==='capnred') return !!F.p2_metCapn; if(id==='steward') return !!F.p2_fkl_metStewie; if(id==='flipflop') return !!F.p2_fkl_metClerks; if(id==='scratch') return !!F.p2_ot_metScratch; if(id==='watchS') return !!F.p2_ot_metScratch;
+  return true; }
+function frTalk(o,h){                                          // true if this talk was a rumour
+  const st=frStage(); if(!st || !o || G.archery || G.skyLes || G.held) return false; const key=frKey(o), L=key&&FR[key]&&FR[key][st]; if(!L || !frReady(o.id,st)) return false;
+  const chat=!!FR_CHAT[o.id]||!!o.line, F=G.flags, now=G.time||0; F.p2_fr=F.p2_fr||{}; const M=F.p2_fr[key]&&F.p2_fr[key][0]===st?F.p2_fr[key]:[st,0];
+  if(!chat && (M[1]>=L.length || (o._frAt!=null && now-o._frAt<1800))) return false;                     // the busy ones tell each of theirs once, and not two in a row
+  const t=L[M[1]%L.length]; M[1]=(M[1]+1)%(chat?L.length*50:999); F.p2_fr[key]=M; o._frAt=now; try{ saveGame&&saveGame(); }catch(e){}
+  const nm=o.id==='townowl'?'Townsfowl':(o.name||(o.id==='moss'?'Tinker Mo':'')), pages=t.split('|').map(p=>{ const m=p.match(/^(Arlo|Axel|Flip|Flop): (.*)$/); return m?{spkr:m[1],cls:m[1]==='Arlo'?'finn':m[1]==='Axel'?'bram':'',text:m[2]}:{spkr:nm,cls:'',text:p}; });
+  openDialog(pages, chat?null:()=>{ try{ doTalk(o,h); }catch(e){} }); return true; }
 /* ============================================================================
    THE SECRET CAVE  (v5.15.2, Christopher): the old haul road does not stop at the edge of the map. Keep walking west and
    there is a cave under the hanging leaves, with a chest nobody has opened: fifty coins.
@@ -33193,7 +33395,7 @@ const OW=(function(){
 /* Each town gate points at a realm. Walk out of it and the boys set off for that realm on their own —
    the player can still tap any other node on the forest map to change their minds mid-stride. */
 const GATE_DEST={ east:'fishlake', south:'gateway', west:'highline', north:'dragon' };
-function enterOverworld(nodeId, gate){ if(hlSealed()){ hlPart3Card(); return; }
+function enterOverworld(nodeId, gate){
   const gw=G.maps&&G.maps.gateway;
   if(gw&&gw.spawnExit) gw.spawn=gw.spawnExit;   // once the boys are out on the forest map, ANY return to the Gateway arrives through the north gate (Eric's gate), never the arrival arch
   OW.enter(nodeId||G.owNode||'gateway');
@@ -34246,6 +34448,10 @@ function devWantsOwl(){ try{ return /(?:^|[#&?])dev-owltown\b/i.test(location.ha
 function devWantsSky(){ try{ return /(?:^|[#&?])dev-sky\b/i.test(location.hash||''); }catch(e){ return false; } }
 function devJumpSky(){ devJumpRenownDone(); if(Dialogue.active) Dialogue.close(); Object.assign(G.flags,{p2_hl_slip1:true,p2_hl_slip2:true,p2_hl_haulRoadKnown:true,p2_hl_haulRoadSeen:true,p2_hl_skySword:true,p2_skyBow:true,p2_skyBowGlide:true,p2_skyWhirl:true,p2_skyVolley:true});
   G.map=G.maps.hlground; G.mapName='hlground'; lxSyncMode(); G.state='play'; G.frozen=false; G.finn.x=22*TILE; G.finn.y=25*TILE; G.bram.x=23*TILE; G.bram.y=25*TILE; for(const h of heroes()) h.dispWeapon='sword'; syncWeaponButtons(); setObjective(); Cam.follow(G.finn.x,G.finn.y,G.map,true); }
+/* v5.16.0: #dev-lessons - after the medals, beside Sir Aldric at the Gateway, with the sword and the bow and neither move learned yet. */
+function devWantsLessons(){ try{ return /(?:^|[#&?])dev-lessons\b/i.test(location.hash||''); }catch(e){ return false; } }
+function devJumpLessons(){ devJumpSky(); const F=G.flags; Object.assign(F,{p2_hl_chRenown:true,p2_hl_chStrength:true,p2_hl_flowerPicked:true,p2_hl_chWisdom:true,p2_hl_ascentShown:true,p2_hl_nominated:true,p2_hl_support:true,p2_hl_seated:true,p2_hl_medals:true,p2_hl_partEnd:true,p2_hl_seedGiven:true,p2_hl_skyPlanted:true,p2_skyWhirl:false,p2_skyVolley:false,gateOpen:true}); F.p2_stamps=5;
+  G.map=G.maps.gateway; G.mapName='gateway'; lxSyncMode(); G.state='play'; G.frozen=false; G.finn.x=12*TILE; G.finn.y=21*TILE; G.bram.x=13*TILE; G.bram.y=21*TILE; for(const h of heroes()) h.dir='up'; syncWeaponButtons(); setObjective(); Cam.follow(G.finn.x,G.finn.y,G.map,true); try{ saveGame(); }catch(e){} }
 function devWantsAmbush(){ try{ return /(?:^|[#&?])dev-ambush\b/i.test(location.hash||''); }catch(e){ return false; } }
 function devJumpAmbush(){
   Sound.init(); try{ if(Sound.ctx && Sound.ctx.state!=='running' && Sound.ctx.resume) Sound.ctx.resume(); }catch(e){}
@@ -34746,6 +34952,7 @@ function wire(){
   if(devWantsForest()) chapterCard('Part 2: The Forest', ()=>devJumpForest());             // #dev-forest -> skip the title and land in Part 2 with a full carry
   else if(devWantsOwl()) chapterCard('Owl Town (test)', ()=>devJumpOwl());                  // #dev-owltown -> TEMP: drop straight into Owl Town
   else if(devWantsLake()) chapterCard('Fish King Lake (test)', ()=>devJumpLake());          // #dev-fishlake -> TEMP: drop straight in
+  else if(devWantsLessons()) chapterCard('Sky Tree lessons (test)', ()=>devJumpLessons());          // #dev-lessons -> TEMP
   else if(devWantsSky()) chapterCard('Sky Tree weapons (test)', ()=>devJumpSky());          // #dev-sky -> TEMP
   else if(devWantsAmbush()) chapterCard('Road Ambush (test)\nTravel any road to be ambushed', ()=>devJumpAmbush());   // #dev-ambush -> TEMP: test the ambushto Fish King Lake
   // Sound preference (default On, which also enables the sound effects for the first time)

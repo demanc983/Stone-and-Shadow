@@ -160,7 +160,7 @@ const M = [
   ['Darkfeather sends a bird for an ape already coming', "    if(F.p2_hl_moCalled && !F.p2_hl_hoistGear)\n      return [{spkr:'Darkfeather',cls:'',text:'Tinker Mo is coming. The whole forest heard her say so.'},", "    if(false)\n      return [{spkr:'Darkfeather',cls:'',text:'Tinker Mo is coming. The whole forest heard her say so.'},"],
   ['Longsight asks them to name somebody after they named her', "    if(F.p2_hl_nominated) return [{spkr:'Longsight',cls:'',text:'Me. You named ME.'},", "    if(false) return [{spkr:'Longsight',cls:'',text:'Me. You named ME.'},"],
   ['Muddystep answers the Honeypaw question nobody asked', "      return (F.p2_hl_hpTold ? [{spkr:'Muddystep',cls:'',text:'Honeypaw sent you? Not even she has had any luck with this one.'}] : []).concat([", "      return (true ? [{spkr:'Muddystep',cls:'',text:'Honeypaw sent you? Not even she has had any luck with this one.'}] : []).concat(["],   // re-aimed v5.12.3 #9
-  ["Aldric falls through to the dug key after the vote", "    if(F.p2_hl_support){\n      if(F.p2_ot_part3Seen){ openDialog([{spkr:'Sir Aldric'", "    if(false){\n      if(F.p2_ot_part3Seen){ openDialog([{spkr:'Sir Aldric'"],   // RE-AIMED (v5.14.5)
+  ["Aldric falls through to the dug key after the vote", "    if(F.p2_hl_support){\n      if(!F.p2_ot_part3Seen) F.p2_aldricLed=true;", "    if(false){\n      if(!F.p2_ot_part3Seen) F.p2_aldricLed=true;"],   // re-aimed v5.16.0
   ["the landing narrates again", "text:'Arlo! The whole village came out to watch you!'", "text:'The whole village has come out onto the deck.'"],   // RE-AIMED (v5.14.7)
   ['Rusty runs long again', "{spkr:'Rusty',cls:'',text:'A leader in that hall, and the apes coming down. You did it, lads.'},", "{spkr:'Rusty',cls:'',text:'A leader in that hall at last, and the apes coming down with you. You did it, lads.'},"],
   ['Softbark goes quiet about the brass', "    if(F.p2_hl_rung) return [{spkr:'Softbark',cls:'',text:'Two names at the same mark. I never thought I would see it.'},", "    if(false) return [{spkr:'Softbark',cls:'',text:'Two names at the same mark. I never thought I would see it.'},"],   // re-aimed v5.12.2
@@ -256,7 +256,7 @@ const M = [
   ["Strongknot tells instead of asking", "        out.push({spkr:'Strongknot',cls:'',text:'Did you see the old service road near the lift on the ground floor?'},", "        out.push({spkr:'Strongknot',cls:'',text:'West of the lift there is an old service road.'},"],   // re-aimed v5.14.0
   ['Axel always saw the road', "{spkr:'Axel',cls:'bram',text: F.p2_hl_haulRoadSeen ? 'I did!' : 'No, but we will look!'},", "{spkr:'Axel',cls:'bram',text:'I did!'},"],
   ["Axel doubts his amulet", "                 {spkr:'Axel',cls:'bram',text:'I have the strength with my amulet. Easy!'},\n                 {spkr:'Strongknot',cls:'',text:'Take the zip", "                 {spkr:'Strongknot',cls:'',text:'Take the zip"],   // re-aimed v5.14.0
-  ['the rope line goes back', "      out.push({spkr:'Strongknot',cls:'',text:'I\\u2019ll focus on the rope - you boys sort '+need+'!'}); }", "      out.push({spkr:'Strongknot',cls:'',text:'The rope is mine. Bring me the rest.'}); }"],   // re-aimed v5.12.5
+  ["the rope line goes back", "text:'I\\u2019ll focus on the rope - you boys sort '+need+'!'});", "text:'The rope is mine. Bring me the rest.'});"],   // re-aimed v5.16.0
   ['Strongknot lays out Strength to unstamped boys', "    {spkr:'Strongknot',cls:'',text:'If you become officially stamped Challengers then maybe we have hope.'}]);", "    {spkr:'Strongknot',cls:'',text:'\\u2026Wait. I have an idea! Mending the big lift IS the Strength trial!'}]);"],   // re-aimed 1 Nov
   ['unstamped boys get the work on a second visit', "    if(!F.p2_hl_registered)\n      return [{spkr:'Strongknot',cls:'',text:'If only you were stamped Challengers. That would be something.'},", "    if(false)\n      return [{spkr:'Strongknot',cls:'',text:'If only you were stamped Challengers. That would be something.'},"],
   ['Muddystep gives his speech every visit', "    if(!F.p2_hl_msTold){\n      F.p2_hl_msTold=true; saveGame&&saveGame();", "    if(!F.p2_hl_msTold){\n      saveGame&&saveGame();"],   // re-aimed v5.12.3 #9
@@ -440,8 +440,8 @@ const M = [
   ['the old bed stays in same-version saves', "  if(s.maps && s.maps.hlroom_ben && !(s.maps.hlroom_ben.o||[]).some(o=>o&&o.id==='bentable')){ delete s.maps.hlroom_ben; }", "  "],
   ['every save of the room is dropped', "  if(s.maps && s.maps.hlroom_ben && !(s.maps.hlroom_ben.o||[]).some(o=>o&&o.id==='bentable')){ delete s.maps.hlroom_ben; }", "  if(s.maps && s.maps.hlroom_ben){ delete s.maps.hlroom_ben; }"],
   /* v5.12.1c - Oakhide's Ape Army, the book's cover hold */
-  ['the Ape Army line is gone', "            {spkr:'Oakhide',cls:'',text:'Ironhide and I lead the Ape Army and we know how much'},\n            {spkr:'Oakhide',cls:'',text:'this village will soon need protecting.'},\n", ""],
-  ['Ironhide is not named', "text:'Ironhide and I lead the Ape Army and we know how much'", "text:'Oakhide and I lead the Ape Army and we know how much'"],
+  ["the Ape Army line is gone", "            {spkr:'Oakhide',cls:'',text:'Ironback and I lead the Ape Army and we know how much'},\n            {spkr:'Oakhide',cls:'',text:'this village will soon need protecting.'},\n", ""],   // re-aimed v5.16.0
+  ["Ironback has the wrong name again", "text:'Ironback and I lead the Ape Army", "text:'Ironhide and I lead the Ape Army"],   // re-aimed v5.16.0
   ['the "But..." page is back', "text:'So if you mean to make a difference boys, perhaps you can explore\\u2026another way.'", "text:'But\\u2026 there is possibly a way.'"],
   ['the legend lost the Great Ape', "            {spkr:'Oakhide',cls:'',text:'The Great Ape had all three. He founded High Line Village, every plank.'},\n", ""],
   ['the cover is not held', "const LB_COVER_HOLD=120;", "const LB_COVER_HOLD=0;"],
@@ -488,7 +488,7 @@ const M = [
   ['the Trial throw outlives the ring', "  return (G.spitCredit|0)>0 || !!F.p2_hl_freeGo || (F.p2_hl_registered && F.p2_hl_spatOnce && !F.p2_hl_rung);", "  return (G.spitCredit|0)>0 || !!F.p2_hl_freeGo || (F.p2_hl_registered && F.p2_hl_spatOnce && !F.p2_hl_chRenown);"],
   ['Warmroost waits for Inkpaw to know it rang', "    if(F.p2_hl_rung) return [{spkr:'Warmroost',cls:'',text:'New line on my floor. New name on my wall.'},   // v5.12.2 #4: rung", "    if(F.p2_hl_chRenown) return [{spkr:'Warmroost',cls:'',text:'New line on my floor. New name on my wall.'},   // v5.12.2 #4: rung"],
   ['Honeypaw waits for Inkpaw', "    if(F.p2_hl_rung) return [{spkr:'Honeypaw',cls:'',text:'You equalled it! Nobody has ever equalled it!'},", "    if(F.p2_hl_chRenown) return [{spkr:'Honeypaw',cls:'',text:'You equalled it! Nobody has ever equalled it!'},"],
-  ['Coppergrip waits for Inkpaw', "    if(F.p2_hl_rung) return hlStampOffer([{spkr:'Coppergrip',cls:'',text:'You RANG it. Forty years I waited to hear that.'},", "    if(F.p2_hl_chRenown) return hlStampOffer([{spkr:'Coppergrip',cls:'',text:'You RANG it. Forty years I waited to hear that.'},"],
+  ["Coppergrip waits for Inkpaw", "    if(F.p2_hl_rung) return hlStampOffer([{spkr:'Coppergrip',cls:'',text:'You RANG it! I heard", "    if(F.p2_hl_chRenown) return hlStampOffer([{spkr:'Coppergrip',cls:'',text:'You RANG it! I heard"],   // re-aimed v5.16.0
   ['an old Renown save never rang', "  if(G.flags.p2_hl_chRenown && !G.flags.p2_hl_rung) G.flags.p2_hl_rung=true;   // v5.12.2 #4", ""],
   ['a ring in a save is a Renown', "  if(G.flags.p2_hl_chRenown && !G.flags.p2_hl_rung) G.flags.p2_hl_rung=true;   // v5.12.2 #4", "  if(G.flags.p2_hl_chRenown && !G.flags.p2_hl_rung) G.flags.p2_hl_rung=true; if(G.flags.p2_hl_rung) G.flags.p2_hl_chRenown=true;   // v5.12.2 #4"],
   ['Honeypaw says nothing of the difficult hen', "             .concat(F.p2_hl_egg ? [] : [\n               {spkr:'Honeypaw',cls:'',text:'I used to get my eggs off Muddystep\\u2019s last hen. Lovely bird.'},", "             .concat(true ? [] : [\n               {spkr:'Honeypaw',cls:'',text:'I used to get my eggs off Muddystep\\u2019s last hen. Lovely bird.'},"],   // re-aimed v5.12.3 #9
@@ -617,7 +617,7 @@ const M = [
   ['Downfeather forgets the bars', "              {spkr:'Downfeather',cls:'',text:'And those bars on the wall - swing them like an ape would!'},\n", ""],
   ['Downfeather forgets just be boys', "              {spkr:'Downfeather',cls:'',text:'Just be boys in here. OK?'},\n", ""],   // re-aimed v5.12.4a
   ['Arlo does not thank her', "              {spkr:'Arlo',cls:'finn',text:'So kind, thank you!'}]; }", "              ]; }"],
-  ['the rest line is gone', "    const rest={spkr:'Downfeather',cls:'',text:'Tired? The beds are made. Bored? The bars are up.'};", "    const rest={spkr:'Downfeather',cls:'',text:'Tired? The beds are made.'};"],
+  ["Downfeather always says the same first", "(F.p2_hl_dfN-1)%4]", "0]"],   // re-aimed v5.16.0
   ['the bars answer PLAY', "    if(o.interact==='hlSwing') return 'SWING';", "    if(o.interact==='hlSwing') return 'PLAY';"],
   ['the east post is missing', "    m.obj('hlbars',HL_BARS.x1,HL_BARS.row,{id:'barsE', side:'E', interact:'hlSwing', solid:true, baseY:(HL_BARS.row+1)*TILE});", ""],
   ['the rungs are walked through', "    for(let bx=HL_BARS.x0+1; bx<HL_BARS.x1; bx++) m.obj('blocker',bx,HL_BARS.row,{});\n", ""],
@@ -724,7 +724,7 @@ const M = [
   /* v5.12.3d - the stubborn layer: Christopher's words, the peck, unseen OR unbreakable */
   ['Muddystep forgets the dangerous peck', "              {spkr:'Muddystep',cls:'',text:'And she pecks dangerously!'},\n", ""],
   ['Arlo does not wonder about the powers', "              {spkr:'Arlo',cls:'finn',text:'I wonder how we can get the eggs. Maybe our powers could help?'}]; }", "              ]; }"],
-  ['the bargain is two in three', "              {spkr:'Muddystep',cls:'',text:'in every three you can collect from her.'},", "              {spkr:'Muddystep',cls:'',text:'in every two you can collect from her.'},"],
+  ["the bargain is two in three", "one egg in every three is yours", "two eggs in every three are yours"],   // re-aimed v5.16.0
   ['stone does not get past her', "  const unseen=(her.kind==='finn' && her.invisible), stone=(her.kind==='bram' && her.powT>0);", "  const unseen=(her.kind==='finn' && her.invisible), stone=false;"],
   ['stone gets past her unpowered', "  const unseen=(her.kind==='finn' && her.invisible), stone=(her.kind==='bram' && her.powT>0);", "  const unseen=(her.kind==='finn' && her.invisible), stone=(her.kind==='bram');"],
   ['light no longer gets past her', "  if(unseen || stone){", "  if(stone){"],
@@ -734,7 +734,7 @@ const M = [
   ['the boys prescribe the Light again', "                {spkr:'Axel',cls:'bram',text:'Our powers, Arlo. One of them will do it.'}]);   // v5.12.3d: the choice is theirs", "                {spkr:'Axel',cls:'bram',text:'The Light, Arlo. Use the Light.'}]);"],
   ['the reminder names one power', "              {spkr:'Axel',cls:'bram',text:'Unseen, or unbreakable. One of our powers, Arlo.'}]);", "              {spkr:'Axel',cls:'bram',text:'She has to not SEE you, Arlo.'}]);"],
   ['Axel does not count the third', "      openDialog([stone ? {spkr:'Axel',cls:'bram',text:'Three. She pecked me every time and I never felt it.'}\n                        : {spkr:'Arlo',cls:'finn',text:'Three. She never looked up once.'},", "      openDialog([{spkr:'Arlo',cls:'finn',text:'Three. She never looked up once.'},"],
-  ['the stone way has no words', "    else if(stone)\n      openDialog([{spkr:'Axel',cls:'bram',text:'Peck away. I cannot feel a thing.'},\n                  {spkr:'Axel',cls:'bram',text:'One. Still warm.'},\n                  {spkr:'Arlo',cls:'finn',text:'Two more, Axel. Quick, while the Stone lasts.'}]);\n", ""],
+  ["the stone way has no words", "    else if(stone)\n      openDialog(got ? [", "    else if(stone)\n      (()=>{})(got ? ["],   // re-aimed v5.16.0
   ['Muddystep hints at one power', "              {spkr:'Muddystep',cls:'',text:'A hand she cannot see, or one she cannot hurt. That is the trick.'}]);", "              {spkr:'Muddystep',cls:'',text:'Get near her unseen and she will never know.'}]);"],
   ['the parrot hints at one power', "return S+'The hen pecks! Be unseen, or be stone!';   // v5.12.3d", "return S+'The hen sees you! Be unseen, unseen!';"],
   /* v5.12.4 - Christopher's sixteen */
@@ -993,7 +993,7 @@ const M = [
   ['the carved owl does not point at the door', "text:'The Great Owl is in there. Brown Owl keeps the door.'}", "text:'A big owl.'}"],
   ["the seed bed is not last", "  m.obj('hwskybed',HL_SKYBED[0],HL_SKYBED[1],{id:'hwskybed', interact:'hlSkyBed', solid:false, vhidden:true, baseY:(HL_SKYBED[1]+1)*TILE});\n", ""],   // re-aimed v5.14.0
   ["the plant is never seen", "o.vhidden=!(st==='growing'||st==='grown'||G._skyAway);", "o.vhidden=true;"],   // re-aimed v5.15.2
-  ['Old Ben does not know the seed', "      if(st==='bare') return [{spkr:'Old Ben',cls:'',text:'A Sky Tree seed! I have not seen one in twenty years.'},", "      if(st==='bare') return [{spkr:'Old Ben',cls:'',text:'A seed.'},"],
+  ["Old Ben does not know the seed", "A Sky Tree seed! I have not held one in twenty years.", "A seed."],   // re-aimed v5.16.0
   ['the seed never grows', "    F.p2_hl_skyGrow=(F.p2_hl_skyGrow|0)+1;", ""],
   ["it grows no sword", "  F.p2_hl_skySword=true; G._skyAway={t:0};", "  G._skyAway={t:0};"],   // re-aimed v5.15.2
   ['Longsight suspects nobody', "              {spkr:'Longsight',cls:'',text:'I always thought his raiders did one last wicked thing.'},", ""],
@@ -1206,7 +1206,7 @@ const M = [
   ["5.14.5 RUSTY: sends them back", "F.p2_hl_support && F.p2_ot_part3Seen){          // v5.14.5", "false){          // v5.14.5"],
   ["5.14.5 RUSTY: the fish is lost", ".concat(F.p2_ot_rustyFish?[]:[", ".concat(true?[]:["],
   ["5.14.5 ALDRIC: sends them back", "      if(F.p2_ot_part3Seen){ openDialog([{spkr:'Sir Aldric'", "      if(false){ openDialog([{spkr:'Sir Aldric'"],
-  ["5.14.5 TOOT: luck for ever", "    if(G.flags.p2_hl_support){                                              // v5.14.5", "    if(false){                                              // v5.14.5"],
+  ["5.14.5 TOOT: luck for ever", "    if(G.flags.p2_hl_support){ G.flags.p2_tootLed=true;", "    if(false){ G.flags.p2_tootLed=true;"],   // re-aimed v5.16.0
   ["5.14.5 CLAW: Strongknot never told", "&& F.p2_hl_knotTold && !F.p2_hl_knotClaw &&", "&& false &&"],
   ["5.14.5 CLAW: told every time", "F.p2_hl_knotClaw=true;", ""],
   ["5.14.5 CLAW: never handed in", "const clawPg=(F.p2_hl_clawFound && !F.p2_hl_clawGiven) ?", "const clawPg=false ?"],
@@ -1378,15 +1378,6 @@ const M = [
   ["5.15.1 CHARGE: other words", "light the Big Owl and unite the forest.", "light the Big Owl."],
   ["5.15.1 OWL: a she again", "he\\u2019s resting.'})]); return; }", "she\\u2019s resting.'})]); return; }"],
   ["5.15.1 FILM: weapons over the film", "&&!G.hlFinale)?'flex':'none';", ")?'flex':'none';"],
-  ["5.15.1 ROAD: the road is open", "    if(hlSealed()){ hlPart3Card(); return; }                         // v5.15.1 (Christopher #6)\n    if(!owexitOpen", "    if(!owexitOpen"],
-  ["5.15.1 ROAD: a stamp gets them out", "  if(hlSealed()){ hlPart3Card(); return; }                         // v5.15.1 (Christopher #6)\n  if((F.p2_stamps", "  if((F.p2_stamps"],
-  ["5.15.1 ROAD: sent to buy a stamp first", "  if(hlSealed()){ hlPart3Card(); return; }                         // v5.15.1 (Christopher #6): before it sends them to buy a stamp\n", ""],
-  ["5.15.1 ROAD: the post slips through", "function tpGo(mapName){\n  if(hlSealed()){ hlPart3Card(); return; }", "function tpGo(mapName){"],
-  ["5.15.1 ROAD: the map slips through", "if(hlSealed()){ hlPart3Card(); return; }\n  const gw", "const gw"],
-  ["5.15.1 ROAD: shut from the start", "G.part===2 && F.p2_hl_partEnd && areaOf", "G.part===2 && areaOf"],
-  ["5.15.1 ROAD: shut outside as well", "&& areaOf(G.mapName)==='highline'); }\nfunction hlPart3Card", "&& true); }\nfunction hlPart3Card"],
-  ["5.15.1 ROAD: turned back without a word", "chapterCard(PART3_CARD); }", "}"],
-  ["5.15.1 ROAD: the banner still sends them out", "      t=hlSealed() ? (", "      t=false ? ("],
   ["5.15.2 FLOWER: he does not ask", "{spkr:'Strongknot',cls:'',text:'Aye!'}], ()=>", "], ()=>"],
   ["5.15.2 FLOWER: picks itself", "  else if(A.ph==='pick'){ /* waits", "  else if(A.ph==='pick'){ hlFlowerPick(); /* waits"],
   ["5.15.2 FLOWER: no button", "return (G.hlAscent.ph==='pick' && !Dialogue.active)?'PICK':'';", "return '';"],
@@ -1402,7 +1393,7 @@ const M = [
   ["5.15.2 GIFT: held up for good", "--G.skyRaise.t<=0", "--G.skyRaise.t<=-900"],
   ["5.15.2 GIFT: the pack does not have it", "  if(F.p2_hl_skySword) list.push(", "  if(false) list.push("],
   ["5.15.2 GIFT: not counted as theirs", "!!(F.p2_ownSword||F.p2_hl_skySword)", "!!(F.p2_ownSwordX)"],
-  ["5.15.2 LOCK: known at once", "return skyHas(k) && !!(k==='blade'?F.p2_skyWhirl:F.p2_skyVolley);", "return skyHas(k);"],
+  ["5.15.2 LOCK: known at once", "(sklLive(k) || !!(k==='blade'?F.p2_skyWhirl:F.p2_skyVolley))", "true"],   // re-aimed v5.16.0
   ["5.15.3 LOCK: a hold is caught before it is taught", "function skyDown(k){ if(!skyKnows(k) ||", "function skyDown(k){ if(!skyHas(k) ||"],
   ["5.15.3 LOCK: starts untaught", "const h=leadHero(); if(!skyKnows(k) || !skyCan(h)) return false;", "const h=leadHero(); if(!skyHas(k) || !skyCan(h)) return false;"],
   ["5.15.3 NOTEPAD: no cave", "      {t:'Find the secret cave down on the forest floor', done:!!F.p2_hl_caveFound, hide:!(F.p2_hl_haulRoadKnown||F.p2_hl_caveFound)},", ""],   // re-aimed v5.15.4
@@ -1423,7 +1414,7 @@ const M = [
   ["5.15.2 WHIRL: while held still", "G.state==='play' && !G.frozen && !LXM && !G.archery", "G.state==='play' && !LXM && !G.archery"],
   ["5.15.2 CUT: takes a kept tree", "|| o.gone || o.keep) return false;", "|| o.gone) return false;"],
   ["5.15.2 CUT: opens the hidden road", "!F.p2_hl_haulRoadKnown && hlgHiddenWay(o.tx,o.ty)) return false;", "false) return false;"],
-  ["5.15.2 CUT: past Eric\u2019s twenty", "(F.p2_treesFelled||0)>=20) return false;\n  return true;", "false) return false;\n  return true;"],
+  ["5.15.2 CUT: past Eric's twenty", "(F.p2_treesFelled||0)>=20) return false;\n  if(G.mapName==='swordfield')", "false) return false;\n  if(G.mapName==='swordfield')"],   // re-aimed v5.16.0
   ["5.15.2 CUT: fells nothing", "if(!amb) skyFell(h.x+8,h.y+10,SKY.R+4); }", "}"],
   ["5.15.2 CUT: fells half the wood", "skyFell(h.x+8,h.y+10,SKY.R+4)", "skyFell(h.x+8,h.y+10,SKY.R+80)"],
   ["5.15.2 VOLLEY: one arrow at a time", "for(let i=0;i<4;i++){ const a=S.a+i*1.5708;", "for(let i=0;i<1;i++){ const a=S.a+i*1.5708;"],
@@ -1447,7 +1438,50 @@ const M = [
   ["5.15.2 SAVES: the seed is lost", "if(F.p2_hl_skyPlanted){ F.p2_hl_skyPlanted=false; F.p2_hl_skyGrow=0; }", ""],
   ["5.15.2 SAVES: a second flower", "if(F.p2_hl_chStrength) F.p2_hl_flowerPicked=true; }", "}"],
   ["5.15.2 SAVES: every load digs it up", "if(_verLt(s.gv,'5.15.2')){ const F=G.flags;", "if(true){ const F=G.flags;"],
-  ["5.15.2 OBJ: nothing about the plant", "F.p2_hl_skyPlanted && !F.p2_hl_skySword ? 'See what grows", "false ? 'See what grows"],
+  ["5.15.2 OBJ: nothing about the plant", "(inHL && F.p2_hl_partEnd && F.p2_hl_skyPlanted && !F.p2_hl_skySword) ? 'See what", "false ? 'See what"],   // re-aimed v5.16.0
+  ["5.16.0 ROAD: the banner forgets the seed", "(inHL && F.p2_hl_partEnd && F.p2_hl_seedGiven && !F.p2_hl_skyPlanted) ? 'Plant", "false ? 'Plant"],
+  ["5.16.0 ROAD: the banner forgets Sir Aldric", "(F.p2_ot_part3Seen && F.p2_hl_skySword && !F.p2_skyWhirl) ?", "false ?"],
+  ["5.16.0 ROAD: the banner forgets Glide", "(F.p2_ot_part3Seen && F.p2_skyBow && !F.p2_skyVolley) ?", "false ?"],
+  ["5.16.0 PART 3: Brown Owl does not say why", "B('So is Part 3! Come back soon, boys.')", "B('Come back soon, boys.')"],
+  ["5.16.0 PART 3: always the same answer", "][(n-1)%4])); return; }", "][0])); return; }"],
+  ["5.16.0 PART 3: not a word at the first telling", "But he must be made ready, and so must Part 3.", "But he must be made ready."],
+  ["5.16.0 LESSON: Glide never offers", "    if(skyLessonAsk('bow')) return;", ""],
+  ["5.16.0 LESSON: Sir Aldric never offers", "    if(skyLessonAsk('blade')) return;", ""],
+  ["5.16.0 LESSON: offered without the weapon", "(!!F.p2_skyBow && !F.p2_skyVolley)", "(!F.p2_skyVolley)"],
+  ["5.16.0 LESSON: sword lesson without the sword", "(!!F.p2_hl_skySword && !F.p2_skyWhirl)", "(!F.p2_skyWhirl)"],
+  ["5.16.0 LESSON: long speech every time", "again=!!(F.p2_sklMet||{})[k]", "again=false"],
+  ["5.16.0 LESSON: learns nothing", "F[SKL[k].flag]=true; try{ saveGame", "try{ saveGame"],
+  ["5.16.0 LESSON: learns both at once", "F[SKL[k].flag]=true;", "F.p2_skyWhirl=F.p2_skyVolley=true;"],
+  ["5.16.0 LESSON: cannot try it", "return !!(S && S.k===k && (S.ph==='ring'||S.ph==='waves'));", "return false;"],
+  ["5.16.0 LESSON: hands on during the show", "(S.ph==='ring'||S.ph==='waves'));", "true);"],
+  ["5.16.0 LESSON: straw cannot be hit", "if(m.dead) return; m.dead=true; m.fall=0;", "return;"],
+  ["5.16.0 LESSON: nobody loses", "if(S.bop>SKL_LET){", "if(false){"],
+  ["5.16.0 LESSON: nothing ever reaches him", "if(d<11){ m.dead=true; m.bop=true; S.bop++;", "if(d<11){ m.dead=true; m.bop=true;"],
+  ["5.16.0 LESSON: the ring stays down", "fxPop(h.x+8,h.y-16,'Hold it for longer!','#ffe39a'); sklRing(S); S.t=0;", "S.t=0;"],
+  ["5.16.0 LESSON: left frozen", "S.o.facing=C.face; } G.frozen=false; skyClear(); }", "S.o.facing=C.face; } skyClear(); }"],
+  ["5.16.0 LESSON: follows them out of the door", "if(G.mapName!==C.map){ skyLessonEnd(); return; }", ""],
+  ["5.16.0 LESSON: no way home", "skyLessonEnd(); if(k==='blade') skyLessonHome();", "skyLessonEnd();"],
+  ["5.16.0 LESSON: the clearing loses its trees", "  if(G.mapName==='swordfield') return false;", ""],
+  ["5.16.0 LESSON: no whirl in the clearing", "(G.mapName!=='swordfield' || !!G.skyLes)", "G.mapName!=='swordfield'"],
+  ["5.16.0 LESSON: chats through it", "  if(G.skyLes && o.id===SKL[G.skyLes.k].id){", "  if(false){"],
+  ["5.16.0 RUMOUR: silence", "  if(frTalk(o,h)) return; ", "  "],
+  ["5.16.0 RUMOUR: the same one for ever", "M[1]=(M[1]+1)%(chat?L.length*50:999);", "M[1]=0;"],
+  ["5.16.0 RUMOUR: never past the tree", "if(F.p2_hl_support) return 'b'; return F.p2_hl_chWisdom", "return F.p2_hl_chWisdom"],
+  ["5.16.0 RUMOUR: before the tree wakes", "return F.p2_hl_chWisdom?'a':''; }", "return 'a'; }"],
+  ["5.16.0 RUMOUR: the Great Owl goes unnoticed", "if(F.p2_ot_part3Seen) return 'c'; ", ""],
+  ["5.16.0 RUMOUR: two owls, one story", "o.id+'@'+frTwin(o) :", "o.id+'@0' :"],
+  ["5.16.0 RUMOUR: the counter never opens", "if(!chat && (M[1]>=L.length || (o._frAt!=null && now-o._frAt<1800))) return false;", ""],
+  ["5.16.0 RUMOUR: Rusty gossips first", "if(id==='rusty') return st==='b'?!!F.p2_ot_rustyFish:!!F.p2_ot_rustyWoke;", ""],
+  ["5.16.0 RUMOUR: Sir Aldric gossips first", "return !sklPending('blade') && (st==='b'?!!F.p2_aldricLed:!!F.p2_aldricWoke);", "return true;"],
+  ["5.16.0 QC: the second egg is One again", "openDialog(got ? [{spkr:'Arlo'", "openDialog(false ? [{spkr:'Arlo'"],
+  ["5.16.0 QC: she gasps at the egg twice", "(((G.flags||{}).p2_hl_hpEggSeen) ?", "(false ?"],
+  ["5.16.0 QC: sign on before the Laws", "if(!F.p2_hl_registered && !F.p2_hl_lawRead && !F.p2_hl_lawRumour) return", "if(false) return"],
+  ["5.16.0 QC: sign on before the book", "if(!F.p2_hl_registered && !F.p2_hl_lawRead) return [rest", "if(false) return [rest"],
+  ["5.16.0 QC: the same job twice", "if(!first && F.p2_hl_knotSig===sig)", "if(false)"],
+  ["5.16.0 QC: every shelf the same", "{v:shV[(shN++)%shV.length],", "{v:'bottles',"],
+  ["5.16.0 QC: the old price", "cost:125, flag:'p2_skyBow'", "cost:100, flag:'p2_skyBow'"],
+  ["5.16.0 QC: Brackenfoot stands still", "if(F.p2_hl_registered) return [{spkr:'Brackenfoot'", "if(false) return [{spkr:'Brackenfoot'"],
+  ["5.16.0 QC: Smallpaw stands still", "if(F.p2_hl_rung) return [{spkr:'Smallpaw'", "if(false) return [{spkr:'Smallpaw'"],
 ];
 
 let bad = 0;
