@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Light & Stone dialogue approval</title>
+<meta name="claude:search" content="Approval list of dialogue changes for the game Light & Stone. Each numbered card shows the current line and the proposed one, with buttons to approve, keep the old line or suggest a change, and a button that copies all the answers. Forest green with parchment speech boxes.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#1f4a33,#0f2419);--card:light-dark(#fbf4e2,#1d3527);--ink:light-dark(#22291f,#f3ecd8);--soft:light-dark(#5b604f,#b9c4b1);--on:#fdf6e3;--gold:#ffcb47;--yes:light-dark(#1f7a45,#5fd08d);--box:light-dark(#fff,#294636)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--on);font:17px/1.5 Georgia,'Times New Roman',serif;overflow-x:clip}
+main{max-width:720px;margin:auto;padding:24px 16px 150px}h1{font-size:34px;line-height:1.05;margin:0 0 12px}h2{font-size:25px;line-height:1.1;margin:44px 0 6px;color:var(--gold)}p{margin:0 0 12px}
+article{background:var(--card);color:var(--ink);border-radius:14px;padding:16px;margin:14px 0}article h3{margin:0 0 8px;font-size:18px}small{font-size:15px;color:var(--soft);display:block}
+.new{background:var(--box);border-radius:10px;padding:10px 12px;margin:6px 0;font-size:18px}.b{display:flex;gap:8px;margin-top:12px}
+button{font:600 16px/1.2 system-ui,sans-serif;min-height:46px;border-radius:10px;border:2px solid var(--soft);background:transparent;color:inherit;flex:1;padding:6px 8px;cursor:pointer}button:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button[aria-pressed=true]{background:var(--yes);border-color:var(--yes);color:light-dark(#fff,#0f2419)}textarea{width:100%;font:16px/1.4 system-ui,sans-serif;margin-top:10px;padding:10px;border-radius:10px;border:2px solid var(--soft);background:var(--box);color:var(--ink)}
+footer{position:fixed;inset:auto 0 0;background:#10291c;color:var(--on);padding:10px 16px calc(12px + env(safe-area-inset-bottom))}footer div{max-width:720px;margin:auto}footer .b{margin-top:6px}#copy{background:var(--gold);border-color:var(--gold);color:#22291f}#out{height:120px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main><h1>Dialogue to approve</h1><p>__N__ changes. Tap an answer on each, or skip to the end and approve the rest. Then tap Copy my answers and paste them into the chat.</p><p>Each pale box is one speech box in the game. Nothing here is in the game yet.</p><div id="list"></div></main>
+<footer><div><span id="n" role="status"></span><textarea id="out" hidden readonly aria-label="Your answers"></textarea><div class="b"><button id="rest">Approve the rest</button><button id="copy">Copy my answers</button></div></div></footer>
+<script>{
+const S=__DATA__,N=__N__,KEY='ls-dlg-517';let A={};
+const $=i=>document.getElementById(i),e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(A))}catch(_){}};
+$('list').innerHTML=S.map(s=>`<section><h2>${e(s.t)}</h2>${s.note?`<p>${e(s.note)}</p>`:''}${s.items.map(([n,w,o,b,y])=>`<article id="c${n}"><h3>${n}. ${e(w)}</h3><small>${/^Now, every/.test(o)?e(o):'Now: '+e(o)}</small>${b.map(t=>`<div class="new">${e(t)}</div>`).join('')}${y?`<small>${e(y)}</small>`:''}<div class="b">${[['y','Approve'],['k','Keep old'],['c','Change']].map(([k,t])=>`<button data-n="${n}" data-k="${k}" aria-pressed="false">${t}</button>`).join('')}</div><textarea id="t${n}" data-n="${n}" hidden rows="3" aria-label="Your wording for ${n}" placeholder="Your wording, or what to change"></textarea></article>`).join('')}</section>`).join('');
+function show(){for(const b of document.querySelectorAll('[data-k]'))b.setAttribute('aria-pressed',(A[b.dataset.n]||{}).k===b.dataset.k);
+ for(let n=1;n<=N;n++){const t=$('t'+n),a=A[n]||{};t.hidden=a.k!=='c';if(document.activeElement!==t)t.value=a.t||''}
+ const d=Object.values(A).filter(a=>a.k).length;$('n').textContent=d===N?'All '+N+' answered':d+' of '+N+' answered'}
+$('list').addEventListener('click',v=>{const b=v.target.closest('[data-k]');if(!b)return;const n=b.dataset.n,a=A[n]||{};A[n]={...a,k:a.k===b.dataset.k?'':b.dataset.k};save();show();if(A[n].k==='c')$('t'+n).focus()});
+$('list').addEventListener('input',v=>{const n=v.target.dataset.n;if(n){A[n]={...A[n],t:v.target.value};save()}});
+$('rest').onclick=()=>{for(let n=1;n<=N;n++)if(!(A[n]||{}).k)A[n]={...A[n],k:'y'};save();show()};
+const text=()=>{const g=k=>Object.keys(A).filter(n=>A[n].k===k).map(Number).sort((a,b)=>a-b),y=g('y'),k=g('k'),c=g('c'),o=[];for(let n=1;n<=N;n++)if(!(A[n]||{}).k)o.push(n);
+ return 'Dialogue answers\n'+(y.length===N?'Approve all '+N:'Approve: '+(y.join(', ')||'none'))+(k.length?'\nKeep old: '+k.join(', '):'')+c.map(n=>'\nChange '+n+': '+(A[n].t||'(no wording given)')).join('')+(o.length?'\nNot answered: '+o.join(', '):'')};
+$('copy').onclick=async()=>{const t=text();try{await navigator.clipboard.writeText(t);$('n').textContent='Copied. Paste it into the chat.'}catch(_){const o=$('out');o.hidden=false;o.value=t;o.focus();o.select();$('n').textContent='Select and copy this text.'}};
+const boot=d=>{try{A=(d&&d.A)||JSON.parse(localStorage.getItem(KEY))||{}}catch(_){A={}}show()};
+const h=window.claude&&window.claude.hot;if(h&&h.snapshot)h.snapshot(()=>({A}));if(h&&h.ready)h.ready(boot);else boot(h&&h.data);
+}</script></body></html>

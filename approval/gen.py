@@ -1,0 +1,132 @@
+import re,json,html
+D={}
+for l in open('/tmp/all_dlg.txt',encoding='utf8'):
+    m=re.match(r"(\d+) ([^:]*): (.*)$",l.rstrip('\n'))
+    if m: D.setdefault(int(m[1]),[]).append((m[2].strip('"'),m[3].strip("'")))
+def now(n,k=None):
+    L=D[n]; b=[x for x in L if k is None or k in x[1]]; assert b,(n,k); return max(b,key=lambda x:len(x[1]))
+S=[]
+def sec(t,note): S.append([t,note,[]])
+def add(who,old,new,why=''): S[-1][2].append([who,old,new.split(' | '),why])
+G=open('/home/claude/ls/ls/game.js',encoding='utf8').read()
+def chk(t):
+    u=''.join(c if ord(c)<128 else '\\u%04x'%ord(c) for c in t); U=''.join(c if ord(c)<128 else '\\u%04X'%ord(c) for c in t); assert u in G or U in G or t in G,t
+def ex(who,old,new,why=''): chk(old); add(who,old.replace('\u2019','’'),new,why)
+def ln(n,who,new,why='',k=None):
+    w,o=now(n,k); add(who,o,new,why)
+sec('The Great Ape and the sabotage','The Great Ape has been gone twenty years. Gargoyle cut the beam afterwards. So every “eleven years” without a leader becomes twenty, and Longsight now says which came first.')
+ex('Rusty','Not since the Great Ape, twenty years gone, has a leader risen among them who could quiet that hall and make them DECIDE a thing. Not one decision since.','The Great Ape has been gone twenty years. Since then, nobody has got them to DECIDE a thing.')
+ex('Longsight','One night, twenty years ago. They meant to starve us out.','One night, soon after the Great Ape was gone. They meant to starve us out.')
+ex('Inkpaw','Eleven years they have shouted, and we have no leader.','Twenty years they have shouted, and we have no leader.')
+ex('Inkpaw','Eleven years of nothing. Then you two.','Twenty years of nothing. Then you two.')
+ex('Greybrow','Eleven years of asking, and the asking was the fault.','Twenty years of asking, and the asking was the fault.')
+ex('Muddyleaf','Eleven years! Eleven years of nothing!','Twenty years! Twenty years of nothing!')
+ex('Arlo','Eleven years with no leader, the clerk said.','Twenty years with no leader, the clerk said.','He says it in two places.')
+ex('Axel','They have asked for eleven years!','They have asked for twenty years!')
+ex('Sir Aldric','Eleven years of shouting, and the answer sat in a book.','Twenty years of shouting, and the answer sat in a book.')
+sec('Bramble’s shelves','Nothing is for sale yet. Each shelf gives whichever boy is looking a different remark, instead of the same three. The cauldron line stays.')
+ex('Master Bramble','Licensed and ready! Browse the shelves \u2014 anything you need.','Licensed and ready! Nothing is for sale just yet. But have a good look along my shelves.')
+b='Now, every bottle shelf: Rows of little bottles — blues, greens, a fizzing purple one.'; p='Now, every plant shelf: Dried herbs and bundles of leaves, all neatly tied.'; c='Now, every scroll shelf: Curled recipe scrolls for draughts and potions.'
+for who,o,n in [('Arlo',b,'This one says DO NOT SHAKE. It is shaking all by itself.'),('Axel',b,'A purple fizzy one! It just burped at me.'),('Arlo',b,'Bottled moonlight. Best before the next full moon.'),('Axel',b,'Giggle Juice. Hee hee! I only sniffed it!'),
+ ('Arlo',p,'Dragon mint. It is still warm.'),('Axel',p,'This plant is looking at me. I looked away first.'),('Arlo',p,'Nettles, sorted by how much they sting.'),('Axel',p,'Phew! This one smells like Pappa’s socks.'),
+ ('Arlo',c,'How to Turn a Frog Into a Prince. Somebody has written: DON’T.'),('Axel',c,'It is all squiggles. Maybe it is a spell. Or a worm.'),('Arlo',c,'A recipe for invisibility. Half the page is missing. Or is it?'),('Axel',c,'This one is just soup!')]: add(who,o,n)
+sec('The zip line','You asked what this is. At the zip frame the second boy says “Shall we?”. Tap “Not now” and the leader says this line. It makes the lift sound like the free one, but both are free.')
+ex('Whoever leads','The lift, then. Slower, but it is free.','Not now, then. We can take the lift.')
+sec('Captain Rusty','')
+R='Rusty'
+ln(21124,R,'There’s a reason for the watch, lads. Lord Gargoyle’s stone army batters our NORTH gate without cease. | They’ve been spotted near Fish King Lake and High Line Village too. I’ll not send children out there unproven.')
+ln(21153,R,'Badge or no badge, I’ll not open a road with a hole in my wall. | See Gale at the north-east, then come back to me.')
+ln(23814,R,'But I’ll not open a road with a hole in my wall. | Three sections are down at the north-east, and stone still sits in the gap.')
+ln(21141,R,'And that badge you showed me: a Bowman’s Badge, honestly earned. | Now my wall is whole too. You’ve given this town more in a week than most give it in a year.')
+ln(21144,R,'THAT is why I open this gate. Go to the Pike King and win his support. | Then bring me PROOF of it. When Gargoyle comes, I must know the Lake will answer.','Used in both versions of his east road speech.')
+ln(21145,R,'Do that for Owl Town and you’ll have done more than any watchman. | Pass another of Glide’s challenges, and I’ll consider the WEST gate too.','Used in both versions of his east road speech.')
+ln(21113,R,'You’ve the east road, lads. Win the Pike King’s support at Fish King Lake. | With him, we may yet hold against Gargoyle.')
+ln(23784,R,'And the West Gate? That road is worse than the east ever was. | Grateful as I am, I’ll not open it for a Level One bowman.')
+ln(21106,R,'Level Two, and the Lake behind you. Good. But my last watch needs a sword too, not just a bow. | Come back to me a swordsman, and it’s yours.')
+ln(21107,R,'Where to learn? Old Sir Aldric, a knight of the realm, turned up at the Gateway a while back. | If anyone can teach you the blade, it’s him.')
+ln(23805,R,'Level Two, well and good. But this last watch needs a blade in a steady hand. | Earn your Swordsmen Seal first, then bring THAT to me.','Also stops him asking for the badge back.')
+ln(23806,R,'I hear old Sir Aldric, a knight of the realm, is at the Gateway these days. | Seek him out. He’ll make a swordsman of you.')
+ln(21059,R,'The Pike King behind us, Level Two on your arm, a swordsman’s Seal, and now my watch kept. | You’ve done everything I asked, and done it well.')
+ln(21060,R,'The WEST GATE is open to you. High Line Village is up in the treetops beyond it. | Their Council is the last we need. Win them, and Owl Town won’t stand alone.')
+ln(21061,R,'But hear me. That Council is a hall full of apes, and every one of them shouts over the others.','They are apes everywhere else, not monkeys.')
+ln(21063,R,'And mind the FOREST ROADS. Gargoyle’s raiding parties are thick on them now. | They’ll fall on you between one town and the next. Keep that blade handy.')
+sec('Sir Aldric',''); A='Sir Aldric'
+ln(21849,A,'I’d usually be up for a joint quest but alas, these knees are old. | You two are young. You may be heroes yet, if you prove your worth!')
+ln(21850,A,'Here is your first test: a map to a buried treasure. It unlocks a hero’s TRUE potential. | Find it, and we shall see what you’re made of.')
+ln(21739,A,'One rule, and I’ll hear no argument: NO shooting within the Gateway’s walls. Not one arrow. | Do it out in the forest, where it can hurt nothing but a tree.')
+ln(21813,A,'But mark me: the Pike King will be HARD to win. He is proud, and slow to take a side. | Win him, and the others may follow.')
+ln(21814,A,'Earn Glide’s badge, then take it to Captain Rusty at the NORTH GATE in Owl Town. He will send you EAST to the Lake. | Come back and tell me all you find. That is how heroes are made.')
+ln(21766,A,'And his scroll already in Captain Rusty’s claw. | Now go to Glide and win your Level Two. After that, we shall talk about swords.')
+ln(21732,A,'First, a blade of your own. Buy the sword at Cloaks & Daggers. Tell Luna I sent you. | Then come straight back to me for your first lesson.')
+ln(32423,A,'Now, back to Captain Rusty, and GIVE him that Seal. He asked for a swordsman, and he has one. | He’ll have one last watch for you.')
+sec('The Forest Gateway',''); E='Eric the Gatekeeper'; F='Registrar Fern'
+ln(31784,E,'Splendid. Now listen, Arlo and Axel. I’m afraid I can’t let you leave. | My festoon lights have gone out, and I can’t see the top lock. Until that’s fixed, no one can come in or out. Sorry.',k='Splendid')
+ln(21371,E,'Off to the forest, is it? I’d swing the gate wide this instant, lads. | But my lamps are still out, and I can’t see the lock.')
+ln(21364,E,'My lamps had gone dark, and I couldn’t make out the lock. But look at them twinkle now! | That’ll be your doing, I’ll wager. Hugely appreciated, lads.')
+ln(21356,E,'Well now, is that a real bow-and-arrow set? Hold it up, let me see it proper. | Ohh, that’s a beauty, that is. Fine string on her.')
+ln(31875,F,'Right. This is FOREST GATEWAY, and beyond us lies the wider forest. | OWL TOWN at its heart, HIGH LINE VILLAGE in the treetops, and FISH KING LAKE to the east.')
+ln(31876,F,'Eric at the North Entrance will let you out when you’re ready. And here’s a welcome purse! | Do visit the shops, and the Visitor Centre to read up on the forest.')
+ln(21872,F,'OWL TOWN is at the forest’s heart, HIGH LINE VILLAGE in the treetops, FISH KING LAKE to the east. | Eric at the North Entrance will let you out.')
+B='Master Bramble'
+ln(18939,B,'Welcome to the Moss & Mortar, young sirs! Potions, draughts, and every ingredient a spell could ask for. | Busy times for a potion-maker, with Gargoyle stirring.')
+ln(18941,B,'But let me start you on your way. Brew me THREE different potions and I’ll award you a Potion Licence. | Then you may buy whatever you need here.')
+ln(19031,'Luna','Ooh, the blade? I can’t sell you that one, my love. | I don’t see a swordsman’s seal on you. Have a look if you like, mind.')
+ln(20050,'Arlo','A little amulet-light in the cold lamp… there it blazes! | And bulb by bulb, the whole string flickers back to life!')
+sec('Owl Town',''); g='Glide'; s='Scratch'
+ln(18073,'Owl Watch','First, go and see Scratch at the TelePost kiosk, just yonder. | He’ll explain all you need to know. I’m too busy guarding to leave my post.')
+ln(21164,'Owl Watch','The East Gate stays shut, and I stay in front of it. | Bring me the Captain’s word from the North Tower and I’ll open it myself.','The West Gate guard gets the same split.')
+ln(21300,s,'I’m Scratch, keeper of the TelePost. That great carved owl in the middle is our Library. | The Great Owl lives there. The wisest soul you’ll ever meet.')
+ln(21303,s,'What would cheer me is a JOKE. I laugh so hard I fair WEEP! | Toot’s bookshop keeps a cracking joke book. Learn me a couple, would you?')
+ln(21304,s,'Here, take this map of Owl Town. A little gift from the TelePost. | Toot’s bookshop is west. Glide teaches the bow in the park to the east.')
+ln(21326,s,'Did you find that joke book at Toot’s? | Tell me a cracking joke and I might just… heh… hee-hoo… oh, I do love a good joke.')
+ln(21347,'Townsfowl','They say if you make a wish at the fountain, the Great Owl can help it come true. | Toss in a coin and see. Only a rumour, mind… but a lovely one!')
+ln(21225,'Brown Owl','You might want to speak to Glide in the archery park. She could help. | Or make a wish at one of our beautiful fountains. Just USE a coin beside it.')
+ln(20621,g,'Now, your turn! BOW brings it up. TARGET nocks the arrow. | SET fixes your direction. FIRE inside the blue for a full-power shot. Reach the furthest stake!')
+ln(20805,g,'After some more adventures, you’ll be ready for your next archery challenge. | For now, Rusty might think you worthy of leaving through one of his gates.')
+ln(21268,g,'Climb up the North Gate Tower and meet me there. | Level Two is a moving mark, and I’ll let you angle the shot at last.')
+sec('Fish King Lake',''); w='Steward Stewie'; q='The Pike Prince'; K='The Pike King'
+ln(21482,'Flop','I’m Flop, that’s Flip. We run the TelePost. Or we WOULD, if the whole network weren’t down. | Lord Gargoyle’s lot, you know. Not a letter can swim.')
+ln(21483,'Flip','Here, a holiday map, on the house! | The Pike King holds court on the great pontoon to the south. Do go and say hello. But mind his steward!')
+ln(21444,'Wavy','Flowers bring folk together, you dig? If you spot any round the shore, PICK them and GIVE them to me. | I’ll make something beautiful for the whole lake.')
+ln(21475,'Slip','Mm. Do let me know the moment he answers. A girl likes to keep abreast of local affairs. | And certain friends of mine pay handsomely for them. Toodle-oo.')
+ln(21396,w,'The KING? Do I LOOK like the King? I am STEWARD STEWIE, Trusted Advisor to His Majesty the Pike King! | The most important fish in all of Fish King Lake… save His Majesty himself, naturally.')
+ln(21398,w,'His Majesty does not simply MEET people. One must have a need of sufficient GRAVITY. | You are two damp little land-walkers. Your need is not great enough.')
+ln(21401,w,'Because fish need water to breathe! | And it lets me stand guard all the time, so no fish can press this red button and call the King!')
+mr=[x for x in D[21416] if 'END of my jetty' in x[1]][0][1]
+m1=re.search(r"'(Walk to.*?a piece\.)'",mr)[1]
+add('Marina',m1,'Walk to the END of my jetty, right to the water’s edge. Open your backpack and USE the rod to cast. | Wait for a tug on the line, then REEL! Tap the button quickly, five times! | Whatever you haul up, GIVE it to Cap’n Red for a coin a piece.')
+m2=re.search(r"'(You’ll want a rod first.*)$",mr)[1]
+add('Marina',m2,'You’ll want a rod first. Try Cap’n Red’s shop, Hook, Line and Sinker, right behind me. | Fetch one and I’ll teach you to cast. I’m a bit of a pro, if I say so myself.')
+ex('Sue','GIVE me any you\u2019re carrying, and grow the rest on the patch just south \u2014 it\u2019s yours to use. Here \u2014 take my very last packet of seeds, enough to fill that whole patch! Just fill your can at the lake to water them.','GIVE me any you’re carrying, and grow the rest on the patch just south. It’s yours to use. | Here, take my very last packet of seeds, enough for the whole patch! | Just fill your can at the lake to water them.')
+ln(20998,q,'I invented a portable shower, so a fish could walk about on dry land! | But it broke, and I got lost down here chasing a legend that clearly isn’t real.')
+ln(21000,q,'An old map said a golden trident lay buried right beneath these pipes. | I dug and searched. Nothing. Then I got lost, and my shower gave out.')
+ln(21001,q,'That burst pipe is all that’s kept me breathing. I daren’t leave the water. | And I MUST get home before Father finds out. He’ll be furious!')
+ln(24145,q,'Take my map to the golden trident. I never reached it. Maybe you two will! | It lies deep in the pipes, and the map only reads true down in the dark.')
+ln(25302,K,'YOU! My son has told me how you went down into the dark and carried him home. | A father does not forget such a thing.')
+ln(25303,K,'I was undecided. I am undecided NO LONGER. You have my full support! | Fish King Lake stands with Owl Town against Lord Gargoyle.')
+sec('Cap’n Red',''); C='Cap’n Red'
+ln(23516,C,'Arrr! Welcome aboard Hook, Line and Sinker, young’uns. I be Cap’n Red, finest angler on this lake. | Once I sailed the seven seas: storms tall as towers, treasure in every cove.')
+ln(23517,C,'But I be old now, and a part of me still itches for one last adventure. | Now, what brings ye to old Red?')
+ln(23519,C,'Har! Ye’ll get nowhere through his steward Stewie. One soul can sway the King: his own son, the little prince. | Win the prince, and His Majesty will listen.')
+ln(23555,C,'Here’s the secret, lads: this lake’s full of RUBBISH, not fish. Boots, bottles, banana skins, the lot. | Haul it up for me and I’ll pay a coin a piece.')
+ln(23545,C,'Now, a fine fishin’ rod, this one. Seven coins and she’s yours. | If ye’ve never cast a line, Marina’s just outside me shop. She’ll teach ye proper.')
+ln(23573,C,'She’s yours! Find some water, open yer pack and USE the rod to cast. Marina outside’ll show ye how. | Fill yer pack, then come in and TALK to me to sell!')
+ln(23544,C,'Ye’ve got yer rod already, lad. Off ye go, and bring yer haul back to me to sell. | If ye need teachin’, Marina’s just outside.')
+ln(23538,C,'Back again, eh? Good. Haul up me rubbish and fill yer pack. | Then come and TALK to me to sell the lot. A coin for every piece.')
+add(C,'That’s where I stack the rubbish ye haul in — 4 of 12 so far. Go cast yer rod out on the lake, fill yer pack, then come and TALK to me to sell what ye fish up — a coin for each.','That’s where I stack the rubbish ye haul in. 4 of 12 so far. | Cast yer rod, fill yer pack, then TALK to me to sell it. A coin for each.','The numbers are an example. They count up as you play.')
+ln(23525,C,'But in the meantime, clean up that lake for me, will ye! | Cast yer rod, fill yer pack, then TALK to me to sell the rubbish.')
+ln(23530,C,'Well shiver me timbers… bring that here, lad. Closer. | By every wave I ever sailed, it’s the GOLDEN TRIDENT! I never believed the old tale was true.')
+ln(23532,C,'Legend says this little trident will help vanquish a great evil. | But it CHOOSES its own bearer. It’ll not answer to just anyone.')
+ln(23523,C,'Then this old sea dog definitely has one adventure left! | When the time comes, lads, call on this pirate to face Lord Gargoyle with ye!','He says it in two places.')
+sec('Rowledge','')
+ln(20373,'Gardener Nick','Take the seeds and walk over the soil to sow them. | Then walk over it with the watering can. Wait a couple of minutes and it’ll grow!','He says it in two places.')
+n=0; out=[]
+for t,note,items in S:
+    for it in items:
+        n+=1; it.insert(0,n)
+        for b_ in it[3]:
+            if len(b_.split())>25: print('LONG',n,len(b_.split()),b_)
+    out.append({'t':t,'note':note,'items':items})
+print(n)
+T=open('/tmp/appr/tpl.html',encoding='utf8').read().replace('__DATA__',json.dumps(out,ensure_ascii=False).replace('</','<\\/')).replace('__N__',str(n))
+open('/tmp/appr/index.html','w',encoding='utf8').write(T)

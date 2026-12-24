@@ -1,4 +1,4 @@
-# Light & Stone — handover (newest section is at the BOTTOM: v5.17.0)
+# Light & Stone — handover (newest section is at the BOTTOM: v5.18.0)
 
 ## Shipped state
 - **Live build: v5.13.2** (see the v5.13.2 section). Before that: **v5.13.1**, **v5.13.0**, then **v5.12.5b.** `index.html` in this bundle is the deployed file; `game.js` is the
@@ -1826,4 +1826,19 @@ Tests: v51014check 2,827; harness 4,016; 43 new mutants + 13 re-aimed, all kille
 - `tileFlag` baked with the global `R` (which paints the screen) so flagstone floors were transparent/black: local `R` on `g`. **Tile bakers must never call the global R.** `tileDeck` and `drawBuoy` had their first line swallowed by a trailing comment. `KIT.vill` never existed (tour4 -> villB).
 - Banner names the Swordsmen Seal; Bramble promises no card after the third potion; Gateway = "North Entrance" (map plate too), Owl Town keeps "North Gate"; pipes not sewers; coin counts out of speech; small slips.
 - Christopher's rulings: Maximum Power Potion CAN be brewed before Part 3. Flip & Flop's tail feathers/never swam are a joke: KEEP. Great Ape gone 20 years, Gargoyle's sabotage only AFTER that. **He approves all dialogue changes before they go in.**
-- AWAITING HIM: timeline wording (the "eleven years" lines), long-box trims before the High Line, Bramble shelf remarks, zip refusal line, Rusty's two alternative east-road speeches (only one plays per game), and the map faults: trident map X/steps wrong (real dig 15,15; steps 9,2), cave opens Owl Town's map (`areaOf('cave')`), lake pins off the plate at the north shore, treasure label clipped, snicket drawn twice on Rowledge.
+- AWAITING HIM: timeline wording (the "eleven years" lines), long-box trims before the High Line, Bramble shelf remarks, zip refusal line, Rusty's two alternative east-road speeches (only one plays per game).
+
+## v5.17.1 (24 Dec 2026) - the maps corrected
+
+- Prince's trident map (`umapCard`) redrawn from `buildFkPipes3`: 20 tiles -> the 204 x 196 ring; X at (255,309) = tile 15,15; steps top middle. Move the dig = move the X (checked).
+- `areaOf('cave')` = gateway (map AND notepad). Lake pin is piecewise in y and clamped to the plate; `fktower`, `hlroom_ben`, `hlhollow` pins; `hlground` slides from the lift to Ben's.
+- Rowledge plate: the second, dashed Snicket at x250 removed; the real one stays in line with Recreation Road (Christopher's earlier ruling) and the pin now stands on it. Gateway plate: treasure label on two lines.
+- Dialogue approval page (99 numbered changes) is with Christopher: https://claude.ai/artifact/2bNkEatoxExggpWr7Ungph . He approved ALL 99 (see v5.18.0).
+
+
+## v5.18.0 (24 Dec 2026) - the approved dialogue (released together with v5.17.1's maps; 5.17.1 was never live on its own)
+
+- All 99 changes from the approval page are in, word for word (`approval/` holds the page and its generator; the check reads it). One is laid out differently: Longsight's 15-word box is two boxes, to keep the High Line's 14-word rule.
+- Long speeches split into boxes of 25 words or fewer. `capnRodOffer()` returns a LIST: spread it. Never put two page objects inside a ternary or plain brackets (comma operator drops the first).
+- Leaderless and tree unharvested: twenty years; sabotage soon after the Great Ape was gone. Ironback's "Eleven years I have stood at this door" is his own service and stays.
+- Bramble's shelves: `MM_LOOK` / `mmLook()`, two remarks per boy per kind of shelf, in turn (not saved).

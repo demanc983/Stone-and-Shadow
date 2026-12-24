@@ -12142,7 +12142,7 @@ function hlSay(id){
     const claw=[{spkr:'Arlo',cls:'finn',text:'This was wedged in the beam\u2019s iron strap. A stone claw.'},
          {spkr:'Longsight',cls:'',text:'Gargoyle stone. In OUR beam.'}].concat(known
       ? [{spkr:'Longsight',cls:'',text:'And there is my proof. His raiders broke the lift AND the Hollow.'},
-         {spkr:'Longsight',cls:'',text:'One night, twenty years ago. They meant to starve us out.'},
+         {spkr:'Longsight',cls:'',text:'One night, soon after the Great Ape was gone.'},{spkr:'Longsight',cls:'',text:'They meant to starve us out.'},
          {spkr:'Longsight',cls:'',text:'Keep that claw safe, lads. The Great Owl should see it.'}]
       : [{spkr:'Longsight',cls:'',text:'So it did not simply fall. Keep that safe, lads.'},
          {spkr:'Longsight',cls:'',text:'And tell nobody yet. I need to think.'}]);
@@ -12168,7 +12168,7 @@ function hlSayCore(id){
 
   case 'inkpaw':
     if(hlInkWant()==='wait') return [{spkr:'Inkpaw',cls:'',text:'Up you go, lads! Strongknot has the winch ready.'}];   // v5.15.0 (#24)
-    if(F.p2_hl_support) return [{spkr:'Inkpaw',cls:'',text:'Eleven years of nothing. Then you two.'},
+    if(F.p2_hl_support) return [{spkr:'Inkpaw',cls:'',text:'Twenty years of nothing. Then you two.'},
                                 {spkr:'Inkpaw',cls:'',text:'I wrote it all down. Twice.'}];
     if(done && !F.p2_hl_nominated) return [{spkr:'Inkpaw',cls:'',text:'All three Trials! The whole village is coming to the Great Hall.'},   // v5.13.0
                                 {spkr:'Inkpaw',cls:'',text:'In you go, lads. You must be there.'}];
@@ -12241,7 +12241,7 @@ function hlSayCore(id){
               {spkr:'Inkpaw',cls:'',text:'Inkpaw, Clerk of this House \u2014 I keep the record.'},
               {spkr:'Inkpaw',cls:'',text:'Those two at the rail are Greybrow and Muddyleaf.'},
               {spkr:'Inkpaw',cls:'',text:'Both want the chair. Neither will stand down.'},
-              {spkr:'Inkpaw',cls:'',text:'Eleven years they have shouted, and we have no leader.'},
+              {spkr:'Inkpaw',cls:'',text:'Twenty years they have shouted, and we have no leader.'},
               {spkr:'Arlo',cls:'finn',text:'Please, sir. We came to ask the Council for help.'},
               {spkr:'Inkpaw',cls:'',text:'Then I am sorry. Nothing can be decided without a leader.'},
               {spkr:'Inkpaw',cls:'',text:'Not a rope, not a plank. Certainly nothing for outsiders.'},
@@ -12444,7 +12444,7 @@ function hlSayCore(id){
         return out; } }
     if(done && !F.p2_hl_nominated) return [{spkr:'Greybrow',cls:'',text:'All three? Then the Great Hall will be calling my name.'},   // v5.13.0
                                            {spkr:'Greybrow',cls:'',text:'Obviously.'}];
-    if(F.p2_hl_nominated) return [{spkr:'Greybrow',cls:'',text:'Eleven years of asking, and the asking was the fault.'},
+    if(F.p2_hl_nominated) return [{spkr:'Greybrow',cls:'',text:'Twenty years of asking, and the asking was the fault.'},
                                   {spkr:'Greybrow',cls:'',text:'Well. Let her sit. Let us hear what she does with it.'}];
     if(F.p2_hl_registered) return [{spkr:'Greybrow',cls:'',text:'Never asked for it? Everyone asks for it!'},   // v5.11.2b: once the Clerk has been told, not the moment the boys have read it
                                 {spkr:'Greybrow',cls:'',text:'That is what a throne is FOR!'}];
@@ -12517,7 +12517,7 @@ function hlSayCore(id){
         if(F.p2_hl_registered)    first.push({spkr:'Arlo',cls:'finn',text:'We read the Laws of the Apes. Inkpaw stamped us Challengers.'});
         else if(F.p2_hl_lawRead)  first.push({spkr:'Arlo',cls:'finn',text:'We have read the Laws of the Apes. Three Trials name a leader.'});
         else if(F.p2_hl_lawRumour) first.push({spkr:'Arlo',cls:'finn',text:'A guard told us of the Laws. Inkpaw says Toot has them.'});   // v5.12.3 (Christopher #1)
-        else                      first.push({spkr:'Arlo',cls:'finn',text:'Eleven years with no leader, the clerk said.'});
+        else                      first.push({spkr:'Arlo',cls:'finn',text:'Twenty years with no leader, the clerk said.'});
         first.push({spkr:'Longsight',cls:'',text:'I wish they would. But that lot cannot decide what to have for breakfast.'});
       } else {
         first.push({spkr:'Longsight',cls:'',text:'I wish they had the foresight to pledge it.'},
@@ -13567,7 +13567,7 @@ function hlChamberScene(){
     F.p2_hl_clerkMet=true;                                             // v5.10.9 (#7): he introduces himself IN this scene
     hlRingObj('muddyleaf');                                              // v5.9.10 (phone QA P3): she opens the uproar
     openDialog([
-      {spkr:'Muddyleaf',cls:'',text:'Eleven years! Eleven years of nothing!', gest:'hands'},
+      {spkr:'Muddyleaf',cls:'',text:'Twenty years! Twenty years of nothing!', gest:'hands'},
       {spkr:'Greybrow',cls:'',text:'And you voted for all of it, madam.', gest:'point'},
       {spkr:'Inkpaw',cls:'',text:'Order! There are guests in the box!', gest:'point'},
       {spkr:'Inkpaw',cls:'',text:'Sorry about them. They are always like this.', gest:'shrug'},
@@ -16239,7 +16239,7 @@ function hlZipAsk(){
   openDialog([{spkr:nm(lead),cls:lead.kind,text:'A zip line! Down to the forest, by the look of it.'},
               {spkr:nm(fol),cls:fol.kind,text: ben ? 'Old Ben looks after it. He said we are welcome. Shall we?' : 'Free to ride, the box says. Shall we?',
                opts:[{t:'Ride it!', fn:()=>hlZipStart()},
-                     {t:'Not now', fn:()=>openDialog([{spkr:nm(lead),cls:lead.kind,text:'The lift, then. Slower, but it is free.'}])}]}]);
+                     {t:'Not now', fn:()=>openDialog([{spkr:nm(lead),cls:lead.kind,text:'Not now, then. We can take the lift.'}])}]}]);
 }
 function hlZipStart(){
   if(G.hlZip || G.hlLift || G.hlRide) return false;
@@ -18070,7 +18070,7 @@ function updateVillagers(map){
 function owlGuardWelcome(g){
   openDialog([
     {spkr:'Owl Watch',cls:'',text:'Welcome to Owl Town, young\u2019uns \u2014 the very heart of the forest!'},
-    {spkr:'Owl Watch',cls:'',text:'First things first: go and see Scratch at the TelePost kiosk, just yonder. He\u2019ll explain all you need to know \u2014 I\u2019m too busy guarding to leave my post.'}
+    {spkr:'Owl Watch',cls:'',text:'First, go and see Scratch at the TelePost kiosk, just yonder.'}, {spkr:'Owl Watch',cls:'',text:'He\u2019ll explain all you need to know. I\u2019m too busy guarding to leave my post.'}
   ], ()=>{ if(g) g.point=null; G._scratchRing=0;                            // v5.9.2: the ring goes with the pointing wing
     if(G.flags){ G.flags.p2_ot_welcomed=true; try{saveGame&&saveGame();}catch(e){} } });
 }
@@ -18929,6 +18929,16 @@ function addBlockerAt(map,tx,ty){ if(!map) return; if(!map.objects.some(o=>o.kin
 function removeBlockerAt(map,tx,ty){ if(!map) return;                  // v5.8.1: saves restore map objects BY INDEX, so removing one shifts every
   const o=map.objects.find(o=>o.kind==='blocker'&&o.tx===tx&&o.ty===ty&&o._flap);   // object after it and lands the snapshot on the wrong ones. Hide it instead.
   if(o){ o.gone=true; o.solid=false; } }
+/* v5.18.0 (Christopher): nothing on Bramble's shelves is for sale yet, but every look finds something - each boy has his own remarks, taken in turn */
+const MM_LOOK={
+  bottles:{finn:['This one says DO NOT SHAKE. It is shaking all by itself.', 'Bottled moonlight. Best before the next full moon.'],
+    bram:['A purple fizzy one! It just burped at me.', 'Giggle Juice. Hee hee! I only sniffed it!']},
+  plants:{finn:['Dragon mint. It is still warm.', 'Nettles, sorted by how much they sting.'],
+    bram:['This plant is looking at me. I looked away first.', 'Phew! This one smells like Pappa\u2019s socks.']},
+  scrolls:{finn:['How to Turn a Frog Into a Prince. Somebody has written: DON\u2019T.', 'A recipe for invisibility. Half the page is missing. Or is it?'],
+    bram:['It is all squiggles. Maybe it is a spell. Or a worm.', 'This one is just soup!']}};
+function mmLook(o,h){ const L=MM_LOOK[o.v]&&MM_LOOK[o.v][h.kind]; if(!L||!(G.map&&G.map.name==='mossmortar')) return null;
+  const N=G._mmLook=G._mmLook||{}, k=o.v+h.kind, n=N[k]|0; N[k]=n+1; return L[n%L.length]; }
 function mortarGreet(auto){ const F=G.flags||{};
   /* v5.10.5 (Christopher): the raw-pitch scene is GONE with the errand that fed it. Nothing
      sets p2_hl_resinRaw any more, so this branch could never have fired again - and a branch
@@ -18936,13 +18946,13 @@ function mortarGreet(auto){ const F=G.flags||{};
   if(F.p2_metMortar && _pendingPotion() && !potionApproved()){ brambleApprovePotion(); return; }   // they\u2019ve brought the brewed potion for sign-off
   if(!F.p2_metMortar){ F.p2_metMortar=true;
     openDialog([
-      {spkr:'Master Bramble',cls:'',text:'Welcome to the Moss & Mortar, young sirs! Potions, draughts, and every ingredient a spell could ask for \u2014 and busy times for a potion-maker, with Gargoyle stirring.'},
+      {spkr:'Master Bramble',cls:'',text:'Welcome to the Moss & Mortar, young sirs! Potions, draughts, and every ingredient a spell could ask for.'}, {spkr:'Master Bramble',cls:'',text:'Busy times for a potion-maker, with Gargoyle stirring.'},
       {spkr:'Master Bramble',cls:'',text:'Now \u2014 for you to buy anything here you must have a Potion Licence. Those are the rules.'},
-      {spkr:'Master Bramble',cls:'',text:'But let me start you on your way. I\u2019m a potions master \u2014 brew me THREE different potions and I\u2019ll award you a potions licence. Then you may buy whatever you need here.'},
+      {spkr:'Master Bramble',cls:'',text:'But let me start you on your way. Brew me THREE different potions and I\u2019ll award you a Potion Licence.'}, {spkr:'Master Bramble',cls:'',text:'Then you may buy whatever you need here.'},
       {spkr:'Master Bramble',cls:'',text:'Here \u2014 your first recipe card, to get you brewing. Off you go!'}
     ], ()=>{ giveRecipeCard('quickpower'); });
     try{ saveGame(); }catch(e){} return; }
-  if(F.p2_potionLicence){ openDialog([{spkr:'Master Bramble',cls:'',text:'Licensed and ready! Browse the shelves \u2014 anything you need.'}]); return; }
+  if(F.p2_potionLicence){ openDialog([{spkr:'Master Bramble',cls:'',text:'Licensed and ready! Nothing is for sale just yet. But have a good look along my shelves.'}]); return; }
   openDialog([{spkr:'Master Bramble',cls:'',text:'Hard at work brewing, I hope? Three different potions of your own making, and the licence is yours.'}]);
 }
 function updateMossMortar(m){                             // Master Bramble greets the boys the moment they step inside
@@ -19028,7 +19038,7 @@ function weaponWallTake(h,o){ const F=G.flags, w=o.weapon||'bow';               
         {t:'Buy \u2014 25 coins', fn:()=>buyWeapon('sword',25)},
         {t:'Maybe later', fn:()=>{}}
       ]}]); return; }
-    openDialog([{spkr:'Luna',cls:'',text:'Ooh, the blade? I can\u2019t sell you that one, my love \u2014 I don\u2019t see a swordsman\u2019s seal on you. Have a look if you like, mind.'}], ()=>toggleDispWeapon(h,'sword',true)); return; }
+    openDialog([{spkr:'Luna',cls:'',text:'Ooh, the blade? I can\u2019t sell you that one, my love.'}, {spkr:'Luna',cls:'',text:'I don\u2019t see a swordsman\u2019s seal on you. Have a look if you like, mind.'}], ()=>toggleDispWeapon(h,'sword',true)); return; }
   if(w==='bow' && !F.p2_ownBow){
     openDialog([{spkr:'Luna',cls:'',text:'The bow-and-arrow set? Fresh in! Take a look, or make it yours for 30 coins.', opts:[
       {t:'Take a look', fn:()=>toggleDispWeapon(h,'bow',true)},
@@ -19910,7 +19920,7 @@ function doInteract(h,o){
       {spkr:'Arlo',cls:'finn',text:'Wow, it\u2019s so shiny!'},
       {spkr:'Sir Aldric',cls:'',text:'You\u2019re not worthy of that yet, lads!'}]); return; }
   if(o.interact==='counterflap'){ mortarGreet(false); return; }                       // the desk no longer folds up/down \u2014 leaning on it starts a chat with Master Bramble
-  if(o.interact==='lookShelf'){ const nm=h.kind==='finn'?'Arlo':'Axel'; openDialog([{spkr:nm,cls:h.kind,text:o.lookText||'All sorts of curious bottles and bundles\u2026'}]); return; }
+  if(o.interact==='lookShelf'){ const nm=h.kind==='finn'?'Arlo':'Axel'; openDialog([{spkr:nm,cls:h.kind,text:mmLook(o,h)||o.lookText||'All sorts of curious bottles and bundles\u2026'}]); return; }
   if(o.interact==='tryOutfit'){
     if(G.flags.p2_cdRestocked){ openDialog([{spkr:'Luna',cls:'',text:'The '+(o.name||'outfit')+'? Try it on, or take it home for 15 coins.', opts:[
       {t:'Try it on', fn:()=>tryOutfitOn(h,o.outfit)},
@@ -20013,7 +20023,7 @@ function doInteract(h,o){
       {spkr:'',cls:'',text:'But name only an ape who has never asked for the chair.'},
       {spkr:'Axel',cls:'bram',text:'Never asked for it?'},
       {spkr:'Arlo',cls:'finn',text:'Then it cannot be either of them.'},
-      {spkr:'Axel',cls:'bram',text:'They have asked for eleven years!'}
+      {spkr:'Axel',cls:'bram',text:'They have asked for twenty years!'}
     ], ()=>{ if(first){ Sound.chime&&Sound.chime(); } setObjective&&setObjective(); saveGame&&saveGame(); });
     return; }
   if(o.interact==='lookBook'){ const nm=h.kind==='finn'?'Arlo':'Axel';
@@ -20047,7 +20057,7 @@ function doInteract(h,o){
     if(!(h.powT>0)){ openDialog([{spkr:'Arlo',cls:'finn',text:'The lamp\u2019s stone cold \u2014 I\u2019ll need to summon my Light power first!'}]); return; }
     openDialog([
       {spkr:'Arlo',cls:'finn',text:'The flame\u2019s gone out deep inside\u2026 hold on.'},
-      {spkr:'Arlo',cls:'finn',text:'Let me cup the cold lamp and pour in a little amulet-light\u2026 there it blazes \u2014 and bulb by bulb, the whole string flickers back to life!'}
+      {spkr:'Arlo',cls:'finn',text:'A little amulet-light in the cold lamp\u2026 there it blazes!'}, {spkr:'Arlo',cls:'finn',text:'And bulb by bulb, the whole string flickers back to life!'}
     ],()=>{ F.p2_lightFixed=true; Sound.chime&&Sound.chime();
       fxBurst&&fxBurst(o.tx*TILE+8,o.ty*TILE+2,14,['#ffe9a8','#ffd76e','#ffffff'],{up:.5,grav:.02,max:30});
       try{ saveGame(); }catch(e){} });
@@ -20179,7 +20189,7 @@ function doInteract(h,o){
     if(junkCount()>=JUNK.length){
       openDialog([{spkr:"Cap'n Red",cls:'',text:'The lake\u2019s spotless, lads \u2014 not a scrap of rubbish left in her. I\u2019m proud to call ye friends of Hook, Line \u0026 Sinker.'}]);
     } else {
-      openDialog([{spkr:"Cap'n Red",cls:'',text:'That\u2019s where I stack the rubbish ye haul in \u2014 '+junkCount()+' of '+JUNK.length+' so far. Go cast yer rod out on the lake, fill yer pack, then come and TALK to me to sell what ye fish up \u2014 a coin for each.'}]);
+      openDialog([{spkr:"Cap'n Red",cls:'',text:'That\u2019s where I stack the rubbish ye haul in. '+junkCount()+' of '+JUNK.length+' so far.'}, {spkr:"Cap'n Red",cls:'',text:'Cast yer rod, fill yer pack, then TALK to me to sell it. A coin for each.'}]);
     }
     return; }
   if(o.interact==='busstop'){
@@ -20370,7 +20380,7 @@ function updateGardener(map){
       if(!F.gardenSown){                                     // haven't actually planted & watered yet -> offer a reminder (no "be patient")
         greetFaceWave(g,null,()=>{ openDialog([
           {spkr:'Gardener Nick',cls:'',text:'Do you want a reminder on the planting instructions?'},
-          {spkr:'Gardener Nick',cls:'',text:'Take the seeds and walk over the soil to sow it, then take the watering can and walk over it to water. Wait a couple of minutes and it\u2019ll grow!'}
+          {spkr:'Gardener Nick',cls:'',text:'Take the seeds and walk over the soil to sow them.'}, {spkr:'Gardener Nick',cls:'',text:'Then walk over it with the watering can. Wait a couple of minutes and it\u2019ll grow!'}
         ]); });
       } else if(!F.gardenGrowGreet){                          // they've sown & watered -> a proper welcome back
         const grown=map.objects.some(o=>o.kind==='plot'&&o.state==='grown');
@@ -20618,7 +20628,7 @@ function updateArchery(){
     if(A.demoT<=26) return;                                                        // hold a beat on the arrow at the far stake
     const a=_glideStep(gl,26,ARCH.standY,1.3);
     if(a){ if(gl) gl.facing='right'; A.phase='demoDone';
-      openDialog([{spkr:'Glide',cls:'',text:'Now \u2014 your turn! Press BOW to bring it up. Then TARGET to nock, SET to fix your direction, and FIRE inside the blue for a full-power shot. Reach the furthest stake!'}],
+      openDialog([{spkr:'Glide',cls:'',text:'Now, your turn! BOW brings it up. TARGET nocks the arrow.'}, {spkr:'Glide',cls:'',text:'SET fixes your direction. FIRE inside the blue for a full-power shot. Reach the furthest stake!'}],
         ()=>{ G.flags.p2_ot_archeryTaught=true; try{saveGame&&saveGame();}catch(e){} if(G.archery){ G.archery.stuck=null; G.archery.phase='toline'; } });
     } return; }
   if(A.phase==='intro'||A.phase==='chide'||A.phase==='demoDone'||A.phase==='done') return;   // waiting on a dialogue
@@ -20802,7 +20812,7 @@ function resolveArchery(h){ const A=G.archery; if(!A) return;
     openDialog([
       {spkr:'Glide',cls:'',text:'MAGNIFICENT! Clean to the furthest stake \u2014 a true forest archer!'},
       {spkr:'Glide',cls:'',text:'Take this: a Bowman\u2019s Badge, Level 1. Carry it to Captain Rusty and GIVE it to him.'},
-      {spkr:'Glide',cls:'',text:'Perhaps after some further adventures you\u2019ll be ready for your next archery challenge. For now, I suspect Rusty might think you worthy of leaving through one of his gates.'}
+      {spkr:'Glide',cls:'',text:'After some more adventures, you\u2019ll be ready for your next archery challenge.'}, {spkr:'Glide',cls:'',text:'For now, Rusty might think you worthy of leaving through one of his gates.'}
     ], ()=>{ G.flags.p2_ot_archeryCert=true; G.flags.p2_ot_badgeLv=Math.max(1,G.flags.p2_ot_badgeLv||0); try{saveGame&&saveGame();}catch(e){} G.archery=null; fxPop&&fxPop(h.x+8,h.y-12,'Bowman\u2019s Badge Lv 1!','#ffe39a');   // v5.8.6: pickup dropped - the flourish carries it
       try{ showAchievement&&showAchievement('bow1'); }catch(e){} });   // v5.8.6 (#13): the flourish, once she has finished speaking
   } else { h.bow=false;
@@ -20995,10 +21005,10 @@ function doTalk(o,h){ const F=G.flags;
     F.p2_fk_metPrince=true; F.p2_fk_hasShower=true; F.p2_fk_showerFixed=false; Sound.chime&&Sound.chime();
     openDialog([
       {spkr:'The Pike Prince',cls:'',text:'Boys! Oh, thank goodness someone came. I\u2019m the Pike King\u2019s son \u2014 and I\u2019ve got myself into an awful mess.'},
-      {spkr:'The Pike Prince',cls:'',text:'I invented a portable shower \u2014 so a fish could walk about on dry land! But it broke, and I got lost down here chasing a legend that clearly isn\u2019t real.'},
+      {spkr:'The Pike Prince',cls:'',text:'I invented a portable shower, so a fish could walk about on dry land!'}, {spkr:'The Pike Prince',cls:'',text:'But it broke, and I got lost down here chasing a legend that clearly isn\u2019t real.'},
       {spkr:'Arlo',cls:'finn',text:'A legend? What legend?'},
-      {spkr:'The Pike Prince',cls:'',text:'I found an old map. It said a golden trident lay buried right beneath these pipes. I dug and searched \u2014 nothing. Then I got lost, and my shower gave out.'},
-      {spkr:'The Pike Prince',cls:'',text:'That burst pipe is all that\u2019s kept me breathing. I daren\u2019t leave the water. And I MUST get home before Father finds out \u2014 he\u2019ll be furious!'},
+      {spkr:'The Pike Prince',cls:'',text:'An old map said a golden trident lay buried right beneath these pipes.'}, {spkr:'The Pike Prince',cls:'',text:'I dug and searched. Nothing. Then I got lost, and my shower gave out.'},
+      {spkr:'The Pike Prince',cls:'',text:'That burst pipe is all that\u2019s kept me breathing. I daren\u2019t leave the water.'}, {spkr:'The Pike Prince',cls:'',text:'And I MUST get home before Father finds out. He\u2019ll be furious!'},
       {spkr:'Axel',cls:'bram',text:'We\u2019ll help you. But if you can\u2019t leave the water\u2026 we\u2019ll have to mend your shower first.'},
       {spkr:'Axel',cls:'bram',text:'Tinker Mo \u2014 up in the Forest Gateway! She said she could fix anything. Pass it through the bars to us.'},
       {spkr:'The Pike Prince',cls:'',text:'Here \u2014 careful with it. And please, PLEASE \u2014 not a word to a soul. Go straight to the Gateway. I\u2019m counting on you both.'}
@@ -21056,11 +21066,11 @@ function doTalk(o,h){ const F=G.flags;
       openDialog([
         {spkr:'Arlo',cls:'finn',text:'Your sword, Captain. And there are three of them out in the wood.'},
         {spkr:'Rusty',cls:'',text:'Three. THREE. They just don\u2019t stop!'},
-        {spkr:'Rusty',cls:'',text:'The Pike King behind us, Level Two on your arm, a swordsman\u2019s Seal on it, and now my watch kept. You have done every last thing I asked, and done it well.'},
-        {spkr:'Rusty',cls:'',text:'The WEST GATE is open to you. High Line Village sits up in the canopy beyond it \u2014 and their Council is the last we need. Win their support and Owl Town will not stand alone.'},
-        {spkr:'Rusty',cls:'',text:'But hear me. That Council is a forum of monkeys, hundreds of them, and every last one of them dances and hoots and shrieks clean over the top of the others.'},
-        {spkr:'Rusty',cls:'',text:'Not since the Great Ape, twenty years gone, has a leader risen among them who could quiet that hall and make them DECIDE a thing. Not one decision since.'},
-        {spkr:'Rusty',cls:'',text:'And mind the FOREST ROADS on your way. Gargoyle\u2019s raiding parties are thick on them now \u2014 they will fall on you between one town and the next, so keep that blade where you can reach it.'},
+        {spkr:'Rusty',cls:'',text:'The Pike King behind us, Level Two on your arm, a swordsman\u2019s Seal, and now my watch kept.'}, {spkr:'Rusty',cls:'',text:'You\u2019ve done everything I asked, and done it well.'},
+        {spkr:'Rusty',cls:'',text:'The WEST GATE is open to you. High Line Village is up in the treetops beyond it.'}, {spkr:'Rusty',cls:'',text:'Their Council is the last we need. Win them, and Owl Town won\u2019t stand alone.'},
+        {spkr:'Rusty',cls:'',text:'But hear me. That Council is a hall full of apes, and every one of them shouts over the others.'},
+        {spkr:'Rusty',cls:'',text:'The Great Ape has been gone twenty years. Since then, nobody has got them to DECIDE a thing.'},
+        {spkr:'Rusty',cls:'',text:'And mind the FOREST ROADS. Gargoyle\u2019s raiding parties are thick on them now.'}, {spkr:'Rusty',cls:'',text:'They\u2019ll fall on you between one town and the next. Keep that blade handy.'},
         {spkr:'Rusty',cls:'',text:'So go careful, lads. Winning their support will be the greatest challenge you have faced yet.'}
       ], ()=>{ try{setObjective&&setObjective();}catch(e){}
         F.p2_ambFirstDue=true;                                                 // v5.8.7: his warning is not idle - the very next road trip IS ambushed
@@ -21103,14 +21113,14 @@ function doTalk(o,h){ const F=G.flags;
     if(F.p2_ot_westOpen){ openDialog([{spkr:'Rusty',cls:'',text:'The West Gate is yours, lads. Get up to High Line Village and win the Council over \u2014 that is the last of it.'}]); return; }
     if(F.p2_ot_spyTasked && !F.p2_ot_spyDone){ openDialog([{spkr:'Rusty',cls:'',text:'The North Tower, lad. My sword off the rack, and a straight count of what is gathered on that road. I\u2019ll wait.'}]); return; }
     if(F.p2_fk_scrollGiven && (F.p2_ot_badgeLv||0)>=2 && !F.p2_swordSeal && !F.p2_ot_spyTasked){ F.p2_ot_sealAsked=true; openDialog([
-        {spkr:'Rusty',cls:'',text:'Level Two, and the Lake behind you \u2014 good. But my last watch wants a sword in a sure hand, not just a bow. Come back to me a swordsman, and it is yours.'},
-        {spkr:'Rusty',cls:'',text:'Where to learn it? Word is old Sir Aldric \u2014 a knight of the realm, if you can believe it \u2014 turned up at the Gateway a while back. If any man can teach you the blade, it is him.'}
+        {spkr:'Rusty',cls:'',text:'Level Two, and the Lake behind you. Good. But my last watch needs a sword too, not just a bow.'}, {spkr:'Rusty',cls:'',text:'Come back to me a swordsman, and it\u2019s yours.'},
+        {spkr:'Rusty',cls:'',text:'Where to learn? Old Sir Aldric, a knight of the realm, turned up at the Gateway a while back.'}, {spkr:'Rusty',cls:'',text:'If anyone can teach you the blade, it\u2019s him.'}
       ]); return; }
     if(F.p2_fk_scrollGiven && (F.p2_ot_badgeLv||0)>=2 && F.p2_swordSeal && !F.p2_ot_spyTasked){ openDialog([{spkr:'Rusty',cls:'',text:'A Seal on your arm now! Then GIVE me that Seal, and I\u2019ll set you your last task.'}]); return; }
     if(F.p2_fk_scrollGiven && (F.p2_ot_badgeLv||0)<2){ openDialog([{spkr:'Rusty',cls:'',text:'Glide\u2019s second badge first, lad. Earn it and bring it to me, and we\u2019ll speak of the West Gate.'}]); return; }
     if(F.p2_fk_hasScroll && !F.p2_fk_scrollGiven){                       // v5.6.4: they are stood there holding the King's answer
       openDialog([{spkr:'Rusty',cls:'',text:'Is that a seal I see? From the Lake? Don\u2019t stand there waving it at me, lad \u2014 GIVE it here.'}]); return; }
-    if(F.p2_ot_eastOpen){ openDialog([{spkr:'Rusty',cls:'',text:'You\u2019ve the east road, lads. The Pike King at Fish King Lake \u2014 win his support for Owl Town, and we may yet hold against Gargoyle. That\u2019s where you\u2019re needed now.'}]); return; }
+    if(F.p2_ot_eastOpen){ openDialog([{spkr:'Rusty',cls:'',text:'You\u2019ve the east road, lads. Win the Pike King\u2019s support at Fish King Lake.'}, {spkr:'Rusty',cls:'',text:'With him, we may yet hold against Gargoyle.'}]); return; }
     if(F.p2_ot_eastOpen && (F.p2_ot_spyAsked || F.p2_ot_spyDone)){ openDialog([{spkr:'Rusty',cls:'',text: F.p2_pikeSupport ? 'You won the Pike King over? By the Watch \u2014 that\u2019s a mighty thing. The Lake will answer when Gargoyle comes. Owl Town owes you, lads.' : 'The eastern road to Fish King Lake is open. Seek the Pike King, win his support, and bring me PROOF the Lake will stand with us \u2014 that\u2019s the charge I set you. Pass another of Glide\u2019s challenges too, and I\u2019ll consider the WEST gate.'}]); return; }
     /* v5.9.2 (#6): if the wall went up BEFORE they ever spoke to him, the first-meeting speech
        used to run on its own and swallow the turn - they had to walk away and come back for him
@@ -21121,7 +21131,7 @@ function doTalk(o,h){ const F=G.flags;
       openDialog([
         {spkr:'Rusty',cls:'',text:'Halt! I\u2019m Rusty, captain of the Owl Watch. Welcome to Owl Town \u2014 the heart of the forest.'},
         {spkr:'Rusty',cls:'',text:'The south road, back to the Gateway, is yours to come and go. But north, east and west? Those roads are perilous.'},
-        {spkr:'Rusty',cls:'',text:'There\u2019s a reason for the watch, lads: Lord Gargoyle\u2019s stone army has battered our NORTH gate without cease. They\u2019ve even been spotted near Fish King Lake and High Line Village of late. I\u2019ll not send children out among them unproven.'},
+        {spkr:'Rusty',cls:'',text:'There\u2019s a reason for the watch, lads. Lord Gargoyle\u2019s stone army batters our NORTH gate without cease.'}, {spkr:'Rusty',cls:'',text:'They\u2019ve been spotted near Fish King Lake and High Line Village too. I\u2019ll not send children out there unproven.'},
         {spkr:'Rusty',cls:'',text:'I\u2019ll not open those gates to anyone until they can prove they can keep themselves safe. Prove yourselves \u2014 then we\u2019ll talk.'}
       ]); return; }
     if(F.p2_ot_wallFixed && !F.p2_ot_wallThanked){ F.p2_ot_wallThanked=true; G.coins=(G.coins||0)+10; try{updateStats&&updateStats();Sound.coin&&Sound.coin();saveGame&&saveGame();}catch(e){}
@@ -21138,11 +21148,11 @@ function doTalk(o,h){ const F=G.flags;
         const rbx=(o.px!=null?o.px:o.tx*TILE)+8, rby=(o.py!=null?o.py:o.ty*TILE);
         try{ fxBurst(rbx,rby-2,14,['#ffe39a','#ffffff','#d8b25a'],{up:.5,grav:.03,max:28}); }catch(e){}
         pg.push(
-          {spkr:'Rusty',cls:'',text:'And that badge you showed me \u2014 a Bowman\u2019s Badge, honestly earned, and now my wall whole behind it. You\u2019ve given this town more in a week than most give it in a year.'},
+          {spkr:'Rusty',cls:'',text:'And that badge you showed me: a Bowman\u2019s Badge, honestly earned.'}, {spkr:'Rusty',cls:'',text:'Now my wall is whole too. You\u2019ve given this town more in a week than most give it in a year.'},
           {spkr:'Rusty',cls:'',text:'Keep the badge, it\u2019s yours. And the road EAST is open to you \u2014 Fish King Lake awaits.'},
           {spkr:'Rusty',cls:'',text:'But hear me before you go. Owl Town cannot hold against Lord Gargoyle alone. We need every town in the forest at our side.'},
-          {spkr:'Rusty',cls:'',text:'THAT is the true reason I open this gate. Go to the Pike King, win his support \u2014 and bring me PROOF of it. When the day comes to stand against Gargoyle, I must know the Lake will answer the call.'},
-          {spkr:'Rusty',cls:'',text:'Do that for Owl Town and you\u2019ll have done more than any watchman. \u2026And once you\u2019ve passed another of Glide\u2019s challenges, I\u2019ll consider the WEST gate too.'});
+          {spkr:'Rusty',cls:'',text:'THAT is why I open this gate. Go to the Pike King and win his support.'}, {spkr:'Rusty',cls:'',text:'Then bring me PROOF of it. When Gargoyle comes, I must know the Lake will answer.'},
+          {spkr:'Rusty',cls:'',text:'Do that for Owl Town and you\u2019ll have done more than any watchman.'}, {spkr:'Rusty',cls:'',text:'Pass another of Glide\u2019s challenges, and I\u2019ll consider the WEST gate too.'});
         openDialog(pg, ()=>{ F.p2_seekPike=true; checkChallengeProgress&&checkChallengeProgress(); saveGame&&saveGame(); }); return; }
       pg.push({spkr:'Rusty',cls:'',text:F.p2_ot_archeryCert
           ? 'Then GIVE me that badge of yours and let\u2019s see about the east road.'
@@ -21150,7 +21160,7 @@ function doTalk(o,h){ const F=G.flags;
       openDialog(pg); return; }
     if(F.p2_ot_archeryCert && !F.p2_ot_wallFixed){                      // a fine shot, but the wall comes first
       F.p2_ot_toldWall=true; try{saveGame&&saveGame();}catch(e){}
-      openDialog([{spkr:'Rusty',cls:'',text:'Badge or no badge, I\u2019ll not open a road out of a town with a hole in its wall. See Gale at the north-east \u2014 then come back to me.'}]); return; }
+      openDialog([{spkr:'Rusty',cls:'',text:'Badge or no badge, I\u2019ll not open a road with a hole in my wall.'}, {spkr:'Rusty',cls:'',text:'See Gale at the north-east, then come back to me.'}]); return; }
     if(F.p2_ot_archeryCert){                                            // wall whole, badge earned \u2014 now hand it over
       openDialog([{spkr:'Rusty',cls:'',text:'A Bowman\u2019s Badge from Glide? Don\u2019t just wave it about \u2014 GIVE it here so I can see it proper.'}]); return; }
     if(!F.p2_ot_wallFixed && F.p2_ot_metRusty){
@@ -21161,7 +21171,7 @@ function doTalk(o,h){ const F=G.flags;
   if(o.id==='watchE'||o.id==='watchW'||o.id==='watchS'){
     if(o.id==='watchE'){
       if(!F.p2_ot_eastOpen){                                        // no word from the Captain: the gate stays shut, and so does he
-        openDialog([{spkr:'Owl Watch',cls:'',text:'The East Gate stays shut, and I stay in front of it. Bring me the Captain\u2019s word from the North Tower and I\u2019ll open it myself.'}]); return; }
+        openDialog([{spkr:'Owl Watch',cls:'',text:'The East Gate stays shut, and I stay in front of it.'}, {spkr:'Owl Watch',cls:'',text:'Bring me the Captain\u2019s word from the North Tower and I\u2019ll open it myself.'}]); return; }
       openDialog([{spkr:'Owl Watch',cls:'',text:'Captain\u2019s orders \u2014 the eastern road is open to you. Shall I let you through?',
         opts:[
           {t:'Yes \u2014 to Fish King Lake', fn:()=>openEastGate(true)},
@@ -21174,7 +21184,7 @@ function doTalk(o,h){ const F=G.flags;
           {t:'Not yet',                        fn:()=>{}}
         ]}]); return; }
     if(o.id==='watchW'){
-      openDialog([{spkr:'Owl Watch',cls:'',text:'The West Gate stays shut, and I stay in front of it. Bring me the Captain\u2019s word from the North Tower and I\u2019ll open it myself.'}]); return; }
+      openDialog([{spkr:'Owl Watch',cls:'',text:'The West Gate stays shut, and I stay in front of it.'}, {spkr:'Owl Watch',cls:'',text:'Bring me the Captain\u2019s word from the North Tower and I\u2019ll open it myself.'}]); return; }
     if(o.id==='watchS'){                                   // the guard the boys meet the moment they arrive from the south
       if(!F.p2_ot_metScratch) openDialog([{spkr:'Owl Watch',cls:'',text:'New visitors eh? You\u2019ll want to speak to Scratch near the TelePost box. He\u2019ll explain all on Owl Town. I\u2019m too busy guarding.'}]);
       else openDialog([{spkr:'Owl Watch',cls:'',text:'I\u2019m busy guarding, lads.'}]);
@@ -21222,7 +21232,7 @@ function doTalk(o,h){ const F=G.flags;
       {spkr:'Brown Owl',cls:'',text:'The Library is CLOSED. The Great Owl sleeps, and is not to be disturbed \u2014 by anyone.'},
       {spkr:'Brown Owl',cls:'',text:'Times are very stressful right now, what with the recent Gargoyle attacks on our palisade wall. We really need some heroes.'},
       {spkr:'Arlo',cls:'finn',text:'Lord Gargoyle has kidnapped our Mamma and Pappa, we have to stop him!'},
-      {spkr:'Brown Owl',cls:'',text:'You might want to speak to Glide in the archery park. She could help. Or you could make a wish in one of our beautiful fountains. Just USE a coin next to a fountain if you have one.'}
+      {spkr:'Brown Owl',cls:'',text:'You might want to speak to Glide in the archery park. She could help.'}, {spkr:'Brown Owl',cls:'',text:'Or make a wish at one of our beautiful fountains. Just USE a coin beside it.'}
     ], ()=>{ F.p2_ot_metBrownOwl=true; try{saveGame&&saveGame();}catch(e){} }); return; }
   if(o.id==='glide'){ const L=leadHero(), nm=L.kind==='finn'?'Arlo':'Axel';
     /* v5.9.10 (QA N2): Glide's testimony - the fifth badge is real, she watched the shot. */
@@ -21265,7 +21275,7 @@ function doTalk(o,h){ const F=G.flags;
       ]); return; }
       openDialog([                                                      // everything in place: the lookout defence
         {spkr:'Glide',cls:'',text:'You\u2019re back \u2014 and armed. Then it\u2019s time. Gargoyles have been seen on the north road.'},
-        {spkr:'Glide',cls:'',text:'Climb up the North Gate Tower and meet me there. Level Two is a moving mark, and I\u2019ll be letting you angle the shot at last.'}
+        {spkr:'Glide',cls:'',text:'Climb up the North Gate Tower and meet me there.'}, {spkr:'Glide',cls:'',text:'Level Two is a moving mark, and I\u2019ll let you angle the shot at last.'}
       ], ()=>{ F.p2_ot_lv2Offered=true; try{saveGame&&saveGame();}catch(e){}
         /* v5.8.7 (#13): she has just told them to climb the tower - ring the door so they can
            see which one she means. */
@@ -21297,11 +21307,11 @@ function doTalk(o,h){ const F=G.flags;
       if(!F.p2_ot_metScratch){ F.p2_ot_metScratch=true; try{saveGame&&saveGame();}catch(e){}
         openDialog([
           {spkr:'Scratch',cls:'',text:'Well, hoo-hoo! New faces! Welcome, welcome to Owl Town \u2014 the very heart of the forest, and the finest little place in it.'},
-          {spkr:'Scratch',cls:'',text:'I\u2019m Scratch, keeper of the TelePost. That great carved owl in the middle is our Library \u2014 the Great Owl lives there, the wisest soul you\u2019ll ever meet.'},
+          {spkr:'Scratch',cls:'',text:'I\u2019m Scratch, keeper of the TelePost. That great carved owl in the middle is our Library.'}, {spkr:'Scratch',cls:'',text:'The Great Owl lives there. The wisest soul you\u2019ll ever meet.'},
           {spkr:'Scratch',cls:'',text:'Only\u2026 the whole TelePost network is DOWN. Lord Gargoyle\u2019s lot came through and wrecked the lines. Not a letter can fly.'},
           {spkr:'Scratch',cls:'',text:'It\u2019ll be back up and running soon enough, they promise. Till then I sit here selling nothing to nobody. Hoo, it\u2019s dull.'},
-          {spkr:'Scratch',cls:'',text:'Tell you what would cheer me: a JOKE. I do ADORE a good joke \u2014 I laugh so hard I fair WEEP! Toot\u2019s bookshop keeps a cracking joke book. Learn me a couple, would you?'},
-          {spkr:'Scratch',cls:'',text:'Here \u2014 take this map of Owl Town, a little gift from the TelePost. Toot\u2019s bookshop is west, Glide teaches the bow in the park to the east \u2014 do explore!'},
+          {spkr:'Scratch',cls:'',text:'What would cheer me is a JOKE. I laugh so hard I fair WEEP!'}, {spkr:'Scratch',cls:'',text:'Toot\u2019s bookshop keeps a cracking joke book. Learn me a couple, would you?'},
+          {spkr:'Scratch',cls:'',text:'Here, take this map of Owl Town. A little gift from the TelePost.'}, {spkr:'Scratch',cls:'',text:'Toot\u2019s bookshop is west. Glide teaches the bow in the park to the east.'},
           {spkr:nm,cls:bn,text:'We\u2019ll find you a good one, Scratch!'}
         ], ()=>{ if(!F.hasOwlMap){ F.hasOwlMap=true; F.owlMapArea='owltown';
             if(el.btnMap){ el.btnMap.style.display='flex'; el.btnMap.classList.remove('mapflash'); void el.btnMap.offsetWidth; el.btnMap.classList.add('mapflash');
@@ -21323,7 +21333,7 @@ function doTalk(o,h){ const F=G.flags;
         ]); return; }
       openDialog([
         {spkr:'Scratch',cls:'',text:'Still no TelePost, I\u2019m afraid \u2014 Gargoyle\u2019s lot saw to that. Nothing to sell, nothing to send.'},
-        {spkr:'Scratch',cls:'',text:'Did you find that joke book at Toot\u2019s? Tell me a cracking joke and I might just\u2026 heh\u2026 hee-hoo\u2026 oh, I do love a good joke.'}
+        {spkr:'Scratch',cls:'',text:'Did you find that joke book at Toot\u2019s?'}, {spkr:'Scratch',cls:'',text:'Tell me a cracking joke and I might just\u2026 heh\u2026 hee-hoo\u2026 oh, I do love a good joke.'}
       ]); return; }
   if(o.id==='toot'){ const first=!G.flags.p2_ot_metToot; G.flags.p2_ot_metToot=true;
     /* v5.10.4 (Christopher #1): once he has walked them to the shelf and read them the Ape
@@ -21344,7 +21354,7 @@ function doTalk(o,h){ const F=G.flags;
     openDialog(lines); saveGame&&saveGame(); return; }
   if(o.id==='townowl'){ openDialog([
     {spkr:'Townsfowl',cls:'',text:'Hello, little ones! Mind you\u2019re respectful of the Great Owl \u2014 the wisest soul in all the forest.'},
-    {spkr:'Townsfowl',cls:'',text:'They do say that if you make a wish at the fountain, the Great Owl can help it come true. Toss in a coin and see. Only a rumour, mind\u2026 but a lovely one!'}
+    {spkr:'Townsfowl',cls:'',text:'They say if you make a wish at the fountain, the Great Owl can help it come true.'}, {spkr:'Townsfowl',cls:'',text:'Toss in a coin and see. Only a rumour, mind\u2026 but a lovely one!'}
   ]); return; }
   if(o.id==='townfolk'){ openDialog([
     {spkr:'Villager',cls:'',text:'Evening! We\u2019re lucky to live under the Great Owl\u2019s watch \u2014 kindest, cleverest owl there ever was.'},
@@ -21353,7 +21363,7 @@ function doTalk(o,h){ const F=G.flags;
   if(o.id==='eric'){
     if(F.p2_ownBow && F.p2_ericMet && !F.p2_ericSawBow){ F.p2_ericSawBow=true; try{ saveGame(); }catch(e){}
       openDialog([
-        {spkr:'Eric the Gatekeeper',cls:'',text:'Well now \u2014 is that a real bow-and-arrow set? Hold it up a moment, let me see it proper. Ohh, that\u2019s a beauty, that is. Fine string on her.'},
+        {spkr:'Eric the Gatekeeper',cls:'',text:'Well now, is that a real bow-and-arrow set? Hold it up, let me see it proper.'}, {spkr:'Eric the Gatekeeper',cls:'',text:'Ohh, that\u2019s a beauty, that is. Fine string on her.'},
         {spkr:'Eric the Gatekeeper',cls:'',text:'Not in here, though, lads \u2014 no shooting within the Gateway\u2019s walls. Rose\u2019d have my head if an arrow came through her window.'},
         {spkr:'Eric the Gatekeeper',cls:'',text:'Save it for the forest. Plenty out there worth aiming at.'}
       ]); return; }
@@ -21361,14 +21371,14 @@ function doTalk(o,h){ const F=G.flags;
       if(F.p2_lightFixed){ F.p2_ericThanked=true; try{ saveGame(); }catch(e){}   // the boys mended the lamps before ever speaking to him
         openDialog([
           {spkr:'Eric the Gatekeeper',cls:'',text:'Hello and welcome to the North Entrance! I\u2019m Eric, the gate guard \u2014 and my, but you two are a welcome sight.'},
-          {spkr:'Eric the Gatekeeper',cls:'',text:'My lamps had gone dark, see, and I couldn\u2019t make out the gate\u2019s lock in all the gloom \u2014 but look at them twinkle now! That\u2019ll be your doing, I\u2019ll wager. Hugely appreciated, lads.'},
+          {spkr:'Eric the Gatekeeper',cls:'',text:'My lamps had gone dark, and I couldn\u2019t make out the lock. But look at them twinkle now!'}, {spkr:'Eric the Gatekeeper',cls:'',text:'That\u2019ll be your doing, I\u2019ll wager. Hugely appreciated, lads.'},
           {spkr:'Eric the Gatekeeper',cls:'',text:'Here \u2014 a coin for your trouble. It\u2019s not much, but a gatekeeper pays his debts.'},
           {spkr:'Eric the Gatekeeper',cls:'',text:'You may pass freely, young masters. Step up to the gate whenever you\u2019re ready \u2014 I\u2019ll come and open it for you.'}
         ], ()=>ericPaysForLights(o)); return; }
       ericIntro(); return; }
     if(!F.p2_lightFixed){
       openDialog([
-        {spkr:'Eric the Gatekeeper',cls:'',text:'Off to the forest, is it? I\u2019d swing the gate wide this instant, lads \u2014 but my lamps are still out, and I can\u2019t see the lock.'},
+        {spkr:'Eric the Gatekeeper',cls:'',text:'Off to the forest, is it? I\u2019d swing the gate wide this instant, lads.'}, {spkr:'Eric the Gatekeeper',cls:'',text:'But my lamps are still out, and I can\u2019t see the lock.'},
         {spkr:'Eric the Gatekeeper',cls:'',text:'Mend my lights for me \u2014 it\u2019s that poorly top lamp yonder \u2014 and the gate is yours.'}
       ]); return; }
     if(F.p2_lightFixed && !F.p2_ericThanked){ F.p2_ericThanked=true; try{ saveGame(); }catch(e){}
@@ -21393,12 +21403,12 @@ function doTalk(o,h){ const F=G.flags;
     if(!F.p2_fkl_metStewie){ F.p2_fkl_metStewie=true; try{saveGame&&saveGame();}catch(e){}
       openDialog([
         {spkr:nm,cls:bn,text:'Excuse me \u2014 are you the Pike King? We came to meet him!'},
-        {spkr:'Steward Stewie',cls:'',text:'The KING? Do I LOOK like the King? I am STEWARD STEWIE \u2014 Trusted Advisor to His Majesty the Pike King, and the most important fish in all of Fish King Lake\u2026 save His Majesty himself, naturally.'},
+        {spkr:'Steward Stewie',cls:'',text:'The KING? Do I LOOK like the King? I am STEWARD STEWIE, Trusted Advisor to His Majesty the Pike King!'}, {spkr:'Steward Stewie',cls:'',text:'The most important fish in all of Fish King Lake\u2026 save His Majesty himself, naturally.'},
         {spkr:'Steward Stewie',cls:'',text:'\u2026and maybe the Prince. But he\u2019s always off on some silly frolic.'},   /* v5.8.4 */
-        {spkr:'Steward Stewie',cls:'',text:'His Majesty does not simply MEET people. One must be of sufficient importance, with a need of sufficient GRAVITY. You are two damp little land-walkers. Your need is not great enough.'},
+        {spkr:'Steward Stewie',cls:'',text:'His Majesty does not simply MEET people. One must have a need of sufficient GRAVITY.'}, {spkr:'Steward Stewie',cls:'',text:'You are two damp little land-walkers. Your need is not great enough.'},
         {spkr:nm,cls:bn,text:'If you\u2019re the King\u2019s most trusted advisor\u2026 why are you standing under a shower?'},
         {spkr:'Steward Stewie',cls:'',text:'\u2026'},
-        {spkr:'Steward Stewie',cls:'',text:'Because fish need water to breathe! And it lets me stand guard all the time to prevent any fish from pressing this red button and calling the King!'}
+        {spkr:'Steward Stewie',cls:'',text:'Because fish need water to breathe!'}, {spkr:'Steward Stewie',cls:'',text:'And it lets me stand guard all the time, so no fish can press this red button and call the King!'}
       ]); return; }
     /* v5.8.7 (#11): once the scroll is theirs, the King has moved on to mustering. Stewie has
        nothing else to say, so he says only this. */
@@ -21413,7 +21423,8 @@ function doTalk(o,h){ const F=G.flags;
       openDialog([
         {spkr:'Marina',cls:'',text:'Oh, hello! I\u2019m Marina \u2014 I practically live on this jetty.'},
         {spkr:'Marina',cls:'',text:'Funny old lake, this: you won\u2019t catch fish here, you\u2019ll catch RUBBISH!'},
-        {spkr:'Marina',cls:'',text: F.p2_hasRod ? 'Walk to the END of my jetty and stand right at the water\u2019s edge. Open your backpack and USE the rod to cast, wait for a tug on the line, then REEL \u2014 tap the button quickly, five times! Whatever you haul up, GIVE it to Cap\u2019n Red for a coin a piece.' : 'You\u2019ll want a rod first \u2014 Hook, Line and Sinker, Cap\u2019n Red\u2019s shop, right behind me. Fetch one and I\u2019ll teach you to cast. I\u2019m a bit of a pro, if I say so myself.'}   /* v5.7.12: the two lessons merged into one */
+        ...(F.p2_hasRod ? [{spkr:'Marina',cls:'',text:'Walk to the END of my jetty, right to the water\u2019s edge. Open your backpack and USE the rod to cast.'}, {spkr:'Marina',cls:'',text:'Wait for a tug on the line, then REEL! Tap the button quickly, five times!'}, {spkr:'Marina',cls:'',text:'Whatever you haul up, GIVE it to Cap\u2019n Red for a coin a piece.'}]
+          : [{spkr:'Marina',cls:'',text:'You\u2019ll want a rod first. Try Cap\u2019n Red\u2019s shop, Hook, Line and Sinker, right behind me.'}, {spkr:'Marina',cls:'',text:'Fetch one and I\u2019ll teach you to cast. I\u2019m a bit of a pro, if I say so myself.'}])   /* v5.7.12: the two lessons merged into one */
       ]); return; }
     if(junkCount()>=JUNK.length){                                   // v5.8.0: the challenge is behind them, so she puts a standing bounty on the lake
       const tally=F.p2_fkTally||0, lots=Math.floor(tally/5);
@@ -21441,7 +21452,7 @@ function doTalk(o,h){ const F=G.flags;
     if(!F.p2_metWavy){ F.p2_metWavy=true; try{saveGame&&saveGame();}catch(e){}
       openDialog([
         {spkr:'Wavy',cls:'',text:'Heyyy, welcome to FLOWER POWER! I\u2019m Wavy. I gather the lake\u2019s wild flowers and weave them into crowns and garlands \u2014 free for every visitor, always.'},
-        {spkr:'Wavy',cls:'',text:'Flowers bring folk together, you dig? If you spot any blooms round the shore, PICK them and GIVE them to me \u2014 I\u2019ll make something beautiful for the whole lake.'},
+        {spkr:'Wavy',cls:'',text:'Flowers bring folk together, you dig? If you spot any round the shore, PICK them and GIVE them to me.'}, {spkr:'Wavy',cls:'',text:'I\u2019ll make something beautiful for the whole lake.'},
         {spkr:nm,cls:bn,text:'We\u2019ll gather some for you, Wavy!'}
       ], ()=>{ try{setObjective&&setObjective();}catch(e){} }); return; }
     { const left=Math.max(0,10-(F.p2_fk_wavyFlowers||0)); openDialog([{spkr:'Wavy',cls:'',text:'Still '+left+' to go, groovy ones. PICK the wild flowers round the shore, then GIVE them to me \u2014 every petal counts!'}]); return; } }
@@ -21472,15 +21483,15 @@ function doTalk(o,h){ const F=G.flags;
     openDialog([                                                       // v5.8.4: NOW she asks whether they have actually put it to him
       {spkr:'Slip',cls:'',text:'Back again. Well? Have you asked His Majesty yet \u2014 whether he\u2019ll back Owl Town?'},
       {spkr:nm,cls:bn,text:'Not yet. We\u2019re still trying to get an audience.'},
-      {spkr:'Slip',cls:'',text:'Mm. Do let me know the moment he answers. A girl likes to keep abreast of local affairs \u2014 and certain friends of mine pay handsomely for them. Toodle-oo.'}
+      {spkr:'Slip',cls:'',text:'Mm. Do let me know the moment he answers. A girl likes to keep abreast of local affairs.'}, {spkr:'Slip',cls:'',text:'And certain friends of mine pay handsomely for them. Toodle-oo.'}
     ]); return; }
   if(o.id==='flipflop'){ const nm=(h&&h.kind==='finn')?'Arlo':'Axel', bn=(h&&h.kind)||'finn';
     if(!F.p2_fkl_metClerks){ F.p2_fkl_metClerks=true; try{saveGame&&saveGame();}catch(e){}
       openDialog([
         {spkr:'Flip',cls:'',text:'Well, glug my gills \u2014 visitors! Welcome, welcome to FISH KING LAKE!'},
         {spkr:'Flop',cls:'',text:'The jewel of the forest, young sirs \u2014 come to relax, have you? To enjoy the calm blue waters of the Pike King\u2019s realm?'},
-        {spkr:'Flop',cls:'',text:'I\u2019m Flop, that\u2019s Flip. We run the TelePost \u2014 or we WOULD, if the whole network weren\u2019t down. Lord Gargoyle\u2019s lot, you know. Not a letter can swim.'},
-        {spkr:'Flip',cls:'',text:'Here \u2014 a holiday map, on the house! The Pike King himself holds court on the great pontoon to the south. Do go and say hello \u2014 mind his steward, mind.'},
+        {spkr:'Flop',cls:'',text:'I\u2019m Flop, that\u2019s Flip. We run the TelePost. Or we WOULD, if the whole network weren\u2019t down.'}, {spkr:'Flop',cls:'',text:'Lord Gargoyle\u2019s lot, you know. Not a letter can swim.'},
+        {spkr:'Flip',cls:'',text:'Here, a holiday map, on the house!'}, {spkr:'Flip',cls:'',text:'The Pike King holds court on the great pontoon to the south. Do go and say hello. But mind his steward!'},
         {spkr:nm,cls:bn,text:'Thanks, Flip! Thanks, Flop!'}
       ], ()=>{ if(!F.hasFishMap){ F.hasFishMap=true; F.fishMapArea='fishlake';
           if(el.btnMap){ el.btnMap.style.display='flex'; el.btnMap.classList.remove('mapflash'); void el.btnMap.offsetWidth; el.btnMap.classList.add('mapflash');
@@ -21566,7 +21577,7 @@ const ALDRIC_CLIMB={
   /* v5.12.0 (Christopher #8): the boys say "the Ape Council", not "their Council"; and his
      "Old, and dusty, and still the law up there" line is gone - he never names the binding now. */
   council:{ full:[{spkr:'Axel',cls:'bram',text:'We watched the Ape Council. They only shout at each other.'},
-                  {spkr:'Arlo',cls:'finn',text:'Eleven years with no leader, the clerk said.'},
+                  {spkr:'Arlo',cls:'finn',text:'Twenty years with no leader, the clerk said.'},
                   {spkr:'Sir Aldric',cls:'',text:'And not one of them has read their own Law?'},
                   {spkr:'Axel',cls:'bram',text:'A guard told us of the Laws of the Apes. In Owl Town.'},
                   {spkr:'Sir Aldric',cls:'',text:'Find it. Read every word before you climb again.'}],
@@ -21579,7 +21590,7 @@ const ALDRIC_CLIMB={
               {spkr:'Axel',cls:'bram',text:'Three Trials. Renown, Strength and Wisdom.'},
               {spkr:'Arlo',cls:'finn',text:'Win all three and you may name a leader!'},
               /* v5.12.4 (Christopher #15): his send-off, in Christopher's words; no 'come back to me' */
-              {spkr:'Sir Aldric',cls:'',text:'Eleven years of shouting, and the answer sat in a book.'},
+              {spkr:'Sir Aldric',cls:'',text:'Twenty years of shouting, and the answer sat in a book.'},
               {spkr:'Sir Aldric',cls:'',text:'Well done lads - get yourselves back up there to enter with old Inkpaw'},
               {spkr:'Sir Aldric',cls:'',text:'and keep me informed!'}],
        hint:[{spkr:'Sir Aldric',cls:'',text:'Back up to old Inkpaw, lads. And keep me informed!'}]}
@@ -21729,14 +21740,14 @@ function aldricClimbTalk(){
       openDialog([
         {spkr:'Sir Aldric',cls:'',text:'Captain Rusty has sent you to me for the blade. So the Lake is behind you, and Level Two is on your arm.'},
         {spkr:'Sir Aldric',cls:'',text:'You are ready, lads. It is time you earned your SWORDSMEN SEAL \u2014 and I shall teach you myself.'},
-        {spkr:'Sir Aldric',cls:'',text:'First, a blade of your own. Away to Cloaks & Daggers and buy the sword from Luna\u2019s table \u2014 tell her I sent you. Then come straight back to me for your first lesson.'}
+        {spkr:'Sir Aldric',cls:'',text:'First, a blade of your own. Buy the sword at Cloaks & Daggers. Tell Luna I sent you.'}, {spkr:'Sir Aldric',cls:'',text:'Then come straight back to me for your first lesson.'}
       ],()=>{ try{setObjective&&setObjective();}catch(e){} }); return; }
 
     /* ---- the bow arc ---- */
     if(F.p2_ownBow && !F.p2_aldricSawBow){ F.p2_aldricSawBow=true; try{ saveGame(); }catch(e){}
       openDialog([
         {spkr:'Sir Aldric',cls:'',text:'Now THAT is a handsome bow. Let me see it\u2026 Good yew, and well strung with it. Glide taught you to choose a proper one.'},
-        {spkr:'Sir Aldric',cls:'',text:'One rule, mind, and I\u2019ll hear no argument: NO shooting within the Gateway\u2019s walls. Not one arrow. Loose it out in the forest, where it can hurt nothing but a tree.'},
+        {spkr:'Sir Aldric',cls:'',text:'One rule, and I\u2019ll hear no argument: NO shooting within the Gateway\u2019s walls. Not one arrow.'}, {spkr:'Sir Aldric',cls:'',text:'Do it out in the forest, where it can hurt nothing but a tree.'},
         {spkr:'Axel',cls:'bram',text:'Yes, Sir Aldric.'},
         {spkr:'Sir Aldric',cls:'',text: F.p2_fk_scrollGiven   // v5.8.3: only once Rusty has referred them
           ? 'Now back to Glide and win your Level Two. You are not far off ready to learn the sword.'
@@ -21762,9 +21773,8 @@ function aldricClimbTalk(){
       const pg=[{spkr:'Sir Aldric',cls:'',text:'There you are! Now then \u2014 how did you fare at Fish King Lake? Tell me all of it.'}];
       if(_tale) pg.push({spkr:'Arlo',cls:'finn',text:'Well \u2014 '+_tale+'!'});
       pg.push({spkr:'Sir Aldric',cls:'',text:'By my blade. A king won over \u2014 and neither of you yet tall enough to reach my belt.'});
-      pg.push(F.p2_fk_scrollGiven
-        ? {spkr:'Sir Aldric',cls:'',text:'And his scroll already in Captain Rusty\u2019s claw. Then go to Glide and win your Level Two \u2014 after that, you and I shall talk about swords.'}
-        : {spkr:'Sir Aldric',cls:'',text:'You carry his sealed scroll? Then to Captain Rusty with it, quick as you like. He has waited a long while for that.'});
+      if(F.p2_fk_scrollGiven) pg.push({spkr:'Sir Aldric',cls:'',text:'And his scroll already in Captain Rusty\u2019s claw.'}, {spkr:'Sir Aldric',cls:'',text:'Now go to Glide and win your Level Two. After that, we shall talk about swords.'});
+      else pg.push({spkr:'Sir Aldric',cls:'',text:'You carry his sealed scroll? Then to Captain Rusty with it, quick as you like. He has waited a long while for that.'});
       openDialog(pg, ()=>{ setObjective&&setObjective(); }); return; }
     if(F.p2_ot_archeryCert && !F.p2_aldricBadgePraise){ F.p2_aldricBadgePraise=true; try{ saveGame(); }catch(e){}
       const pg=[{spkr:'Sir Aldric',cls:'',text:'By my blade \u2014 is that one of Glide\u2019s Bowman\u2019s Badges? Already? Splendid work, lads.'}];
@@ -21810,8 +21820,8 @@ function aldricClimbTalk(){
         {spkr:'Sir Aldric',cls:'',text:'You\u2019ve found Glide! Splendid \u2014 she\u2019s the finest archer in all the forest.'},
         {spkr:'Sir Aldric',cls:'',text:'Now hear me on a graver matter, lads. Lord Gargoyle\u2019s army is VAST. No single town can hope to stand against it alone.'},
         {spkr:'Sir Aldric',cls:'',text:'To beat him we\u2019ll need every town in the forest united \u2014 the Gateway, Owl Town, High Line Village\u2026 and Fish King Lake.'},
-        {spkr:'Sir Aldric',cls:'',text:'But mark me: the Pike King will be HARD to win. Proud he is, and slow to take any side but his own. Win him, and the others may follow.'},
-        {spkr:'Sir Aldric',cls:'',text:'Earn Glide\u2019s badge, then take it to Captain Rusty at the NORTH GATE in Owl Town. He will send you EAST to the Lake. Come back and tell me all you find \u2014 step by step, that is how heroes are made.'}
+        {spkr:'Sir Aldric',cls:'',text:'But mark me: the Pike King will be HARD to win. He is proud, and slow to take a side.'}, {spkr:'Sir Aldric',cls:'',text:'Win him, and the others may follow.'},
+        {spkr:'Sir Aldric',cls:'',text:'Earn Glide\u2019s badge, then take it to Captain Rusty at the NORTH GATE in Owl Town. He will send you EAST to the Lake.'}, {spkr:'Sir Aldric',cls:'',text:'Come back and tell me all you find. That is how heroes are made.'}
       ], ()=>{ F.p2_seekPike=true; setObjective&&setObjective(); }); return; }
     if(F.p2_amuletLv2 && !F.p2_aldricSawUpgrade){ F.p2_aldricSawUpgrade=true; F.p2_aldricGlideQuest=true; try{ saveGame(); }catch(e){}
       openDialog([
@@ -21846,8 +21856,8 @@ function aldricClimbTalk(){
       {spkr:'Sir Aldric',cls:'',text:'Two young adventurers, by my blade! The forest has been waiting for the likes of you. What brings you to the Gateway?'},
       {spkr:'Axel',cls:'bram',text:'Lord Gargoyle has taken our Mamma and Pappa! We have to rescue them.'},
       {spkr:'Sir Aldric',cls:'',text:'Lord Gargoyle\u2026 by my blade. That name still chills the forest.'},
-      {spkr:'Sir Aldric',cls:'',text:'I\u2019d usually be up for a joint quest but alas, these knees are old. You two are young however \u2014 and you may be heroes yet, if you prove your worth!'},
-      {spkr:'Sir Aldric',cls:'',text:'Here is your first test: I hold a map to a buried treasure \u2014 one that unlocks a hero\u2019s TRUE potential. Find it, and we shall see what you\u2019re made of.'},
+      {spkr:'Sir Aldric',cls:'',text:'I\u2019d usually be up for a joint quest but alas, these knees are old.'}, {spkr:'Sir Aldric',cls:'',text:'You two are young. You may be heroes yet, if you prove your worth!'},
+      {spkr:'Sir Aldric',cls:'',text:'Here is your first test: a map to a buried treasure. It unlocks a hero\u2019s TRUE potential.'}, {spkr:'Sir Aldric',cls:'',text:'Find it, and we shall see what you\u2019re made of.'},
       {spkr:'Axel',cls:'bram',text:'We\u2019ll find it!'},
       {spkr:'Sir Aldric',cls:'',text:'Ha, stout hearts! Tap the map icon \u2014 X marks the spot!'}
     ],()=>{ F.p2_treasureMap=true; F.hasMap=true;
@@ -21869,7 +21879,7 @@ function aldricClimbTalk(){
     if(!F.p2_fernRepeat){ F.p2_fernRepeat=true;
       openDialog([
         {spkr:'Registrar Fern',cls:'',text:'One more time, then \u2014 and only once, mind.'},
-        {spkr:'Registrar Fern',cls:'',text:'OWL TOWN at the forest\u2019s heart, HIGH LINE VILLAGE in the treetops, FISH KING LAKE to the east. Eric at the North Entrance will let you out.'},
+        {spkr:'Registrar Fern',cls:'',text:'OWL TOWN is at the forest\u2019s heart, HIGH LINE VILLAGE in the treetops, FISH KING LAKE to the east.'}, {spkr:'Registrar Fern',cls:'',text:'Eric at the North Entrance will let you out.'},
         {spkr:'Registrar Fern',cls:'',text:'Good luck. Off you go!'}
       ]); return; }
     openDialog([{spkr:'Registrar Fern',cls:'',text:'Busy! Terribly busy. Visit the Visitor Centre if you need anything more.'}]); return;
@@ -22013,7 +22023,7 @@ function aldricClimbTalk(){
     ]); }
     else if(!F.gardenSown){ openDialog([
       {spkr:'Gardener Nick',cls:'',text:'Do you want a reminder on the planting instructions?'},
-      {spkr:'Gardener Nick',cls:'',text:'Take the seeds and walk over the soil to sow it, then take the watering can and walk over it to water. Wait a couple of minutes and it\u2019ll grow!'}
+      {spkr:'Gardener Nick',cls:'',text:'Take the seeds and walk over the soil to sow them.'}, {spkr:'Gardener Nick',cls:'',text:'Then walk over it with the watering can. Wait a couple of minutes and it\u2019ll grow!'}
     ]); }
     else if(F.amuletsTaken && !F.gardenToldAmulet){ openDialog([
       {spkr:'Gardener Nick',cls:'',text:'What\u2019s wrong?'},
@@ -22409,7 +22419,7 @@ function gameOver(){ /* no combat in Part 1 */ }
 /* ============================================================================
    UI, DIALOGUE, RENDER, LOOP, INIT
    ============================================================================ */
-const GAME_VERSION='5.17.0';   // set this to match the Release Title on GitHub for each release
+const GAME_VERSION='5.18.0';   // set this to match the Release Title on GitHub for each release
 const el={};
 ['objText','objective','objHint','modePill','dialog','dlgSpkr','dlgText','dlgNext','toast','toastBig','toastSmall',
  'flash','filmCap','overlay','titleCard','panelCard','controlsCard','btnMenu','btnContinue','btnStart','btnPart2','btnSettings','backFromControls','chapterCard','chapterText',
@@ -22729,8 +22739,8 @@ function postboxUse(h){                                         // v5.7.1: a box
 }
 function areaOf(name){ if(!name) return null;                             // which overworld area a map belongs to (interiors included)
   if(name==='village'||name==='home'||name==='school'||name==='shed'||name==='shop') return 'village';
-  if(name==='gateway'||name==='lantern'||name==='mossmortar'||name==='wandwhisk'||name==='visitor'||name==='gwtower') return 'gateway';
-  if(name==='owltown'||name==='tootbooks'||name==='cave') return 'owltown';
+  if(name==='gateway'||name==='lantern'||name==='mossmortar'||name==='wandwhisk'||name==='visitor'||name==='gwtower'||name==='cave') return 'gateway';   // v5.17.1: the Olde Cave is the Gateway's - it had Owl Town's map and notepad
+  if(name==='owltown'||name==='tootbooks') return 'owltown';
   if(name==='highline'||name==='hlground'||name==='hlcave'||name==='hlhollow'||name.indexOf('hlroom_')===0) return 'highline';   // v5.10.17: the Hollow belonged to no area - its notepad and map were the Gateway's
   if(name==='fishlake'||name==='fishshop'||name==='sushihut'||name==='fktower') return 'fishlake';
   if(name==='highline') return 'highline';
@@ -22743,26 +22753,30 @@ function mapPinFor(){                                                       // w
   if(!card) return null;
   const INT={ home:[256,42], school:[50,118], shop:[298,94], shed:[100,152],           // interiors pin straight onto their building on the card (v5.7.10: home and shed moved with their stars)
     lantern:[221,204], mossmortar:[70,238], wandwhisk:[221,140], visitor:[204,284], gwtower:[147,58],
-    tootbooks:[110,166], cave:[90,150], fishshop:[206,186], sushihut:[110,262], fktower:[165,97],
+    tootbooks:[110,166], cave:[225,88], fishshop:[206,186], sushihut:[110,262], fktower:[170,132],
     /* v5.9.11 (Christopher #3): every hut room pins onto its painted plate; the ground
        station pins onto THE LIFT at the plate's foot */
     hlroom_h1:[272,216], hlroom_h2:[208,188], hlroom_h3:[91,272], hlroom_h4:[149,256],
     hlroom_h5:[48,196], hlroom_h6:[161,106], hlroom_h7:[87,120], hlroom_h8:[231,134],
-    hlroom_council:[134,181], hlground:[149,302], hlcave:[149,302] };
+    hlroom_council:[134,181], hlground:[149,302], hlcave:[149,302],
+    hlroom_ben:[262,294], hlhollow:[231,116] };                                  // v5.17.1: Old Ben's hut on its own plate; the Hollow at the foot of the Sky Tree
+  if(nm==='hlground'){ let h=null; try{ h=leadHero(); }catch(e){} h=h||G.finn;             // v5.17.1: the forest floor runs from the lift (column 22) to Old Ben's hut (35)
+    const k=h?Math.max(0,Math.min(1,(heroTile(h).x-22)/13)):0; return {card, x:149+k*113, y:302}; }
   if(INT[nm]) return {card, x:INT[nm][0], y:INT[nm][1]};
   let lead=null; try{ lead=leadHero(); }catch(e){} lead=lead||G.finn||G.bram; if(!lead) return {card,x:null,y:null};
+  const pw=(v,A)=>{ if(!(v>A[0][0])) return A[0][1];                    // v5.7.10: Rowledge now reads the boys' real tile, road by road...
+      for(let i=1;i<A.length;i++){ const a=A[i-1],b=A[i]; if(v<=b[0]) return a[1]+(v-a[0])/(b[0]-a[0])*(b[1]-a[1]); }
+      return A[A.length-1][1]; };
   const t=heroTile(lead); let x=null,y=null;                                // walking around an area (not on the forest overworld) -> transform the lead boy's tile
   if(card==='tmapCard'){ x=16.78*t.x-30.7; y=11.08*t.y+29.2; }                          // the Gateway street runs on a clean linear scale
   else if(card==='omapCard'){ x=160+(t.x-18)*7.93; y=205+(t.y-18)*7.2; }                // Owl Town: centre (18,18), radius 15
-  else if(card==='fmapCard'){ x=160+(t.x-19)*5.27; y=214+(t.y-28)*5.33; }               // the lake ellipse, mapped onto the holiday map
+  else if(card==='fmapCard'){ x=Math.max(94,Math.min(227,160+(t.x-19)*5.27)); y=pw(t.y,[[0,124],[10,146],[14,162],[28,214],[45,290],[54,302]]); if(t.x>=16&&t.x<=22&&t.y>=37&&t.y<=42) y=286; }   // v5.17.1: the north shore reads ON the plate (it floated above it)               // the lake ellipse, mapped onto the holiday map
   else if(card==='hmapCard'){                                                           // v5.9.11 (Christopher #3): out on the boards the LX pair carries the true position - a straight linear fit of the huts' world spots onto their painted plates
     let lx=null; try{ lx=LXM&&LXM.pair&&LXM.pair.lead; }catch(e){}
     if(lx){ x=(lx.x+8)*0.1948+12.95; y=(lx.y+8)*0.1977+77.1; }
   }
-  else { const pw=(v,A)=>{ if(!(v>A[0][0])) return A[0][1];                    // v5.7.10: Rowledge now reads the boys' real tile, road by road...
-      for(let i=1;i<A.length;i++){ const a=A[i-1],b=A[i]; if(v<=b[0]) return a[1]+(v-a[0])/(b[0]-a[0])*(b[1]-a[1]); }
-      return A[A.length-1][1]; };
-    x=pw(t.x,[[3,30],[12.5,78],[16,110],[30,272],[34,284]]);                   // ...School Rd 12-13, Rosemary 16, Recreation 30, the Snicket 34
+  else {
+    x=pw(t.x,[[3,30],[12.5,78],[16,110],[30,272],[34,272]]);                   // ...School Rd 12-13, Rosemary 16, Recreation 30, the Snicket 34
     y=pw(t.y,[[4,40],[6,54],[11.5,80],[24,190],[26,200],[29,226]]); }          // ...Rosemary 6, Fullers 11-12, Church Lane 24, the south loop 26 (the old nearest-landmark snap put Church Lane inside Alice Holt)
   return {card, x, y};
 }
@@ -23513,37 +23527,37 @@ function capnRedTalk(h){                                          // TALK from e
   const rodEnd = capnRodOffer();
   if(!F.p2_metCapn){ F.p2_metCapn=true; F.p2_fk_stewieTold=true; try{saveGame&&saveGame();}catch(e){}
     openDialog([
-      {spkr:"Cap'n Red",cls:'',text:'Arrr! Welcome aboard Hook, Line and Sinker, young\u2019uns. I be Cap\u2019n Red \u2014 finest angler on this lake, and once a great adventurer on the seven seas: storms tall as towers, treasure in every cove.'},
-      {spkr:"Cap'n Red",cls:'',text:'But I be old now, and a part of me still itches for one last adventure before the end. Now \u2014 what brings ye to old Red?'},
+      {spkr:"Cap'n Red",cls:'',text:'Arrr! Welcome aboard Hook, Line and Sinker, young\u2019uns. I be Cap\u2019n Red, finest angler on this lake.'}, {spkr:"Cap'n Red",cls:'',text:'Once I sailed the seven seas: storms tall as towers, treasure in every cove.'},
+      {spkr:"Cap'n Red",cls:'',text:'But I be old now, and a part of me still itches for one last adventure.'}, {spkr:"Cap'n Red",cls:'',text:'Now, what brings ye to old Red?'},
       {spkr:nm,cls:bn,text:'We must win the Pike King\u2019s support for Owl Town, Cap\u2019n. How do we persuade him to help us?'},
-      {spkr:"Cap'n Red",cls:'',text:'Har! Ye\u2019ll get nowhere through his steward Stewie. There\u2019s but one soul who can sway the King: his own son, the little prince. Win the prince, and His Majesty will listen.'}
+      {spkr:"Cap'n Red",cls:'',text:'Har! Ye\u2019ll get nowhere through his steward Stewie. One soul can sway the King: his own son, the little prince.'}, {spkr:"Cap'n Red",cls:'',text:'Win the prince, and His Majesty will listen.'}
     ], ()=>capnAskReady()); return; }
   if(!F.p2_fk_taughtFishing && !F.p2_fk_hasTrident && !F.p2_fk_tridentGiven){ capnAskReady(); return; }   // #11: ask again until they say yes
   if(F.p2_fk_tridentGiven){
-    const lines=[{spkr:"Cap'n Red",cls:'',text:'Then this old sea dog definitely has one adventure left. When the time comes lads, you can call on this pirate to face Lord Gargoyle with you!'}];
+    const lines=[{spkr:"Cap'n Red",cls:'',text:'Then this old sea dog definitely has one adventure left!'}, {spkr:"Cap'n Red",cls:'',text:'When the time comes, lads, call on this pirate to face Lord Gargoyle with ye!'}];
     if(!F.p2_pikeSupport) lines.push({spkr:"Cap'n Red",cls:'',text:'Me thinks after rescuing the Prince, you lads might fare better with the Pike King now.'});   // v5.8.6 (#5): only while His Majesty is still to be won
-    if(junkCount()<JUNK.length) lines.push({spkr:"Cap'n Red",cls:'',text:'But in the meantime, clean up that lake for me will ya! Cast yer rod, fill yer pack, then TALK to me to sell the rubbish ye haul in.'});
+    if(junkCount()<JUNK.length) lines.push({spkr:"Cap'n Red",cls:'',text:'But in the meantime, clean up that lake for me, will ye!'}, {spkr:"Cap'n Red",cls:'',text:'Cast yer rod, fill yer pack, then TALK to me to sell the rubbish.'});
     openDialog(lines); return;
   }
   if(F.p2_fk_hasTrident){
     openDialog([
-      {spkr:"Cap'n Red",cls:'',text:'Well shiver me timbers\u2026 bring that here, lad. Closer. By every wave I ever sailed \u2014 it\u2019s the GOLDEN TRIDENT! I never believed the old tale was true.'},
+      {spkr:"Cap'n Red",cls:'',text:'Well shiver me timbers\u2026 bring that here, lad. Closer.'}, {spkr:"Cap'n Red",cls:'',text:'By every wave I ever sailed, it\u2019s the GOLDEN TRIDENT! I never believed the old tale was true.'},
       {spkr:nm,cls:bn,text:'The prince\u2019s map led us right to it, buried deep in the pipes.'},
-      {spkr:"Cap'n Red",cls:'',text:'Legend says this little trident will help vanquish a great evil \u2014 but it\u2019s no ordinary treasure. It CHOOSES its own bearer. It\u2019ll not answer to just anyone.'},
+      {spkr:"Cap'n Red",cls:'',text:'Legend says this little trident will help vanquish a great evil.'}, {spkr:"Cap'n Red",cls:'',text:'But it CHOOSES its own bearer. It\u2019ll not answer to just anyone.'},
       {spkr:"Cap'n Red",cls:'',text:'Would ye let an old sea dog hold it, just once? Call it the last wish of an adventurous fool.'},
       {spkr:nm,cls:bn,text:'Of course, Cap\u2019n.'}   /* v5.7.13: they can work out the GIVE themselves */
     ]); return;
   }
   openDialog([
-    {spkr:"Cap'n Red",cls:'',text:'Back again, eh? Good \u2014 haul up me rubbish, fill yer pack, then come back and TALK to me to sell the lot \u2014 a coin for every piece.'},
-    rodEnd
+    {spkr:"Cap'n Red",cls:'',text:'Back again, eh? Good. Haul up me rubbish and fill yer pack.'}, {spkr:"Cap'n Red",cls:'',text:'Then come and TALK to me to sell the lot. A coin for every piece.'},
+    ...rodEnd
   ]); return;
 }
 function capnRodOffer(){ const F=G.flags||{};
-  return F.p2_hasRod
-    ? {spkr:"Cap'n Red",cls:'',text:'Ye\u2019ve got yer rod already, lad \u2014 off ye go and fish out me rubbish, then bring yer haul back to me to sell. If ye need teachin\u2019, Marina\u2019s just outside.'}
-    : {spkr:"Cap'n Red",cls:'',text:'Now \u2014 a fine fishin\u2019 rod, this one. Seven coins and she\u2019s yours. And if ye\u2019ve never cast a line, see Marina fishin\u2019 just outside me shop; she\u2019ll teach ye proper.',
-        opts:[ {t:'Buy a rod (7 coins)', fn:()=>capnBuyRod()}, {t:'Not now', fn:()=>{}} ]};
+  return F.p2_hasRod                                                             // v5.18.0: a LIST of boxes now - spread it
+    ? [{spkr:"Cap'n Red",cls:'',text:'Ye\u2019ve got yer rod already, lad. Off ye go, and bring yer haul back to me to sell.'}, {spkr:"Cap'n Red",cls:'',text:'If ye need teachin\u2019, Marina\u2019s just outside.'}]
+    : [{spkr:"Cap'n Red",cls:'',text:'Now, a fine fishin\u2019 rod, this one. Seven coins and she\u2019s yours.'}, {spkr:"Cap'n Red",cls:'',text:'If ye\u2019ve never cast a line, Marina\u2019s just outside me shop. She\u2019ll teach ye proper.',
+        opts:[ {t:'Buy a rod (7 coins)', fn:()=>capnBuyRod()}, {t:'Not now', fn:()=>{}} ]}];
 }
 function capnAskReady(){
   openDialog([{spkr:"Cap'n Red",cls:'',text:'Now \u2014 are ye lads ready to learn something important from ol\u2019 Cap\u2019n Red?',
@@ -23552,8 +23566,8 @@ function capnAskReady(){
 function capnMaybeLater(){ openDialog([{spkr:"Cap'n Red",cls:'',text:'Well, maybe another time then. I\u2019ll be seeing ye.'}]); }
 function capnFishingLesson(){ const F=G.flags||{}; F.p2_fk_taughtFishing=true; try{saveGame&&saveGame();}catch(e){}
   openDialog([
-    {spkr:"Cap'n Red",cls:'',text:'Here\u2019s the secret, lads: this lake\u2019s full of RUBBISH, not fish \u2014 boots, bottles, banana skins, the lot. Haul it up for me and I\u2019ll pay a coin a piece.'},
-    capnRodOffer()
+    {spkr:"Cap'n Red",cls:'',text:'Here\u2019s the secret, lads: this lake\u2019s full of RUBBISH, not fish. Boots, bottles, banana skins, the lot.'}, {spkr:"Cap'n Red",cls:'',text:'Haul it up for me and I\u2019ll pay a coin a piece.'},
+    ...capnRodOffer()
   ]);
 }
 function capnSellHaul(h){
@@ -23570,7 +23584,7 @@ function capnBuyRod(){
   const F=G.flags||{}, price=7;
   if((G.coins||0)<price){ openDialog([{spkr:"Cap'n Red",cls:'',text:'Ha! Come back when ye\u2019ve got the coin, lad \u2014 seven coins, no less.'}]); return; }
   G.coins=(G.coins||0)-price; F.p2_hasRod=true; try{updateStats&&updateStats();}catch(e){} try{Sound.coin&&Sound.coin();}catch(e){} try{saveGame&&saveGame();}catch(e){}
-  openDialog([{spkr:"Cap'n Red",cls:'',text:'She\u2019s yours! Find some water, open yer pack and USE the rod to cast. Marina outside\u2019ll show ye how \u2014 fill yer pack, then bring it in and TALK to me to sell!'}]);
+  openDialog([{spkr:"Cap'n Red",cls:'',text:'She\u2019s yours! Find some water, open yer pack and USE the rod to cast. Marina outside\u2019ll show ye how.'}, {spkr:"Cap'n Red",cls:'',text:'Fill yer pack, then come in and TALK to me to sell!'}]);
   try{setObjective&&setObjective();}catch(e){}
 }
 function tridentToRed(h,np){
@@ -23583,7 +23597,7 @@ function tridentToRed(h,np){
   const say=()=>{ G.frozen=false;
     const pg=[
       {spkr:'Axel',cls:'bram',text:'Looks like it chooses you Cap!'},
-      {spkr:"Cap'n Red",cls:'',text:'Then this old sea dog definitely has one adventure left. When the time comes lads, you can call on this pirate to face Lord Gargoyle with you!'}
+      {spkr:"Cap'n Red",cls:'',text:'Then this old sea dog definitely has one adventure left!'}, {spkr:"Cap'n Red",cls:'',text:'When the time comes, lads, call on this pirate to face Lord Gargoyle with ye!'}
     ];
     if(!F.p2_pikeSupport) pg.push({spkr:"Cap'n Red",cls:'',text:'Me thinks after rescuing the Prince, you lads might fare better with the Pike King now.'});   // v5.8.6 (#5): the banner turns to the King on the back of this line
     openDialog(pg,()=>{ try{updateStats&&updateStats();}catch(e){} try{setObjective&&setObjective();}catch(e){} try{saveGame&&saveGame();}catch(e){} }); };
@@ -23781,7 +23795,7 @@ function useHeld(h){
         openDialog([
           {spkr:'Rusty',cls:'',text:'A sealed scroll \u2014 with the Pike King\u2019s own mark upon it? Well, I never. Fish King Lake, standing WITH us at last.'},
           {spkr:'Rusty',cls:'',text:'This changes everything, lads. I\u2019ll see the word carried through the whole town. You\u2019ve done Owl Town a very great service.'},
-          {spkr:'Rusty',cls:'',text:'And the West Gate? High Line Village lies that way, and the road is worse than the east ever was. Grateful as I am, I\u2019ll not open it for a Level One bowman.'},
+          {spkr:'Rusty',cls:'',text:'And the West Gate? That road is worse than the east ever was.'}, {spkr:'Rusty',cls:'',text:'Grateful as I am, I\u2019ll not open it for a Level One bowman.'},
           {spkr:'Rusty',cls:'',text:'Go back to Glide in the park. Earn her SECOND badge \u2014 then bring it to me and we\u2019ll speak of the west road.'}
         ], ()=>{ try{setObjective&&setObjective();}catch(e){} }); return; }
       openDialog([{spkr:name,cls:'',text:'A sealed scroll? That\u2019s not for me \u2014 it\u2019s meant for Rusty, over at Owl Town.'}]); returnHeld(); return;
@@ -23802,8 +23816,8 @@ function useHeld(h){
       if(np.id==='rusty' && (G.flags.p2_ot_badgeLv||0)>=2 && G.flags.p2_ot_eastOpen && !G.flags.p2_swordSeal && !G.flags.p2_ot_spyTasked){   // v5.7.2: no Seal, no watch
         G.flags.p2_ot_sealAsked=true;                                     // v5.7.8: Rusty has sent them for the Seal - Aldric waits on this
         openDialog([
-          {spkr:'Rusty',cls:'',text:'Level Two, well and good \u2014 but this last watch of mine needs a blade in a steady hand. Earn your Swordsmen Seal first, then bring me this.'},
-          {spkr:'Rusty',cls:'',text:'I hear old Sir Aldric, a knight of the realm, is up at the Gateway these days. Seek him out \u2014 he\u2019ll make a swordsman of you.'}
+          {spkr:'Rusty',cls:'',text:'Level Two, well and good. But this last watch needs a blade in a steady hand.'}, {spkr:'Rusty',cls:'',text:'Earn your Swordsmen Seal first, then bring THAT to me.'},
+          {spkr:'Rusty',cls:'',text:'I hear old Sir Aldric, a knight of the realm, is at the Gateway these days.'}, {spkr:'Rusty',cls:'',text:'Seek him out. He\u2019ll make a swordsman of you.'}
         ]); returnHeld(); return; }
       if(np.id==='rusty' && (G.flags.p2_ot_badgeLv||0)>=2 && G.flags.p2_ot_eastOpen && G.flags.p2_swordSeal && !G.flags.p2_ot_spyTasked){   // v5.6.1/5.7.2: Level Two AND a swordsman - the final task
         openDialog([{spkr:'Rusty',cls:'',text:'Keep your badge, lad \u2014 it\u2019s that SWORDSMEN SEAL on your arm I want to see. GIVE me that.'}]); returnHeld(); return; }
@@ -23811,7 +23825,7 @@ function useHeld(h){
         G.flags.p2_ot_badgeShown=true; try{saveGame&&saveGame();}catch(e){}
         openDialog([
           {spkr:'Rusty',cls:'',text:'A Bowman\u2019s Badge, Level 1 \u2014 and honestly earned. Well now, you can loose an arrow true.'},
-          {spkr:'Rusty',cls:'',text:'But I\u2019ll not open a road out of a town with a hole in its wall. Three sections down at the north-east, and stone still sat in the gap.'},
+          {spkr:'Rusty',cls:'',text:'But I\u2019ll not open a road with a hole in my wall.'}, {spkr:'Rusty',cls:'',text:'Three sections are down at the north-east, and stone still sits in the gap.'},
           {spkr:'Rusty',cls:'',text:'Gale\u2019s up there holding it on his own. Go and put my wall back \u2014 then we\u2019ll talk about the east road.'}
         ]); returnHeld(); return; }
       if(np.id==='rusty' && !G.flags.p2_ot_eastOpen){ G.flags.p2_ot_eastOpen=true; Sound.chime&&Sound.chime();   // his WORD, not the gate: the East Gate guard opens that
@@ -23821,8 +23835,8 @@ function useHeld(h){
           {spkr:'Rusty',cls:'',text:'My wall whole, and a Bowman\u2019s Badge in your hand. You\u2019ve given this town more in a week than most give it in a year.'},
           {spkr:'Rusty',cls:'',text:'Keep the badge, it\u2019s yours. And the road EAST is open to you \u2014 Fish King Lake awaits.'},
           {spkr:'Rusty',cls:'',text:'But hear me before you go. Owl Town cannot hold against Lord Gargoyle alone. We need every town in the forest at our side.'},
-          {spkr:'Rusty',cls:'',text:'THAT is the true reason I open this gate. Go to the Pike King, win his support \u2014 and bring me PROOF of it. When the day comes to stand against Gargoyle, I must know the Lake will answer the call.'},
-          {spkr:'Rusty',cls:'',text:'Do that for Owl Town and you\u2019ll have done more than any watchman. \u2026And once you\u2019ve passed another of Glide\u2019s challenges, I\u2019ll consider the WEST gate too.'}
+          {spkr:'Rusty',cls:'',text:'THAT is why I open this gate. Go to the Pike King and win his support.'}, {spkr:'Rusty',cls:'',text:'Then bring me PROOF of it. When Gargoyle comes, I must know the Lake will answer.'},
+          {spkr:'Rusty',cls:'',text:'Do that for Owl Town and you\u2019ll have done more than any watchman.'}, {spkr:'Rusty',cls:'',text:'Pass another of Glide\u2019s challenges, and I\u2019ll consider the WEST gate too.'}
         ], ()=>{ G.flags.p2_seekPike=true; checkChallengeProgress&&checkChallengeProgress(); saveGame&&saveGame(); });
         returnHeld(); return; }                                       // the badge stays in the backpack as a trophy
       if(np.id==='rusty'){ openDialog([{spkr:name,cls:'',text:'You\u2019ve shown me that already \u2014 the east road\u2019s open. Keep it safe for higher honours.'}]); returnHeld(); return; }
@@ -24142,7 +24156,7 @@ function princeEmergeTalk(){
     {spkr:'The Pike Prince',cls:'',text:'I\u2019ll find a way to repay you \u2014 anything at all, just name it!'},
     {spkr:'Axel',cls:'bram',text:'There is one thing. Owl Town badly needs help \u2014 and your father is the Pike King. Ask him to lend them his support.'},
     {spkr:'The Pike Prince',cls:'',text:'Owl Town? I\u2019ll try my very hardest, I promise. Father can be stubborn\u2026 but he does love me. Thank you \u2014 both of you!'},
-    {spkr:'The Pike Prince',cls:'',text:'Oh \u2014 and take this: my map to the golden trident I was hunting when I got trapped. I never reached it. Maybe you two will \u2014 it lies deep in the pipes, and the map only reads true down in the dark.'},
+    {spkr:'The Pike Prince',cls:'',text:'Take my map to the golden trident. I never reached it. Maybe you two will!'}, {spkr:'The Pike Prince',cls:'',text:'It lies deep in the pipes, and the map only reads true down in the dark.'},
     {spkr:'Arlo',cls:'finn',text:'A real treasure map \u2014 thank you! We\u2019ll find it.'}
   ], ()=>{ G.flags.p2_fk_hasTridentMap=true; try{ if(el.btnPack){ el.btnPack.style.display='flex'; el.btnPack.classList.remove('mapflash'); void el.btnPack.offsetWidth; el.btnPack.classList.add('mapflash'); setTimeout(()=>{ if(el.btnPack) el.btnPack.classList.remove('mapflash'); },2600);} }catch(e){} try{ updateMapBtn(); }catch(e){} startPrinceToLake(); });   /* v5.8.4: he heads for the water before we hand control back */
 }
@@ -25299,8 +25313,8 @@ function pikeSummonSpeak(){                                        // the Pike K
   if(F.p2_pikeAsked && F.p2_fk_princeFreed){                     // the rescue changes everything - a grateful YES, and a sealed scroll for Owl Town
     F.p2_pikeSupport=true; F.p2_fishkingDone=true; F.p2_ot_towerOk=true; F.p2_fk_hasScroll=true;
     openDialog([
-      {spkr:'The Pike King',cls:'',text:'YOU! My son has told me of your brave struggles \u2014 how you went down into the dark and carried him home. A father does not forget such a thing.'},
-      {spkr:'The Pike King',cls:'',text:'I was undecided. I am undecided NO LONGER. I shall reward your courage and offer my full support! Fish King Lake stands with Owl Town against Lord Gargoyle.'},
+      {spkr:'The Pike King',cls:'',text:'YOU! My son has told me how you went down into the dark and carried him home.'}, {spkr:'The Pike King',cls:'',text:'A father does not forget such a thing.'},
+      {spkr:'The Pike King',cls:'',text:'I was undecided. I am undecided NO LONGER. You have my full support!'}, {spkr:'The Pike King',cls:'',text:'Fish King Lake stands with Owl Town against Lord Gargoyle.'},
       {spkr:'Steward Stewie',cls:'',text:'His Majesty\u2019s pledge, sealed and signed. Carry this scroll to Rusty, at Owl Town \u2014 he will know what it means.'},
       {spkr:nm,cls:bn,text:'Thank you, Your Majesty! We\u2019ll take it to Rusty straight away.'}
     ], ()=>{ if(G.pikeScene) G.pikeScene.phase='lowering'; try{saveGame&&saveGame();}catch(e){} setObjective&&setObjective(); }); return; }
@@ -30596,7 +30610,7 @@ function sueTalk(h){
     openDialog([
       {spkr:'Sue',cls:'',text:'Oh! H-hello! Welcome to Sue She Goes, my very own sushi bar. It\u2019s my first day and\u2026 I\u2019ve a problem. I have NO vegetables!'},
       {spkr:'Sue',cls:'',text:'I spent every coin on the hut and forgot to buy food. Could you help? I need cucumber, tomatoes, pumpkins, courgette, squash, beans and apples.'},
-      {spkr:'Sue',cls:'',text:'GIVE me any you\u2019re carrying, and grow the rest on the patch just south \u2014 it\u2019s yours to use. Here \u2014 take my very last packet of seeds, enough to fill that whole patch! Just fill your can at the lake to water them.'},
+      {spkr:'Sue',cls:'',text:'GIVE me any you\u2019re carrying, and grow the rest on the patch just south. It\u2019s yours to use.'}, {spkr:'Sue',cls:'',text:'Here, take my very last packet of seeds, enough for the whole patch!'}, {spkr:'Sue',cls:'',text:'Just fill your can at the lake to water them.'},
       {spkr:'Sue',cls:'',text:'I can\u2019t pay in coin, but stock my kitchen and I\u2019ll give you my last magic fish scale from Japan \u2014 marvellous in a potion. Deal?'},
       {spkr:nm,cls:bn,text:'Deal, Sue!'}
     ]); return; }
@@ -31781,7 +31795,7 @@ function ericIntro(){
   openDialog([
     {spkr:'Eric the Gatekeeper',cls:'',text:'Hello and welcome to the North Entrance! I\u2019m Eric the gate guard - what are your names?'},
     {spkr:'Arlo & Axel',cls:'finn',text:'Arlo and Axel'},
-    {spkr:'Eric the Gatekeeper',cls:'',text:'Splendid. Now listen Arlo and Axel. I\u2019m afraid I can\u2019t let you leave. You see my festoon lights have gone out and I can\u2019t see the top lock to the gate. Until it\u2019s fixed, no one can come in or out. Sorry.'},
+    {spkr:'Eric the Gatekeeper',cls:'',text:'Splendid. Now listen, Arlo and Axel. I\u2019m afraid I can\u2019t let you leave.'}, {spkr:'Eric the Gatekeeper',cls:'',text:'My festoon lights have gone out, and I can\u2019t see the top lock. Until that\u2019s fixed, no one can come in or out. Sorry.'},
     {spkr:'Axel',cls:'bram',text:'Maybe we should try and fix it?'}
   ]);
 }
@@ -31872,8 +31886,8 @@ function registrarIntro(){
     {spkr:'Registrar Fern',cls:'',text:'Arlo\u2026 and Axel\u2026 of Rowledge. And\u2026 purpose of visit?'},
     {spkr:'Arlo & Axel',cls:'finn',text:'To rescue Mamma and Pappa from Lord Gargoyle!'},
     {spkr:'Registrar Fern',cls:'',text:'\u2026Lord Gargoyle. Oh dear. Ummm\u2026 there. Recorded. Ummm\u2026 you may wish to speak to the old Knight Sir Aldric behind me.'},
-    {spkr:'Registrar Fern',cls:'',text:'Right. This is FOREST GATEWAY. Beyond us lies the wider forest: OWL TOWN at its heart, HIGH LINE VILLAGE up in the treetops, and FISH KING LAKE away to the east.'},
-    {spkr:'Registrar Fern',cls:'',text:'Eric at the North Entrance will let you out when you\u2019re ready. And here\u2019s a welcome purse for the hamlet \u2014 do visit the shops, and the Visitor Centre if you\u2019d like to read up on the forest.'},
+    {spkr:'Registrar Fern',cls:'',text:'Right. This is FOREST GATEWAY, and beyond us lies the wider forest.'}, {spkr:'Registrar Fern',cls:'',text:'OWL TOWN at its heart, HIGH LINE VILLAGE in the treetops, and FISH KING LAKE to the east.'},
+    {spkr:'Registrar Fern',cls:'',text:'Eric at the North Entrance will let you out when you\u2019re ready. And here\u2019s a welcome purse!'}, {spkr:'Registrar Fern',cls:'',text:'Do visit the shops, and the Visitor Centre to read up on the forest.'},
     {spkr:'Arlo',cls:'finn',text:'\u2026We\u2019re a long way from home, aren\u2019t we.'},
     {spkr:'Axel',cls:'bram',text:'Then we\u2019d better be quick. Come on \u2014 Mamma and Pappa are waiting.'}
   ],()=>{ G.flags.p2_registered=true; G.coins=(G.coins||0)+12; updateStats&&updateStats(); Sound.chime&&Sound.chime(); Sound.coin&&Sound.coin(); setObjective(); try{ saveGame(); }catch(e){} });
@@ -32420,7 +32434,7 @@ function sfReturnSpeak(){                                 // v5.7.9: he is sat, 
     openDialog([
       {spkr:'Sir Aldric',cls:'',text:'You\u2019re swordsmen now, and that brings a great responsibility.'},
       {spkr:'Sir Aldric',cls:'',text:'Be brave. Be vigilant. Be smart.'},
-      {spkr:'Sir Aldric',cls:'',text:'Now \u2014 back to Captain Rusty, and show him the Seal on your arm. A swordsman he asked for, and a swordsman he has. He\u2019ll have one last watch for you to keep.'},
+      {spkr:'Sir Aldric',cls:'',text:'Now, back to Captain Rusty, and GIVE him that Seal. He asked for a swordsman, and he has one.'}, {spkr:'Sir Aldric',cls:'',text:'He\u2019ll have one last watch for you.'},
       {spkr:'Sir Aldric',cls:'',text:'And find me again when you\u2019re home from High Line. I\u2019ll want to hear every word of it.'}
     ],()=>{ F.p2_swordHomeDone=true; G.frozen=false; try{setObjective&&setObjective();}catch(e){} try{saveGame&&saveGame();}catch(e){} });
   });

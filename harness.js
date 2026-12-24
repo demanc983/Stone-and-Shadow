@@ -1173,7 +1173,7 @@ for(const mn of ['home','village','school','shop','shed']){ T.G.map=T.G.maps[mn]
     Object.assign(F,{p2_ericMet:true,p2_lightFixed:false,p2_ericThanked:false,p2_doorOpen:false});
     gate.open=false; if(eric){ eric.px=null; eric.py=null; eric.facing='left'; }
     T.Dialogue.active=false; T.doTalk(eric,T.G.bram);
-    assert(/can\u2019t/.test(T.Dialogue.pages[0].text) && T.Dialogue.pages.some(p=>/lock/.test(p.text)),'Eric can\u2019t open the gate \u2014 he can\u2019t see the lock without light');
+    assert(T.Dialogue.pages.some(p=>/can\u2019t/.test(p.text)) && T.Dialogue.pages.some(p=>/lock/.test(p.text)),'Eric can\u2019t open the gate \u2014 he can\u2019t see the lock without light');
     T.Dialogue.active=false; T.doInteract(T.G.bram,gate);
     assert(!F.p2_doorOpen && !T.G.ericSeq && /barred/.test(T.Dialogue.pages[0].text),'pressing OPEN before the light is fixed keeps the gate shut');
     F.p2_lightFixed=true; T.Dialogue.active=false; T.doTalk(eric,T.G.bram);
@@ -1258,11 +1258,11 @@ for(const mn of ['home','village','school','shop','shed']){ T.G.map=T.G.maps[mn]
   { const gw=T.G.maps.gateway; T.G.map=gw; T.G.mapName='gateway'; const eric=gw.objects.find(o=>o.id==='eric');
     F.p2_ericMet=false; F.p2_lightFixed=false; F.p2_ericThanked=false; T.Dialogue.active=false; T.doTalk(eric,T.G.bram);
     const p=T.Dialogue.pages;
-    assert(p.length===4,'the intro is four short pages');
+    assert(p.length===5,'the intro is five short pages (RECONCILED v5.18.0)');
     assert(/welcome to the North Entrance/.test(p[0].text) && /what are your names/.test(p[0].text),'Eric welcomes them and asks their names');
     assert(p[1].text==='Arlo and Axel','the boys answer Arlo and Axel');
-    assert(/can\u2019t let you leave/.test(p[2].text) && /festoon lights/.test(p[2].text) && /top lock/.test(p[2].text),'Eric explains the dark lights hide the top lock');
-    assert(p[3].spkr==='Axel' && /try and fix it/.test(p[3].text),'Axel suggests fixing it'); }
+    assert(/can\u2019t let you leave/.test(p[2].text) && /festoon lights/.test(p[3].text) && /top lock/.test(p[3].text),'Eric explains the dark lights hide the top lock');
+    assert(p[4].spkr==='Axel' && /try and fix it/.test(p[4].text),'Axel suggests fixing it'); }
 
   // (item 3b) if the boys mend the lights BEFORE ever meeting Eric, his first words thank them for the fix
   { const gw=T.G.maps.gateway; T.G.map=gw; T.G.mapName='gateway'; const eric=gw.objects.find(o=>o.id==='eric');
@@ -1766,12 +1766,12 @@ console.log('ALL v4.9.3 CHECKS PASSED (Owl Town challenges + fountain wish + fla
     const rusty=G.maps.owltown.objects.find(o=>o.id==='rusty');
     lead.x=18*16; lead.y=5*16; lead.dir='up';                        // stand right by Rusty (18,4)
     T.doTalk(rusty, lead);
-    assert(/hole in its wall/i.test((T.Dialogue.pages||[]).map(p=>p.text||'').join(' ')),'with the wall down, Rusty sends them to Gale');
+    assert(/hole in my wall/i.test((T.Dialogue.pages||[]).map(p=>p.text||'').join(' ')),'with the wall down, Rusty sends them to Gale');
     let g=0; while(T.Dialogue.active && g++<20) T.Dialogue.advance();
     G.held={id:'badge',name:'Bowman\u2019s Badge (Lv 1)',emoji:'',action:'give',n:1};
     T.useHeld(lead);
     assert(!F.p2_ot_eastOpen,'the badge alone does NOT open the east gate while the wall is down');
-    assert(/hole in its wall/i.test((T.Dialogue.pages||[]).map(p=>p.text||'').join(' ')),'he says so to their face');
+    assert(/hole in my wall/i.test((T.Dialogue.pages||[]).map(p=>p.text||'').join(' ')),'he says so to their face');
     g=0; while(T.Dialogue.active && g++<20) T.Dialogue.advance();
     // now mend the wall
     F.p2_ot_wallFixed=true;
@@ -1783,7 +1783,7 @@ console.log('ALL v4.9.3 CHECKS PASSED (Owl Town challenges + fountain wish + fla
       assert(/that badge you showed me/i.test(said),'...and he says so rather than asking for it again');
       assert(!/GIVE me that badge/i.test(said),'...he does NOT demand it a second time');
       assert(/road EAST is open/i.test(said),'...and the road east is declared open'); }
-    g=0; while(T.Dialogue.active && g++<20) T.Dialogue.advance();
+    g=0; while(T.Dialogue.active && g++<60) T.Dialogue.advance();   // RECONCILED v5.18.0: more, shorter boxes
     assert(F.p2_seekPike,'...and the Pike King errand still follows on');
     assert(T.packCatalog().some(x=>x.id==='badge'),'the badge stays in the pack as a trophy afterwards');
     T.setObjective();
@@ -1802,7 +1802,7 @@ console.log('ALL v4.9.3 CHECKS PASSED (Owl Town challenges + fountain wish + fla
     G.held={id:'badge',name:'Bowman\u2019s Badge (Lv 1)',emoji:'',action:'give',n:1};
     T.useHeld(lead);
     assert(F.p2_ot_eastOpen,'wall mended AND badge given: the eastern road opens');
-    g=0; while(T.Dialogue.active && g++<20) T.Dialogue.advance();
+    g=0; while(T.Dialogue.active && g++<60) T.Dialogue.advance();   // RECONCILED v5.18.0: more, shorter boxes
     assert(F.p2_seekPike,'...and the Pike King errand follows this way round too');
     assert(T.packCatalog().some(x=>x.id==='badge'),'the badge stays in the pack as a trophy afterwards'); }
 
@@ -2631,7 +2631,7 @@ console.log('ALL v4.9.4 CHECKS PASSED (Lv1 badge \u2192 Rusty + read-all-books +
 
       // 3. The Pike Prince
       assert(!/The little prince'/.test(src),'nobody calls him the little prince any more');
-      assert(src.split("spkr:'The Pike Prince'").length===15,'all fourteen of his lines are renamed');
+      assert(src.split("spkr:'The Pike Prince'").length===19,'all eighteen of his lines are renamed (RECONCILED v5.18.0)');
       assert(/name:'The Pike Prince'/.test(src),'...and so is his nameplate');
       { const sf=src.slice(src.indexOf('function drawStandFish'), src.indexOf('function drawStandFish')+2600);
         assert(/o\.id==='fkprince'\)\?'The Pike Prince'/.test(sf),'the Prince knows when he is speaking');
@@ -2700,7 +2700,7 @@ console.log('ALL v4.9.4 CHECKS PASSED (Lv1 badge \u2192 Rusty + read-all-books +
 
       // 8. Marina's casting lesson, in one box
       assert(!/You.{0,8}ve a rod .{0,12} wonderful/.test(src),'Marina stops telling them they have a rod');
-      assert(/Walk to the END of my jetty and stand right at the water.{0,8}s edge\. Open your backpack/.test(src),'...the lesson is one flowing box');
+      assert(/Walk to the END of my jetty, right to the water.{0,8}s edge\. Open your backpack/.test(src),'...the lesson, in short boxes (RECONCILED v5.18.0)');
       assert(/Hook, Line and Sinker/.test(src),'...and without a rod she names the shop');
 
       // 9. Marina speaks
@@ -2820,7 +2820,7 @@ console.log('ALL v4.9.4 CHECKS PASSED (Lv1 badge \u2192 Rusty + read-all-books +
 
       // 2. Master Bramble
       assert(!/THREE different potions of your own making/.test(src),'Bramble drops "of your own making" from his opening');
-      assert(/brew me THREE different potions and I.{0,8}ll award you a potions licence/.test(src),'...and the rest of the line stands');
+      assert(/Brew me THREE different potions and I.{0,8}ll award you a Potion Licence/.test(src),'...and the rest of the line stands');
 
       // 3. the gold key sits in Sir Aldric's chest, then is pocketed
       assert(/function drawChest\(sx,sy,open,t,plain,keyIn,coinsIn\)/.test(src),'the chest can show its key (and its coins)');
@@ -2894,7 +2894,7 @@ console.log('ALL v4.9.4 CHECKS PASSED (Lv1 badge \u2192 Rusty + read-all-books +
 
       // 3f. you-are-here reads the real tile instead of snapping to the nearest landmark
       assert(!/const LM=\[\[32,4,300,58\]/.test(src),'the nearest-landmark snap is gone');
-      assert(/x=pw\(t\.x,\[\[3,30\],\[12\.5,78\],\[16,110\],\[30,272\],\[34,284\]\]\)/.test(src),'the pin reads the boys tile along the roads (x)');
+      assert(/x=pw\(t\.x,\[\[3,30\],\[12\.5,78\],\[16,110\],\[30,272\],\[34,272\]\]\)/.test(src),'the pin reads the boys tile along the roads (x)  RECONCILED (v5.17.1): the Snicket is drawn at 272, and so is he');
       assert(/y=pw\(t\.y,\[\[4,40\],\[6,54\],\[11\.5,80\],\[24,190\],\[26,200\],\[29,226\]\]\)/.test(src),'...and down them (y)');
       assert(/INT=\{ home:\[256,42\][^}]*shed:\[100,152\]/.test(src),'the interiors pin onto their moved stars');
       { const pw=(v,A)=>{ if(!(v>A[0][0])) return A[0][1];
@@ -2921,8 +2921,8 @@ console.log('ALL v4.9.4 CHECKS PASSED (Lv1 badge \u2192 Rusty + read-all-books +
 
     // v5.7.7: Rusty's Seal request names Sir Aldric at the Gateway; the sword clearing snaps its camera
     { const src=require('fs').readFileSync('game.js','utf8');
-      assert(/turned up at the Gateway a while back\. If any man can teach you the blade/.test(src),'Rusty points to Sir Aldric at the Gateway (talk)');
-      assert(/I hear old Sir Aldric, a knight of the realm, is up at the Gateway/.test(src),'Rusty points to Sir Aldric at the Gateway (badge hand-in)');
+      assert(/turned up at the Gateway a while back\.'\}, \{spkr:'Rusty',cls:'',text:'If anyone can teach you the blade/.test(src),'Rusty points to Sir Aldric at the Gateway (talk)');
+      assert(/I hear old Sir Aldric, a knight of the realm, is at the Gateway/.test(src),'Rusty points to Sir Aldric at the Gateway (badge hand-in)');
       const sf=src.slice(src.indexOf('function sfTrip'), src.indexOf('function sfTrip')+900);
       assert(/G\.userZoom=1;/.test(sf) && /Cam\.follow\(c\.x,c\.y,m,true\)/.test(sf),'entering the sword clearing resets zoom and snaps the camera'); }
     { const src=require('fs').readFileSync('game.js','utf8');
@@ -3501,7 +3501,7 @@ console.log('ALL v4.9.6 CHECKS PASSED (lore + sword + invisible library + female
     const f=joined();
     assert(/Mamma and Pappa/.test(f),'Fern\u2019s scene still names Mamma and Pappa');
     assert(/Mamma and Pappa are waiting/i.test(f),'\u2026and closes on the urgency, not on geography');
-    assert(T.Dialogue.pages.length<=9,'Fern\u2019s welcome is trimmed ('+T.Dialogue.pages.length+' pages)');
+    assert(T.Dialogue.pages.length<=11,'Fern\u2019s welcome is trimmed ('+T.Dialogue.pages.length+' pages)');
     let g=0; while(T.Dialogue.active && g++<20) T.Dialogue.advance(); }
 
   // -- Luna can actually be walked up to and talked to (she never could before) --
@@ -4395,11 +4395,11 @@ console.log('ALL v4.9.8 CHECKS PASSED (BOW/BLADE buttons + drawn-ring + coin chi
   T.G.map=ot; T.G.mapName='owltown';
   const bo=ot.objects.find(o=>o.id==='brownowl');
   T.doInteract(T.G.finn, bo);
-  assert(T.Dialogue.pages.length===4,'4: Brown Owl says exactly four boxes');
+  assert(T.Dialogue.pages.length===5,'4: Brown Owl says exactly five boxes (RECONCILED v5.18.0)');
   assert(/Great Owl sleeps/.test(T.Dialogue.pages[0].text),'\u2026the Great Owl sleeps (RECONCILED v5.13.0)');
   assert(/Gargoyle attacks on our palisade wall/.test(T.Dialogue.pages[1].text),'\u2026times are stressful');
   assert(T.Dialogue.pages[2].spkr==='Arlo' && /kidnapped our Mamma and Pappa/.test(T.Dialogue.pages[2].text),'\u2026Arlo answers him');
-  assert(/Glide in the archery park/.test(T.Dialogue.pages[3].text) && /USE a coin next to a fountain/.test(T.Dialogue.pages[3].text),'\u2026he points them at Glide and the fountains');
+  assert(/Glide in the archery park/.test(T.Dialogue.pages[3].text) && /USE a coin beside it/.test(T.Dialogue.pages[4].text),'\u2026he points them at Glide and the fountains');
   while(T.G.state==='dialog') T.Dialogue.advance();
   T.doInteract(T.G.finn, bo);
   assert(/Come back another time/.test(T.Dialogue.pages[0].text) && /make a wish/.test(T.Dialogue.pages[0].text),'\u2026afterwards he nudges them to wish at a fountain');
@@ -5445,7 +5445,7 @@ console.log('ALL v4.9.8 CHECKS PASSED (BOW/BLADE buttons + drawn-ring + coin chi
       '\u2026but he still says it, in both places he says it');
 
     // -- #7 / #8 / #11 --
-    has(/prevent any fish from pressing this red button and calling the King/, 'v5.8.7 #7: Stewie hints why he never leaves his post');
+    has(/no fish can press this red button and call the King/, 'v5.8.7 #7: Stewie hints why he never leaves his post');
     has(/How do we persuade him to help us\?/, 'v5.8.7 #8: Arlo asks how to persuade the King');
     hasnt(/How do we get an audience with him\?/, '\u2026and no longer asks for an audience');
     has(/readying his war schools for Owl Town/, 'v5.8.7 #11: Stewie speaks only of the war schools once the scroll is won');

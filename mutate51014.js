@@ -6,6 +6,7 @@ const DIR = process.env.MUTDIR || '/tmp/mut51014';   // v5.12.0: MUTDIR lets two
 fs.rmSync(DIR, { recursive: true, force: true }); fs.mkdirSync(DIR, { recursive: true });
 for (const f of ['loader.js', 'v51014check.js', 'haul.js', 'bengarden.js']) fs.copyFileSync(f, path.join(DIR, f));
 for (const f of ['index.html', 'wiswalk.js', 'hwwalk.js', 'hoistplay.js', 'deckwalk.js']) if (fs.existsSync(f)) fs.copyFileSync(f, path.join(DIR, f));   // v5.13.0: the Hollow walk too - without it the clean run dies of ENOENT and every mutant 'dies' with it   // v5.12.5a: the suite reads the page (the map plate) - without it every mutant 'died' of ENOENT   // v5.12.2: the suite walks Old Ben's garden through bengarden.js
+fs.cpSync('approval', path.join(DIR, 'approval'), {recursive:true});   // v5.18.0: the approved dialogue - without it every mutant dies for the wrong reason
 const GAME = fs.readFileSync('game.js', 'utf8');
 
 const M = [
@@ -451,7 +452,7 @@ const M = [
   ['the hold is not waited for', "if(LB_t>LB_coverHold()+26){ LB_state='open'; LB_t=0; } }", "if(LB_t>26){ LB_state='open'; LB_t=0; } }"],
   /* v5.12.1c - Aldric tidied, Downfeather's apron */
   ['the law stage harps on the Law again', "              {spkr:'Arlo',cls:'finn',text:'We found the Laws of the Apes, Sir Aldric. We read it all.'},\n              {spkr:'Axel',cls:'bram',text:'Three Trials. Renown, Strength and Wisdom.'},", "              {spkr:'Sir Aldric',cls:'',text:'Eleven years, and not one of them has read their own Law.'},\n              {spkr:'Arlo',cls:'finn',text:'We found the Laws of the Apes, Sir Aldric. We read it all.'},\n              {spkr:'Axel',cls:'bram',text:'Three Trials. Renown, Strength and Wisdom.'},"],
-  ['his answer lost the eleven years', "text:'Eleven years of shouting, and the answer sat in a book.'", "text:'And the answer sat in a book.'"],   // re-aimed v5.12.4 #15
+  ['his answer lost the eleven years', "text:'Twenty years of shouting, and the answer sat in a book.'", "text:'And the answer sat in a book.'"],   // re-aimed v5.12.4 #15
   ['the catch-up asks it a third time', "           {spkr:'Sir Aldric',cls:'',text:'and keep me informed!'}];", "           {spkr:'Sir Aldric',cls:'',text:'and keep me informed!'},\n           {spkr:'Sir Aldric',cls:'',text:'And not one of them has read their own Law?'}];"],   // re-aimed v5.12.4 #15
   ['the catch-up is gone', "  if(first && st==='law' && prev!=='council')\n    pages=[", "  if(false)\n    pages=["],
   ['Downfeather has no apron', "apron:'#f4f1e8', apronTrim:'#cfc7b8', apronMark:'tree'});", "});"],
@@ -1496,6 +1497,20 @@ const M = [
   ["5.17.0: Fern's North Gate", "Eric at the North Entrance will", "Eric at the North Gate will"],
   ["5.17.0: the castle again", "reach the town or the training", "reach the castle or the training"],
   ["5.17.0: red marks again", "Dig here, inside the blue dots.", "Dig here, inside the red marks."],
+  ["5.17.1: the cave in Owl Town", "||name==='gwtower'||name==='cave') return 'gateway';", "||name==='gwtower') return 'gateway';"],
+  ["5.17.1: the cave dot adrift", "cave:[225,88]", "cave:[90,150]"],
+  ["5.17.1: the kiosk off the plate", "[[0,124],[10,146],", "[[0,64],[10,146],"],
+  ["5.17.1: the shore off the side", "x=Math.max(94,Math.min(227,160+(t.x-19)*5.27));", "x=160+(t.x-19)*5.27;"],
+  ["5.17.1: the lake tower afloat", "fktower:[170,132]", "fktower:[165,97]"],
+  ["5.17.1: Ben has no dot", "hlroom_ben:[262,294], ", ""],
+  ["5.17.1: the Hollow has no dot", "hlhollow:[231,116] }", "}"],
+  ["5.17.1: the forest floor is one spot", "x:149+k*113", "x:149"],
+  ["5.17.1: the King in the water", "t.y<=42) y=286;", "t.y<=42) y=y;"],
+  ["5.18.0: shelves say the old thing", "text:mmLook(o,h)||o.lookText", "text:o.lookText"],
+  ["5.18.0: one remark for ever", "N[k]=n+1; return L", "N[k]=0; return L"],
+  ["5.18.0: Red's list in one lump", "    ...rodEnd\n", "    rodEnd\n"],
+  ["5.18.0: an approved line lost", "Seven coins and she\\u2019s yours.'", "Yours.'"],
+  ["5.18.0: eleven years again", "Twenty years they have shouted", "Eleven years they have shouted"],
 ];
 
 let bad = 0;
