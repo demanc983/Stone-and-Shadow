@@ -161,7 +161,7 @@ const M = [
   ['Darkfeather sends a bird for an ape already coming', "    if(F.p2_hl_moCalled && !F.p2_hl_hoistGear)\n      return [{spkr:'Darkfeather',cls:'',text:'Tinker Mo is coming. The whole forest heard her say so.'},", "    if(false)\n      return [{spkr:'Darkfeather',cls:'',text:'Tinker Mo is coming. The whole forest heard her say so.'},"],
   ['Longsight asks them to name somebody after they named her', "    if(F.p2_hl_nominated) return [{spkr:'Longsight',cls:'',text:'Me. You named ME.'},", "    if(false) return [{spkr:'Longsight',cls:'',text:'Me. You named ME.'},"],
   ['Muddystep answers the Honeypaw question nobody asked', "      return (F.p2_hl_hpTold ? [{spkr:'Muddystep',cls:'',text:'Honeypaw sent you? Not even she has had any luck with this one.'}] : []).concat([", "      return (true ? [{spkr:'Muddystep',cls:'',text:'Honeypaw sent you? Not even she has had any luck with this one.'}] : []).concat(["],   // re-aimed v5.12.3 #9
-  ["Aldric falls through to the dug key after the vote", "    if(F.p2_hl_support){\n      if(!F.p2_ot_part3Seen) F.p2_aldricLed=true;", "    if(false){\n      if(!F.p2_ot_part3Seen) F.p2_aldricLed=true;"],   // re-aimed v5.16.0
+  ["Aldric falls through to the dug key after the vote", "    if(F.p2_hl_support){\n      /* v5.19.1 (Christopher): he KNEW", "    if(false){\n      /* v5.19.1 (Christopher): he KNEW"],   // re-aimed v5.16.0
   ["the landing narrates again", "text:'Arlo! The whole village came out to watch you!'", "text:'The whole village has come out onto the deck.'"],   // RE-AIMED (v5.14.7)
   ['Rusty runs long again', "{spkr:'Rusty',cls:'',text:'A leader in that hall, and the apes coming down. You did it, lads.'},", "{spkr:'Rusty',cls:'',text:'A leader in that hall at last, and the apes coming down with you. You did it, lads.'},"],
   ['Softbark goes quiet about the brass', "    if(F.p2_hl_rung) return [{spkr:'Softbark',cls:'',text:'Two names at the same mark. I never thought I would see it.'},", "    if(false) return [{spkr:'Softbark',cls:'',text:'Two names at the same mark. I never thought I would see it.'},"],   // re-aimed v5.12.2
@@ -1473,7 +1473,7 @@ const M = [
   ["5.16.0 RUMOUR: two owls, one story", "o.id+'@'+frTwin(o) :", "o.id+'@0' :"],
   ["5.16.0 RUMOUR: the counter never opens", "if(!chat && (M[1]>=L.length || (o._frAt!=null && now-o._frAt<1800))) return false;", ""],
   ["5.16.0 RUMOUR: Rusty gossips first", "if(id==='rusty') return st==='b'?!!F.p2_ot_rustyFish:!!F.p2_ot_rustyWoke;", ""],
-  ["5.16.0 RUMOUR: Sir Aldric gossips first", "return !sklPending('blade') && (st==='b'?!!F.p2_aldricLed:!!F.p2_aldricWoke);", "return true;"],
+  ["5.16.0 RUMOUR: Sir Aldric gossips first", "return !!F.p2_aldApe && !sklPending('blade') && (st==='b'?!!F.p2_aldricLed:!!F.p2_aldricWoke);", "return true;"],
   ["5.16.0 QC: the second egg is One again", "openDialog(got ? [{spkr:'Arlo'", "openDialog(false ? [{spkr:'Arlo'"],
   ["5.16.0 QC: she gasps at the egg twice", "(((G.flags||{}).p2_hl_hpEggSeen) ?", "(false ?"],
   ["5.16.0 QC: sign on before the Laws", "if(!F.p2_hl_registered && !F.p2_hl_lawRead && !F.p2_hl_lawRumour) return", "if(false) return"],
@@ -1528,6 +1528,11 @@ const M = [
   ["5.19.0: old saves miss her eyes", "pages.concat(elsEyes(o))", "pages"],
   ["5.19.0: Aldric goes on about it", "if(F.p2_aldElbow) return [];", ""],
   ["5.19.0: the can says nothing", "He left his watering can out. He meant to come back.", "Drip."],
+  ["5.19.1: rumours come first", "return !!F.p2_aldApe && !sklPending('blade')", "return !sklPending('blade')"],
+  ["5.19.1: he says it every time", "if(ape.length){ F.p2_aldApe=true;", "if(ape.length){"],
+  ["5.19.1: he loses his next lines", "else if(!ape.length) F.p2_aldricLed", "else F.p2_aldricLed"],
+  ["5.19.1: not when she leads", "Well done, lads.'}].concat(ape,[", "Well done, lads.'}].concat([],["],
+  ["5.19.1: only the harvest", "They lost more than a harvest that year, lads.", "Odd."],
 ];
 
 let bad = 0;

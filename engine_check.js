@@ -14094,6 +14094,7 @@ const ALDRIC_TRIAL={
     full:[{spkr:'Sir Aldric',cls:'',text:'WISDOM. Answer what the village cannot.'},
           {spkr:'Sir Aldric',cls:'',text:'Their great Sky Tree gave a harvest every year. Then it stopped.'},
           {spkr:'Sir Aldric',cls:'',text:'Twenty years, and no ape has ever worked out why.'},
+          {spkr:'Sir Aldric',cls:'',text:'They lost more than a harvest that year, lads.'},
           {spkr:'Sir Aldric',cls:'',text:'They shrug and look up at the branches.'},
           {spkr:'Sir Aldric',cls:'',text:'What does a tree need, lads? Start there.'}],
     hint:[{spkr:'Sir Aldric',cls:'',text:'Wisdom \u2014 work out why the Sky Tree stopped giving its harvest.'}]}
@@ -21660,14 +21661,20 @@ function aldricClimbTalk(){
     /* v5.10.17 (QA #8): with the vote won he fell through to his old Gateway errands - "it must
        open something here, surely!" about a key dug up weeks ago. He gets his say first. */
     if(F.p2_hl_support){
-      if(!F.p2_ot_part3Seen) F.p2_aldricLed=true; else F.p2_aldricLed=F.p2_aldricWoke=true;
+      /* v5.19.1 (Christopher): he KNEW the Great Ape. Once; he never says how (Part 3 does) */
+      const ape=F.p2_aldApe?[]:[{spkr:'Sir Aldric',cls:'',text:'The Great Ape gave everything for this day. I wish he could see it.'},
+                  {spkr:'Arlo',cls:'finn',text:'Did you know him, Sir Aldric?'},
+                  {spkr:'Sir Aldric',cls:'',text:'\u2026A little. Keep those swords sharp.'}];
+      if(ape.length){ F.p2_aldApe=true; try{ saveGame&&saveGame(); }catch(e){} }
+      if(!F.p2_ot_part3Seen) F.p2_aldricLed=true; else if(!ape.length) F.p2_aldricLed=F.p2_aldricWoke=true;
+      if(F.p2_ot_part3Seen && ape.length){ openDialog(ape); return; }                         // a save already past the hall hears it by itself
       if(F.p2_ot_part3Seen){ openDialog([{spkr:'Sir Aldric',cls:'',text:'I felt the ground move, lads. The Great Owl is waking?'},   // v5.14.5
                   {spkr:'Arlo',cls:'finn',text:'And the apes are with us, Sir Aldric.'},
                   {spkr:'Sir Aldric',cls:'',text:'Then keep those swords sharp. It has begun.'}]); return; }
       openDialog([{spkr:'Sir Aldric',cls:'',text:'A leader in that chair. Longsight, I hope?'},
                   {spkr:'Arlo',cls:'finn',text:'Longsight, Sir Aldric. And the apes are coming down.'},
-                  {spkr:'Sir Aldric',cls:'',text:'Then this old forest has finally stood up. Well done, lads.'},
-                  {spkr:'Sir Aldric',cls:'',text:'Go and tell the Great Owl. Rusty will pretend he knew all along.'}]); return; }   // v5.13.0
+                  {spkr:'Sir Aldric',cls:'',text:'Then this old forest has finally stood up. Well done, lads.'}].concat(ape,[
+                  {spkr:'Sir Aldric',cls:'',text:'Go and tell the Great Owl. Rusty will pretend he knew all along.'}])); return; }   // v5.13.0
     if(F.p2_hl_registered && !F.p2_hl_support){
       const won=[]; if(F.p2_hl_chRenown) won.push('Renown');
                     if(F.p2_hl_chStrength) won.push('Strength');
@@ -22436,7 +22443,7 @@ function gameOver(){ /* no combat in Part 1 */ }
 /* ============================================================================
    UI, DIALOGUE, RENDER, LOOP, INIT
    ============================================================================ */
-const GAME_VERSION='5.19.0';   // set this to match the Release Title on GitHub for each release
+const GAME_VERSION='5.19.1';   // set this to match the Release Title on GitHub for each release
 const el={};
 ['objText','objective','objHint','modePill','dialog','dlgSpkr','dlgText','dlgNext','toast','toastBig','toastSmall',
  'flash','filmCap','overlay','titleCard','panelCard','controlsCard','btnMenu','btnContinue','btnStart','btnPart2','btnSettings','backFromControls','chapterCard','chapterText',
@@ -30932,7 +30939,7 @@ function frStage(){ const F=(G&&G.flags)||{}; if(!G || G.part!==2) return ''; if
 function frTwin(o){ let n=0; for(const q of (G.map&&G.map.objects)||[]){ if(q===o) return n; if(q.id===o.id) n++; } return 0; }      // which of the two: they wander, so never by where they stand
 function frKey(o){ return FR[o.kind+':'+o.id]?o.kind+':'+o.id : FR[o.id+'@0']?o.id+'@'+frTwin(o) : (FR[o.id]&&o.id!=='sun1')?o.id : ''; }
 function frReady(id,st){ const F=G.flags;                       // the ones with news or work of their own say that first
-  if(id==='rusty') return st==='b'?!!F.p2_ot_rustyFish:!!F.p2_ot_rustyWoke; if(id==='aldric') return !sklPending('blade') && (st==='b'?!!F.p2_aldricLed:!!F.p2_aldricWoke);
+  if(id==='rusty') return st==='b'?!!F.p2_ot_rustyFish:!!F.p2_ot_rustyWoke; if(id==='aldric') return !!F.p2_aldApe && !sklPending('blade') && (st==='b'?!!F.p2_aldricLed:!!F.p2_aldricWoke);
   if(id==='glide') return !sklPending('bow'); if(id==='toot') return st==='a'||!!F.p2_tootLed; if(id==='gale') return !!F.p2_ot_wallFixed; if(id==='moss') return !!F.p2_moMet && (st!=='a' || !!F.p2_hl_hoistGear);
   if(id==='registrar') return !!F.p2_registered; if(id==='eric') return !!F.p2_doorOpen; if(id==='wavy') return !!F.p2_metWavy; if(id==='marina') return !!F.p2_metMarina; if(id==='sue') return !!F.p2_metSue; if(id==='capnred') return !!F.p2_metCapn; if(id==='steward') return !!F.p2_fkl_metStewie; if(id==='flipflop') return !!F.p2_fkl_metClerks; if(id==='scratch') return !!F.p2_ot_metScratch; if(id==='watchS') return !!F.p2_ot_metScratch;
   return true; }

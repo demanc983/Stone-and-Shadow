@@ -3844,6 +3844,14 @@ console.log('--- v5.15.1 ---');
         T.startGame(2); run2(); T.devJumpLessons(); run2(); T.setLXM(null); F=T.G.flags; const e2=T.G.maps.gateway.objects.find(o=>o.id==='elsbeth'), s2=()=>{ T.Dialogue.active=false; T.G.state='play'; T.G.map=T.G.maps.gateway; T.G.mapName='gateway'; T.doTalk(e2,T.G.finn); return flat(); }; const a=s2(); ok(/holding hands.*Those eyes/.test(a), 'HINT: ...and after a rumour, for a save past the medals: '+a.slice(0,90)); ok(!/Those eyes/.test(s2()), 'HINT: ...once there too'); }
       { delete F.p2_aldElbow; ok(T.sfElbow().length===1&&T.sfElbow().length===0, 'HINT: Sir Aldric, once'); has('sfSay(elbow.concat([', 'HINT: ...in the clearing', 1); has("concat(k==='blade'?sfElbow():[], [sklT(k,", 'HINT: ...or in the whirl lesson', 1); }
       { const E='Mind that step|Those eyes|Elbow in, lad'; const ln=src.split('\n').filter(l=>l.length<4000&&new RegExp(E).test(l)&&/text:/.test(l)); ok(ln.length>=4&&ln.every(l=>!/text:'[^']*(parent|mother|father|Mamma|Pappa|twenty)/i.test(l)), 'HINT: and nobody explains them'); } }
+    /* ===== v5.19.1: Sir Aldric knew the Great Ape ===== */
+    { const flat=()=>{ const o=[]; let g=0; while(T.Dialogue.active&&g++<80){ const D=T.getDialogue(), p=D.pages[D.i||0]; if(p&&o[o.length-1]!==p) o.push(p); T.Dialogue.advance(); } return o.map(p=>p.text).join(' | '); };
+      const AP=/The Great Ape gave everything for this day\. I wish he could see it\. \| Did you know him, Sir Aldric\? \| \u2026A little\. Keep those swords sharp\./;
+      const go=(set)=>{ T.startGame(2); run2(); T.devJumpLessons(); run2(); T.setLXM(null); F=T.G.flags; Object.assign(F,{p2_skyWhirl:true,p2_skyVolley:true},set); }; const say=()=>{ run2(); T.Dialogue.active=false; T.G.state='play'; T.G.map=T.G.maps.gateway; T.G.mapName='gateway'; const o=T.G.maps.gateway.objects.find(q=>q.id==='aldric'); o._frAt=null; T.doTalk(o,T.G.finn); return flat(); };
+      go({p2_ot_part3Seen:false,p2_aldricLed:false,p2_aldricWoke:false}); let t=say(); ok(/Well done, lads\. \| /.test(t)&&AP.test(t)&&/knew all along\.$/.test(t), 'ALDRIC: he knew the Great Ape - told when Longsight leads '+t.slice(0,80)); t=say(); ok(!AP.test(t), 'ALDRIC: ...once');
+      go({p2_ot_part3Seen:true,p2_aldricLed:true,p2_aldricWoke:true}); t=say(); ok(AP.test(t)&&t.split(' | ').length===3, 'ALDRIC: ...and to a save already past it all, before his rumours '+t.slice(0,80)); ok(!AP.test(say()), 'ALDRIC: ...once there too');
+      go({p2_ot_part3Seen:true,p2_aldricLed:true,p2_aldricWoke:false}); say(); ok(/I felt the ground move/.test(say()), 'ALDRIC: ...and it does not cost him his next lines');
+      has("worked out why.'},\n          {spkr:'Sir Aldric',cls:'',text:'They lost more than a harvest that year, lads.'}", 'ALDRIC: more than a harvest', 1); }
     global.setTimeout=rt2; }
 
 console.log('v51014check: '+pass+' passed, '+failN+' failed'+(skipped?', '+skipped+' layout checks left to the gate':''));

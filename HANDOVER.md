@@ -1,4 +1,4 @@
-# Light & Stone — handover (newest section is at the BOTTOM: v5.19.0)
+# Light & Stone — handover (newest section is at the BOTTOM: v5.19.1)
 
 ## Shipped state
 - **Live build: v5.13.2** (see the v5.13.2 section). Before that: **v5.13.1**, **v5.13.0**, then **v5.12.5b.** `index.html` in this bundle is the deployed file; `game.js` is the
@@ -1855,3 +1855,8 @@ Marina: rubbish is sold by TALK to Cap'n Red (it cannot be GIVEN). Aldric's clea
 - Nobody on the High Line says the Great Ape DIED: he "left us". Longsight was on watch and knows a little more: first meeting ("Look what it cost him"), the wrecked Hollow ("Who beat him?" / "Not yet"), and once she leads, ONE quiet talk (`p2_hl_lsApe`) - the sacrifice. She does not know how, or who went with him.
 - Hints, once each, never explained, never on the notepad: Elsbeth (`elsEyes`, also after a rumour), Old Ben (`p2_hl_benStep`), Sir Aldric (`sfElbow`, sword clearing or whirl lesson). The fourth (the Pike King) is Part 3's.
 - `hlFourteen(pages)`: fourteen boxes at most, the rest carried straight on by `hlDlgMore`. Strongknot's first meeting and Oakhide's legend are fifteen now. Strongknot's `p[7..9]` are picked by index: mind them.
+
+
+## v5.19.1 (25 Dec 2026)
+
+Sir Aldric knew the Great Ape: one talk (`p2_aldApe`) when Longsight leads, or by itself for a save already past it (his rumours wait for it, `frReady`); and "They lost more than a harvest that year, lads." in his Wisdom advice. He never says how he knew him.
