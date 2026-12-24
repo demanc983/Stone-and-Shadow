@@ -22379,7 +22379,7 @@ function gameOver(){ /* no combat in Part 1 */ }
 /* ============================================================================
    UI, DIALOGUE, RENDER, LOOP, INIT
    ============================================================================ */
-const GAME_VERSION='5.15.2';   // set this to match the Release Title on GitHub for each release
+const GAME_VERSION='5.15.3';   // set this to match the Release Title on GitHub for each release
 const el={};
 ['objText','objective','objHint','modePill','dialog','dlgSpkr','dlgText','dlgNext','toast','toastBig','toastSmall',
  'flash','filmCap','overlay','titleCard','panelCard','controlsCard','btnMenu','btnContinue','btnStart','btnPart2','btnSettings','backFromControls','chapterCard','chapterText',
@@ -22815,6 +22815,7 @@ function challengesFor(){ const F=G.flags||{};
       {t:'Bring both halves to Longsight', done:!!F.p2_hl_hollowKey, hide:!F.p2_hl_keyKeeper, fold:!!F.p2_hl_chWisdom},
       {t:'Win Wisdom \u2014 heal the Sky Tree\u2019s roots', done:!!F.p2_hl_chWisdom},   // v5.13.0
       {t:'Name a leader of the High Line', done:!!F.p2_hl_support},
+      {t:'Find the secret cave down on the forest floor', done:!!F.p2_hl_caveFound},   // v5.15.3 (Christopher)
       {t:'Plant the Sky Tree seed in Old Ben\u2019s garden', done:!!F.p2_hl_skyPlanted, hide:!F.p2_hl_seedGiven},
       {t:'Tell the Great Owl the apes are coming', done:!!F.p2_ot_part3Seen, hide:!F.p2_hl_partEnd},   // v5.14.4
       {t:'Give Longsight the stone claw from the beam', done:!!(F.p2_hl_clawShown||F.p2_hl_clawGiven), hide:!F.p2_hl_clawFound}   // v5.14.0 (Christopher #19)
@@ -30596,8 +30597,8 @@ let SkyHold=null, _skyUI='';                                 // the finger on th
 function skySwordOwned(){ return !!((G&&G.flags)||{}).p2_hl_skySword; }
 function skyHas(k){ return k==='blade'?skySwordOwned():skyBowOwned(); }
 /* v5.15.2 (Christopher): OWNING one is not KNOWING it. The whirl is Sir Aldric's to teach and the volley is Glide's, both in
-   Part 3 - which has only to set p2_skyWhirl / p2_skyVolley. Till then the weapon is drawn, carried and swung, and a boy who
-   holds the button down is told whom to ask. */
+   Part 3 - which has only to set p2_skyWhirl / p2_skyVolley. Till then it is a weapon like any other: a press draws or swings it, and holding
+   the button down does nothing at all (v5.15.3, Christopher). */
 function skyKnows(k){ const F=(G&&G.flags)||{}; return skyHas(k) && !!(k==='blade'?F.p2_skyWhirl:F.p2_skyVolley); }
 function skyBit(x,y,vx,vy,c,l){ const B=G.skyBits=G.skyBits||[]; B.push({x,y,vx,vy,c,l,r:Math.random()*6}); if(B.length>170) B.shift(); }
 function skyStick(){ const t=Input.touch.vec||{x:0,y:0}; let x=t.x+((kd('ArrowRight')||kd('KeyD'))?1:0)-((kd('ArrowLeft')||kd('KeyA'))?1:0), y=t.y+((kd('ArrowDown')||kd('KeyS'))?1:0)-((kd('ArrowUp')||kd('KeyW'))?1:0); const n=Math.hypot(x,y); return n>1?{x:x/n,y:y/n}:{x,y}; }
@@ -30607,8 +30608,7 @@ function skyCan(h){
   return G.state==='play' && !G.frozen && !LXM && !G.archery && !G.dig && !h.swimming && !h.carrying && !(h.playT>0) && !(G.flags||{}).p2_hl_beamCarry && G.mapName!=='lantern' && G.mapName!=='swordfield';
 }
 function skyStart(k){
-  const h=leadHero(); if(!skyHas(k) || !skyCan(h)) return false;
-  if(!skyKnows(k)){ fxPop(h.x+8,h.y-14,k==='bow'?'Glide can teach us that!':'Sir Aldric can teach us that!','#eef8f0'); return false; }
+  const h=leadHero(); if(!skyKnows(k) || !skyCan(h)) return false;
   G.sky={k, who:h.kind, t:0, a:{up:-1.571,down:1.571,left:3.1416,right:0}[h.dir]||0, vx:0, vy:0, next:4};
   if(G.state==='ambush'){ h.ambWeapon=k; other(h).ambWeapon=(k==='bow'?'blade':'bow'); h.ambSwing=null; h.bp='ready'; h.gauge=null; } else for(const x of heroes()){ x.dispWeapon=(k==='bow')?'bow':'sword'; x.dispBorrowed=false; }
   try{ Sound.swoosh&&Sound.swoosh(); }catch(e){} fxPop(h.x+8,h.y-14,k==='bow'?'Sky Tree Volley!':'Sky Tree Whirl!','#b9dcc4'); return true;
@@ -30658,7 +30658,7 @@ function skyTick(){
 }
 function skyClear(){ G.sky=null; G.skyAr=null; G.skyBits=null; G.skyRest=0; if(SkyHold) SkyHold.used=true; }          // through a door, or into a fight: nothing follows them
 /* the button: down starts the count; up before it runs out is an ordinary tap */
-function skyDown(k){ if(!skyHas(k) || (k==='bow'&&G.archery)) return false; SkyHold={k,t:0,used:false}; if(G.state==='ambush') ambSetWeapon(k); return true; }
+function skyDown(k){ if(!skyKnows(k) || (k==='bow'&&G.archery)) return false; SkyHold={k,t:0,used:false}; if(G.state==='ambush') ambSetWeapon(k); return true; }
 function skyUp(){ const H=SkyHold; SkyHold=null; if(!H) return; if(G.sky){ if(H.used) skyStop(); return; } if(H.used || G.state==='ambush') return;
   weaponButton(H.k==='bow'?'bow':'sword'); const h=leadHero(), F=G.flags; F.p2_skyTip=F.p2_skyTip||{}; if(skyKnows(H.k) && weaponDrawn(H.k==='bow'?'bow':'sword') && !F.p2_skyTip[H.k]){ F.p2_skyTip[H.k]=true; fxPop(h.x+8,h.y-14,'Hold it down!','#eef8f0'); } }
 function skyUI(){ const S=G.sky, on=S?S.k:SkyHold?SkyHold.k:'', p=S?1-S.t/SKY.T:SkyHold?Math.min(1,SkyHold.t/SKY.HOLD):1, s=on+(S?'w':'h')+p.toFixed(2)+((G.skyRest||0)>0?'r':'')+(skyKnows('blade')?1:0)+(skyKnows('bow')?1:0);

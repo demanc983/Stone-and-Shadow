@@ -1403,8 +1403,10 @@ const M = [
   ["5.15.2 GIFT: the pack does not have it", "  if(F.p2_hl_skySword) list.push(", "  if(false) list.push("],
   ["5.15.2 GIFT: not counted as theirs", "!!(F.p2_ownSword||F.p2_hl_skySword)", "!!(F.p2_ownSwordX)"],
   ["5.15.2 LOCK: known at once", "return skyHas(k) && !!(k==='blade'?F.p2_skyWhirl:F.p2_skyVolley);", "return skyHas(k);"],
-  ["5.15.2 LOCK: says nothing", "fxPop(h.x+8,h.y-14,k==='bow'?'Glide can teach us that!':'Sir Aldric can teach us that!','#eef8f0'); return false;", "return false;"],
-  ["5.15.2 LOCK: teachers swapped", "k==='bow'?'Glide can teach us that!'", "k!=='bow'?'Glide can teach us that!'"],
+  ["5.15.3 LOCK: a hold is caught before it is taught", "function skyDown(k){ if(!skyKnows(k) ||", "function skyDown(k){ if(!skyHas(k) ||"],
+  ["5.15.3 LOCK: starts untaught", "const h=leadHero(); if(!skyKnows(k) || !skyCan(h)) return false;", "const h=leadHero(); if(!skyHas(k) || !skyCan(h)) return false;"],
+  ["5.15.3 NOTEPAD: no cave", "      {t:'Find the secret cave down on the forest floor', done:!!F.p2_hl_caveFound},", ""],
+  ["5.15.3 NOTEPAD: never ticked", "done:!!F.p2_hl_caveFound},", "done:false},"],   // the v5.15.2 'says nothing' and 'teachers swapped' mutants retired: the message is gone
   ["5.15.2 LOCK: Coppergrip forgets Glide", "Seek out Glide the owl. Ask for some extra training.", "Practise with it."],
   ["5.15.2 LOCK: earlier buyers never hear", "if(F.p2_skyBow && !F.p2_skyBowGlide){", "if(false){"],
   ["5.15.2 LOCK: Coppergrip never stops", "  G.flags.p2_skyBowGlide=true;\n", "\n"],

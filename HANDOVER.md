@@ -1,4 +1,4 @@
-# Light & Stone — handover (newest section is at the BOTTOM: v5.15.2)
+# Light & Stone — handover (newest section is at the BOTTOM: v5.15.3)
 
 ## Shipped state
 - **Live build: v5.13.2** (see the v5.13.2 section). Before that: **v5.13.1**, **v5.13.0**, then **v5.12.5b.** `index.html` in this bundle is the deployed file; `game.js` is the
@@ -1783,7 +1783,7 @@ He chose from a mock-up (sword design 1, "Silver leaf"). **PART 3 MUST TEACH THE
    PICK -> `G.skyRaise` (held aloft) -> `skySwordSay` (Axel: show Sir Aldric) and `G._skyAway` (the plant withdraws). The `hwskybed` object is only the plant now.
 3. **The Sky Tree sword** (`p2_hl_skySword`) replaces the plain one everywhere, one hit for a gargoyle. **The Sky Tree bow** (`p2_skyBow`, Coppergrip's, 100 coins) is redrawn to match.
 4. **The special moves**: module "THE SKY TREE SWORD AND BOW" (`SKY`, `skyStart/Stop/Tick`). Hold BLADE = whirl, three seconds, steered. Hold BOW = volley, four arrows at a time, all round.
-   They need `skyKnows(k)`: **Part 3 sets `F.p2_skyWhirl=true` when Sir Aldric teaches it and `F.p2_skyVolley=true` when Glide does.** Till then a hold says who can teach it.
+   They need `skyKnows(k)`: **Part 3 sets `F.p2_skyWhirl=true` when Sir Aldric teaches it and `F.p2_skyVolley=true` when Glide does.** Till then a hold does nothing (v5.15.3).
    Coppergrip sends them to Glide (`hlSkyBowAdvice`, `p2_skyBowGlide`). `#dev-sky` on the address starts with both weapons and both moves, to try.
    What the whirl may cut: `skyMayFell` = what Axel's Stone may (hidden road waits for Strongknot, Gateway stops at Eric's twenty). For Part 3, put `keep:true` on any tree that gates the story.
    `checkGargoylesCleared` plays the VILLAGE gate speech if `gateOpen` is not set: mind that when Part 3 puts gargoyles in `map.enemies`.
@@ -1791,3 +1791,8 @@ He chose from a mock-up (sword design 1, "Silver leaf"). **PART 3 MUST TEACH THE
 6. **Slip**: Darkfeather and Rusty only noticed that she was in a great hurry. Nobody points north.
 Saves before 5.15.2: a planted seed is back in the pack (a lantern already grown is kept); Strength won = flower already had.
 Tests: v51014check 2,714; harness 4,017; 58 new mutants + 5 re-aimed, all killed; play10 10/10. Scene: `sky_sword.js`.
+
+## v5.15.3 (24 Dec 2026) — two small ones
+1. Until a special move is taught, a Sky Tree weapon's button is an ordinary one: `skyDown`/`skyStart` ask `skyKnows`, so a press draws or swings and holding does nothing. No message.
+2. "Find the secret cave down on the forest floor" is on the High Line notepad from the start; ticked by `p2_hl_caveFound`.
+Tests: v51014check 2,717; harness 4,017; 4 new mutants, all killed (2 retired).
