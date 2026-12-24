@@ -1,4 +1,4 @@
-# Light & Stone — handover (newest section is at the BOTTOM: v5.15.3)
+# Light & Stone — handover (newest section is at the BOTTOM: v5.15.4)
 
 ## Shipped state
 - **Live build: v5.13.2** (see the v5.13.2 section). Before that: **v5.13.1**, **v5.13.0**, then **v5.12.5b.** `index.html` in this bundle is the deployed file; `game.js` is the
@@ -1796,3 +1796,8 @@ Tests: v51014check 2,714; harness 4,017; 58 new mutants + 5 re-aimed, all killed
 1. Until a special move is taught, a Sky Tree weapon's button is an ordinary one: `skyDown`/`skyStart` ask `skyKnows`, so a press draws or swings and holding does nothing. No message.
 2. "Find the secret cave down on the forest floor" is on the High Line notepad from the start; ticked by `p2_hl_caveFound`.
 Tests: v51014check 2,717; harness 4,017; 4 new mutants, all killed (2 retired).
+
+## v5.15.4 (24 Dec 2026) — the cave waits for the road, and Tap to begin moves down
+1. The notepad's cave line is hidden until `p2_hl_haulRoadKnown` (Strongknot has told them, so the trees can be cut), or the cave has been found.
+2. `#fs-intro .fs-prompt` in landscape: `bottom:min(30px,3.8%)`. It sat on STUDIOS at phone height. Portrait is unchanged. (index.html, not game.js.)
+Tests: v51014check 2,719; harness 4,017; 1 new mutant + 2 re-aimed, all killed.

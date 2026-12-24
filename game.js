@@ -22380,7 +22380,7 @@ function gameOver(){ /* no combat in Part 1 */ }
 /* ============================================================================
    UI, DIALOGUE, RENDER, LOOP, INIT
    ============================================================================ */
-const GAME_VERSION='5.15.3';   // set this to match the Release Title on GitHub for each release
+const GAME_VERSION='5.15.4';   // set this to match the Release Title on GitHub for each release
 const el={};
 ['objText','objective','objHint','modePill','dialog','dlgSpkr','dlgText','dlgNext','toast','toastBig','toastSmall',
  'flash','filmCap','overlay','titleCard','panelCard','controlsCard','btnMenu','btnContinue','btnStart','btnPart2','btnSettings','backFromControls','chapterCard','chapterText',
@@ -22816,7 +22816,7 @@ function challengesFor(){ const F=G.flags||{};
       {t:'Bring both halves to Longsight', done:!!F.p2_hl_hollowKey, hide:!F.p2_hl_keyKeeper, fold:!!F.p2_hl_chWisdom},
       {t:'Win Wisdom \u2014 heal the Sky Tree\u2019s roots', done:!!F.p2_hl_chWisdom},   // v5.13.0
       {t:'Name a leader of the High Line', done:!!F.p2_hl_support},
-      {t:'Find the secret cave down on the forest floor', done:!!F.p2_hl_caveFound},   // v5.15.3 (Christopher)
+      {t:'Find the secret cave down on the forest floor', done:!!F.p2_hl_caveFound, hide:!(F.p2_hl_haulRoadKnown||F.p2_hl_caveFound)},   // v5.15.4 (Christopher): only once the service road can be opened
       {t:'Plant the Sky Tree seed in Old Ben\u2019s garden', done:!!F.p2_hl_skyPlanted, hide:!F.p2_hl_seedGiven},
       {t:'Tell the Great Owl the apes are coming', done:!!F.p2_ot_part3Seen, hide:!F.p2_hl_partEnd},   // v5.14.4
       {t:'Give Longsight the stone claw from the beam', done:!!(F.p2_hl_clawShown||F.p2_hl_clawGiven), hide:!F.p2_hl_clawFound}   // v5.14.0 (Christopher #19)
