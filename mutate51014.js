@@ -1511,6 +1511,10 @@ const M = [
   ["5.18.0: Red's list in one lump", "    ...rodEnd\n", "    rodEnd\n"],
   ["5.18.0: an approved line lost", "Seven coins and she\\u2019s yours.'", "Yours.'"],
   ["5.18.0: eleven years again", "Twenty years they have shouted", "Eleven years they have shouted"],
+  ["5.18.1: the first win again", "(F.p2_ambushWins===1 && !A.tookDamage)", "(false)"],
+  ["5.18.1: every win the first", "(F.p2_ambushWins===1 && !A.tookDamage)", "(!A.tookDamage)"],
+  ["5.18.1: knocks forgotten", "(F.p2_ambushWins===1 && !A.tookDamage)", "(F.p2_ambushWins===1)"],
+  ["5.18.1: GIVE it again", "take it to Cap\\u2019n Red and TALK to him.", "GIVE it to Cap\\u2019n Red."],
 ];
 
 let bad = 0;

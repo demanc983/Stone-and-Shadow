@@ -94,7 +94,7 @@ ln(21398,w,'His Majesty does not simply MEET people. One must have a need of suf
 ln(21401,w,'Because fish need water to breathe! | And it lets me stand guard all the time, so no fish can press this red button and call the King!')
 mr=[x for x in D[21416] if 'END of my jetty' in x[1]][0][1]
 m1=re.search(r"'(Walk to.*?a piece\.)'",mr)[1]
-add('Marina',m1,'Walk to the END of my jetty, right to the water’s edge. Open your backpack and USE the rod to cast. | Wait for a tug on the line, then REEL! Tap the button quickly, five times! | Whatever you haul up, GIVE it to Cap’n Red for a coin a piece.')
+add('Marina',m1,'Walk to the END of my jetty, right to the water’s edge. Open your backpack and USE the rod to cast. | Wait for a tug on the line, then REEL! Tap the button quickly, five times! | Whatever you haul up, take it to Cap’n Red and TALK to him. He pays a coin a piece.')
 m2=re.search(r"'(You’ll want a rod first.*)$",mr)[1]
 add('Marina',m2,'You’ll want a rod first. Try Cap’n Red’s shop, Hook, Line and Sinker, right behind me. | Fetch one and I’ll teach you to cast. I’m a bit of a pro, if I say so myself.')
 ex('Sue','GIVE me any you\u2019re carrying, and grow the rest on the patch just south \u2014 it\u2019s yours to use. Here \u2014 take my very last packet of seeds, enough to fill that whole patch! Just fill your can at the lake to water them.','GIVE me any you’re carrying, and grow the rest on the patch just south. It’s yours to use. | Here, take my very last packet of seeds, enough for the whole patch! | Just fill your can at the lake to water them.')

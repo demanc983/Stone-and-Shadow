@@ -1,4 +1,4 @@
-# Light & Stone — handover (newest section is at the BOTTOM: v5.18.0)
+# Light & Stone — handover (newest section is at the BOTTOM: v5.18.1)
 
 ## Shipped state
 - **Live build: v5.13.2** (see the v5.13.2 section). Before that: **v5.13.1**, **v5.13.0**, then **v5.12.5b.** `index.html` in this bundle is the deployed file; `game.js` is the
@@ -1842,3 +1842,8 @@ Tests: v51014check 2,827; harness 4,016; 43 new mutants + 13 re-aimed, all kille
 - Long speeches split into boxes of 25 words or fewer. `capnRodOffer()` returns a LIST: spread it. Never put two page objects inside a ternary or plain brackets (comma operator drops the first).
 - Leaderless and tree unharvested: twenty years; sabotage soon after the Great Ape was gone. Ironback's "Eleven years I have stood at this door" is his own service and stays.
 - Bramble's shelves: `MM_LOOK` / `mmLook()`, two remarks per boy per kind of shelf, in turn (not saved).
+
+
+## v5.18.1 (24 Dec 2026) - three lines from the final quality test
+
+Marina: rubbish is sold by TALK to Cap'n Red (it cannot be GIVEN). Aldric's clearing joke no longer mentions their mother (she is kidnapped). `AMB_WIN_FIRST`: the first unhurt ambush win has its own line.

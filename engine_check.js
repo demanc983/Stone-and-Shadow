@@ -21422,7 +21422,7 @@ function doTalk(o,h){ const F=G.flags;
       openDialog([
         {spkr:'Marina',cls:'',text:'Oh, hello! I\u2019m Marina \u2014 I practically live on this jetty.'},
         {spkr:'Marina',cls:'',text:'Funny old lake, this: you won\u2019t catch fish here, you\u2019ll catch RUBBISH!'},
-        ...(F.p2_hasRod ? [{spkr:'Marina',cls:'',text:'Walk to the END of my jetty, right to the water\u2019s edge. Open your backpack and USE the rod to cast.'}, {spkr:'Marina',cls:'',text:'Wait for a tug on the line, then REEL! Tap the button quickly, five times!'}, {spkr:'Marina',cls:'',text:'Whatever you haul up, GIVE it to Cap\u2019n Red for a coin a piece.'}]
+        ...(F.p2_hasRod ? [{spkr:'Marina',cls:'',text:'Walk to the END of my jetty, right to the water\u2019s edge. Open your backpack and USE the rod to cast.'}, {spkr:'Marina',cls:'',text:'Wait for a tug on the line, then REEL! Tap the button quickly, five times!'}, {spkr:'Marina',cls:'',text:'Whatever you haul up, take it to Cap\u2019n Red and TALK to him. He pays a coin a piece.'}]
           : [{spkr:'Marina',cls:'',text:'You\u2019ll want a rod first. Try Cap\u2019n Red\u2019s shop, Hook, Line and Sinker, right behind me.'}, {spkr:'Marina',cls:'',text:'Fetch one and I\u2019ll teach you to cast. I\u2019m a bit of a pro, if I say so myself.'}])   /* v5.7.12: the two lessons merged into one */
       ]); return; }
     if(junkCount()>=JUNK.length){                                   // v5.8.0: the challenge is behind them, so she puts a standing bounty on the lake
@@ -22418,7 +22418,7 @@ function gameOver(){ /* no combat in Part 1 */ }
 /* ============================================================================
    UI, DIALOGUE, RENDER, LOOP, INIT
    ============================================================================ */
-const GAME_VERSION='5.18.0';   // set this to match the Release Title on GitHub for each release
+const GAME_VERSION='5.18.1';   // set this to match the Release Title on GitHub for each release
 const el={};
 ['objText','objective','objHint','modePill','dialog','dlgSpkr','dlgText','dlgNext','toast','toastBig','toastSmall',
  'flash','filmCap','overlay','titleCard','panelCard','controlsCard','btnMenu','btnContinue','btnStart','btnPart2','btnSettings','backFromControls','chapterCard','chapterText',
@@ -32230,7 +32230,7 @@ function sfArrive(){                                            // the boys are 
   G.flags.p2_sfAttempts=G.swordTest.attempt;
   const first=(G.swordTest.attempt===1);
   sfSay(first?[
-    {spkr:'Sir Aldric',cls:'',text:'Here we are. No walls, no windows, and nobody to run and tell your mother.'},
+    {spkr:'Sir Aldric',cls:'',text:'Here we are. No walls, no windows, and nothing to break but crates.'},
     {spkr:'Sir Aldric',cls:'',text:'Twelve seconds, lads. From where you stand to where I stand, and everything in between cut down on the way.'},
     {spkr:'Axel',cls:'bram',text:'Twelve seconds? That is ages. Easy!'},
     {spkr:'Sir Aldric',cls:'',text:'Ha! We shall see.'}
@@ -32871,6 +32871,7 @@ const AMB_WIN_CLEAN=[                                         // cleared without
   [{spkr:'Axel',cls:'bram',text:'Steady hands, steady nerves. Sir Aldric would be proud of that one.'}],
   [{spkr:'Arlo',cls:'finn',text:'Clean as you like. Come on \u2014 the road\u2019s ours again.'}]
 ];
+const AMB_WIN_FIRST=[{spkr:'Axel',cls:'bram',text:'Not a scratch on us! We did it, Arlo!'}];   // v5.18.1: the very first win is not "getting good at this"
 const AMB_WIN_HURT=[                                          // won, but took a knock - they know they can do better
   [{spkr:'Arlo',cls:'finn',text:'We made it\u2026 but that was too close. We can do better than that.'}],
   [{spkr:'Axel',cls:'bram',text:'Ow. Alright \u2014 next time I keep my guard up. Promise.'}],
@@ -32882,7 +32883,7 @@ const AMB_WIN_HURT=[                                          // won, but took a
 function ambVictory(){ const A=G.ambush; if(!A||A.phase==='out') return; A.phase='out';
   const F=G.flags||(G.flags={}); F.p2_ambushWins=(F.p2_ambushWins||0)+1;
   const pool = A.tookDamage ? AMB_WIN_HURT : AMB_WIN_CLEAN;
-  const line = pool[(F.p2_ambushWins-1)%pool.length];
+  const line = (F.p2_ambushWins===1 && !A.tookDamage) ? AMB_WIN_FIRST : pool[(F.p2_ambushWins-1)%pool.length];
   try{ saveGame&&saveGame(); }catch(e){}
   openDialog(line.slice(), ()=>{
     const dest=A.dest, dev=!!(G.flags&&G.flags._devAmbushAlways); G.ambush=null; ambClearScripted();   // v5.9.11: same starved-loop guard as the retreat
