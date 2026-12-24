@@ -82,9 +82,9 @@ const M = [
   ['Sir Aldric uses the old title', "text:'The Laws of the Apes, lads. Owl Town.'", "text:'The Law of the Apes, lads. Owl Town.'"],   // v5.12.0: his Bough-and-Crown wording is gone
   ['the drum bites again', "    {spkr:'Strongknot',cls:'',text:'Visitors!? Nobody comes up here anymore!'},", "    {spkr:'Strongknot',cls:'',text:'Visitors! Nobody comes up here. Mind the drum, it bites.'},"],
   ['…she splices rope on a ridge again', "    {spkr:'Strongknot',cls:'',text:'I am Strongknot. I make and fix every rope and board in the village.'},", "    {spkr:'Strongknot',cls:'',text:'Strongknot. I splice every rope on this ridge.'},"],
-  ["\u2026the beam never fell to the forest floor", "    {spkr:'Strongknot',cls:'',text:'We haven\\u2019t harvested it for twenty years. The beam fell, along with its cog.'},", "    {spkr:'Strongknot',cls:'',text:'Dead twenty years. Beam down, rope frayed, cog stripped.'},"],   // re-aimed v5.14.0
+  ["\u2026the beam never fell to the forest floor", "    {spkr:'Strongknot',cls:'',text:'The beam fell, along with its cog.'},", "    {spkr:'Strongknot',cls:'',text:'Dead twenty years. Beam down, rope frayed, cog stripped.'},"],   // re-aimed v5.14.0
   ['…and the beam and cog are dropped from the boys’ offer', "    {spkr:'Axel',cls:'bram',text:'We can also ask them about the beam and cog if you like?'},\n", ""],   // re-aimed v5.12.4 #6
-  ['boys who saw the Council are sent back to look', "  if(F.p2_hl_arrived) return p.concat([", "  if(false) return p.concat(["],
+  ['boys who saw the Council are sent back to look', "  if(F.p2_hl_arrived) return hlFourteen(p.concat([", "  if(false) return hlFourteen(p.concat(["],
   ["\u2026and Challengers are treated like strangers", "  if(F.p2_hl_registered){\n    /* v5.14.4: one box", "  if(false){\n    /* v5.14.4: one box"],   // RE-AIMED (v5.14.4)
   ["\u2026she never works out the lift is Strength", "Wait. Mending the big lift IS the Strength trial!'}],", "Well. Good luck to you.'}],"],   // RE-AIMED (v5.14.4)
   /* v5.10.14c — the lift animation, and the three visibility fixes */
@@ -258,7 +258,7 @@ const M = [
   ['Axel always saw the road', "{spkr:'Axel',cls:'bram',text: F.p2_hl_haulRoadSeen ? 'I did!' : 'No, but we will look!'},", "{spkr:'Axel',cls:'bram',text:'I did!'},"],
   ["Axel doubts his amulet", "                 {spkr:'Axel',cls:'bram',text:'I have the strength with my amulet. Easy!'},\n                 {spkr:'Strongknot',cls:'',text:'Take the zip", "                 {spkr:'Strongknot',cls:'',text:'Take the zip"],   // re-aimed v5.14.0
   ["the rope line goes back", "text:'I\\u2019ll focus on the rope - you boys sort '+need+'!'});", "text:'The rope is mine. Bring me the rest.'});"],   // re-aimed v5.16.0
-  ['Strongknot lays out Strength to unstamped boys', "    {spkr:'Strongknot',cls:'',text:'If you become officially stamped Challengers then maybe we have hope.'}]);", "    {spkr:'Strongknot',cls:'',text:'\\u2026Wait. I have an idea! Mending the big lift IS the Strength trial!'}]);"],   // re-aimed 1 Nov
+  ['Strongknot lays out Strength to unstamped boys', "    {spkr:'Strongknot',cls:'',text:'If you become officially stamped Challengers then maybe we have hope.'}]));", "    {spkr:'Strongknot',cls:'',text:'\\u2026Wait. I have an idea! Mending the big lift IS the Strength trial!'}]));"],   // re-aimed v5.19.0
   ['unstamped boys get the work on a second visit', "    if(!F.p2_hl_registered)\n      return [{spkr:'Strongknot',cls:'',text:'If only you were stamped Challengers. That would be something.'},", "    if(false)\n      return [{spkr:'Strongknot',cls:'',text:'If only you were stamped Challengers. That would be something.'},"],
   ['Muddystep gives his speech every visit', "    if(!F.p2_hl_msTold){\n      F.p2_hl_msTold=true; saveGame&&saveGame();", "    if(!F.p2_hl_msTold){\n      saveGame&&saveGame();"],   // re-aimed v5.12.3 #9
   ['Darkfeather pitches every visit', "    F.p2_hl_dkMet=true; saveGame&&saveGame();\n    return [{spkr:'Darkfeather',cls:'',text:'My birds fly anywhere in the forest.'},", "    saveGame&&saveGame();\n    return [{spkr:'Darkfeather',cls:'',text:'My birds fly anywhere in the forest.'},"],
@@ -788,7 +788,7 @@ const M = [
   ['the dark is not painted', "  try{ drawHlRestDark(); }catch(e){}                                   // v5.12.4 (Christopher #10): Nestwarden's nap - black, with zzz drifting up it\n", ""],
   ['no zzz on the dark', "    g.fillText('z z z', NW*0.5+(i-1)*34, NH*0.5-k*60-i*8); }", "    }"],
   ['the dark stays after waking', "  const q=G.hlRest; if(!q || q.ph!=='dark') return;", "  const q=G.hlRest; if(!q) return;"],
-  ['Inkpaw does not carry the scene on', "            {spkr:'Inkpaw',cls:'',text:'The Laws of the Apes? Toot in Owl Town collects old books.'},\n            {spkr:'Inkpaw',cls:'',text:'Maybe he has them. Visit Toot and tell us what you find out!'}]; }", "            ]; }"],
+  ['Inkpaw does not carry the scene on', "            {spkr:'Inkpaw',cls:'',text:'The Laws of the Apes? Toot in Owl Town collects old books.'},\n            {spkr:'Inkpaw',cls:'',text:'Maybe he has them. Visit Toot and tell us what you find out!'}]); }", "            ]); }"],
   ['the guards have no staffs', "  guard: { hunch:true, staff:true, fur:'#514027',", "  guard: { hunch:true, fur:'#514027',"],
   ['the staff has no bandaging', "  g2.fillStyle='#f2efe6'; g2.fillRect(x-1.7, by-12.6, 3.4, 4.8);                         // the bandaging at the grip\n", ""],   // re-aimed v5.12.4a
   ['no staff front on', "    if(P.staff && sgn>0) LX_staff(g2, HX+1.4, by);                             // v5.12.4 (Christopher #12): in the right hand\n", ""],
@@ -1068,7 +1068,7 @@ const M = [
   ['Slip still waits at the Lake', "if(sl) sl.gone=true; }   // Slip left the Lake", "if(sl) sl.gone=false; }   // Slip left the Lake"],
   /* ===== v5.14.0 (Christopher, 22 Dec): one mutant per new check ===== */
   ["EXIT: the hut exit is framed again (#7)", "  g.fillStyle='#000000'; g.fillRect(sx, y0, W2, sy+TILE-y0);", "  g.fillStyle='#2a1a0a'; g.fillRect(sx-4, y0-3, W2+8, TILE+3); g.fillStyle='#000000'; g.fillRect(sx, y0, W2, sy+TILE-y0);"],   // re-aimed v5.14.1
-  ["KNOT: the first meeting stops before the work (#14)", "      hlKnotWorkPages()); }", "      []); }"],   // RE-AIMED (v5.14.4)
+  ["KNOT: the first meeting stops before the work (#14)", "      hlKnotWorkPages())); }", "      [])); }"],   // RE-AIMED (v5.14.4)
   ["LONGSIGHT: the auto-greet is every time (#8)", "if(who==='longsight' && F.p2_hl_metLongsight) return;", "if(false) return;"],
   ["LONGSIGHT: her old shrug (#9)", "Well, this is unexpected but welcomed.", "Hm. I wish they would."],
   ["LONGSIGHT: Challengers is back (#9)", "The whole village will be watching. If I can help, just let me know.", "Challengers. The whole village will be watching."],
@@ -1106,7 +1106,7 @@ const M = [
   ["TEST LINK: service road unseen (#15)", "haulRoadSeen\":true}", "haulRoadSeen\":false}"],
   ["SOW: the packet goes away while beds are open nearby (#10)", "const onBen=plots.length>0 && (open.length===0 || !near);", "const onBen=plots.length>0;"],
   ["SOW: walks off with the packet (#10)", "const onBen=plots.length>0 && (open.length===0 || !near);", "const onBen=plots.length>0 && (open.length===0);"],
-  ["KNOT: eleven years again (#4)", "We haven\\u2019t harvested it for twenty years.", "We haven\\u2019t harvested it for eleven years."],
+  ["KNOT: eleven years again (#4)", "We have not harvested since the Great Ape left us.", "We have not harvested for eleven years."],
   ["BEAM: Arlo stays under the beam (#20)", "        if(best){ oh.x=best[0]*TILE; oh.y=best[1]*TILE; oh.moving=false;", "        if(false){ oh.x=best[0]*TILE; oh.y=best[1]*TILE; oh.moving=false;"],
   ["TORCH: drawn on the ground under the pines (#25)", "{ const ep=hlgPosts().find(p=>p.east&&!p.west); if(ep)", "{ const ep=null; if(ep)"],   // re-aimed v5.15.0
   ["TORCH: on top of the call post (#25)", "x:R.vx1+OFF+15, y:R.vy0+STEP", "x:R.vx1+OFF, y:R.vy0+STEP"],
@@ -1174,7 +1174,7 @@ const M = [
   ["CLAW: she asks about the beam anyway", "G._hlClawGive || F.p2_hl_clawShown)", "G._hlClawGive)"],   // re-aimed v5.15.0
   ["CLAW: shown first, the Hollow is still a wager", "      if(F.p2_hl_clawShown) return [", "      if(false) return ["],
   ["CLAW: she never joins the two", "const known=!!F.p2_hl_hwSeenLS,", "const known=false,"],
-  ["CLAW: the proof before the suspicion", "out = now2 ? out.concat(claw) :", "out = false ? out :"],
+  ["CLAW: the proof before the suspicion", "out = now2 ? hlFourteen(out.concat(claw)) :", "out = false ? out :"],
   ["CLAW: a wager after the proof", "text:F.p2_hl_clawShown?'Gargoyle\\u2019s raiders. Mend it, and he loses twice.':", "text:false?'':"],
   ["SLIP: two different nights", "A fish came through here not long ago.", "A fish came through here last night."],   // RE-AIMED (v5.14.5)
   ["NAMING: the two of them say nothing", "{spkr:'Greybrow',cls:'',text:'\\u2026Even me.'},", ""],
@@ -1515,6 +1515,19 @@ const M = [
   ["5.18.1: every win the first", "(F.p2_ambushWins===1 && !A.tookDamage)", "(!A.tookDamage)"],
   ["5.18.1: knocks forgotten", "(F.p2_ambushWins===1 && !A.tookDamage)", "(F.p2_ambushWins===1)"],
   ["5.18.1: GIVE it again", "take it to Cap\\u2019n Red and TALK to him.", "GIVE it to Cap\\u2019n Red."],
+  ["5.19.0: the second box is lost", "const a=all.slice(0,12); hlDlgMore(a, all.slice(12)); return a; }", "return all.slice(0,12); }"],
+  ["5.19.0: the wrong three pages", "p[7], p[8], p[9]]", "p[6], p[7], p[8]]"],
+  ["5.19.0: Inkpaw says he died", "When the Great Ape left us they", "When the Great Ape died they"],
+  ["5.19.0: Oakhide keeps quiet", "Then one night he was gone. He never said goodbye.", "He was tall."],
+  ["5.19.0: Longsight keeps quiet", "Look what it cost him.'}", "Quite.'}"],
+  ["5.19.0: the sacrifice for ever", "F.p2_hl_lsApe=true; try", "try"],
+  ["5.19.0: the sacrifice never", "if(F.p2_hl_support && !F.p2_hl_lsApe){", "if(false){"],
+  ["5.19.0: old saves miss the step", "if(F.p2_hl_support && !F.p2_hl_benStep &&", "if(false &&"],
+  ["5.19.0: Ben says it twice", "F.p2_hl_benMet=true; F.p2_hl_benStep=true;", "F.p2_hl_benMet=true;"],
+  ["5.19.0: Elsbeth goes on about it", "|| F.p2_elsEyes) return [];", ") return [];"],
+  ["5.19.0: old saves miss her eyes", "pages.concat(elsEyes(o))", "pages"],
+  ["5.19.0: Aldric goes on about it", "if(F.p2_aldElbow) return [];", ""],
+  ["5.19.0: the can says nothing", "He left his watering can out. He meant to come back.", "Drip."],
 ];
 
 let bad = 0;

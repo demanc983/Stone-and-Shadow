@@ -11881,7 +11881,8 @@ function hlKnotFirstPages(){
     /* v5.14.0 (Christopher #4, #16): TWENTY years - the same night the Hollow was wrecked, though
        nobody up here knows that yet - and nobody knows how it fell. Longsight is the one ape who
        ever came to ask about the lift (her aside, which said so separately, is retired). */
-    {spkr:'Strongknot',cls:'',text:'We haven\u2019t harvested it for twenty years. The beam fell, along with its cog.'},
+    {spkr:'Strongknot',cls:'',text:'We have not harvested since the Great Ape left us.'},
+    {spkr:'Strongknot',cls:'',text:'The beam fell, along with its cog.'},
     {spkr:'Strongknot',cls:'',text:'Nobody knows how. Finding that beam and getting a cog made are proving impossible.'},
     {spkr:'Strongknot',cls:'',text:'With this council, no leader means no decision. Which means no beam or cog.'},
     {spkr:'Strongknot',cls:'',text:'Only Longsight ever came up to ask about my lift. Nobody else.'}];
@@ -11899,29 +11900,29 @@ function hlKnotFirstPages(){
       {spkr:'Strongknot',cls:'',text:'And I ran the big lift. It brought the Sky Tree\u2019s harvest down.'},
       {spkr:'Axel',cls:'bram',text:'So how does the harvest come down now?'},
       {spkr:'Strongknot',cls:'',text:'By hand, lad. The beam fell twenty years ago, along with its cog.'},
-      p[6], p[7], p[8]] : p;
-    return start.concat([
+      p[7], p[8], p[9]] : p;
+    return hlFourteen(start.concat([
       {spkr:'Axel',cls:'bram',text:'We are officially Ape Trial Challengers.'},
       {spkr:'Strongknot',cls:'',text:'Are you now\u2026? Wait. Mending the big lift IS the Strength trial!'}],
-      hlKnotWorkPages()); }
+      hlKnotWorkPages())); }
   /* they have stood in the box and seen the deadlock, but nobody has stamped them yet */
   /* v5.11.2b (Christopher): seen the Council, not yet stamped - she does NOT lay out Strength.
      She wishes they were Challengers and sends them for the Law and to Inkpaw. */
-  if(F.p2_hl_arrived) return p.concat([
+  if(F.p2_hl_arrived) return hlFourteen(p.concat([
     {spkr:'Axel',cls:'bram',text:'We saw the Council. Impossible!'},
     {spkr:'Axel',cls:'bram',text:'We want to complete the Ape Trials, find a leader, and get decisions made.'},
     {spkr:'Arlo',cls:'finn',text:'A leader could back Owl Town, and pay for your cog.'},
     {spkr:'Strongknot',cls:'',text:'The Ape Trials? Now that\u2019s a term I haven\u2019t heard in a long time.'},
-    {spkr:'Strongknot',cls:'',text:'If you become officially stamped Challengers then maybe we have hope.'}]);
+    {spkr:'Strongknot',cls:'',text:'If you become officially stamped Challengers then maybe we have hope.'}]));
   /* they have not seen the Council yet: she sends them to look */
-  return p.concat([
+  return hlFourteen(p.concat([
     /* v5.12.4 (Christopher #6): the ask is Owl Town's AND the parents' - two pages of fourteen, so
        Mo and her praise share one page to keep the scene at fourteen */
     {spkr:'Arlo',cls:'finn',text:'We know an expert for the cog! Tinker Mo. She can fix anything!'},
     {spkr:'Axel',cls:'bram',text:'Lord Gargoyle took our parents, so we are here to ask your Council'},
     {spkr:'Axel',cls:'bram',text:'to help support Owl Town and help us get them back.'},
     {spkr:'Axel',cls:'bram',text:'We can also ask them about the beam and cog if you like?'},
-    {spkr:'Strongknot',cls:'',text:'\u2026Oh yes! But see that Council for yourselves first lads. Then come back.'}]);
+    {spkr:'Strongknot',cls:'',text:'\u2026Oh yes! But see that Council for yourselves first lads. Then come back.'}]));
 }
 function hlKnotWorkPages(){
   /* v5.14.0 (Christopher #6, #14, #16): the second half of Strongknot's first meeting with
@@ -11937,6 +11938,7 @@ function hlKnotWorkPages(){
 /* v5.14.0: a scene that runs past fourteen pages carries on, in the same box, straight after its
    last page - keyed on that last page, so a page list read and never shown cannot leak into
    somebody else's conversation */
+function hlFourteen(all){ if(all.length<=14) return all; const a=all.slice(0,12); hlDlgMore(a, all.slice(12)); return a; }   // v5.19.0: fourteen boxes at most, then the same conversation carries straight on
 function hlDlgMore(pages,more){ if(pages && pages.length && more && more.length) G._dlgMore={after:pages[pages.length-1], pages:more}; }
 function hlShopMenu(){
   /* v5.9.11 (Christopher #5): Coppergrip serves across his counter and the shelf finally has
@@ -12146,7 +12148,7 @@ function hlSay(id){
          {spkr:'Longsight',cls:'',text:'Keep that claw safe, lads. The Great Owl should see it.'}]
       : [{spkr:'Longsight',cls:'',text:'So it did not simply fall. Keep that safe, lads.'},
          {spkr:'Longsight',cls:'',text:'And tell nobody yet. I need to think.'}]);
-    out = now2 ? out.concat(claw) : claw.concat(out.length>9?[]:out); }
+    out = now2 ? hlFourteen(out.concat(claw)) : claw.concat(out.length>9?[]:out); }
   /* v5.14.5: once Longsight has put the two together it is no secret - and Strongknot has blamed her own rope for twenty years */
   if(id==='strongknot' && F.p2_hl_clawShown && (F.p2_hl_hwSeenLS||F.p2_hl_support) && F.p2_hl_knotTold && !F.p2_hl_knotClaw && out && out.length && out.length<=10 && !(out[0]&&out[0].opts)){
     F.p2_hl_knotClaw=true; try{ saveGame&&saveGame(); }catch(e){}
@@ -12187,7 +12189,7 @@ function hlSayCore(id){
       if(F.p2_hl_keyTold && !F.p2_hl_keyRecord){ F.p2_hl_keyRecord=true; setObjective&&setObjective(); saveGame&&saveGame();
         return [{spkr:'Arlo',cls:'finn',text:'The Hollow is locked, sir. Who has the key?'},
                 {spkr:'Inkpaw',cls:'',text:'The Founders\u2019 Key? Oh, nobody has THAT. Not whole.', gest:'shake'},
-                {spkr:'Inkpaw',cls:'',text:'When the Great Ape died they broke it in two.', gest:'hands'},
+                {spkr:'Inkpaw',cls:'',text:'When the Great Ape left us they broke it in two.', gest:'hands'},
                 {spkr:'Inkpaw',cls:'',text:'A half to each founding line. So nobody opens it alone.'},
                 {spkr:'Axel',cls:'bram',text:'Which lines?'},
                 {spkr:'Inkpaw',cls:'',text:'Greybrow\u2019s. And Muddyleaf\u2019s.', gest:'point'},
@@ -12350,7 +12352,7 @@ function hlSayCore(id){
        the one who thinks of it. The book is Toot's, by name, which is where the hunt goes. */
     { const L=(typeof leadHero==='function') && leadHero();
       const lk=(L&&L.kind==='bram')?'bram':'finn', ln=(lk==='bram')?'Axel':'Arlo';
-      return [{spkr:'Oakhide',cls:'',text:'You saw it, then. I stood through every hour of it.'},
+      return hlFourteen([{spkr:'Oakhide',cls:'',text:'You saw it, then. I stood through every hour of it.'},
             {spkr:'Axel',cls:'bram',text:'The clerk says we must wait for a leader. We cannot wait.'},
             {spkr:'Oakhide',cls:'',text:'No. No, you cannot. And I am sick to my teeth of waiting too.'},
             /* v5.12.1c (Christopher): the Ape Army, in two pages of fourteen; the "But..." page
@@ -12363,11 +12365,12 @@ function hlSayCore(id){
             {spkr:'Arlo',cls:'finn',text:'What are the Ape Trials?'},
             {spkr:'Oakhide',cls:'',text:'Three tests. Renown, Strength and Wisdom. The three marks of a great leader.'},
             {spkr:'Oakhide',cls:'',text:'The Great Ape had all three. He founded High Line Village, every plank.'},
+            {spkr:'Oakhide',cls:'',text:'Then one night he was gone. He never said goodbye.'},   // v5.19.0
             {spkr:ln,cls:lk,text:'Can we complete the Ape Trials and choose a leader?'},
             {spkr:'Oakhide',cls:'',text:'Perhaps. But I guard doors and know not much of Ape Laws.'},
             /* v5.12.4 (Christopher #11): Inkpaw is stood right there, and simply carries on */
             {spkr:'Inkpaw',cls:'',text:'The Laws of the Apes? Toot in Owl Town collects old books.'},
-            {spkr:'Inkpaw',cls:'',text:'Maybe he has them. Visit Toot and tell us what you find out!'}]; }
+            {spkr:'Inkpaw',cls:'',text:'Maybe he has them. Visit Toot and tell us what you find out!'}]); }
 
   case 'ironback':
     /* v5.9.12a: he is the terse one and that is his charm, but "Good." on its own was the whole
@@ -12525,7 +12528,10 @@ function hlSayCore(id){
       }
       first.push({spkr:'Axel',cls:'bram',text:'Why do you not lead them yourself?'},
                  {spkr:'Longsight',cls:'',text:'Me? Goodness, no. I am not after power, lad. I never have been.'},
-                 {spkr:'Longsight',cls:'',text:'I want this village safe. Happy. You need no chair for that.'});
+                 {spkr:'Longsight',cls:'',text:'I want this village safe. Happy. You need no chair for that.'},
+                 {spkr:'Longsight',cls:'',text:'The Great Ape never asked for it either. Look what it cost him.'},      // v5.19.0: she knows a little more than the rest
+                 {spkr:'Arlo',cls:'finn',text:'What did it cost him?'},
+                 {spkr:'Longsight',cls:'',text:'Another day, lad.'});
       if(!A)                         first.push({spkr:'Longsight',cls:'',text:'Go to the Village Council. See it for yourself.'});
       else if(F.p2_hl_registered)    first.push({spkr:'Longsight',cls:'',text:'The whole village will be watching. If I can help, just let me know.'});
       else if(F.p2_hl_lawRead)       first.push({spkr:'Longsight',cls:'',text:'Then go and tell Inkpaw. And come and tell me what you find.'});
@@ -12533,6 +12539,13 @@ function hlSayCore(id){
       else                           first.push({spkr:'Longsight',cls:'',text:'\u2026Now. Come and tell me what you find.'});
       if(first.length>14){ const a=first.slice(0,12); hlDlgMore(a, first.slice(12)); return a; }   // one conversation, carried on in the same box
       return first; }
+    /* v5.19.0 (Christopher): THE SACRIFICE. Once she is leader, once, in a quiet moment: she was on watch the night he
+       went north. She does not know how it ended, or who went with him - nobody here may say so. The Great Owl does. */
+    if(F.p2_hl_support && !F.p2_hl_lsApe){ F.p2_hl_lsApe=true; try{ saveGame&&saveGame(); }catch(e){}
+      return [{spkr:'Longsight',cls:'',text:'They say the Great Ape left us. I was on watch that night.'},
+              {spkr:'Longsight',cls:'',text:'He did not leave us, lads. He gave himself up for us.'},
+              {spkr:'Arlo',cls:'finn',text:'What happened to him?'},
+              {spkr:'Longsight',cls:'',text:'I only saw him go. The Great Owl knows the rest.'}]; }
     if(F.p2_hl_support && F.p2_ot_part3Seen) return [{spkr:'Longsight',cls:'',text:'The Great Owl is waking? Then it has begun.'},   // v5.14.4
                                 {spkr:'Longsight',cls:'',text:'Rest while you can, lads. We will be ready.'}];
     if(F.p2_hl_support) return [{spkr:'Longsight',cls:'',text:'A whole hall, shouting my name. I am still not used to it.'},
@@ -12585,6 +12598,7 @@ function hlSayCore(id){
       if(F.p2_hl_clawShown) return [{spkr:'Arlo',cls:'finn',text:'Longsight, somebody smashed the Hollow. Who would do that?'},   // v5.14.4: she has seen the claw - it is no longer a wager
               {spkr:'Longsight',cls:'',text:'The same hands that left that claw in our beam.'},
               {spkr:'Longsight',cls:'',text:'Twenty years ago, Gargoyle was beaten.'},
+              {spkr:'Axel',cls:'bram',text:'Who beat him?'}, {spkr:'Longsight',cls:'',text:'That is not my story to tell, lad. Not yet.'},
               {spkr:'Longsight',cls:'',text:'His raiders did one last wicked thing. The lift AND the Hollow.'},
               {spkr:'Axel',cls:'bram',text:'And nobody knew?'},
               {spkr:'Longsight',cls:'',text:'Nobody went down to look. That shames us all.'},
@@ -12592,6 +12606,7 @@ function hlSayCore(id){
       return [{spkr:'Arlo',cls:'finn',text:'Longsight, somebody smashed the Hollow. Who would do that?'},
               {spkr:'Longsight',cls:'',text:'That was no rockfall. Somebody brought that roof down.'},
               {spkr:'Longsight',cls:'',text:'Twenty years ago, Gargoyle was beaten.'},
+              {spkr:'Axel',cls:'bram',text:'Who beat him?'}, {spkr:'Longsight',cls:'',text:'That is not my story to tell, lad. Not yet.'},
               {spkr:'Longsight',cls:'',text:'I always thought his raiders did one last wicked thing.'},
               {spkr:'Axel',cls:'bram',text:'And nobody knew?'},
               {spkr:'Longsight',cls:'',text:'Nobody went down to look. That shames us all.'},
@@ -13230,7 +13245,7 @@ function hlSayCore(id){
             {spkr:'Quickthumb',cls:'',text:'Only Honeypaw has ever rung the brass. Nobody since.'}];
   case 'oldben':                                            // v5.11.1: OLD BEN, in his chair on the forest floor
     /* v5.12.2 (Christopher): the first time, he introduces his PARROT - very wise, when fed */
-    if(!F.p2_hl_benMet){ F.p2_hl_benMet=true; saveGame&&saveGame();
+    if(!F.p2_hl_benMet){ F.p2_hl_benMet=true; F.p2_hl_benStep=true; saveGame&&saveGame();
       return [{spkr:'Old Ben',cls:'',text:'Well now. Visitors. Hello there, boys.'},
               {spkr:'Old Ben',cls:'',text:'Old Ben. I sit here. I have sat here a long while.'},
               {spkr:'Old Ben',cls:'',text:'And that is my parrot, Petey. Very wise, that bird. When fed.'},   // v5.12.4 (Christopher #3): Petey
@@ -13241,7 +13256,10 @@ function hlSayCore(id){
               {spkr:'Old Ben',cls:'',text:'The zip line off the Lookout. I still look after it.'},
               {spkr:'Old Ben',cls:'',text:'You boys are welcome to use it. Any time, no charge.'},
               {spkr:'Old Ben',cls:'',text:'Good luck up there, the pair of you.'},
+              {spkr:'Old Ben',cls:'',text:'Mind that step, boys. The last two didn\u2019t.'},   // v5.19.0: a Part 3 hint - see HANDOVER, never explain it
               {spkr:'Petey',cls:'',text:'Luck! Luck!'}]; }
+    if(F.p2_hl_support && !F.p2_hl_benStep && !['bare','growing','grown'].includes(hlSkyBedState())){ F.p2_hl_benStep=true; try{ saveGame&&saveGame(); }catch(e){}   // v5.19.0: a save that met him before he said it
+      return [{spkr:'Old Ben',cls:'',text:'Mind that step, boys. The last two didn\u2019t.'}]; }
     /* v5.12.2 (Christopher): THE GUM QUEST. Honeypaw's gum has set hard; Old Ben keeps fresh gum
        in his cold box - and wants his vegetable garden made in return: the trees west of the hut
        smashed off a square of land, two long rows dug with the shovel, and seed sown in them. */
@@ -21529,7 +21547,7 @@ function doTalk(o,h){ const F=G.flags;
       {spkr:'Orin the Wizard',cls:'',text:'Cloaks & Daggers sells my old staffs now, hung up beside the cloaks. Overpriced, if you ask me. Which you did.'}]); return; }
   if(o.id==='elsbeth'){ openDialog([
       {spkr:'Elsbeth',cls:'',text:'Evening, dears. Mind my cat\u2019s\u2026 oh, no, she\u2019s stayed home tonight. Wise creature.'},
-      {spkr:'Elsbeth',cls:'',text:'If you meet the Great Owl, curtsy. He remembers rudeness for a hundred years.'}]); return; }
+      {spkr:'Elsbeth',cls:'',text:'If you meet the Great Owl, curtsy. He remembers rudeness for a hundred years.'}].concat(elsEyes(o))); return; }
   if(o.id==='sf_aldric'){
     const S=G.swordTest;
     if(sklPending('blade')){ skyLessonStart('blade'); return; }         // v5.16.0
@@ -22419,7 +22437,7 @@ function gameOver(){ /* no combat in Part 1 */ }
 /* ============================================================================
    UI, DIALOGUE, RENDER, LOOP, INIT
    ============================================================================ */
-const GAME_VERSION='5.18.1';   // set this to match the Release Title on GitHub for each release
+const GAME_VERSION='5.19.0';   // set this to match the Release Title on GitHub for each release
 const el={};
 ['objText','objective','objHint','modePill','dialog','dlgSpkr','dlgText','dlgNext','toast','toastBig','toastSmall',
  'flash','filmCap','overlay','titleCard','panelCard','controlsCard','btnMenu','btnContinue','btnStart','btnPart2','btnSettings','backFromControls','chapterCard','chapterText',
@@ -27315,7 +27333,8 @@ function hwAct(h){
     hwSay(h,'An old shovel! We can borrow this one.'); return true; }
   if(a.t==='can'){
     S.can=h.kind; hwSync(); Sound.pickup&&Sound.pickup(); try{ saveGame(); }catch(e){}
-    hwSay(h,'It\u2019s the Great Ape\u2019s own watering can. For the third rule!'); return true; }
+    openDialog([{spkr:h.kind==='bram'?'Axel':'Arlo',cls:h.kind==='bram'?'bram':'finn',text:'It\u2019s the Great Ape\u2019s own watering can. For the third rule!'}].concat(
+      S.canSaid?[]:[{spkr:'Axel',cls:'bram',text:'He left his watering can out. He meant to come back.'}])); S.canSaid=1; return true; }   // v5.19.0
   if(a.t==='basin'){
     if(hwHealed() && S.can==='wall'){ hwSay(h, 'Clear water, running again. The roots have all they need.'); return true; }
     if(!hwFlow()){ hwSay(h, S.stream ? 'Bone dry. The channel needs digging first.' : 'A stone pool in the channel. Bone dry.'); return true; }
@@ -30816,7 +30835,7 @@ function skyLessonTick(){
     if(S.t>130){ for(const m of S.marks) sklHit(m); S.ph='aside'; S.t=0; } return; }
   if(S.ph==='aside'){ if(S.t<24) return; const a=_glideStep(S.o,C.home[0],C.home[1],1.5), b=_archStep(h,C.spot[0],C.spot[1],1.6), c=_archStep(f,C.stand[0],C.stand[1],1.6);
     if((a&&b&&c)||S.t>420){ S.o.facing=C.face; f.dir=S.k==='bow'?'down':'left'; f.moving=false; h.dir='down'; h.moving=false; S.marks=[];
-      openDialog([sklT(k,k==='bow'?'Your turn. Hold BOW down, and keep on holding.':'Your turn. Hold BLADE down, and keep on holding.'), sklT(k,'Do not let go till every one of them is down.')], ()=>{ if(G.skyLes!==S) return; sklRing(S); S.ph='ring'; S.t=0; G.frozen=false; }); }
+      openDialog([sklT(k,k==='bow'?'Your turn. Hold BOW down, and keep on holding.':'Your turn. Hold BLADE down, and keep on holding.')].concat(k==='blade'?sfElbow():[], [sklT(k,'Do not let go till every one of them is down.')]), ()=>{ if(G.skyLes!==S) return; sklRing(S); S.ph='ring'; S.t=0; G.frozen=false; }); }
     return; }
   if(S.ph==='ring'){ const up=S.marks.filter(m=>!m.dead).length;
     if(!up && !G.sky && !(G.skyAr||[]).length){ S.ph='brief'; G.frozen=true; openDialog([sklT(k,k==='bow'?'Every one! But straw stands still. Gargoyles do not.':'HA! Round like a sycamore seed! But they will not stand still for you.'),
@@ -30918,13 +30937,15 @@ function frReady(id,st){ const F=G.flags;                       // the ones with
   if(id==='glide') return !sklPending('bow'); if(id==='toot') return st==='a'||!!F.p2_tootLed; if(id==='gale') return !!F.p2_ot_wallFixed; if(id==='moss') return !!F.p2_moMet && (st!=='a' || !!F.p2_hl_hoistGear);
   if(id==='registrar') return !!F.p2_registered; if(id==='eric') return !!F.p2_doorOpen; if(id==='wavy') return !!F.p2_metWavy; if(id==='marina') return !!F.p2_metMarina; if(id==='sue') return !!F.p2_metSue; if(id==='capnred') return !!F.p2_metCapn; if(id==='steward') return !!F.p2_fkl_metStewie; if(id==='flipflop') return !!F.p2_fkl_metClerks; if(id==='scratch') return !!F.p2_ot_metScratch; if(id==='watchS') return !!F.p2_ot_metScratch;
   return true; }
+function elsEyes(o){ const F=G.flags; if(!o || o.id!=='elsbeth' || F.p2_elsEyes) return []; F.p2_elsEyes=true; try{ saveGame&&saveGame(); }catch(e){}   // v5.19.0: once, in passing - after her own lines or after a rumour
+  return [{spkr:'Elsbeth',cls:'',text:'Those eyes. Now, who do they put me in mind of? It\u2019s gone.'}]; }
 function frTalk(o,h){                                          // true if this talk was a rumour
   const st=frStage(); if(!st || !o || G.archery || G.skyLes || G.held) return false; const key=frKey(o), L=key&&FR[key]&&FR[key][st]; if(!L || !frReady(o.id,st)) return false;
   const chat=!!FR_CHAT[o.id]||!!o.line, F=G.flags, now=G.time||0; F.p2_fr=F.p2_fr||{}; const M=F.p2_fr[key]&&F.p2_fr[key][0]===st?F.p2_fr[key]:[st,0];
   if(!chat && (M[1]>=L.length || (o._frAt!=null && now-o._frAt<1800))) return false;                     // the busy ones tell each of theirs once, and not two in a row
   const t=L[M[1]%L.length]; M[1]=(M[1]+1)%(chat?L.length*50:999); F.p2_fr[key]=M; o._frAt=now; try{ saveGame&&saveGame(); }catch(e){}
   const nm=o.id==='townowl'?'Townsfowl':(o.name||(o.id==='moss'?'Tinker Mo':'')), pages=t.split('|').map(p=>{ const m=p.match(/^(Arlo|Axel|Flip|Flop): (.*)$/); return m?{spkr:m[1],cls:m[1]==='Arlo'?'finn':m[1]==='Axel'?'bram':'',text:m[2]}:{spkr:nm,cls:'',text:p}; });
-  openDialog(pages, chat?null:()=>{ try{ doTalk(o,h); }catch(e){} }); return true; }
+  openDialog(pages.concat(elsEyes(o)), chat?null:()=>{ try{ doTalk(o,h); }catch(e){} }); return true; }
 /* ============================================================================
    THE SECRET CAVE  (v5.15.2, Christopher): the old haul road does not stop at the edge of the map. Keep walking west and
    there is a cave under the hanging leaves, with a chest nobody has opened: fifty coins.
@@ -32240,6 +32261,7 @@ function sfArrive(){                                            // the boys are 
   ],()=>{ const S=G.swordTest; if(!S) return; S.talk=false; S.phase='raise'; S.t=0;
     const lv=sfLever(); if(lv) lv.pulled=true; Sound.hit&&Sound.hit(); G.shake=3; });
 }
+function sfElbow(){ const F=G.flags; if(F.p2_aldElbow) return []; F.p2_aldElbow=true; return [{spkr:'Sir Aldric',cls:'',text:'Elbow in, lad. That\u2019s it. Just like\u2026 yes. Very good.'}]; }   // v5.19.0: said once, in whichever lesson comes first
 function sfRaise(){
   const S=G.swordTest;
   if(S.t===1){ const cols=SFD.COLS, bx=sfBoxes(), tk=sfTracks();
@@ -32249,11 +32271,11 @@ function sfRaise(){
       b.baseY=(SFD.CY+1)*TILE+b.off;
       const t=tk[i]; if(t){ t.gone=false; t.ty=SFD.CY-room; t.len=(room*2+1)*TILE; t.baseY=(SFD.CY-room)*TILE; } } }
   for(const b of sfBoxes()) b.rise=Math.min(1,(S.t-6)/26);
-  if(S.t>46){ S.phase='ready'; S.talk=true;
-    sfSay([
+  if(S.t>46){ S.phase='ready'; S.talk=true; const elbow=sfElbow();
+    sfSay(elbow.concat([
       {spkr:'Sir Aldric',cls:'',text:'Six of them, and every one on a runner. They will not stand still and wait to be hit.'},
       {spkr:'Sir Aldric',cls:'',text:'Say the word and I shall set them running.'}
-    ],()=>{ const S2=G.swordTest; if(!S2) return; S2.talk=false; S2.phase='count'; S2.t=0; }); }
+    ]),()=>{ const S2=G.swordTest; if(!S2) return; S2.talk=false; S2.phase='count'; S2.t=0; }); }
 }
 function sfCount(){
   const S=G.swordTest, n=3-Math.floor(S.t/34);
@@ -33338,7 +33360,7 @@ function devJumpRenownDone(recordOnly){
     if(el.btnChallenges) el.btnChallenges.style.display='flex';
     try{ saveGame(); }catch(e){} setObjective&&setObjective(); }
 }
-const DEV_HL_RENOWN={"flags":{"p2_hasVoucher":false,"hasHighMap":true,"p2_hl_arrived":true,"p2_hl_clerkMet":true,"p2_hl_oakTold":true,"p2_hl_lawRumour":true,"p2_hl_lawRead":true,"p2_hl_lawBook":false,"p2_hl_registered":true,"p2_hl_demoAsked":true,"p2_hl_hailed":true,"p2_hl_met":{"warmroost":true,"honeypaw":true,"muddystep":true,"coppergrip":true,"downfeather":true},"p2_hl_praise":{"warmroost":true,"honeypaw":true},"p2_hl_lsAsked":true,"p2_hl_hpTold":true,"p2_hl_msTold":true,"p2_hl_cgSaid":{"none":true},"p2_hl_eggN":3,"p2_hl_egg":true,"p2_hl_dfTold":true,"p2_hl_hpEggSeen":true,"p2_hl_benMet":true,"p2_hl_benGumAsked":true,"p2_hl_benCleared":true,"p2_hl_benDug":true,"p2_gwSeeds":8,"p2_hl_benSown":true,"p2_hl_gum":true,"p2_hl_draughtItem":false,"p2_hl_draught":true,"p2_hl_practice":1,"p2_hl_spitBest":14.6,"p2_hl_rung":true,"p2_apeSpit":1,"p2_hl_chRenown":true,"p2_hl_inkFan":1,"p2_hl_haulRoadSeen":true},"g":{"coins":143},"objs":{"hlground":{"6":{"solid":false,"gone":false,"carried":false,"kind":"hlbeam"},"7":{"solid":false,"gone":false,"kind":"blocker"},"8":{"solid":false,"gone":false,"kind":"blocker"},"9":{"solid":false,"gone":false,"kind":"blocker"},"175":{"solid":false,"gone":true,"kind":"tree"},"176":{"solid":false,"gone":true,"kind":"tree"},"177":{"solid":false,"gone":true,"kind":"tree"},"188":{"solid":false,"gone":true,"kind":"tree"},"189":{"solid":false,"gone":true,"kind":"tree"},"190":{"solid":false,"gone":true,"kind":"tree"},"191":{"solid":false,"gone":true,"kind":"tree"},"206":{"solid":false,"gone":true,"kind":"tree"},"207":{"solid":false,"gone":true,"kind":"tree"},"208":{"solid":false,"gone":true,"kind":"tree"},"570":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"571":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"572":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"573":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"574":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"575":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"576":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"577":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"578":{"interact":null,"kind":"hwskybed"},"579":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"580":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"581":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"582":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"587":{"px":320,"py":192,"kind":"hlape"},"588":{"px":384,"py":192,"kind":"hlape"}},"hlroom_h2":{"2":{"facing":"down","_face0":"right","kind":"hlape"},"5":{"vhidden":false,"gone":true,"kind":"hlapespit"}},"hlroom_h3":{"20":{"_face0":"down","kind":"hlape"}},"hlroom_h4":{"32":{"facing":"down","_face0":"left","kind":"hlape"}},"hlroom_h5":{"2":{"_face0":"down","kind":"hlape"}},"hlroom_h6":{"34":{"_face0":"up","px":32,"py":48,"_homeX":32,"_homeY":48,"_route":null,"holdTube":false,"kind":"hlape"}},"hlroom_council":{"94":{"facing":"down","vhidden":false,"_face0":"left","kind":"hlape"},"99":{"tx":17,"ty":13,"baseY":224,"facing":"up","throne":false,"px":null,"py":null,"kind":"hlape"},"100":{"tx":8,"ty":4,"baseY":80,"facing":"down","px":null,"py":null,"_face0":"down","kind":"hlape"},"101":{"tx":13,"ty":4,"baseY":80,"facing":"down","px":null,"py":null,"kind":"hlape"}}}};   /* @@RECORDED@@ by renowncap.js - do not edit by hand */
+const DEV_HL_RENOWN={"flags":{"p2_hasVoucher":false,"hasHighMap":true,"p2_hl_arrived":true,"p2_hl_clerkMet":true,"p2_hl_oakTold":true,"p2_hl_lawRumour":true,"p2_hl_lawRead":true,"p2_hl_lawBook":false,"p2_hl_registered":true,"p2_hl_demoAsked":true,"p2_hl_hailed":true,"p2_hl_met":{"warmroost":true,"honeypaw":true,"muddystep":true,"coppergrip":true,"downfeather":true},"p2_hl_praise":{"warmroost":true,"honeypaw":true},"p2_hl_lsAsked":true,"p2_hl_hpTold":true,"p2_hl_msTold":true,"p2_hl_cgSaid":{"none":true},"p2_hl_eggN":3,"p2_hl_egg":true,"p2_hl_dfTold":true,"p2_hl_hpEggSeen":true,"p2_hl_benMet":true,"p2_hl_benStep":true,"p2_hl_benGumAsked":true,"p2_hl_benCleared":true,"p2_hl_benDug":true,"p2_gwSeeds":8,"p2_hl_benSown":true,"p2_hl_gum":true,"p2_hl_draughtItem":false,"p2_hl_draught":true,"p2_hl_practice":1,"p2_hl_spitBest":14.6,"p2_hl_rung":true,"p2_apeSpit":1,"p2_hl_chRenown":true,"p2_hl_inkFan":1,"p2_hl_haulRoadSeen":true},"g":{"coins":143},"objs":{"hlground":{"6":{"solid":false,"gone":false,"carried":false,"kind":"hlbeam"},"7":{"solid":false,"gone":false,"kind":"blocker"},"8":{"solid":false,"gone":false,"kind":"blocker"},"9":{"solid":false,"gone":false,"kind":"blocker"},"175":{"solid":false,"gone":true,"kind":"tree"},"176":{"solid":false,"gone":true,"kind":"tree"},"177":{"solid":false,"gone":true,"kind":"tree"},"188":{"solid":false,"gone":true,"kind":"tree"},"189":{"solid":false,"gone":true,"kind":"tree"},"190":{"solid":false,"gone":true,"kind":"tree"},"191":{"solid":false,"gone":true,"kind":"tree"},"206":{"solid":false,"gone":true,"kind":"tree"},"207":{"solid":false,"gone":true,"kind":"tree"},"208":{"solid":false,"gone":true,"kind":"tree"},"570":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"571":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"572":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"573":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"574":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"575":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"576":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"577":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"578":{"interact":null,"kind":"hwskybed"},"579":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"580":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"581":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"582":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"587":{"px":320,"py":192,"kind":"hlape"},"588":{"px":384,"py":192,"kind":"hlape"}},"hlroom_h2":{"2":{"facing":"down","_face0":"right","kind":"hlape"},"5":{"vhidden":false,"gone":true,"kind":"hlapespit"}},"hlroom_h3":{"20":{"_face0":"down","kind":"hlape"}},"hlroom_h4":{"32":{"facing":"down","_face0":"left","kind":"hlape"}},"hlroom_h5":{"2":{"_face0":"down","kind":"hlape"}},"hlroom_h6":{"34":{"_face0":"up","px":32,"py":48,"_homeX":32,"_homeY":48,"_route":null,"holdTube":false,"kind":"hlape"}},"hlroom_council":{"94":{"facing":"down","vhidden":false,"_face0":"left","kind":"hlape"},"99":{"tx":17,"ty":13,"baseY":224,"facing":"up","throne":false,"px":null,"py":null,"kind":"hlape"},"100":{"tx":8,"ty":4,"baseY":80,"facing":"down","px":null,"py":null,"_face0":"down","kind":"hlape"},"101":{"tx":13,"ty":4,"baseY":80,"facing":"down","px":null,"py":null,"kind":"hlape"}}}};   /* @@RECORDED@@ by renowncap.js - do not edit by hand */
 /* v5.9.4: the TEST WAY IN to Part 3. There is no road to the village in the game itself - nothing
    anywhere carries a door to 'highline', and harness.js holds that shut - so while it is being
    built this menu link is the only way to stand on it. It drops the boys on the lift platform

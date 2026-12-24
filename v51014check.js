@@ -369,8 +369,8 @@ has("const HLS={ W:64, POST:3, SPRING:30 };", 'at the module\'s own dimensions',
   for(const g2 of good) ok(words(g2)<=14, 'renamed line within 14: '+g2); }
 { for(const [act,nm] of [['finn','Arlo'],['bram','Axel']]){
     F=fresh(2); F.p2_hl_arrived=true; delete F.p2_hl_oakTold; delete F.p2_hl_registered; delete F.p2_hl_support; T.G.active=act;
-    const pg=T.hlSay('oakhide')||[];
-    ok(pg.length===14, 'Oakhide\'s legend is 14 pages for '+nm+' ('+pg.length+')');
+    const pg=(pg=>pg.concat((T.G._dlgMore&&T.G._dlgMore.after===pg[pg.length-1])?T.G._dlgMore.pages:[]))(T.hlSay('oakhide')||[]);
+    ok(pg.length===15, 'Oakhide\'s legend is 15 pages, in two boxes, for '+nm+' ('+pg.length+')');
     for(const x of pg) ok(words(x.text)<=14, 'Oakhide page within 14: '+x.text);
     const ask=pg.find(x=>/Can we complete the Ape Trials/.test(x.text));
     ok(!!ask, 'the lead boy asks whether they can complete the Trials');
@@ -381,7 +381,7 @@ has("const HLS={ W:64, POST:3, SPRING:30 };", 'at the module\'s own dimensions',
 has("Mind the drum, it bites", 'the drum no longer bites', 0);
 has("I am Strongknot. I make and fix every rope and board in the village.", 'she makes and fixes rope and board (RECONCILED v5.14.4: said in both her first meetings, only one of which is ever played)', 2);
 has("I also used to run the Sky Tree lift and collect its harvest", 'she used to run the lift and collect the harvest', 1);
-has("We haven\\u2019t harvested it for twenty years. The beam fell, along with its cog.", 'the hoist beam fell, with its cog, twenty years ago (RECONCILED v5.14.0 #4)', 1);
+has("We have not harvested since the Great Ape left us.", 'no harvest since the Great Ape left ( RECONCILED v5.19.0)', 1); has("{spkr:'Strongknot',cls:'',text:'The beam fell, along with its cog.'}", '...and the beam fell, with its cog', 1);
 has("Dead eleven years. Beam down, rope frayed, cog stripped.", 'the old stripped-cog line is gone', 0);
 has("We can also ask them about the beam and cog if you like?", 'the boys offer to ask the Council about the beam and cog (v5.12.4 #6)', 1);
 has("Lord Gargoyle took our parents, so we are here to ask your Council", '...and the ask names the parents and the Council (v5.12.4 #6)', 1);
@@ -392,13 +392,13 @@ has("Only Longsight ever came up to ask about my lift. Nobody else.", 'Longsight
 { const branch=(set)=>{ F=fresh(2);
     for(const k of ['p2_hl_knotMet','p2_hl_knotTold','p2_hl_arrived','p2_hl_registered']) delete F[k];
     Object.assign(F,set); return T.hlKnotFirstPages(); };
-  const unseen=branch({}), seen=branch({p2_hl_arrived:true}), champ=branch({p2_hl_arrived:true,p2_hl_registered:true});
+  const allOf=(pg=>pg.concat((T.G._dlgMore&&T.G._dlgMore.after===pg[pg.length-1])?T.G._dlgMore.pages:[])), unseen=branch({}), unseenA=allOf(unseen), seen=branch({p2_hl_arrived:true}), seenA=allOf(seen), champ=branch({p2_hl_arrived:true,p2_hl_registered:true});
   for(const [nm,pg] of [['Council unseen',unseen],['Council seen',seen],['already a Challenger',champ]]){
     ok(pg.length<=14 && pg.length>=11, 'her first meeting ('+nm+') is at most 14 pages ('+pg.length+') (RECONCILED v5.14.0)');
     for(const x of pg) ok(words(x.text)<=14, nm+' page within 14: '+x.text); }
-  ok(/see that Council for yourselves/.test(unseen.map(x=>x.text).join(' ')), 'boys who have not seen the Council are sent to look');
-  ok(!/see that Council for yourselves/.test(seen.map(x=>x.text).join(' ')), 'boys who HAVE seen it are not sent back');
-  { const txt2=seen.map(x=>x.text).join(' ');
+  ok(unseenA.length===15 && /see that Council for yourselves/.test(unseenA.map(x=>x.text).join(' ')), 'boys who have not seen the Council are sent to look');
+  ok(!/see that Council for yourselves/.test(seenA.map(x=>x.text).join(' ')), 'boys who HAVE seen it are not sent back');
+  { const txt2=seenA.map(x=>x.text).join(' ');
     ok(/We saw the Council\. Impossible!/.test(txt2) && /complete the Ape Trials, find a leader, and get decisions made/.test(txt2), 'they say they want to complete the Ape Trials (amended)');
     ok(/back Owl Town, and pay for your cog/.test(txt2), '...to back Owl Town and pay for the cog');
     ok(/The Ape Trials\? Now that\u2019s a term I haven\u2019t heard in a long time\./.test(txt2), 'she is amazed at the idea');
@@ -414,8 +414,8 @@ has("Only Longsight ever came up to ask about my lift. Nobody else.", 'Longsight
     ok(/Are you now\u2026\?/.test(txt3) && !/Well, I never/.test(txt3), 'she is amazed at them - "Are you now...?" (RECONCILED v5.14.0 #5)');
     const more=(T.G._dlgMore&&T.G._dlgMore.after===champ[champ.length-1])?T.G._dlgMore.pages.map(x=>x.text).join(' '):'';
     /* RECONCILED v5.14.4 (Christopher: "Fix everything" - it ran to 22 taps): one box of fourteen, nothing carried over */
-    ok(/Mending the big lift IS the Strength trial!/.test(txt3) && !more, '...and works out the lift IS Strength (RECONCILED v5.14.4)');
-    ok(/old service road/.test(txt3) && /find my beam, and bring it back up!/.test(txt3), '...straight into the service road and the beam (RECONCILED v5.14.4)');
+    ok(/Mending the big lift IS the Strength trial!/.test(txt3+' '+more), '...and works out the lift IS Strength (RECONCILED v5.14.4)');
+    ok(/old service road/.test(txt3+' '+more) && /find my beam, and bring it back up!/.test(txt3+' '+more), '...straight into the service road and the beam (RECONCILED v5.14.4)');
     ok(champ.length<=14 && champ.every(x=>x.spkr && words(x.text)<=14), '...all of it in one box of fourteen, spoken');
     ok(!/want to complete the Ape Trials/.test(txt3), '...and is not told they are still looking for them'); } }
 { /* v5.10.15 (Christopher #15): they STOP at the overgrown path - Axel points, the growth in
@@ -709,11 +709,11 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
   has("E(cx,            hipY,       hw,      Z*2.3, '#f4f2ea');   // the seat, round over the hips", 'and the seat is a baby\'s, not a brick', 1); }
 { /* v5.12.1c (Christopher): Oakhide's Ape Army lines, and "So if you mean to make a difference" */
   F=fresh(2); F.p2_hl_arrived=true; delete F.p2_hl_oakTold; delete F.p2_hl_registered; delete F.p2_hl_support; T.G.active='finn';
-  const pg=T.hlSay('oakhide'), tx=pg.map(p=>p.text);
+  const pg=(pg=>pg.concat((T.G._dlgMore&&T.G._dlgMore.after===pg[pg.length-1])?T.G._dlgMore.pages:[]))(T.hlSay('oakhide')), tx=pg.map(p=>p.text);
   const i=tx.indexOf('No. No, you cannot. And I am sick to my teeth of waiting too.');
   ok(i>=0 && tx[i+1]==='Ironback and I lead the Ape Army and we know how much' && tx[i+2]==='this village will soon need protecting.' && pg[i+1].spkr==='Oakhide' && pg[i+2].spkr==='Oakhide', 'OAKHIDE: after "sick to my teeth": "Ironback and I lead the Ape Army and we know how much this village will soon need protecting." (two pages)');
   ok(tx[i+3]==='So if you mean to make a difference boys, perhaps you can explore\u2026another way.' && !tx.some(t=>/^But\u2026 there is possibly/.test(t)), 'OAKHIDE: ...then "So if you mean to make a difference boys, perhaps you can explore\u2026another way." in place of "But\u2026"');
-  ok(pg.length===14 && tx.every(t=>t.split(/\s+/).length<=14), 'OAKHIDE: the scene is still fourteen pages of fourteen words ('+pg.length+')');
+  ok(pg.length===15 && tx.every(t=>t.split(/\s+/).length<=14), 'OAKHIDE: the scene is fifteen pages of fourteen words ( RECONCILED v5.19.0: he never said goodbye) ('+pg.length+')');
   ok(tx.some(t=>/Renown, Strength and Wisdom/.test(t)) && tx.some(t=>/founded High Line Village/.test(t)) && tx.some(t=>/older than this council/.test(t)) && tx.slice(-2).every(t=>/Toot/.test(t)) && pg.slice(-2).every(p=>p.spkr==='Inkpaw'), 'OAKHIDE: ...and the legend is all still there - and Inkpaw finishes the scene with Toot (v5.12.4 #11)'); }
 { /* Toot's telling: automatic, unskippable, and it closes itself */
   F=fresh(2); delete F.p2_hl_lawRead;
@@ -1452,9 +1452,9 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
 
 /* --- #5 / #6 Longsight: one conversation, and the laws if the Council came first --- */
 { const run=(flags)=>{ F=fresh(2); for(const k of ['p2_hl_registered','p2_hl_arrived','p2_hl_lawRead','p2_hl_lawRumour','p2_hl_metLongsight','p2_hl_whyNot']) delete F[k]; Object.assign(F,flags); return T.hlSay('longsight')||[]; };
-  const pre=run({});                                          // before the Council
-  ok(pre.length===14 && pre.some(p=>/Why do you not lead them yourself/.test(p.text)) && pre.some(p=>/Goodness, no/.test(p.text)) && /Go to the Village Council/.test(pre[pre.length-1].text),
-     'LONGSIGHT: before the Council, the why-not is inside the first meeting, fourteen pages, ending on the Council ('+pre.length+')');
+  const pre=(pg=>pg.concat((T.G._dlgMore&&T.G._dlgMore.after===pg[pg.length-1])?T.G._dlgMore.pages:[]))(run({}));                                          // before the Council
+  ok(pre.length===17 && pre.some(p=>/Why do you not lead them yourself/.test(p.text)) && pre.some(p=>/Goodness, no/.test(p.text)) && /Go to the Village Council/.test(pre[pre.length-1].text),
+     'LONGSIGHT: before the Council, the why-not is inside the first meeting, ending on the Council ('+pre.length+')');
   ok(T.G.flags.p2_hl_whyNot===true && T.G.flags.p2_hl_metLongsight===true, 'LONGSIGHT: ...and it is asked once');
   { const again=T.hlSay('longsight')||[]; ok(!again.some(p=>/Why do you not lead/.test(p.text)), 'LONGSIGHT: no second conversation about it'); }
   const sets=[ [{p2_hl_arrived:true}, /Twenty years with no leader, the clerk said/, /Come and tell me what you find/],
@@ -1463,7 +1463,7 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
                [{p2_hl_arrived:true,p2_hl_lawRumour:true,p2_hl_lawRead:true,p2_hl_registered:true}, /Inkpaw stamped us Challengers/, /The whole village will be watching\. If I can help, just let me know\./] ];   // RECONCILED v5.14.0 (#9)
   for(const [fl,re1,re2] of sets){ const pg=run(fl), txt=pg.map(p=>p.text);
     const more=(T.G._dlgMore&&T.G._dlgMore.after===pg[pg.length-1])?T.G._dlgMore.pages:[]; const all=pg.concat(more), txtA=all.map(p=>p.text);   // v5.14.0 (#9): a longer one carries on in the same box
-    ok(pg.length<=14 && all.length>=13 && all.length<=16, 'LONGSIGHT: after the Council ('+Object.keys(fl).join('+')+') the meeting is one conversation, '+all.length+' pages, at most fourteen a box (RECONCILED v5.14.0)');
+    ok(pg.length<=14 && all.length>=16 && all.length<=19, 'LONGSIGHT: after the Council ('+Object.keys(fl).join('+')+') the meeting is one conversation, '+all.length+' pages, at most fourteen a box (RECONCILED v5.14.0)');
     ok(txt.some(t=>re1.test(t)), 'LONGSIGHT: the boys say where they are with the Laws: '+re1);
     ok(re2.test(txtA[txtA.length-1]), 'LONGSIGHT: ...and she answers that: '+txtA[txtA.length-1]);
     ok(txtA.some(t=>/And your Council, shouting/.test(t)) && txtA.some(t=>/Why do you not lead them yourself/.test(t)), 'LONGSIGHT: ...having seen the Council, and asked why not her');
@@ -2042,7 +2042,7 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
     ok(T.actionLabelFor(h)==='LOOK', 'GARDEN: the cold box says LOOK'); T.doInteract(h, T.G.maps.hlroom_ben.objects.find(o=>o.id==='benfridge'));
     ok(/Jars of tree gum, fresh and shining/.test((T.Dialogue.pages||[]).map(p=>p.text).join(' ')), 'GARDEN: ...and Arlo sees the gum in it'); T.Dialogue.close(); T.G.state='play'; }
   delete F.p2_hl_benMet; { const pg=T.hlSay('oldben'), txt=pg.map(p=>p.text);
-    ok(txt[2]==='And that is my parrot, Petey. Very wise, that bird. When fed.' && /GIVE Petey a snack/.test(txt[3]) && pg[4].spkr==='Petey' && pg.length===10, 'GARDEN: the first meeting introduces the parrot - very wise, when fed ('+pg.length+' pages)');
+    ok(txt[2]==='And that is my parrot, Petey. Very wise, that bird. When fed.' && /GIVE Petey a snack/.test(txt[3]) && pg[4].spkr==='Petey' && pg.length===11, 'GARDEN: the first meeting introduces the parrot - very wise, when fed ('+pg.length+' pages)');
     ok(txt[6]==='The zip line off the Lookout. I still look after it.' && txt[7]==='You boys are welcome to use it. Any time, no charge.', 'ZIP: Old Ben says he keeps the zip line and the boys are welcome (v5.12.3 #6)');
     for(const t of txt) ok(t.split(/\s+/).length<=14, 'GARDEN page within 14: '+t); }
   /* the parrot fed: a snack, a hint */
@@ -2396,7 +2396,7 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
   { F=fresh(2); delete F.p2_hl_registered; F.p2_hl_lawRumour=true; delete F.p2_hl_lawRead; F.p2_hl_oakTold=true; F.p2_hl_clerkMet=true;
     const ink=T.hlSay('inkpaw').map(p=>p.text); ok(ink.length===2 && ink[0]==='The Laws of the Apes? Toot in Owl Town collects old books.' && ink[1]==='Maybe he has them. Visit Toot and tell us what you find out!' && ink.every(t=>words(t)<=14), 'INKPAW: he names Toot and the book, then the errand');
     const oak=T.hlSay('oakhide').map(p=>p.text).join(' '); ok(!/Ask Inkpaw/.test(oak) && /Toot\u2019s books, in Owl Town/.test(oak), 'OAKHIDE: his reminder names Toot\u2019s books, having heard Inkpaw say it (v5.12.4 #11)');
-    delete F.p2_hl_oakTold; const oak1=T.hlSay('oakhide'); ok(oak1.length===14 && oak1[13].spkr==='Inkpaw' && oak1[12].spkr==='Inkpaw' && /Toot in Owl Town collects old books/.test(oak1[12].text) && !oak1.some(p=>/Ask Inkpaw/.test(p.text)) && oak1.every(p=>words(p.text)<=14), 'OAKHIDE: the legend runs straight into Inkpaw naming Toot - one scene of fourteen (v5.12.4 #11)');
+    delete F.p2_hl_oakTold; const oak0=T.hlSay('oakhide'), oak1=(pg=>pg.concat((T.G._dlgMore&&T.G._dlgMore.after===pg[pg.length-1])?T.G._dlgMore.pages:[]))(oak0); ok(oak0.length<=14 && oak1.length===15 && oak1[14].spkr==='Inkpaw' && oak1[13].spkr==='Inkpaw' && /Toot in Owl Town collects old books/.test(oak1[13].text) && !oak1.some(p=>/Ask Inkpaw/.test(p.text)) && oak1.every(p=>words(p.text)<=14), 'OAKHIDE: the legend runs straight into Inkpaw naming Toot - one scene of fourteen (v5.12.4 #11)');
     ok(!/A guard told us of the Laws of the Apes, in Owl Town/.test(src) && /Inkpaw says Toot has them/.test(src), 'LONGSIGHT: the boys credit Inkpaw for Toot');
     /* the swoosh */
     const sw=String(T.Sound.swoosh); ok(/^swoosh\(end\)/.test(sw.trim()) || /swoosh\(end\)/.test(sw), 'SWOOSH: takes an ending');
@@ -2963,7 +2963,7 @@ console.log('--- v5.13.0 ---');
     ok(S().stream===1 && /WATER!/.test(pages()[0].text), 'HOLLOW: the stream bursts out'); drain('water');
     ok(!T.hwFlow(), 'HOLLOW: ...but stops at the grit');
     const f=T.G.finn; T.G.active='finn'; at(f,T.HW.can[0],T.HW.can[1]+1,'up'); T.Dialogue.active=false; T.G.state='play';
-    ok(T.actionLabelFor(f)==='TAKE', 'HOLLOW: the Great Ape\u2019s can, beside the book'); T.onAction(f); ok(S().can==='finn' && /Great Ape\u2019s own watering can/.test(pages()[0].text), 'HOLLOW: ...taken, and named'); drain('can');
+    ok(T.actionLabelFor(f)==='TAKE', 'HOLLOW: the Great Ape\u2019s can, beside the book'); T.onAction(f); ok(S().can==='finn' && /Great Ape\u2019s own watering can/.test(pages()[0].text), 'HOLLOW: ...taken, and named'); ok(pages().length===2 && pages()[1].spkr==='Axel' && /He meant to come back\./.test(pages()[1].text), 'HOLLOW: ...and Axel understands it (v5.19.0)'); drain('can');
     tick(1); ok(f.can===true, 'HOLLOW: it is drawn in his hand');
     at(f,T.HW.basin[0],T.HW.basin[1]-1,'down'); T.Dialogue.active=false; T.G.state='play';
     ok(T.actionLabelFor(f)!=='FILL', 'HOLLOW: no FILL while the basin is dry');
@@ -3210,7 +3210,7 @@ console.log('--- v5.14.0 ---');
   ok(!/One ape ever climbed up/.test(src) && !/Well, I never\.'\}/.test((src.match(/function hlKnotFirstPages[\s\S]*?function hlShopMenu/)||[''])[0]), 'KNOT: the old Longsight aside and "Well, I never" are gone (#5, #16)');
   { let F=fresh(2); for(const k of ['p2_hl_knotMet','p2_hl_knotTold','p2_hl_gearAsked','p2_hl_haulRoadKnown']) delete F[k]; F.p2_hl_arrived=true; F.p2_hl_registered=true; F.p2_hl_haulRoadSeen=true;
     T.G._dlgMore=null; const a=T.hlSay('strongknot'); const more=T.G._dlgMore&&T.G._dlgMore.after===a[a.length-1]?T.G._dlgMore.pages:[];
-    ok(F.p2_hl_gearAsked && F.p2_hl_haulRoadKnown && !more.length && a.length<=14, 'KNOT: the first meeting with Challengers reaches the work, in one box (#14, RECONCILED v5.14.4)');
+    ok(F.p2_hl_gearAsked && F.p2_hl_haulRoadKnown && a.length+more.length===15 && a.length<=14 && /bring it back up/.test(more[more.length-1].text), 'KNOT: the first meeting with Challengers reaches the work ( RECONCILED v5.19.0: fifteen pages, carried straight on)');
     const again=T.hlSay('strongknot').map(x=>x.text).join(' ');
     ok(!/CHALLENGERS|Are you now|IS Strength|IS the Strength trial|old service road near the lift/.test(again) && /focus on the rope/.test(again), 'KNOT: ...so the next talk is NOT all new again (#14)'); }
   /* #8 #9 Longsight */
@@ -3324,7 +3324,7 @@ console.log('--- v5.14.0 ---');
   /* 3. Wisdom first: Strongknot has already seen the tree wake; 9. fourteen pages either way */
   { let F=reg(); F.p2_hl_chWisdom=true; const p=say('strongknot'), t=TX(p);
     ok(p.length<=14 && p.every(x=>words(x.text)<=14) && /You woke my tree/.test(t) && !/what IS the Sky Tree|Nobody comes up here|haven\u2019t harvested/.test(t) && /Strength trial/.test(t) && /find my beam/.test(t), 'KNOT: met after Wisdom, she knows who they are and what they did');
-    F=reg(); const q=say('strongknot'); ok(q.length===14 && /what IS the Sky Tree/.test(TX(q)) && !T.G._dlgMore, 'KNOT: met before it, his scene - in one box'); }
+    F=reg(); const q=say('strongknot'); ok((pg=>pg.concat((T.G._dlgMore&&T.G._dlgMore.after===pg[pg.length-1])?T.G._dlgMore.pages:[]))(q).length===15 && /what IS the Sky Tree/.test(TX(q)), 'KNOT: met before it, his scene - one page over a box ( RECONCILED v5.19.0)'); }
   /* 4. the chair after the ceremony */
   { const F=reg(); F.p2_hl_chStrength=F.p2_hl_chWisdom=F.p2_hl_metLongsight=F.p2_hl_nominated=F.p2_hl_seated=F.p2_hl_support=true; const m=T.G.maps.hlroom_council; T.setLXM(null); T.G.map=m; T.G.mapName='hlroom_council';
     T.hlCouncilState(m); const sen=m.objects.filter(o=>o.sentry); ok(sen.length===2 && sen.every(o=>o.vhidden), 'CHAIR: no sentries while Oakhide and Ironback flank it');
@@ -3334,7 +3334,7 @@ console.log('--- v5.14.0 ---');
     ok(m.objects.indexOf(sen[1])===m.objects.length-1, 'CHAIR: ...the sentries appended last, so no saved index moves');
     for(const x of [10,11]){ T.G.finn.x=x*16; T.G.finn.y=12*16; T.G.finn.dir='up'; T.G.state='play'; ok(T.hlAcrossRail(T.G.finn)===ls, 'CHAIR: ...and can be spoken to from the rail ('+x+')'); }
     F.p2_hl_partEnd=false; T.hlCouncilState(m); ok(T.hlAcrossRail(T.G.finn)===null, 'CHAIR: ...only once it is hers'); F.p2_hl_partEnd=true;
-    F.p2_ot_part3Seen=true; ok(/Then it has begun/.test(TX(say('longsight'))), 'CHAIR: ...and she knows when the Great Owl has been told');
+    F.p2_ot_part3Seen=true; F.p2_hl_lsApe=true; ok(/Then it has begun/.test(TX(say('longsight'))), 'CHAIR: ...and she knows when the Great Owl has been told');
     /* 5. the ending */
     { const k9=T.G.mapName; T.G.mapName='gateway'; const b9=banner(); T.G.mapName=k9;  ok(b9==='The Great Owl is waking. Part 3 is coming soon!', 'END: the banner moves on once Brown Owl is told'); } delete F.p2_ot_part3Seen;
     const ot=T.G.maps.owltown, bo=ot.objects.find(o=>o.id==='brownowl'); T.G.map=ot; T.G.mapName='owltown'; T.G.state='play'; T.Dialogue.active=false; T.G._owlStir=null;
@@ -3351,7 +3351,7 @@ console.log('--- v5.14.0 ---');
     let F=reg(); F.p2_hl_metLongsight=true; F.p2_hl_whyNot=true; F.p2_hl_clawFound=true; F.p2_hl_hoistBeam=true; let t=TX(give()); ok(/Gargoyle stone/.test(t) && !/Is it true/.test(t), 'CLAW: she does not ask whether the beam is found, with its claw in her hand'); ok(!/Is it true/.test(TX(say('longsight'))), 'CLAW: ...nor the next time');
     F.p2_hl_hw={seen:1}; F.p2_hl_hollowKey=true; t=TX(say('longsight')); ok(/left that claw in our beam/.test(t) && !/can\u2019t prove/.test(t), 'CLAW: shown first, it answers who wrecked the Hollow'); ok(!/wager/.test(TX(say('longsight'))), 'CLAW: ...no wager needed after');
     F=reg(); F.p2_hl_metLongsight=true; F.p2_hl_whyNot=true; F.p2_hl_hollowKey=true; F.p2_hl_hw={seen:1}; t=TX(say('longsight')); ok(/can\u2019t prove it/.test(t), 'CLAW: the Hollow first - she can only suspect'); F.p2_hl_clawFound=true; t=TX(give()); ok(/there is my proof/.test(t), 'CLAW: ...and then the claw is her proof');
-    F=reg(); F.p2_hl_metLongsight=true; F.p2_hl_whyNot=true; F.p2_hl_hollowKey=true; F.p2_hl_hw={seen:1}; F.p2_hl_clawFound=true; const p=give(); t=TX(p); ok(t.indexOf('prove it')>=0 && t.indexOf('there is my proof')>t.indexOf('prove it') && p.length<=14 && p.every(x=>words(x.text)<=14), 'CLAW: both at once - the suspicion, then the proof'); }
+    F=reg(); F.p2_hl_metLongsight=true; F.p2_hl_whyNot=true; F.p2_hl_hollowKey=true; F.p2_hl_hw={seen:1}; F.p2_hl_clawFound=true; const p=give(), pA=(pg=>pg.concat((T.G._dlgMore&&T.G._dlgMore.after===pg[pg.length-1])?T.G._dlgMore.pages:[]))(p); t=TX(pA); ok(t.indexOf('prove it')>=0 && t.indexOf('there is my proof')>t.indexOf('prove it') && p.length<=14 && p.every(x=>words(x.text)<=14), 'CLAW: both at once - the suspicion, then the proof'); }
   /* 8. */ ok(/fish has gone down the lift/.test(src) && /fish came through here not long ago/.test(src), 'SLIP: down the lift, and through Owl Town not long after (RECONCILED v5.14.5)');
   /* 10. */ ok(/Every ape in the High Line is!'\},\s*\{spkr:'Greybrow',cls:'',text:'\\u2026Even me\.'\},[^\n]*\s*\{spkr:'Muddyleaf',cls:'',text:'Even ME\.'\}\]/.test(src), 'NAMING: the two who asked for the chair come round, in two words each');
   /* 11. */ ok(!/Water\. Stone\. Wing/.test(src) && /A sun, a stone, a drop\. Light\. Stone\. Water\./.test(src) && /Light, stone, water\. It was on the door!/.test(src), 'DOOR: the carving names what the Hollow asks for, and the boys say so at the end');
@@ -3780,6 +3780,7 @@ console.log('--- v5.15.1 ---');
     for(const id in T.FR){ const m=id.match(/^(?:(\w+):)?(\w+?)(?:@(\d+))?$/), want=m[2]; let f=0; for(const n in T.G.maps){ T.G.map=T.G.maps[n]; for(const o of T.G.maps[n].objects||[]) if(T.frKey(o)===id) f++; } ok(f>=1, 'RUMOUR: '+id+' is somebody ('+f+')'); }
     ok(['a','b','c'].every(st=>Object.keys(T.FR).filter(id=>T.FR[id][st]).length>=40), 'RUMOUR: every mood has a crowd'); }
   start(); { F.p2_hl_support=F.p2_hl_chWisdom=false; F.p2_ot_part3Seen=false; ok(T.frStage()==='', 'RUMOUR: nothing to say before the tree wakes'); F.p2_hl_chWisdom=true; ok(T.frStage()==='a', 'RUMOUR: ...then the tree'); ok(/silver in the sky/.test(talk('owltown','townowl',14).join()), 'RUMOUR: ...the townsfowl have seen it'); flush(); F.p2_hl_support=true; ok(T.frStage()==='b', 'RUMOUR: ...then the forest together'); F.p2_ot_part3Seen=true; ok(T.frStage()==='c', 'RUMOUR: ...then the Great Owl'); F.p2_ot_part3Seen=false;
+  T.G.flags.p2_elsEyes=true;   // RECONCILED v5.19.0: her one Part 3 hint is said already, so this is the rumours alone
     const a=talk('gateway','elsbeth').join(' '); flush(); const b=talk('gateway','elsbeth').join(' '); flush(); const c=talk('gateway','elsbeth').join(' '); flush(); ok(a!==b&&a===c, 'RUMOUR: a different one each time, and round again'); ok(talk('owltown','townowl',14).join()!==(flush(),talk('owltown','townowl',13)).join(), 'RUMOUR: two owls, two stories'); flush(); { const w=npc('owltown','townowl',13), k0=(T.G.map=T.G.maps.owltown,T.frKey(w)); w.tx=9; ok(T.frKey(w)===k0 && k0==='townowl@1', 'RUMOUR: ...wherever they have wandered to'); w.tx=13; }
     F.p2_ot_metScratch=true; const s1=talk('owltown','scratch').join(' '); ok(/Twelve letters/.test(s1), 'RUMOUR: Scratch tells his'); flush(); T.Dialogue.active=false; const s2=(()=>{ const o=npc('owltown','scratch'); T.doTalk(o,T.G.finn); const p=T.Dialogue.active?T.Dialogue.pages.map(z=>z.text).join(' '):''; return p; })(); ok(!/Post from the lake/.test(s2), 'RUMOUR: ...and then gets on with selling stamps'); flush();
     const o=npc('owltown','scratch'); o._frAt=null; F.p2_fr={}; at('owltown',o.tx,o.ty+1); T.doTalk(o,T.G.finn); const r1=T.Dialogue.pages[0].text; T.Dialogue.advance(); if(T.Dialogue.pages[0].text===r1) T.Dialogue.advance(); const r2=T.Dialogue.active?T.Dialogue.pages.map(z=>z.text).join(' '):''; ok(/Twelve letters/.test(r1) && !/Twelve letters|Post from the lake/.test(r2), 'RUMOUR: one at a time - his own business comes straight after'); flush();
@@ -3826,6 +3827,23 @@ console.log('--- v5.15.1 ---');
     { const win=(n,hurt)=>{ F=T.G.flags; F.p2_ambushWins=n; T.G.state='ambush'; T.G.ambush={phase:'fight',t:0,dir:'w',dest:'highline',from:'owltown',garg:[],arrows:[],bits:[],tookDamage:!!hurt}; T.Dialogue.active=false; T.ambVictory(); const t=T.Dialogue.pages[0].text; T.Dialogue.active=false; T.G.ambush=null; T.G.state='play'; return t; };
       ok(/We did it, Arlo!/.test(win(0)), 'AMBUSH: the first win is a first win'); ok(/never laid a claw/.test(win(1))&&/getting good at this/.test(win(6)), 'AMBUSH: and later ones are later ones'); ok(/too close/.test(win(0,1)), 'AMBUSH: a first win with knocks keeps its own line'); }
     ok(!/haul up, GIVE it to Cap|run and tell your mother/.test(src), 'WORDS: rubbish is sold by TALK, and nobody jokes about their mother'); has('nothing to break but crates.', 'WORDS: Aldric in the clearing', 1);
+    /* ===== v5.19.0: the Great Ape left us; Longsight knows a little more; three Part 3 hints ===== */
+    { const flat=()=>{ const o=[]; let g=0; while(T.Dialogue.active&&g++<80){ const D=T.getDialogue?T.getDialogue():T.Dialogue, p=D.pages[D.i||0]; if(p&&o[o.length-1]!==p) o.push(p); T.Dialogue.advance(); } return o.map(p=>p.text).join(' | '); };
+      const open=id=>{ T.Dialogue.active=false; T.G.state='play'; T.openDialog(T.hlSay(id)); return flat(); }; const wipe=()=>{ F=T.G.flags; for(const k in F) if(/^p2_(hl|ot_part3)/.test(k)) delete F[k]; T.G._dlgMore=null; };
+      T.startGame(2); run2(); T.devJumpLessons(); run2(); T.setLXM(null); T.G.map=T.G.maps.hlground; T.G.mapName='hlground';
+      wipe(); let t=open('strongknot'); ok(/since the Great Ape left us\. \| The beam fell, along with its cog\. \| Nobody knows how/.test(t)&&/Then come back\.$/.test(t), 'APE: Strongknot, right through to the end of the talk');
+      wipe(); F.p2_hl_arrived=true; F.p2_hl_registered=true; F.p2_hl_chWisdom=true; t=open('strongknot'); ok(/along with its cog\. \| Nobody knows how\. .* \| With this council.* \| Only Longsight/.test(t)&&!/Great Ape left/.test(t), 'APE: ...met after Wisdom, the same three pages as before');
+      wipe(); F.p2_hl_arrived=true; t=open('oakhide'); ok(/every plank\. \| Then one night he was gone\. He never said goodbye\. \| Can we complete/.test(t)&&/what you find out!$/.test(t), 'APE: Oakhide, and the scene still finishes');
+      wipe(); t=open('longsight'); ok(/no chair for that\. \| The Great Ape never asked for it either\. Look what it cost him\. \| What did it cost him\? \| Another day, lad\. \| .*Council/.test(t), 'APE: Longsight lets a little slip');
+      for(const cl of [false,true]){ wipe(); F.p2_hl_metLongsight=true; F.p2_hl_whyNot=true; F.p2_hl_hollowKey=true; F.p2_hl_hw={seen:1}; if(cl) F.p2_hl_clawShown=true; t=open('longsight'); ok(/Gargoyle was beaten\. \| Who beat him\? \| That is not my story to tell, lad\. Not yet\. \| /.test(t), 'APE: ...will not say who beat him '+cl); }
+      wipe(); F.p2_hl_metLongsight=true; F.p2_hl_whyNot=true; F.p2_hl_support=true; F.p2_ot_part3Seen=true; t=open('longsight'); ok(/I was on watch that night\. \| He did not leave us, lads\. He gave himself up for us\. \| What happened to him\? \| I only saw him go\. The Great Owl knows the rest\.$/.test(t), 'APE: the sacrifice, once she leads - for old saves too'); ok(!/gave himself up/.test(open('longsight')), 'APE: ...once');
+      ok(/Great Ape left us they broke it in two/.test(src)&&!/Great Ape died they/.test(src), 'APE: Inkpaw does not say he died');
+      wipe(); t=open('oldben'); ok(/the pair of you\. \| Mind that step, boys\. The last two didn\u2019t\. \| Luck/.test(t), 'HINT: Old Ben, in passing'); F.p2_hl_support=true; ok(!/Mind that step/.test(open('oldben')), 'HINT: ...once'); delete F.p2_hl_benStep; ok(/^Mind that step/.test(open('oldben')), 'HINT: ...and for a save that met him before');
+      { const els=T.G.maps.gateway.objects.find(o=>o.id==='elsbeth'), F0=JSON.stringify(F), say=()=>{ T.Dialogue.active=false; T.G.state='play'; T.G.map=T.G.maps.gateway; T.G.mapName='gateway'; els._frAt=null; T.doTalk(els,T.G.finn); return flat(); };
+        delete F.p2_elsEyes; delete F.p2_hl_support; delete F.p2_hl_medals; ok(/hundred years\. \| Those eyes\. Now, who do they put me in mind of\? It\u2019s gone\.$/.test(say()), 'HINT: Elsbeth'); ok(!/Those eyes/.test(say()), 'HINT: ...once');
+        T.startGame(2); run2(); T.devJumpLessons(); run2(); T.setLXM(null); F=T.G.flags; const e2=T.G.maps.gateway.objects.find(o=>o.id==='elsbeth'), s2=()=>{ T.Dialogue.active=false; T.G.state='play'; T.G.map=T.G.maps.gateway; T.G.mapName='gateway'; T.doTalk(e2,T.G.finn); return flat(); }; const a=s2(); ok(/holding hands.*Those eyes/.test(a), 'HINT: ...and after a rumour, for a save past the medals: '+a.slice(0,90)); ok(!/Those eyes/.test(s2()), 'HINT: ...once there too'); }
+      { delete F.p2_aldElbow; ok(T.sfElbow().length===1&&T.sfElbow().length===0, 'HINT: Sir Aldric, once'); has('sfSay(elbow.concat([', 'HINT: ...in the clearing', 1); has("concat(k==='blade'?sfElbow():[], [sklT(k,", 'HINT: ...or in the whirl lesson', 1); }
+      { const E='Mind that step|Those eyes|Elbow in, lad'; const ln=src.split('\n').filter(l=>l.length<4000&&new RegExp(E).test(l)&&/text:/.test(l)); ok(ln.length>=4&&ln.every(l=>!/text:'[^']*(parent|mother|father|Mamma|Pappa|twenty)/i.test(l)), 'HINT: and nobody explains them'); } }
     global.setTimeout=rt2; }
 
 console.log('v51014check: '+pass+' passed, '+failN+' failed'+(skipped?', '+skipped+' layout checks left to the gate':''));

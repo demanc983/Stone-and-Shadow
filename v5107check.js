@@ -40,7 +40,7 @@ console.log('--- v5.10.7 ---');
 {
   wipe();
   T.hlKnotWelcome();
-  const p = pages(), txt = p.map(x => x.text).join(' ');
+  const p = pages(), txt = (pg=>pg.concat((T.G._dlgMore&&T.G._dlgMore.after===pg[pg.length-1])?T.G._dlgMore.pages:[]))(p).map(x => x.text).join(' ');   // RECONCILED v5.19.0
   assert(p.length <= 14, 'v5.10.7 #7: her first meeting is one scene, inside the page rule (' + p.length + ')');
   /* v5.10.14b: her script changed (the beam fell to the forest floor; she MAKES rope and board)
      but the SHAPE this check exists to defend has not - cog, then why it stays broken, then the
@@ -61,8 +61,8 @@ console.log('--- v5.10.7 ---');
   assert(F().p2_hl_met.strongknot, 'v5.10.7 #7: \u2026including her introduction, which she has just given');
   /* v5.10.14b: and hlSay's own first meeting is the SAME scene, not a second telling of it -
      a boy who TALKS to her before walking in must not get a different account of the lift */
-  { wipe(); const said=T.hlSay('strongknot')||[];
-    assert(said.length===p.length && said.map(x=>x.text).join(' ')===txt,
+  { wipe(); const said=(pg=>pg.concat((T.G._dlgMore&&T.G._dlgMore.after===pg[pg.length-1])?T.G._dlgMore.pages:[]))(T.hlSay('strongknot')||[]);
+    assert(said.length===15 && said.map(x=>x.text).join(' ')===txt,
       'v5.10.14b: one first scene, whether they walk in or talk to her ('+said.length+' vs '+p.length+')');
     assert(F().p2_hl_knotTold && F().p2_hl_knotMet && F().p2_hl_met.strongknot,
       'v5.10.14b: \u2026and the talk latches the same flags the welcome does'); }

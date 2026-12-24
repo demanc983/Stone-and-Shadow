@@ -1,4 +1,4 @@
-# Light & Stone — handover (newest section is at the BOTTOM: v5.18.1)
+# Light & Stone — handover (newest section is at the BOTTOM: v5.19.0)
 
 ## Shipped state
 - **Live build: v5.13.2** (see the v5.13.2 section). Before that: **v5.13.1**, **v5.13.0**, then **v5.12.5b.** `index.html` in this bundle is the deployed file; `game.js` is the
@@ -1847,3 +1847,11 @@ Tests: v51014check 2,827; harness 4,016; 43 new mutants + 13 re-aimed, all kille
 ## v5.18.1 (24 Dec 2026) - three lines from the final quality test
 
 Marina: rubbish is sold by TALK to Cap'n Red (it cannot be GIVEN). Aldric's clearing joke no longer mentions their mother (she is kidnapped). `AMB_WIN_FIRST`: the first unhurt ambush win has its own line.
+
+
+## v5.19.0 (24 Dec 2026) - the Great Ape's disappearance, and the first Part 3 hints
+
+- **Part 3 is agreed**: the story document is https://claude.ai/artifact/EfXDPaibuvUmcSoPuExKkx (read it before writing any Part 3 line). Gargoyle hunts the amulets; Mamma (Light) and Pappa (Stone) wore them twenty years ago; Cap'n Red bears the trident.
+- Nobody on the High Line says the Great Ape DIED: he "left us". Longsight was on watch and knows a little more: first meeting ("Look what it cost him"), the wrecked Hollow ("Who beat him?" / "Not yet"), and once she leads, ONE quiet talk (`p2_hl_lsApe`) - the sacrifice. She does not know how, or who went with him.
+- Hints, once each, never explained, never on the notepad: Elsbeth (`elsEyes`, also after a rumour), Old Ben (`p2_hl_benStep`), Sir Aldric (`sfElbow`, sword clearing or whirl lesson). The fourth (the Pike King) is Part 3's.
+- `hlFourteen(pages)`: fourteen boxes at most, the rest carried straight on by `hlDlgMore`. Strongknot's first meeting and Oakhide's legend are fifteen now. Strongknot's `p[7..9]` are picked by index: mind them.

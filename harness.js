@@ -6561,7 +6561,7 @@ console.log('ALL v5.4 CHECKS PASSED (north lookout + BOW/TARGET/SET/FIRE + the n
         assert(/Wait for one to be appointed|Still no leader/.test(again),
           'v5.9.13: \u2026and every visit after, he can only say wait'); }
       { reset(); F.p2_hl_arrived=true;
-        const said=T.hlSay('oakhide').map(p=>p.text).join(' ');
+        const said=(pg=>pg.concat((T.G._dlgMore&&T.G._dlgMore.after===pg[pg.length-1])?T.G._dlgMore.pages:[]))(T.hlSay('oakhide')).map(p=>p.text).join(' ');   // RECONCILED v5.19.0
         assert(F.p2_hl_lawRumour, 'v5.9.13: OAKHIDE is the one who starts the hunt');
         assert(/sick to my teeth of waiting/.test(said), 'v5.9.13: \u2026out of his own frustration');
         assert(/Ape Trials/.test(said) && /Renown, Strength and Wisdom/.test(said),
@@ -7627,7 +7627,7 @@ console.log('ALL v5.4 CHECKS PASSED (north lookout + BOW/TARGET/SET/FIRE + the n
         { T.Dialogue.active=false; T.hlKnotWelcome();
           const w2=(T.getDialogue().pages||[]).map(p=>p.text).join(' ');
           assert(/what IS the Sky Tree/.test(w2), 'v5.9.13b #9: Axel interrupts her about the Sky Tree');
-          assert(/magical heart of this village/.test(w2) && /harvested it for twenty years/.test(w2),   // RECONCILED (1 Nov): Christopher's amended scene; v5.14.0 #4: twenty years
+          assert(/magical heart of this village/.test(w2) && /We have not harvested since the Great Ape left us/.test(w2),   // RECONCILED (1 Nov): Christopher's amended scene; v5.14.0 #4: twenty years
             'v5.9.13b #9: \u2026and she answers in two lines (v5.10.14b wording)');
           assert(w2.indexOf('Sky Tree harvest up')<w2.indexOf('what IS the Sky Tree'),
             'v5.9.13b #9: \u2026interrupting her mid-sentence, not after it');
