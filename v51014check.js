@@ -3794,5 +3794,20 @@ console.log('--- v5.15.1 ---');
   { const v=n=>[...new Set(T.G.maps[n].objects.filter(o=>o.kind==='shelfx'&&!o.gone).map(o=>o.v))].join(); const L=['hlroom_h3','hlroom_h4','hlroom_h6','hlroom_h7'].map(v); ok(new Set(L).size===4&&!L.join().includes('bottles'), 'QC: every keeper\u2019s shelves are their own ('+L.join(' | ')+')'); }
   global.setTimeout=rt; T.G.state='play'; T.G.frozen=false; T.skyLessonEnd(); T.G.skyLes=null; }
 
+  /* ===== v5.17.0: the whole-game quality check ===== */
+  { const rt2=global.setTimeout, Q2=[]; global.setTimeout=f=>{Q2.push(f);return 0;}; const run2=()=>{let n=0; while(Q2.length&&n++<40)Q2.shift()();};
+    T.startGame(2); run2(); T.devJumpLessons(); run2(); T.Dialogue.active=false; const go=(west,arr)=>{ F=T.G.flags; F.p2_ot_westOpen=west; F.p2_hl_arrived=arr; F.p2_ambFirstDue=false; delete F._devHighOpen; T.Dialogue.active=false; T.setLXM(null); T.G.map=T.G.maps.owltown; T.G.mapName='owltown'; T.G.state='play'; T.enterOverworld('owltown','west'); run2(); T.Dialogue.active=false; T.OW.goTo(T.OW.IDX.highline); const t=T.Dialogue.active?T.Dialogue.pages[0].text:''; T.Dialogue.active=false; return t; };
+    ok(/unlock the West Gate/.test(go(false,false)), 'ROAD: shut until the West Gate is'); ok(go(true,false)==='', 'ROAD: ...then open to EVERYBODY');
+    { const g=T.G, st=()=>g.state; T.Dialogue.active=false; const mr=Math.random; Math.random=()=>0.99; go(true,false); const pf=globalThis.performance; let tk=pf.now()+1e9, n=0; Object.defineProperty(globalThis,'performance',{value:{now:()=>(tk+=40)},configurable:true,writable:true}); while(n++<4000 && st()==='overworld'){ T.OW.update(); run2(); } Object.defineProperty(globalThis,'performance',{value:pf,configurable:true,writable:true}); Math.random=mr; ok(g.mapName==='hlground', 'ROAD: and it goes there ('+g.mapName+' '+st()+')'); }
+    ok(!/_devHighOpen/.test(src), 'ROAD: no secret key left'); has('The Road to High Line Village is under construction', 'ROAD: and no cones', 0);
+    T.setLXM(null); T.startGame(2); run2(); F=T.G.flags; T.G.maps.owltown=T.G.maps.owltown||T.buildOwlTown(); const rs=T.G.maps.owltown.objects.find(o=>o.id==='rusty'); const rt=()=>{ T.Dialogue.active=false; T.G.map=T.G.maps.owltown; T.G.mapName='owltown'; T.G.state='play'; T.doTalk(rs,T.G.finn); const t=T.Dialogue.pages.map(p=>p.text).join(' '); T.Dialogue.active=false; return t; };
+    ok(/Halt!/.test(rt()), 'RUSTY: hello'); const r2=rt(); ok(/Mend me that wall/.test(r2)&&!/steps beside me/.test(r2), 'RUSTY: second time, the wall - not a tower he keeps shut'); has('Then up the steps beside me', 'RUSTY: the early errand is gone', 0);
+    { const rec=(k)=>{ const c=[]; const g={fillStyle:'',fillRect(x,y,w,h){c.push([x,y,w,h,g.fillStyle]);}}; T.TILEFN[k](g,0,0,3,4); return c.some(q=>q[2]===16&&q[3]===16); }; ok(rec('flag'), 'FLOOR: flagstones are laid on their own canvas'); ok(rec('deck'), 'FLOOR: the lookout has boards'); }
+    ok(!/\/\/[^\n]*  (g\.fillStyle=|const g=ctx)/.test(src.split('\n').filter(l=>l.length<2000).join('\n')), 'CODE: nothing swallowed by a comment');
+    { const tr=T.buildFishLake().objects.filter(o=>/^tour/.test(o.id||'')), bad=tr.filter(o=>!o.pal).map(o=>o.id); ok(tr.length>=5&&!bad.length, 'LAKE: every holidaymaker has a body '+bad); }
+    has('Give your Swordsmen Seal to Captain Rusty for his final test.', 'BANNER: it names the Seal', 1); has(/G\._potionForApproval==='maxpower' \? '' :/, 'BRAMBLE: no next card after the last', 1);
+    has('welcome to the North Entrance!', 'NAMES: the Gateway has an Entrance', 2); has('Eric at the North Entrance will', 'NAMES: and Fern agrees', 2); ok(!/reach the castle or the training/.test(src)&&!/\(hushed\)|in your pocket\)|' left\)'|Its cog is stripped|inside the red marks|sewers|that lads\?|all she needed/.test(src.replace(/\/\/[^\n]*/g,'').replace(/\/\*[\s\S]*?\*\//g,'')), 'WORDS: the small slips are gone');
+    global.setTimeout=rt2; }
+
 console.log('v51014check: '+pass+' passed, '+failN+' failed'+(skipped?', '+skipped+' layout checks left to the gate':''));
 if(failN) process.exit(1);

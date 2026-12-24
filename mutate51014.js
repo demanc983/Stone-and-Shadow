@@ -1482,6 +1482,20 @@ const M = [
   ["5.16.0 QC: the old price", "cost:125, flag:'p2_skyBow'", "cost:100, flag:'p2_skyBow'"],
   ["5.16.0 QC: Brackenfoot stands still", "if(F.p2_hl_registered) return [{spkr:'Brackenfoot'", "if(false) return [{spkr:'Brackenfoot'"],
   ["5.16.0 QC: Smallpaw stands still", "if(F.p2_hl_rung) return [{spkr:'Smallpaw'", "if(false) return [{spkr:'Smallpaw'"],
+  ["5.17.0: the road shut again", "return !!F.p2_ot_westOpen;", "return !!F._x;"],
+  ["5.17.0: the road never locked", "return !!F.p2_ot_westOpen;", "return true;"],
+  ["5.17.0: arriving goes nowhere", "if(n.id==='highline'){ if(highOpen()){", "if(n.id==='highline'){ if(false){"],
+  ["5.17.0: Rusty silent on the wall", "if(!F.p2_ot_wallFixed && F.p2_ot_metRusty){", "if(!F.p2_ot_wallFixed && F.p2_ot_metRusty && F.p2_ot_spyAsked){"],
+  ["5.17.0: black flagstones", "const R=(x,y,w,h,c)=>{ g.fillStyle=c; g.fillRect(x|0,y|0,w,h); };                // v5.17.0", "// v5.17.0"],
+  ["5.17.0: black lookout", "boards running EAST-WEST\n  g.fillStyle=", "boards running EAST-WEST  g.fillStyle="],
+  ["5.17.0: no buoys", "along the swim-zone cordon\n  const g=ctx", "along the swim-zone cordon  const g=ctx"],
+  ["5.17.0: the invisible holidaymaker", "{id:'tour4',name:'A Holidaymaker',pal:KIT.villB,", "{id:'tour4',name:'A Holidaymaker',pal:KIT.vill,"],
+  ["5.17.0: the badge again", "Give your Swordsmen Seal to Captain Rusty", "Take your Badge to Captain Rusty"],
+  ["5.17.0: a card that never comes", "G._potionForApproval==='maxpower' ? '' :", "false ? '' :"],
+  ["5.17.0: two North Gates", "Hello and welcome to the North Entrance!", "Hello and welcome to the North Gate!"],
+  ["5.17.0: Fern's North Gate", "Eric at the North Entrance will", "Eric at the North Gate will"],
+  ["5.17.0: the castle again", "reach the town or the training", "reach the castle or the training"],
+  ["5.17.0: red marks again", "Dig here, inside the blue dots.", "Dig here, inside the red marks."],
 ];
 
 let bad = 0;

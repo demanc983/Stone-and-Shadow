@@ -1259,7 +1259,7 @@ for(const mn of ['home','village','school','shop','shed']){ T.G.map=T.G.maps[mn]
     F.p2_ericMet=false; F.p2_lightFixed=false; F.p2_ericThanked=false; T.Dialogue.active=false; T.doTalk(eric,T.G.bram);
     const p=T.Dialogue.pages;
     assert(p.length===4,'the intro is four short pages');
-    assert(/welcome to the North Gate/.test(p[0].text) && /what\u2019s your names/.test(p[0].text),'Eric welcomes them and asks their names');
+    assert(/welcome to the North Entrance/.test(p[0].text) && /what are your names/.test(p[0].text),'Eric welcomes them and asks their names');
     assert(p[1].text==='Arlo and Axel','the boys answer Arlo and Axel');
     assert(/can\u2019t let you leave/.test(p[2].text) && /festoon lights/.test(p[2].text) && /top lock/.test(p[2].text),'Eric explains the dark lights hide the top lock');
     assert(p[3].spkr==='Axel' && /try and fix it/.test(p[3].text),'Axel suggests fixing it'); }
@@ -1951,7 +1951,7 @@ console.log('ALL v4.9.4 CHECKS PASSED (Lv1 badge \u2192 Rusty + read-all-books +
       assert(par.length===0,'nor a bracketed one'+(par.length?': '+par[0].slice(0,90):''));
       // v5.6.7: the Fish King report is told straight, and the Steward's shower was never mended
       assert(!/mended the Steward/.test(src),'nobody claims to have mended the Steward\u2019s shower');
-      assert(/we rescued the Pike King.{0,8}s son from the sewers/.test(src),'Arlo gives the true account of the Lake');   // v5.7.14: assembled from what they actually did
+      assert(/we rescued the Pike King.{0,8}s son from the pipes/.test(src),'Arlo gives the true account of the Lake');   // v5.7.14: assembled from what they actually did
       assert(/we found Cap.{0,8}n Red a magic trident/.test(src),'...trident and all');
       assert(!/you have the right of it now/.test(src),'Rusty drops the right-of-it line');
       assert(!/wall half down/.test(src),'and no longer pleads a half-down wall');
@@ -2000,7 +2000,7 @@ console.log('ALL v4.9.4 CHECKS PASSED (Lv1 badge \u2192 Rusty + read-all-books +
       assert(!F.p2_ot_spyTasked && /swordsman/i.test(say()),'no Seal: Rusty holds the watch back until they are swordsmen');
       // 3) with the Seal, Rusty sets the watch (the final challenge)
       F.p2_swordSeal=true; T.setObjective();
-      assert(/Take your Bowman.{0,4}s Badge to Captain Rusty/.test(T.el.objText.textContent),'objective: take the badge to Rusty for his final test');
+      assert(/Give your Swordsmen Seal to Captain Rusty/.test(T.el.objText.textContent),'objective (RECONCILED v5.17.0: he wants the Seal): take the Seal to Rusty for his final test');
       F.p2_ot_spyTasked=true;                                   // (the badge-give sets this; assert the gate logic below)
       // 4) the West Gate does not open until the watch is KEPT
       T.Dialogue.active=false; T.doTalk(rusty,T.leadHero());
@@ -2626,7 +2626,7 @@ console.log('ALL v4.9.4 CHECKS PASSED (Lv1 badge \u2192 Rusty + read-all-books +
         assert(/fishscale/.test(r)&&/crop:beans/.test(r)&&/'flower'/.test(r)&&/pondwater/.test(r),'...while the four ingredients are unchanged'); }
 
       // 2. the shower objective
-      assert(/Return to the Prince within Fish King Lake.{0,8}s sewers with the fixed portable shower\./.test(src),'the shower objective reads as asked');
+      assert(/Return to the Prince within Fish King Lake.{0,8}s pipes with the fixed portable shower\./.test(src),'the shower objective reads as asked');
       assert(!/Carry the mended shower back down to the prince/.test(src),'...and the old line is gone');
 
       // 3. The Pike Prince
@@ -4166,7 +4166,7 @@ console.log('ALL v4.9.8 CHECKS PASSED (BOW/BLADE buttons + drawn-ring + coin chi
     G.map=gw; G.mapName='gateway'; G.state='play'; G.flags.p2_ericTower=false;
     T.Dialogue.active=false; T.doInteract(T.leadHero(), gwd);
     const t=(T.Dialogue.pages||[]).map(p=>p.text||'').join(' ');
-    assert(/Oh, that lads/.test(t),'Eric pipes up the moment they try the tower door');
+    assert(/Oh, that, lads/.test(t),'Eric pipes up the moment they try the tower door');
     assert(/receiving tower/i.test(t) && /no light to catch/i.test(t),'\u2026and tells them what it is, and that it is dormant');
     assert(G.flags.p2_ericTower===true,'\u2026once only');
     let g=0; while(T.Dialogue.active && g++<20) T.Dialogue.advance();

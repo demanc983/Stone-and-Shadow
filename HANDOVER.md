@@ -1,4 +1,4 @@
-# Light & Stone — handover (newest section is at the BOTTOM: v5.16.0)
+# Light & Stone — handover (newest section is at the BOTTOM: v5.17.0)
 
 ## Shipped state
 - **Live build: v5.13.2** (see the v5.13.2 section). Before that: **v5.13.1**, **v5.13.0**, then **v5.12.5b.** `index.html` in this bundle is the deployed file; `game.js` is the
@@ -1817,3 +1817,13 @@ His answers: 5.16.0; whoever is leading learns for both; as soon as they own the
    (Axel in the medal film is right: his TUNIC is rust orange, his pack is burgundy.)
 Test links: `#dev-lessons` (after the medals, both weapons, neither lesson), `#dev-sky` (both already learned).
 Tests: v51014check 2,827; harness 4,016; 43 new mutants + 13 re-aimed, all killed (9 retired); play10 10/10. Scene: `sky_lessons.js`.
+
+
+## v5.17.0 (24 Dec 2026) - whole-game quality check
+
+- **High Line Village is open to everybody** once the West Gate is (`highOpen()` in OW = `p2_ot_westOpen`). `_devHighOpen` is GONE. First ordinary trip there meets the first-due ambush.
+- Rusty's early "up the steps" errand removed (`p2_ot_spyAsked` is no longer set in play; still read by old branches). His second talk is the wall.
+- `tileFlag` baked with the global `R` (which paints the screen) so flagstone floors were transparent/black: local `R` on `g`. **Tile bakers must never call the global R.** `tileDeck` and `drawBuoy` had their first line swallowed by a trailing comment. `KIT.vill` never existed (tour4 -> villB).
+- Banner names the Swordsmen Seal; Bramble promises no card after the third potion; Gateway = "North Entrance" (map plate too), Owl Town keeps "North Gate"; pipes not sewers; coin counts out of speech; small slips.
+- Christopher's rulings: Maximum Power Potion CAN be brewed before Part 3. Flip & Flop's tail feathers/never swam are a joke: KEEP. Great Ape gone 20 years, Gargoyle's sabotage only AFTER that. **He approves all dialogue changes before they go in.**
+- AWAITING HIM: timeline wording (the "eleven years" lines), long-box trims before the High Line, Bramble shelf remarks, zip refusal line, Rusty's two alternative east-road speeches (only one plays per game), and the map faults: trident map X/steps wrong (real dig 15,15; steps 9,2), cave opens Owl Town's map (`areaOf('cave')`), lake pins off the plate at the north shore, treasure label clipped, snicket drawn twice on Rowledge.

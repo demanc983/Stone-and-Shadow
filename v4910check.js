@@ -136,7 +136,7 @@ assert(/It must open something here, surely! Look hard, boys!/.test(talk(ald)),'
   const eric=gw.objects.find(o=>o.id==='eric');
   assert(!/receiving tower/i.test(talk(eric)),'  12. chatting to Eric never tells the tower story now'); drain2();
   const t=look(door);
-  assert(/Oh, that lads\? That\u2019s just the old receiving tower/.test(t),'      \u2026it fires the moment they try the door');
+  assert(/Oh, that, lads\? That\u2019s just the old receiving tower/.test(t),'      \u2026it fires the moment they try the door');
   assert(F.p2_ericTower===true,'      \u2026once'); drain2();
   T.Dialogue.active=false; T.Dialogue.pages=[]; T.doInteract(T.leadHero(), door);
   assert(!T.Dialogue.active,'      \u2026and after that they just walk in'); }

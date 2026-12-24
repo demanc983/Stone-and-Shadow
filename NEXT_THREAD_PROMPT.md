@@ -1,6 +1,6 @@
-# NEXT THREAD — Light & Stone, after v5.16.0
+# NEXT THREAD — Light & Stone, after v5.17.0
 
-Read this first, then `HANDOVER.md` (newest sections at the bottom: **v5.16.0**, **v5.15.4**, **v5.15.3**, **v5.15.2**, **v5.15.1**, **v5.15.0**, **v5.14.7**, **v5.14.6**, **v5.14.5**, **v5.14.4**, **v5.14.3**, **v5.14.2**, **v5.14.1**, **v5.14.0**, then v5.13.x and
+Read this first, then `HANDOVER.md` (newest sections at the bottom: **v5.17.0**, **v5.15.4**, **v5.15.3**, **v5.15.2**, **v5.15.1**, **v5.15.0**, **v5.14.7**, **v5.14.6**, **v5.14.5**, **v5.14.4**, **v5.14.3**, **v5.14.2**, **v5.14.1**, **v5.14.0**, then v5.13.x and
 back). Everything lives on GitHub now — there is no zip.
 
 ## Where everything is
@@ -66,7 +66,7 @@ Splice: replace the inner text of the ONE `<script>` containing `const GAME_VERS
 `'\n'+game.js.strip('\n')+'\n'`; then `node build_tsx.js` (reads index.html) and
 `node --check engine_check.js`.
 
-## Live build: v5.16.0 (24 Dec 2026)
+## Live build: v5.17.0 (24 Dec 2026)
 The roads are open after the medals and Part 3 waits behind Brown Owl; both Sky Tree moves are now TAUGHT (Glide, Sir Aldric); the whole forest has rumours (HANDOVER v5.16.0). Before it, v5.15.4: The cave joins the notepad once the service road can be opened; Tap to begin moved down. Before it, v5.15.3: Holding an untaught Sky Tree weapon does nothing; the secret cave is on the notepad. Before it, v5.15.2: The Sky Tree sword and bow (special moves built but LOCKED: Part 3 sets `p2_skyWhirl` / `p2_skyVolley`), the flower is picked, a secret cave (HANDOVER v5.15.2). Before it, v5.15.1: The leader is the player's choice, and the High Line is shut after the medals: Part 3 coming soon (HANDOVER v5.15.1). Before it, v5.15.0: Christopher's twenty-four: the winch again, Inkpaw on the planks, the key in the door, the Hollow re-laid (HANDOVER v5.15.0). Before it, v5.14.7: The follower on the boards, and the Hoist House played out with a winch to wind (HANDOVER v5.14.7). Before it, v5.14.6: Christopher's ten from testing 5.14.5 (HANDOVER v5.14.6). Before it, v5.14.5: The second look (HANDOVER v5.14.5). Before it, v5.14.4: Everything from the review of Renown -> the end of Part 2 (HANDOVER v5.14.4). Before it, v5.14.3: Same game as v5.14.2, compacted (HANDOVER v5.14.3). v5.14.2: Exits inside each building's wall strip (HANDOVER v5.14.2). In v5.14.1: The Part 2 ending re-cut to Christopher's video, and plain black hut exits - see HANDOVER v5.14.1. Not yet eyeballed on
 screen: the ape-guard patrol on the boards and Longsight's automatic first greeting (both covered by tests).
 
