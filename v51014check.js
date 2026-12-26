@@ -1228,15 +1228,15 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
   ok(F.p2_hl_registered===true && F.p2_hl_lawBook===false, 'GIVE: they are stamped in and the book has left the pack');
   ok(txt[0]==='Thank you! I never thought I’d see the day.' && pg[0].spkr==='Inkpaw', 'STAMP: his thanks first');
   ok(/consider yourself stamped and official Challengers for the Ape Trials!/.test(txt[1]) && /Take them in any order you like and good luck!/.test(txt[2]), 'STAMP: ...Christopher’s stamping, over two pages');
-  ok(pg[3].spkr==='Oakhide' && pg[3].text==='Good luck, boys.' && pg[4].spkr==='Ironback' && pg[4].text==='Good luck.', 'STAMP: Oakhide and Ironback each wish them luck');
-  ok(pg.length===5 && pg.every(p=>words(p.text)<=14) && !pg.some(p=>p.spkr==='Arlo'||p.spkr==='Axel'), 'STAMP: five pages, fourteen words or fewer, nothing for the boys to say - the GIVE said it');
+  ok(pg[5].spkr==='Oakhide' && pg[5].text==='Good luck, boys.' && pg[6].spkr==='Ironback' && pg[6].text==='Good luck.', 'STAMP: Oakhide and Ironback each wish them luck (RECONCILED v5.19.2: after his guess)');
+  ok(pg.length===7 && pg.every(p=>words(p.text)<=14) && !pg.some(p=>p.spkr==='Arlo'||p.spkr==='Axel'), 'STAMP: seven pages (RECONCILED v5.19.2), fourteen words or fewer, nothing for the boys to say - the GIVE said it');
   ok(T.G._hlNudge==='inkpaw', 'RINGS: the talk is ringed - on HIM (RECONCILED v5.12.5a #1)');   // (hlGiveLaw sets the nudge for the giving)
   /* every ape wears the ring on his own page */
   const where=[]; for(let i=0;i<pg.length;i++){ T.Dialogue.i=i; const REC=[]; global.__REC=REC; T.hlNudgeDraw2(); global.__REC=null; const arcs=REC.filter(r=>r[0]==='ellipse'||r[0]==='arc'); where.push(arcs.length?[arcs[0][2]|0,arcs[0][3]|0].join(','):'-'); }
   const oak=T.hlBoardsApe('oakhide'), iron=T.hlBoardsApe('ironback');
-  ok(where[0]!=='-' && where[0]===where[1] && where[1]===where[2], 'RINGS: Inkpaw wears it for his three pages');
-  ok(where[3]!=='-' && where[3]!==where[0], 'RINGS: Oakhide wears it on his');
-  ok(where[4]!=='-' && where[4]!==where[3] && where[4]!==where[0], 'RINGS: Ironback wears it on his - three different apes, three rings');
+  ok(where[0]!=='-' && where.slice(0,5).every(w=>w===where[0]), 'RINGS: Inkpaw wears it for his five pages (RECONCILED v5.19.2)');
+  ok(where[5]!=='-' && where[5]!==where[0], 'RINGS: Oakhide wears it on his');
+  ok(where[6]!=='-' && where[6]!==where[5] && where[6]!==where[0], 'RINGS: Ironback wears it on his - three different apes, three rings');
   { let k=0; while(T.G.state==='dialog'&&k++<10) T.Dialogue.advance(); } ok(!T.G._hlNudge && T.G.state==='play', 'RINGS: ...and the flag drops with the box');
   T.lxFrame(); ok(T.lxActLabel()!=='GIVE', 'GIVE: with the book given, the button is TALK again ('+T.lxActLabel()+')');
   /* one Inkpaw on the boards */
@@ -2882,6 +2882,29 @@ console.log('--- v5.12.5a ---');
     ok(W14(T.Dialogue.pages) && F.p2_hl_hollowKey, 'GIVE #9: the key is theirs');
     { let k=0; while(T.G.state==='dialog'&&k++<20) T.Dialogue.advance(); } n=0; while(T.G._lsC && n++<1600) T.hlLsCouncilTick(m);
     ok(!T.G._lsC && !T.G._councilHush && !T.G.frozen && lso.vhidden, 'GIVE #9: she walks out; the house comes back to life'); }
+  /* v5.19.2 (his son's game): a double tap on the chamber door went in and straight out while her scene began, and left it stuck */
+  { F=keyF(fresh(2)); const m=T.G.maps.hlroom_council; T.setLXM(null); T.G.map=m; T.G.mapName='hlroom_council'; T.G.state='play'; T.Dialogue.active=false; T.G._lsC=null; T.G.frozen=false; T.G._lsTries=0; T.G._lsWait=0;
+    Object.assign(F,{p2_hl_arrived:true,p2_hl_keyTrust:true,p2_hl_greyLS:true,p2_hl_muddyLS:true,p2_hl_lsFollow:true});
+    const door=m.objects.find(o=>o.kind==='door'&&o.exit), went=()=>{ T.G._hlInkOutPending=false; T.enterDoor(door); const w=T.G._hlInkOutPending; T.G._hlInkOutPending=false; return w; };
+    const lbl=()=>{ T.G.finn.x=11*16; T.G.finn.y=14*16; T.G.finn.dir='down'; return T.actionLabelFor(T.G.finn); };
+    ok(T.hlLsDue() && T.hlLsDoorHeld() && !went() && lbl()==='', 'DOUBLE TAP: with Longsight on her way in, the door waits and has no button');
+    ok(T.hlRoomStill('hlroom_council'), 'DOUBLE TAP: a scene may start in the room they are in'); T._setFading(1); ok(!T.hlRoomStill('hlroom_council'), 'DOUBLE TAP: ...but never in one they are already leaving');
+    for(let i=0;i<60;i++) T.hlLsCouncilWatch(); ok(!T.G._lsC, 'DOUBLE TAP: ...nor hers'); T._setFading(0);
+    T.Dialogue.active=true; for(let i=0;i<60;i++) T.hlLsCouncilWatch(); ok(!T.G._lsC, 'DOUBLE TAP: she waits while anybody is talking'); T.Dialogue.active=false;
+    let n=0; while(!T.G._lsC && n++<200) T.hlLsCouncilWatch(); ok(T.G._lsC && n<60, 'DOUBLE TAP: ...then comes in by herself, no need to go out and back ('+n+')');
+    ok(T.hlLsDoorHeld() && !went(), 'DOUBLE TAP: nobody walks out in the middle of it');
+    T.G.mapName='highline'; T.G.frozen=true; T.hlLsCouncilWatch(); ok(!T.G._lsC && !T.G.frozen && !T.G._councilHush, 'DOUBLE TAP: a scene left behind lets go of the boys');
+    T.G.mapName='hlroom_council'; for(let k=0;k<3;k++){ n=0; T.G._lsC=null; T.G.frozen=false; while(!T.G._lsC && n++<200) T.hlLsCouncilWatch(); } T.G._lsC=null; T.G.frozen=false; T.G._councilHush=false;
+    ok(!T.hlLsDue() && !T.hlLsDoorHeld() && went(), 'DOUBLE TAP: if it cannot run, the door opens again - nobody is shut in');
+    T.G.map=m; T.G.mapName='hlroom_council'; T.G.state='play'; T.G._lsTries=0; F.p2_hl_lsFollow=false; ok(!T.hlLsDoorHeld() && lbl()==='EXIT', 'DOUBLE TAP: on any other day the door is just a door ('+lbl()+')'); F.p2_hl_lsFollow=true; F.p2_hl_arrived=false; ok(!T.hlLsDue(), 'DOUBLE TAP: the uproar comes first'); F.p2_hl_lsFollow=false;
+    has("try{ hlLsCouncilWatch(); }catch(e){}", 'DOUBLE TAP: watched every frame', 1); has("_fading=Math.max(0,_fading-1); cb&&cb();", 'DOUBLE TAP: a fade is over the moment the room changes', 1); has("_fading++;", 'DOUBLE TAP: a fade is counted', 1); }
+  /* v5.19.2: where to start - Inkpaw guesses, he does not tell */
+  { const say=()=>T.hlSay('inkpaw').map(p=>p.text).join(' | '), OBJ=()=>{ T.G.map=T.G.maps.highline; T.G.mapName='highline'; T.setObjective(); return T.el.objText?T.el.objText.textContent:''; };
+    F=keyF(fresh(2)); for(const k in F) if(/^p2_hl_/.test(k)) delete F[k]; Object.assign(F,{hasHighMap:true,p2_ot_westOpen:true,p2_hl_arrived:true,p2_hl_clerkMet:true,p2_hl_lawRumour:true,p2_hl_lawRead:true});
+    let t=say(); ok(/any order you like and good luck! \| Where to start\? Hmm… I am only the clerk\. \| The spitting hall, possibly\? They do love to cheer in there\. \| Good luck, boys/.test(t) && F.p2_hl_registered, 'START: as he stamps them, a guess '+t.slice(0,60));
+    t=say(); ok(/If it were me\? The spitting hall, possibly\. But I am no Challenger\. \| Come and tell me/.test(t) && !/Renown is|must|have to/.test(t), 'START: ...and again until they have been'); const o1=OBJ();
+    F.p2_hl_spatOnce=true; t=say(); ok(!/spitting/.test(t) && /Renown\. Strength\. Wisdom\. \| Come and tell me/.test(t), 'START: ...then no more'); const o2=OBJ();
+    ok(o1==='Ape Trials: maybe start at the spitting hall?' && o2==='Win the Ape Trials: Renown, Strength, Wisdom.', 'START: the banner wonders too, until they have been ('+o1+' / '+o2+')'); }
   /* #4 Inkpaw walks out after them */
   { F=keyF(fresh(2)); const m=T.G.maps.hlroom_council; T.setLXM(null); T.G.map=m; T.G.mapName='hlroom_council'; T.G._hlInkOutPending=false;
     has("if(G.mapName==='hlroom_council' && o && (o.to==='highline' || !G.maps[o.to] || /^highline/.test(o.to||''))) G._hlInkOutPending=true;", 'INK #4: leaving the chamber for the boards sends Inkpaw after them (RECONCILED v5.14.0 #3: whichever way out)', 1);

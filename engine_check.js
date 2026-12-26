@@ -12211,8 +12211,9 @@ function hlSayCore(id){
       if(n===1) return [{spkr:'Inkpaw',cls:'',text:'One Trial, entered and stamped.'},
                         {spkr:'Inkpaw',cls:'',text:'Nobody has had two. Go and have two.'}];
       return [{spkr:'Inkpaw',cls:'',text:'Three Trials. Any order you like.'},
-              {spkr:'Inkpaw',cls:'',text:'Renown. Strength. Wisdom.'},
-              {spkr:'Inkpaw',cls:'',text:'Come and tell me each time you win one.'}]; }
+              {spkr:'Inkpaw',cls:'',text:'Renown. Strength. Wisdom.'}].concat(F.p2_hl_spatOnce ? [] : [
+              {spkr:'Inkpaw',cls:'',text:'If it were me? The spitting hall, possibly. But I am no Challenger.', gest:'shrug'}]).concat([   // v5.19.2: until they have been
+              {spkr:'Inkpaw',cls:'',text:'Come and tell me each time you win one.'}]); }
     /* v5.9.12 (Christopher): this sits ABOVE the lawRead branch on purpose. A player who
        hears the rumour from Oakhide at the door, walks to Owl Town, reads the Law and only
        THEN finds the clerk used to be met with "You read it? Stamp. Stamp." - the whole
@@ -12277,6 +12278,8 @@ function hlSayCore(id){
       return [{spkr:'Inkpaw',cls:'',text:'Thank you! I never thought I\u2019d see the day.', gest:'hands'},
               {spkr:'Inkpaw',cls:'',text:'My boys, consider yourself stamped and official Challengers for the Ape Trials!', gest:'point'},
               {spkr:'Inkpaw',cls:'',text:'Take them in any order you like and good luck!', gest:'nod'},
+              {spkr:'Inkpaw',cls:'',text:'Where to start? Hmm\u2026 I am only the clerk.', gest:'shrug'},                    // v5.19.2 (Christopher): a guess, not an instruction
+              {spkr:'Inkpaw',cls:'',text:'The spitting hall, possibly? They do love to cheer in there.', gest:'point'},
               {spkr:'Oakhide',cls:'',text:'Good luck, boys.'},
               {spkr:'Ironback',cls:'',text:'Good luck.'}]; }
     /* v5.9.12 (Christopher #9): he used to open ON the three Trials, so the boys were handed a
@@ -13467,7 +13470,7 @@ function hlRoomStill(nm){
      feet can be OUT of the room (or back IN one) before it lands, playing the scene on the
      wrong map. One guard for all of them: still in the room, and nothing else talking.
      Every skipped scene has a re-entry path, so nothing is ever lost - only postponed. */
-  return G.mapName===nm && !Dialogue.active;
+  return G.mapName===nm && !Dialogue.active && !_fading;                 // ...and not on the way out: a double tap on ENTER was a tap on EXIT, and the scene started behind them
 }
 function hlCeremonyNow(){
   /* v5.9.10 (phone QA P7): the ceremony window - all three Trials won, Longsight met, the
@@ -18560,7 +18563,7 @@ function petCat(c){ c.meow=46; Sound.meow(); fxPop(c.x+8,c.y-2,'MEOW!','#ffd6e2'
   fxBurst(c.x+8,c.y,7,['#ffd6e2','#fff'],{up:.4,grav:.02,max:26}); }
 
 /* ---- doors / map transitions (press OPEN to enter) ---- */
-function enterDoor(o){ skyClear(); G._innT=0; G._mmT=0; G.spitGauge=null;   // v5.9.14 (Christopher #12): the needle does not follow the boys out of the hall
+function enterDoor(o){ if(hlLsDoorHeld()) return; skyClear(); G._innT=0; G._mmT=0; G.spitGauge=null;   // v5.9.14 (Christopher #12): the needle does not follow the boys out of the hall
   if(G.mapName==='hlroom_council' && o && (o.to==='highline' || !G.maps[o.to] || /^highline/.test(o.to||''))) G._hlInkOutPending=true;   // v5.14.0 (#3): whichever way out onto the boards   // v5.12.5a (Christopher #4): Inkpaw comes out after them
   /* v5.9.8: the lift is RIDDEN, not stepped through. Everything else about the door stays as it
      was - where it goes and where it puts them down - the ride simply happens in between. */
@@ -18673,6 +18676,7 @@ function grabCoins(map){
 function actionLabelFor(h){
   { const q=hlSkyTouch(h); if(q) return q.act; }                                        // v5.15.2: the seed, in one of Old Ben's beds
   if(!h) return 'ACT';
+  if(hlLsDoorHeld()) return '';                                   // the door waits for Longsight
   /* v5.8.7 (#15): the Seal challenge. The button used to stay hidden until POWER was pressed,
      because nothing here claimed it - so the sword had no button the moment the crates flew. */
   if(G.swing) return (G.swing.ph==='ready'||G.swing.ph==='go'||G.swing.ph==='move') ? 'TAP' : '';   // v5.12.3b: the bars - the button is the tap, and it must be THERE
@@ -22343,7 +22347,7 @@ function setObjective(){
       t = F.p2_hl_inkMeet ? 'Go outside and see Inkpaw.'                // v5.15.0 (#9)
         : left===0 ? 'Go to the Great Hall for the announcement.'   // v5.13.0: the Council chamber, on a big day
         : (F.p2_hl_rung && !F.p2_hl_chRenown) ? 'Tell Inkpaw you rang the brass.'   // v5.12.2 #4: the record is his
-        : hlTrialStep() || (left===3 ? 'Win the Ape Trials: Renown, Strength, Wisdom.'   // v5.14.4: the next STEP; the list only between Trials, and short enough for one line
+        : hlTrialStep() || (left===3 ? (F.p2_hl_spatOnce ? 'Win the Ape Trials: Renown, Strength, Wisdom.' : 'Ape Trials: maybe start at the spitting hall?')   // v5.14.4: the next STEP; the list only between Trials, and short enough for one line
         : !F.p2_hl_chStrength ? 'Next Trial: see Strongknot at the Ropewright\u2019s.'   // v5.14.5: WHERE to start, not just what is left
         : !F.p2_hl_chWisdom ? 'Next Trial: find the door under the Sky Tree.'
         : 'Next Trial: Renown, at the Spit Hall.');
@@ -22443,7 +22447,7 @@ function gameOver(){ /* no combat in Part 1 */ }
 /* ============================================================================
    UI, DIALOGUE, RENDER, LOOP, INIT
    ============================================================================ */
-const GAME_VERSION='5.19.1';   // set this to match the Release Title on GitHub for each release
+const GAME_VERSION='5.19.2';   // set this to match the Release Title on GitHub for each release
 const el={};
 ['objText','objective','objHint','modePill','dialog','dlgSpkr','dlgText','dlgNext','toast','toastBig','toastSmall',
  'flash','filmCap','overlay','titleCard','panelCard','controlsCard','btnMenu','btnContinue','btnStart','btnPart2','btnSettings','backFromControls','chapterCard','chapterText',
@@ -24002,7 +24006,8 @@ const Dialogue={ active:false,pages:[],i:0,ci:0,onDone:null,prev:'play',
 const openDialog=(p,cb)=>Dialogue.open(p,cb);
 function toastShow(big,small){ el.toastBig.textContent=big; el.toastSmall.textContent=small||'';
   el.toast.classList.add('show'); clearTimeout(toastShow._t); toastShow._t=setTimeout(()=>el.toast.classList.remove('show'),1700); }
-function fadeTo(cb){ el.flash.style.opacity='1'; setTimeout(()=>{ cb&&cb(); setTimeout(()=>el.flash.style.opacity='0',60); },300); }
+let _fading=0;                                                 // how many fades are on their way to another room - a scene must never start in one the boys are already leaving
+function fadeTo(cb){ el.flash.style.opacity='1'; _fading++; setTimeout(()=>{ _fading=Math.max(0,_fading-1); cb&&cb(); setTimeout(()=>el.flash.style.opacity='0',60); },300); }
 
 function startPipeSlide(o){                                   // the boys hop onto the SE service pipe and slide down into the dark
   if(G.pipeSlide) return;
@@ -25852,6 +25857,7 @@ function loop(){
     G.hlEggsSeen=0; }
     hlSpeakerSync();                                    // v5.9.12 (Christopher #8): the ring follows the voice
     if(G.mapName==='hlroom_council' && !G._councilHush) G._chimpT=(G._chimpT||0)+1;   // v5.12.5a (Christopher #8): the house never stops moving, words or no words - until Longsight walks in
+    try{ hlLsCouncilWatch(); }catch(e){}
     if(G.mapName==='hlroom_council'){ try{ hlLsCouncilTick(G.map); }catch(e){ G._lsC=null; G._councilHush=false; G.frozen=false; } }
     if(G._hallChant){ try{ hlHallChantTick(G.map); }catch(e){ G._hallChant=null; G._hallWalk=null; G.frozen=false; hlHallCheer(false); } }   // v5.13.1 (#2): the chant, her walk, the crest
     if(G._crestT!=null && G._crestT<600) G._crestT++;
@@ -29674,6 +29680,21 @@ function hlLsRoomFollow(map){
 }
 /* (#8, #9) the chamber: she walks into the box, the house goes quiet, the halves are handed over */
 const HL_LSC={ door:[10,15.6], box:[10,12.4], arlo:[11,14], axel:[12,14], give:{greybrow:[10.6,10.6], muddyleaf:[9.6,10.6]}, home:{greybrow:[12,10], muddyleaf:[9,10]} };
+/* Christopher (his son's game): a double tap on the chamber door took the boys in and straight out again
+   while Longsight's scene was starting. It stuck half begun - boys frozen on the boards, her stood beside
+   them, the door dead. Three mends: she is DUE until the scene has begun, and the door waits for her;
+   the scene is offered again if anything talked over it; and one left behind is let go of. */
+const HL_LS_DUE=30, HL_LS_TRIES=3;
+function hlLsDue(){ const F=G.flags||{};
+  return G.mapName==='hlroom_council' && hlLsEscorting() && !!F.p2_hl_arrived && (G._lsTries||0)<HL_LS_TRIES; }
+function hlLsDoorHeld(){ return G.mapName==='hlroom_council' && (!!G._lsC || hlLsDue()); }
+function hlLsCouncilWatch(){
+  if(G.mapName!=='hlroom_council'){ G._lsWait=0; G._lsTries=0;
+    if(G._lsC){ G._lsC=null; G._councilHush=false; G.frozen=false; } return; }
+  if(!hlLsDue() || G._lsC || G.frozen || G.state!=='play' || Dialogue.active || _fading){ G._lsWait=0; return; }
+  if((G._lsWait=(G._lsWait||0)+1)<HL_LS_DUE) return;
+  G._lsWait=0; G._lsTries=(G._lsTries||0)+1; hlLsCouncilStart();
+}
 function hlLsCouncilStart(){
   const m=G.map; if(!m || m.name!=='hlroom_council' || G._lsC) return;
   const ls=m.objects.find(o=>o.kind==='hlape' && o.kit==='longsight'); if(!ls) return;

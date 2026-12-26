@@ -37,7 +37,8 @@ const EXPECT=[
   [{p2_hl_arrived:1}, 'Obtain the support of the High Village Council.'],
   [{p2_hl_arrived:1,p2_hl_lawRumour:1}, 'Search for the Laws of the Apes in Owl Town.'],
   [{p2_hl_arrived:1,p2_hl_lawRumour:1,p2_hl_lawRead:1}, 'Tell Inkpaw you have read the Laws of the Apes.'],
-  [{p2_hl_arrived:1,p2_hl_lawRumour:1,p2_hl_lawRead:1,p2_hl_registered:1}, /Win the Ape Trials/],
+  [{p2_hl_arrived:1,p2_hl_lawRumour:1,p2_hl_lawRead:1,p2_hl_registered:1}, /maybe start at the spitting hall/],
+  [{p2_hl_arrived:1,p2_hl_lawRumour:1,p2_hl_lawRead:1,p2_hl_registered:1,p2_hl_spatOnce:1}, /Win the Ape Trials/],
   [{p2_hl_arrived:1,p2_hl_lawRumour:1,p2_hl_lawRead:1,p2_hl_registered:1,p2_hl_chRenown:1}, /^Next Trial: see Strongknot/],   // RECONCILED (v5.14.4)
   [{p2_hl_arrived:1,p2_hl_lawRumour:1,p2_hl_lawRead:1,p2_hl_registered:1,p2_hl_chRenown:1,p2_hl_chStrength:1,p2_hl_chWisdom:1}, 'Go to the Great Hall for the announcement.'],   // RECONCILED (v5.13.0)
   [{p2_hl_arrived:1,p2_hl_lawRumour:1,p2_hl_lawRead:1,p2_hl_registered:1,p2_hl_chRenown:1,p2_hl_chStrength:1,p2_hl_chWisdom:1,p2_hl_metLongsight:1,p2_hl_nominated:1,p2_hl_seated:1,p2_hl_support:1}, null],  // what DOES it say once support is won?

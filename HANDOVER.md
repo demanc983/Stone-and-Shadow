@@ -1,4 +1,4 @@
-# Light & Stone — handover (newest section is at the BOTTOM: v5.19.1)
+# Light & Stone — handover (newest section is at the BOTTOM: v5.19.2)
 
 ## Shipped state
 - **Live build: v5.13.2** (see the v5.13.2 section). Before that: **v5.13.1**, **v5.13.0**, then **v5.12.5b.** `index.html` in this bundle is the deployed file; `game.js` is the
@@ -1860,3 +1860,12 @@ Marina: rubbish is sold by TALK to Cap'n Red (it cannot be GIVEN). Aldric's clea
 ## v5.19.1 (25 Dec 2026)
 
 Sir Aldric knew the Great Ape: one talk (`p2_aldApe`) when Longsight leads, or by itself for a save already past it (his rumours wait for it, `frReady`); and "They lost more than a harvest that year, lads." in his Wisdom advice. He never says how he knew him.
+
+
+## v5.19.2 (26 Dec 2026) - Longsight at the chamber door, and where to start
+
+- **The bug (his son's save):** `hlChamberScene` runs 420ms after the room changes, and a door takes 300ms to fade. A second tap on ENTER was a tap on EXIT: the boys were leaving while `hlLsCouncilStart` set `G._lsC` and `G.frozen`, so they stood frozen on the boards and the door was dead until a reload. Saves were never harmed.
+- `_fading` counts fades still on their way; `hlRoomStill` is false while one is, so NO timed entry scene can start in a room the boys are leaving. It is lowered just BEFORE the callback (the test harness runs timers at once).
+- `hlLsDue()` / `hlLsDoorHeld()`: the chamber door waits (no button) until her scene is over. `hlLsCouncilWatch()`, every frame: offers the scene again if something talked over it, lets go of one left behind, and after `HL_LS_TRIES` gives up and opens the door.
+- **Where to start:** Inkpaw GUESSES the spitting hall when he stamps them, and again until `p2_hl_spatOnce`; the banner says "maybe start at the spitting hall?" until then. Christopher: he must not sound as if he knows.
+- Part 3 mock-ups since v5.19.1 are linked from the story document.

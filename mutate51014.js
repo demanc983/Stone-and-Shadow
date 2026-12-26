@@ -1533,6 +1533,19 @@ const M = [
   ["5.19.1: he loses his next lines", "else if(!ape.length) F.p2_aldricLed", "else F.p2_aldricLed"],
   ["5.19.1: not when she leads", "Well done, lads.'}].concat(ape,[", "Well done, lads.'}].concat([],["],
   ["5.19.1: only the harvest", "They lost more than a harvest that year, lads.", "Odd."],
+  ["5.19.2: the door does not wait", "if(hlLsDoorHeld()) return; skyClear();", "skyClear();"],
+  ["5.19.2: the button is still there", "if(hlLsDoorHeld()) return '';", ""],
+  ["5.19.2: a scene starts as they leave", "!Dialogue.active && !_fading;", "!Dialogue.active;"],
+  ["5.19.2: hers starts as they leave", "|| Dialogue.active || _fading){ G._lsWait=0", "|| Dialogue.active){ G._lsWait=0"],
+  ["5.19.2: she talks over people", "|| Dialogue.active || _fading){ G._lsWait=0", "|| _fading){ G._lsWait=0"],
+  ["5.19.2: she is never offered again", "G._lsTries=(G._lsTries||0)+1; hlLsCouncilStart();", "G._lsTries=(G._lsTries||0)+1;"],
+  ["5.19.2: a stuck scene keeps hold", "if(G._lsC){ G._lsC=null; G._councilHush=false; G.frozen=false; } return; }", "return; }"],
+  ["5.19.2: shut in for ever", "(G._lsTries||0)<HL_LS_TRIES", "true"],
+  ["5.19.2: before the uproar", "hlLsEscorting() && !!F.p2_hl_arrived &&", "hlLsEscorting() &&"],
+  ["5.19.2: out in the middle of it", "(!!G._lsC || hlLsDue())", "(!G._lsC && hlLsDue())"],
+  ["5.19.2: he says it for ever", "concat(F.p2_hl_spatOnce ? [] : [", "concat(false ? [] : ["],
+  ["5.19.2: he knows for sure", "The spitting hall, possibly? They", "The spitting hall. They"],
+  ["5.19.2: the banner never moves on", "(F.p2_hl_spatOnce ? 'Win the Ape Trials", "(false ? 'Win the Ape Trials"],
 ];
 
 let bad = 0;

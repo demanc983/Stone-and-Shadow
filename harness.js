@@ -6739,6 +6739,8 @@ console.log('ALL v5.4 CHECKS PASSED (north lookout + BOW/TARGET/SET/FIRE + the n
       F.p2_hl_lawRead=true; T.setObjective();
       assert(/Inkpaw/.test(obj()), 'HL: \u2026then back to the clerk');
       F.p2_hl_registered=true; T.setObjective();
+      assert(/maybe start at the spitting hall\?/.test(obj()), 'HL: \u2026then a hint of where to start (v5.19.2)');
+      F.p2_hl_spatOnce=true; T.setObjective();
       assert(/Ape Trials/.test(obj()) && /Renown/.test(obj()) && /Wisdom/.test(obj()),
         'HL: \u2026then all three Trials at once, ticked as they land');
       /* RECONCILED (v5.12.2 #4): a Renown won has always rung the brass - p2_hl_rung goes with p2_hl_chRenown wherever the harness sets the Trial by hand */
