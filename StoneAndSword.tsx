@@ -8550,7 +8550,8 @@ function LX_drawBoy(h){
   const P = riding ? LX_liftRiderPos(h)
                    : LX_W2S(h.x+8, h.y+8 + LX_bridgeSagAt(h.x+8,h.y+8));
   const g=LX_ctx; g.save(); g.translate(P[0],P[1]); g.scale(LX_Cam.z,LX_Cam.z); g.translate(-8,-8);
-  if(!riding && G && talkBoy(h,talkPage())){ _lxTk.push([h.x+8,h.y+16-30]); talkSway(g,8,17); }
+  if(!riding && G && talkBoy(h,talkPage())){ _lxTk.push([h.x+8,h.y-17]); talkSway(g,8,17); }
+  if(!riding) _lxHt.push([h,LX_bridgeSagAt(h.x+8,h.y+8)]);
   if(!riding){ g.globalAlpha=.3; g.fillStyle='#000';
     g.beginPath(); g.ellipse(8,17,6,2.4,0,0,7); g.fill(); g.globalAlpha=1; }
   LX_drawHero(0,0,h.dir,h.moving?h.walk:0,h.pal,{idle:!h.moving,seed:h.kind==='finn'?3:6});
@@ -9948,7 +9949,14 @@ function hlTalkRingLX(wx,wy,k,top){
    the voice now: on every page turn the ring moves to whoever the page belongs to, and every
    other ape in the room drops theirs, so exactly one is lit at a time. The same lookup tells
    drawHlApe which ape to animate. */
-let _lxTk=[];
+let _lxTk=[], _lxHt=[];
+function lxHearts(){ const L=_lxHt; _lxHt=[]; if(!G || !L.length || G.hlPlay) return;                       // v5.20.2 (Christopher): if you can walk about, you can see your hearts - out on the boards too
+  if(LX_boysInHead() && LX_LIFT.doors<0.5) return;                                                            // ...but not through the lift's shut doors
+  const z=LX_Cam.z, X=Math.round(LX_VIEW.w/2-LX_Cam.x*z), Y=Math.round(LX_VIEW.h/2-LX_Cam.y*z);
+  for(const [h,sag] of L){ if(!h || h.arrHide || h.hidden) continue; ctx.save(); ctx.setTransform(z,0,0,z,X,Y+Math.round(sag*z));
+    try{ drawHeartsOver(h,0,0,1);
+      if(G.mode===1 && h===G[G.active]){ const x=h.x+8, y=h.y-13+Math.sin((G.uiT||0)/12)*1.5; ctx.fillStyle='#ffce6b'; ctx.beginPath(); ctx.moveTo(x-3,y); ctx.lineTo(x+3,y); ctx.lineTo(x,y+4); ctx.closePath(); ctx.fill(); }
+    }finally{ ctx.restore(); } } }
 function lxTalkFlush(){ if(!_lxTk.length) return; const z=LX_Cam.z, X=Math.round(LX_VIEW.w/2-LX_Cam.x*z), Y=Math.round(LX_VIEW.h/2-LX_Cam.y*z);   // v5.20.1: clear of every face out on the boards
   _tkHd.length=0; _tkAt.length=0; for(const h of [LX_lead,LX_follow]) if(h) talkHead(h.x+8,h.y+16,28,1,1);
   if(LX_MAP==='village'){ for(const a of LX_APE_PREVIEW()) talkHead(a.x,a.y+16,27,a.kit==='guard'?HL_GUARD_SCALE:1); if(G._lsFol) talkHead(G._lsFol.x+8,G._lsFol.y+16,27); }
@@ -15360,7 +15368,7 @@ function drawCouncilRoom(){
   for(const c of councilChimps()) LX_drawChimp(c.x, c.y, c.pose, T, Object.assign(hlPewLook(c.seed), {band:c.band, seed:c.seed}));
 }
 function drawLx(){
-  _lxTk.length=0;
+  _lxTk.length=0; _lxHt.length=0;
   ctx.setTransform(1,0,0,1,0,0);
   LX_render();
   /* the TelePost letter flies in WORLD coordinates; the module's W2S is sx=(x-Cam.x)*z+VIEW.w/2,
@@ -15381,6 +15389,7 @@ function drawLx(){
   /* v5.12.0 (Christopher #1): hlNudgeDraw is no longer painted here, over everybody - the ring is
      in LX_render's depth sort (see hlNudgeTarget), behind the ape who wears it. */
   try{ lxTalkFlush(); }catch(e){ _lxTk.length=0; }
+  try{ lxHearts(); }catch(e){}
   try{ hlBirdDraw&&hlBirdDraw(); }catch(e){}      // v5.9.10b: the knife-twist, once, on the way down
 }
 
@@ -22536,7 +22545,7 @@ function gameOver(){ /* no combat in Part 1 */ }
 /* ============================================================================
    UI, DIALOGUE, RENDER, LOOP, INIT
    ============================================================================ */
-const GAME_VERSION='5.20.1';   // set this to match the Release Title on GitHub for each release
+const GAME_VERSION='5.20.2';   // set this to match the Release Title on GitHub for each release
 const el={};
 ['objText','objective','objHint','modePill','dialog','dlgSpkr','dlgText','dlgNext','toast','toastBig','toastSmall',
  'flash','filmCap','overlay','titleCard','panelCard','controlsCard','btnMenu','btnContinue','btnStart','btnPart2','btnSettings','backFromControls','chapterCard','chapterText',
@@ -33122,7 +33131,7 @@ function drawAmbush(){
   for(const h of [other(leadHero()),leadHero()]) list.push({y:h.y+16, f:()=>{
     if(!(h.invuln>0 && (h.invuln>>2&1))) skyDrawHero(h);
     if(G.sky && G.sky.who===h.kind){} else if(h.ambWeapon==='bow') ambDrawBow(h,0,0,1); else ambDrawBlade(h,0,0,1);
-    if(A.phase==='fight'||A.phase==='out') drawHeartsOver(h,0,0,1); }});
+    drawHeartsOver(h,0,0,1); }});                       // v5.20.2: from the moment they step on to the road
   list.sort((a,b)=>a.y-b.y); for(const it of list) it.f();
   for(const a of A.arrows){ const ang=Math.atan2(a.vy,a.vx); g.save(); g.strokeStyle=a.full?'#eef3f8':'#b7a06a'; g.lineWidth=a.full?2:1.4; g.lineCap='round';
     g.beginPath(); g.moveTo(a.x-Math.cos(ang)*5,a.y-Math.sin(ang)*5); g.lineTo(a.x+Math.cos(ang)*5,a.y+Math.sin(ang)*5); g.stroke(); g.restore(); }

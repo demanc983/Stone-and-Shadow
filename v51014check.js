@@ -3914,6 +3914,13 @@ console.log('--- v5.15.1 ---');
         page('Arlo & Axel'); go('owltown',150,300); page('Arlo & Axel'); { const P=box(rec(()=>T.render())); ok(P.length===2&&!hit(P[0],[P[1][0]-8,P[1][1]-8,17,10]), 'CLOUD: both boys at once, two clouds side by side '+P); } T.Dialogue.active=false;
         ok(T.talkTop({id:'steward',kind:'steward'})>=46&&T.talkTop({kind:'capnred'})>=50&&T.talkTop({id:'hl_oldben',kind:'hlape'})>=33&&T.talkTop({id:'x',kind:'npc'})===25, 'CLOUD: above the helmet, the shower and the hat');
         const F=T.LX_lead(); if(F){ const ox=F.x, oy=F.y; T.lxTkRaw().length=0; T.lxTkRaw().push([F.x+8,F.y]); const P=box(rec(()=>T.lxTalkFlush())); ok(P.length===1&&!hit(P[0],[F.x,F.y-14,16,14]), 'CLOUD: ...and out on the boards '+P); } else ok(false,'CLOUD: the boards'); }
+      /* v5.20.2: if you can walk about, you can see your hearts */
+      { T.startGame(2); run2(); T.devJumpRenownDone(); run2(); T.Dialogue.active=false; const A=T.LX_lead(), B=T.LX_follow(), red=q=>q.filter((e,i)=>e[0]==='fillRect'&&q[i-1]&&q[i-1][1]==='#ff8a98').length, mark=q=>q.some((e,i)=>e[0]==='fillStyle='&&e[1]==='#ffce6b');
+        const run=()=>rec(()=>{ T.lxHt().length=0; T.LX_drawBoy(A); T.LX_drawBoy(B); T.lxHearts(); }), k0=[A.hearts,B.hearts,T.G.mode,T.G.active,A.x,A.y,B.x,B.y]; A.hearts=B.hearts=3; A.arrHide=B.arrHide=A.hidden=B.hidden=false; T.G.hlPlay=null; T.G.mode=1; T.G.active=A.kind; T.G[A.kind]=A; T.G[B.kind]=B; A.x=B.x=300; A.y=B.y=300;
+        let q=run(); ok(red(q)===6, 'HEARTS: three over each boy, out on the boards '+red(q)); const mk=q=>q.filter(e=>e[0]==='fillStyle='&&e[1]==='#ffce6b').length; T.G.mode=2; const m0=mk(run()); T.G.mode=1; ok(mk(run())-m0===1, 'HEARTS: ...and one marker, over the boy being played');
+        ok(!T.lxHt().length, 'HEARTS: ...the list is emptied each frame'); B.hearts=1; q=run(); ok(red(q)===4, 'HEARTS: a lost heart shows there too '+red(q)); B.hearts=3; B.arrHide=true; ok(red(run())===3, 'HEARTS: none over a boy who is not there'); B.arrHide=false; T.G.hlPlay={}; ok(red(run())===0, 'HEARTS: none in the Great Hall\u2019s show'); T.G.hlPlay=null;
+        has('if(LX_boysInHead() && LX_LIFT.doors<0.5) return;', 'HEARTS: not through the lift\u2019s shut doors', 1);
+        [A.hearts,B.hearts,T.G.mode,T.G.active,A.x,A.y,B.x,B.y]=k0; T.setLXM(null); T.G.state='play'; T.ambStart('e','gateway','owltown'); run2(); ok(T.G.ambush&&T.G.ambush.phase==='reveal'&&red(rec(()=>T.drawAmbush()))===6, 'HEARTS: from the first moment of an ambush'); T.G.ambush=null; }
       T.G.state='play'; T.Dialogue.active=false; }
     global.setTimeout=rt2; }
 

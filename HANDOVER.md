@@ -1,4 +1,4 @@
-# Light & Stone — handover (newest section is at the BOTTOM: v5.20.1)
+# Light & Stone — handover (newest section is at the BOTTOM: v5.20.2)
 
 ## Shipped state
 - **Live build: v5.13.2** (see the v5.13.2 section). Before that: **v5.13.1**, **v5.13.0**, then **v5.12.5b.** `index.html` in this bundle is the deployed file; `game.js` is the
@@ -1888,4 +1888,8 @@ Drawing only: no map, object, flag or save field changed.
 
 - **The cloud** never covers a face, a boy's hearts or his marker, and never leaves the screen. `_tkHd` = every face on the screen (`talkHead`), `talkSpot` = the nearest clear place, `talkTop(o)` = how tall a character really is (`TALK_ID` for one person, `TALK_TOP` for a kind; measured off the screen). A new tall character needs an entry. Clouds are drawn after the dark, before the hearts; on the boards by `lxTalkFlush`.
 - **Rusty:** a short stiff crest (the tall plume looked like a Christmas hat) and round, two-plate shoulder pads.
-- **Hearts:** drawn on every ordinary map; NOT on the High Line's outside boards (`drawLx`), the forest map, or before an ambush fight starts. Christopher has asked how to make this consistent - see the thread before building.
+
+
+## v5.20.2 (28 Dec 2026) - hearts wherever the boys can walk about
+
+Christopher's rule: if you can walk about, you can see your hearts. `LX_drawBoy` queues each boy it paints on foot in `_lxHt`; `lxHearts()` (end of `drawLx`) puts his hearts over him, and the marker over the one being played. An ambush shows them from `reveal`. Still hidden on purpose: the travel map, the bars, the Great Hall's show, story scenes, and behind the lift's shut doors. Nothing saved changed: `hearts` was always on the boy.
