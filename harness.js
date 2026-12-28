@@ -4300,9 +4300,9 @@ console.log('ALL v4.9.8 CHECKS PASSED (BOW/BLADE buttons + drawn-ring + coin chi
   // Dragon Hill: a stone fortress, not a temple
   const src=require('fs').readFileSync('game.js','utf8');
   assert(!/gTemple/.test(src),'the temple is gone from the forest map');
-  assert(/function gCastle\(cx,cy\)/.test(src) && /gDragon\(\); gCastle\(126,40\);/.test(src),
+  assert(/function gCastle\(cx,cy\)/.test(src) && /gPeaks\(\);/.test(src) && !/gDragon/.test(src) && src.indexOf('gCastle(126,40);')>src.indexOf('gPeaks();'),
     'Lord Gargoyle\u2019s hold is a stone castle now, drawn on the same crag');
-  assert(/crenel\(/.test(src),'\u2026with battlements, which is what makes it read as a castle at 20px wide');
+  assert(/rct\(x-24,y\+7,50,6,HBLK\)/.test(src) && /\[4,11,3\]/.test(src),'\u2026the long wall and tall turrets of the Great Owl\u2019s map');
 }
 
 // ===== v4.9.10: Dragon Hill speaks in a box too, and the guidebook calls it a castle =====

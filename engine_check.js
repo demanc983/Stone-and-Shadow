@@ -22526,7 +22526,7 @@ function gameOver(){ /* no combat in Part 1 */ }
 /* ============================================================================
    UI, DIALOGUE, RENDER, LOOP, INIT
    ============================================================================ */
-const GAME_VERSION='5.20.3';   // set this to match the Release Title on GitHub for each release
+const GAME_VERSION='5.20.4';   // set this to match the Release Title on GitHub for each release
 const el={};
 ['objText','objective','objHint','modePill','dialog','dlgSpkr','dlgText','dlgNext','toast','toastBig','toastSmall',
  'flash','filmCap','overlay','titleCard','panelCard','controlsCard','btnMenu','btnContinue','btnStart','btnPart2','btnSettings','backFromControls','chapterCard','chapterText',
@@ -32105,43 +32105,20 @@ const OW=(function(){
   function gDock(cx,cy){ rct(cx-1,cy,10,2,[116,84,54]); for(let i=0;i<10;i+=3) px(cx+i,cy+2,[60,44,30]); rct(cx+9,cy-1,4,3,[96,68,42]); px(cx+11,cy-2,[150,120,80]); }
   function gLakeVillage(){ cot(156,127,[214,66,54]); cot(153,141,[80,124,204]); cot(153,155,[224,182,64]); cot(152,168,[228,120,70]);
     cot(188,129,[96,176,106]); cot(199,145,[170,98,198]); cot(195,161,[214,66,54]); }
-  /* LORD GARGOYLE'S HOLD (v4.9.10) — the temple is gone; this is a stone fortress now.
-     It is barely 20px across on the forest map, so it has to read as a SILHOUETTE: a square keep,
-     square corner turrets standing proud of it, and a flat battlemented skyline. The crag under it
-     carries a warm gold wash, so the stone is cold and dark with a bright lit edge, or it washes out. */
-  const CSTN=[92,90,104], CSTN_L=[164,162,180], CSTN_D=[52,50,62], CSTN_XD=[30,28,36];
-  const CIRON=[44,40,52], CGOLD=[212,172,74], CEMBER=[196,74,48];
-  function crenel(cx,y,halfw,col,al){                             // battlements: the one detail that still says "castle" at this size
-    for(let x=cx-halfw;x<=cx+halfw;x++) if(((x-cx)&1)===0) px(x,y,col,al); }
-  function gCastle(cx,cy){
-    rct(cx-8,cy+9,17,2,CSTN_XD);                                  // the rock it is founded on
-    rct(cx-7,cy-1,15,10,CSTN);                                    // the great square keep
-    rct(cx-7,cy-1,15,1,CSTN_L);
-    rct(cx-7,cy+8,15,1,CSTN_D);
-    lineP(cx-7,cy-1,cx-7,cy+8,CSTN_L,.8);                         // lit western face
-    lineP(cx+7,cy-1,cx+7,cy+8,CSTN_D,.9);                         // shadowed eastern face
-    for(let i=0;i<3;i++) rct(cx-6+i*5,cy+1,1,7,CSTN_D,.5);        // pilaster strips up the wall
-    rct(cx-10,cy-4,3,13,CSTN); rct(cx+8,cy-4,3,13,CSTN);          // corner turrets, standing well proud of the block
-    rct(cx-10,cy-4,3,1,CSTN_L); rct(cx+8,cy-4,3,1,CSTN_L);
-    lineP(cx-10,cy-4,cx-10,cy+8,CSTN_L,.85); lineP(cx+10,cy-4,cx+10,cy+8,CSTN_D,.95);
-    lineP(cx-7,cy-4,cx-7,cy+8,CSTN_D,.85);                        // a shadow seam where each turret meets the keep,
-    lineP(cx+8,cy-4,cx+8,cy+8,CSTN_D,.6);                         // so they read as towers and not one grey box
-    crenel(cx-9,cy-5,1,CSTN_L); crenel(cx+9,cy-5,1,CSTN_L);       // their battlements
-    crenel(cx,cy-2,6,CSTN_L);                                     // and the keep's own, straight across
-    rct(cx-1,cy+4,2,5,CIRON); px(cx-1,cy+3,CGOLD,.7); px(cx,cy+3,CGOLD,.7);   // the gate, arched in iron
-    px(cx-4,cy+2,CEMBER,.8); px(cx+4,cy+2,CEMBER,.8);             // two lit windows. Somebody is home.
+  /* DRAGON HILL, as the Great Owl's map has it (Christopher): a black castle along the ridge behind one great wall,
+     and grey peaks all down the dragon's back. Same places, same shapes, in this map's night colours. */
+  const HBLK=[22,16,28], HEDG=[104,94,124], HHIL=[66,80,62], HHIL_L=[104,118,88], PKL=[150,148,176], PKD=[74,72,100], PKX=[24,22,36], HWIN=[255,184,84];
+  function gPeaks(){ for(const p of DRG){ const h=Math.round(5+p[2]*0.32), x=p[0], y=p[1]+3; if(Math.hypot(x-126,y-44)<17) continue;
+    for(let i=0;i<h;i++){ const w=h-i; rct(x-w,y-i,w,1,PKL); rct(x,y-i,w,1,PKD); px(x-w,y-i,PKX); px(x+w-1,y-i,PKX); } rct(x-1,y-h,2,1,PKX); } }
+  function gCastle(cx,cy){ const x=cx, y=cy+4, rise=a=>9+Math.round(8*Math.exp(-((a-1)**2)/60)+4*Math.exp(-((a+14)**2)/18)+4*Math.exp(-((a-15)**2)/18));
+    for(let i=-22;i<=22;i++){ const h=rise(i); for(let j=0;j<h;j++) px(x+i,y+8-j,j>h-2?HHIL_L:HHIL); }                                                 // the ridge
+    for(const [a,h,w] of [[-17,5,3],[-12,4,3],[-6,6,3],[-2,10,3],[1,7,3],[4,11,3],[9,6,3],[14,5,3],[18,4,2]]){ const t=y+8-rise(a)-h;            // the turrets along it
+      rct(x+a,t,w,h+2,HBLK); for(let i=0;i<w;i++) rct(x+a+i,t-Math.max(0,w-Math.abs(i*2-w+1)),1,3,HBLK); lineP(x+a,t,x+a,t+h,HEDG,.75); }
+    rct(x-4,y-14,10,8,HBLK); rct(x,y-11,2,2,HWIN);                                                                                                // the keep, and one lit window
+    rct(x-24,y+7,50,6,HBLK); for(let i=0;i<50;i+=4) rct(x-24+i,y+5,2,2,HBLK); for(const a of [-24,-12,8,22]) rct(x+a,y+3,4,10,HBLK);              // the great wall
+    for(const a of [-24,-12,8,22]) rct(x+a,y+3,4,1,HEDG,.8); for(let i=0;i<50;i+=4) rct(x-24+i,y+5,2,1,HEDG,.5); lineP(x-24,y+3,x-24,y+12,HEDG,.8); // its cold lit edge, or it is lost against the sea
+    rct(x-1,y+8,4,5,[8,6,12]); px(x-2,y+8,HWIN,.7); px(x+3,y+8,HWIN,.7);                                                                         // the gate, a torch each side
   }
-  function gDragon(){ const spine=[[112,26,7],[121,37,8],[131,49,8],[141,60,7],[150,71,6],[159,81,5],[166,90,4]];
-    for(const [sx,sy,h] of spine){ for(let i=0;i<h;i++){ const wdt=Math.max(1,h-i); rct(sx-(wdt>>1),sy-i,wdt,1,[52,42,58]); } px(sx,sy-h+1,[168,150,180],1); px(sx-1,sy,[34,28,40],.6); }
-    for(const [ax,ay,bx,by] of [[126,44,138,28],[132,46,146,34],[138,48,150,42]]){ lineP(ax,ay,bx,by,[64,52,72],.9); px(bx,by,[150,132,164]); }
-    lineP(126,44,150,42,[70,58,80],.7); lineP(169,94,178,98,[52,42,58],1); lineP(178,98,183,94,[52,42,58],1); px(184,93,[168,150,180]);
-    lineP(97,11,105,2,[206,196,166],1); lineP(98,12,106,3,[150,142,116],.8); lineP(101,7,107,6,[206,196,166],1);
-    lineP(104,13,112,5,[206,196,166],1); lineP(105,14,113,6,[150,142,116],.8); lineP(108,9,114,9,[206,196,166],1);
-    for(const [mx,my] of [[111,11],[114,16],[116,21]]){ lineP(mx,my,mx+5,my-5,[52,42,58],.9); px(mx+5,my-5,[150,146,170]); }
-    rct(90,14,9,1,[38,34,48],.85); px(93,16,[24,20,28]); px(92,15,[190,186,204],.45);
-    px(70,21,[190,186,200],.6); px(69,20,[190,186,200],.4); px(71,23,[20,18,24],.8);
-    lineP(69,22,63,20,[176,168,148],.7); lineP(63,20,59,22,[176,168,148],.55);
-    lineP(70,25,64,27,[176,168,148],.7); lineP(64,27,61,30,[176,168,148],.55); }
   function bakePixels(){ const d=new Uint8ClampedArray(W*H*4); bindOps(d);
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){ const L=landAt(x,y),Gl=lagAt(x,y),M=mtnAt(x,y),nz=fbm(x*0.12+1,y*0.12+2),fine=fbm(x*0.5+11,y*0.5+5); let c;
       if(Gl>0&&L>-4){ c=lp(LAGd,LAGs,cl(Gl,0,1)); if(Gl<0.10)c=SANDo; if(fine>0.72)c=lp(c,LAGs,0.25); }
@@ -32158,8 +32135,9 @@ const OW=(function(){
       let r=c[0]*vig,g=c[1]*vig,b=c[2]*vig;
       for(const G2 of GLOW){ const dx=x-G2[0],dy=y-G2[1],f=Math.exp(-(dx*dx+dy*dy)/(2*G2[3]*G2[3]))*G2[2],col=G2[4]==='w'?WARM:GOLDo; r+=col[0]*f*0.5; g+=col[1]*f*0.5; b+=col[2]*f*0.5; }
       const o=(y*W+x)*4; d[o]=r; d[o+1]=g; d[o+2]=b; d[o+3]=255; }
-    gDragon(); gCastle(126,40);
+    gPeaks();
     for(const [a,b] of EDGES){ const A=NODES[a],B=NODES[b]; lineP(A.x,A.y,B.x,B.y,SANDo,.95); lineP(A.x,A.y+1,B.x,B.y+1,SANDo,.6); }
+    gCastle(126,40);                                              // over the road, so the road stops at its gate
     gHamlet(NODES[IDXo.gateway].x-3,NODES[IDXo.gateway].y-6);
     gHigh(NODES[IDXo.highline].x,NODES[IDXo.highline].y);
     gOwlTown(NODES[IDXo.owltown].x,NODES[IDXo.owltown].y-2);

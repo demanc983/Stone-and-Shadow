@@ -1,4 +1,4 @@
-# Light & Stone — handover (newest section is at the BOTTOM: v5.20.3)
+# Light & Stone — handover (newest section is at the BOTTOM: v5.20.4)
 
 ## Shipped state
 - **Live build: v5.13.2** (see the v5.13.2 section). Before that: **v5.13.1**, **v5.13.0**, then **v5.12.5b.** `index.html` in this bundle is the deployed file; `game.js` is the
@@ -1902,3 +1902,6 @@ Christopher: POWER should not light some places by itself and not others. The ru
 - Page styles only: sideways, the small icons sit in two columns (`body.landFill.playing #topRight`), so the coin no longer covers POWER on short screens; SWITCH is a rounded rectangle, 72x42 upright and 66x38 sideways.
 - Held for his approval, NOT in the game: Arlo on pressing POWER in the dark cave, "My amulet's glowing - look, there's an old torch!"
 - Part 3 (mock-up only, not in the live game): the new powers get their own button, WAVE for Arlo and CALL for Axel, above a smaller POWER. No holding.
+
+## v5.20.4 (28 Dec 2026) - Dragon Hill on the travel map matches the Great Owl's map
+Drawing only; no save is touched. In `OW`: `gPeaks()` (grey peaks at every `DRG` point, clear of the castle) replaces `gDragon()`, and `gCastle(126,40)` is now the black castle on its green ridge behind one long wall, the same shapes and places as the Great Owl's library map, in night colours. The castle is drawn AFTER the roads, so the north road stops at its gate. Guarded in harness.js, which fails if the peaks, the wall or the tall turret go.
