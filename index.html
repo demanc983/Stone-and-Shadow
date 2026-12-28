@@ -4647,7 +4647,9 @@ const OWLPAL={
   tawny  :{body:'#c08a52',bodySh:'#9a6a3a',belly:'#f2d9ac',face:'#ecd2a4'}
 };
 const TALK_ALIAS={ 'The Pike Prince':['fkprince'], 'Flip':['flipflop'], 'Flop':['flipflop'], 'Tinker Mo':['moss','hlmo'], 'Sir Aldric':['aldric','sf_aldric'], 'Slip':['slip'], 'Townsfowl':['townowl'], 'Petey':['benparrot'], 'Soldier':['hlguard0','hlguard1'] };
-const TALK_TOP={ hlparrot:22, hlape:27, capnred:36, sue:26, steward:40, slip:27, marina:26, sunfish:22, standfish:27, dog:16, horse:26, npc:25 };
+const TALK_ID={ rusty:28, hl_oldben:33, pat1:15, pat2:15, mortar:17 };                    // v5.20.1: measured off the screen, hats and showers and all
+function talkTop(o){ return TALK_ID[o.id]||TALK_TOP[o.kind]||25; }
+const TALK_TOP={ hlparrot:22, hlape:27, capnred:50, sue:26, steward:46, slip:27, marina:32, sunfish:34, standfish:34, dog:16, horse:26, npc:25 };
 function talkPage(){ try{ return (Dialogue.active && Dialogue.pages && Dialogue.pages[Dialogue.i]) || null; }catch(e){ return null; } }
 function talkIs(o,pg){ if(!pg||!pg.spkr||!o) return false; const n=pg.spkr; if(o.name===n) return true; const a=TALK_ALIAS[n]; return !!(a&&a.indexOf(o.id)>=0); }
 function talkWho(map,pg){                        // whoever the page belongs to, in this room. Three Owl Watch share one name: it is the one the boys are standing by
@@ -4657,14 +4659,23 @@ function talkWho(map,pg){                        // whoever the page belongs to,
   return b; }
 function talkBoy(h,pg){ return !!(pg && h && ((pg.cls===h.kind) || pg.spkr==='Arlo & Axel')); }
 let _tkDepth=0,_tkAt=[];
-function talkCloud(o,sx,sy,map){ _tkAt.push([(o.px!=null?o.px:sx)+8, (o.py!=null?o.py:sy)+15-(o.id==='rusty'?31:TALK_TOP[o.kind]||25)*((o.kind==='hlape'&&map.name==='hlroom_h1')?2:1)]); }
+function talkCloud(o,sx,sy,map){ _tkAt.push([(o.px!=null?o.px:sx)+8, (o.py!=null?o.py:sy)+15-talkTop(o)*((o.kind==='hlape'&&map.name==='hlroom_h1')?2:1)]); }
 function talkPop(){ if(_tkDepth){ _tkDepth=0; ctx.restore(); } }
 function talkPush(cx,by,top){ const t=(G.uiT||0), a=Math.sin(t*0.34), b=Math.abs(Math.sin(t*0.17)); _tkAt.push([cx,by-top]); _tkDepth=1;
   ctx.save(); talkSway(ctx,cx,by); }
 function talkSway(g,cx,by){ const t=(G.uiT||0), a=Math.sin(t*0.34), b=Math.abs(Math.sin(t*0.17)); g.translate(cx,by); g.rotate(Math.sin(t*0.11)*0.035); g.scale(1+a*0.03,1-a*0.045); g.translate(-cx,-by-b*1.2); }
-function drawTalkBubbles(){ const t=(G.uiT||0); for(const [x0,y0] of _tkAt){ const x=Math.round(x0), y=Math.round(y0);
+/* v5.20.1 (Christopher): the cloud never gets in the way. _tkHd holds every face on the screen, a boy's with his hearts
+   and his marker; talkSpot puts the cloud over its speaker, or in the nearest place that covers nobody and is on the screen. */
+let _tkHd=[];
+function talkHead(x,y,top,k,boy){ k=k||1; const T=(top+(boy?4:0))*k; _tkHd.push([x-8*k,y-T+(boy?1:2),16*k,(boy?20:12)*k]); }
+function talkSpot(x,y,B){ let best=null,bs=1e9; for(const dy of [0,-4,-8,4,-12,8,-16,12,16,20]) for(const dx of [0,4,-4,8,-8,12,-12,16,-16,20,-20,24,-24,30,-30]){
+    const c=Math.abs(dx)+Math.abs(dy)*1.1; if(c>=bs) continue; const l=x+dx-8, t=y+dy-8, r=l+17, b=t+10; let o=0;
+    if(B) o+=Math.max(0,B[0]+1-l)+Math.max(0,r+1-B[2])+Math.max(0,B[1]+1-t)+Math.max(0,b+1-B[3]);
+    for(const h of _tkHd){ const w=Math.min(r,h[0]+h[2])-Math.max(l,h[0]), q=Math.min(b,h[1]+h[3])-Math.max(t,h[1]); if(w>0&&q>0) o+=w*q; }
+    const s=c+o*40; if(s<bs){ bs=s; best=[x+dx,y+dy]; } if(!c&&!o) return best; } return best; }
+function drawTalkBubbles(B){ const t=(G.uiT||0); for(const [x0,y0] of _tkAt){ const [x,y]=talkSpot(Math.round(x0),Math.round(y0),B); _tkHd.push([x-8,y-8,17,10]);
     R(x-7,y-7,15,7,'#2a1a10'); R(x-8,y-6,17,5,'#2a1a10'); R(x-6,y-6,13,5,'#fffaf0'); R(x-7,y-5,15,3,'#fffaf0'); R(x-2,y,5,1,'#2a1a10'); R(x-1,y+1,3,1,'#2a1a10'); R(x-1,y-1,3,2,'#fffaf0');
-    for(let i=0;i<3;i++) R(x-4+i*4,y-4-(Math.sin(t/7-i*0.9)>0.3?1:0),2,2,'#5a4030'); } _tkAt.length=0; }
+    for(let i=0;i<3;i++) R(x-4+i*4,y-4-(Math.sin(t/7-i*0.9)>0.3?1:0),2,2,'#5a4030'); } _tkAt.length=0; _tkHd.length=0; }
 function owlIsSpeaking(o){                                     // v5.7.0: is THIS owl the one talking right now?
   try{ if(!o||!o.name||!Dialogue.active) return false; const pg=Dialogue.pages&&Dialogue.pages[Dialogue.i];
     return !!(pg && pg.spkr===o.name); }catch(e){ return false; } }
@@ -4703,10 +4714,11 @@ function drawOwlNPC(nx,ny,facing,walk,o){ if(o.armour==='rusty'&&!o._big){ const
     if(o.armour==='rusty'){ R(cx-5,by-8,10,2,red); R(cx-1,by-8,2,5,red); }
     R(cx-6,by-15,12,3,gold); R(cx-6,by-15,12,1,'#fff0b0');                                        // helm brim
     R(cx-4,by-18,8,4,gold); R(cx-4,by-18,8,1,'#fff0b0');                                          // helm dome
-    if(o.armour==='rusty'){ R(cx-8,by-10,4,3,gold); R(cx-8,by-10,4,1,'#fff0b0'); R(cx+4,by-10,4,3,gold); R(cx+4,by-10,4,1,'#fff0b0'); R(cx-8,by-7,3,1,goldSh); R(cx+5,by-7,3,1,goldSh);   // shoulder plates
-      R(cx-3,by-20,6,2,red); R(cx-2,by-22,5,2,red); R(cx,by-23,4,1,'#d8604f'); R(cx+3,by-20,2,3,'#8c2c26');                 // the plume, swept back
+    if(o.armour==='rusty'){ for(const m of [-1,1]){ const D=(x,y,a,b,c)=>{ g.fillStyle=c; g.beginPath(); g.ellipse(cx+m*x,by-y,a,b,0,Math.PI,Math.PI*2); g.closePath(); g.fill(); };      // v5.20.1 (Christopher): round shoulder pads - a dome, with a second plate under it
+        D(6.9,4.8,3.2,2.6,'#5a3d0a'); D(6.9,5.4,2.5,1.9,goldSh); D(6.7,6.6,4,3.9,'#5a3d0a'); D(6.7,7.4,3.2,2.5,gold); g.fillStyle='#fff0b0'; g.fillRect(cx+m*6.7-1.6,by-9.4,3.2,0.8); }
+      R(cx-2,by-19,4,1,red); R(cx-1,by-20,2,1,'#d8604f');                                                                  // a short, stiff crest
       if(facing!=='up'){ R(cx+headX-4+ed,by-15,3,1,'#3a1c14'); R(cx+headX+1+ed,by-15,3,1,'#3a1c14'); } }                    // and a brow that means it
-    if(o.sword){ R(cx+6,by-8,1,9,'#cfd3da'); R(cx+5,by-1,3,2,'#8a7048'); } }
+    if(o.sword){ const q=o.armour==='rusty'?2:0; R(cx+6+q,by-8+q*2,1,9-q*2,'#cfd3da'); R(cx+5+q,by-1,3,2,'#8a7048'); } }
   if(o.bow){ g.strokeStyle='#e8c24a'; g.lineWidth=1; g.beginPath(); g.arc(cx-8,by-8,6,-1.1,1.1); g.stroke(); }   // golden bow at her side
   if(o.bow||o.quiver){                                                                            // v5.7.0: Glide always wears a quiver of arrows over her shoulder
     R(cx+5,by-16,3,9,'#6e4a2a'); R(cx+5,by-16,3,1,'#8a5f34'); R(cx+7,by-16,1,9,'#4e3320');         // the quiver, slung on her back
@@ -6815,7 +6827,7 @@ function drawFX(camx,camy){
   /* v5.10.2 (Christopher #4): Toot wears one too while he is the one talking - a shopkeeper
      who has just called across his own shop should be as obvious as a pointed wing. */
   if(G._tootRing && G.map && G.map.name==='tootbooks' && !talkPage()){                // v5.20.0: the cloud. While his box is open the render already puts it there
-    const to=G.map.objects.find(o=>o.id==='toot'); if(to){ talkCloud(to,to.tx*TILE,to.ty*TILE,G.map); drawTalkBubbles(); } }
+    const to=G.map.objects.find(o=>o.id==='toot'); if(to){ talkCloud(to,to.tx*TILE,to.ty*TILE,G.map); } }
   if(G._scratchRing){ const sc=scratchObj();
     if(sc){ const cx=sc.tx*TILE+8-camx, cy=sc.ty*TILE+6-camy, t=(G.time||0);
       const rr=13+Math.sin(t*0.10)*2;
@@ -11141,7 +11153,11 @@ function hlTalkRingLX(wx,wy,k,top){
    other ape in the room drops theirs, so exactly one is lit at a time. The same lookup tells
    drawHlApe which ape to animate. */
 let _lxTk=[];
-function lxTalkFlush(){ const z=LX_Cam.z; for(const [x,y] of _lxTk){ const P=LX_W2S(x,y); ctx.save(); ctx.setTransform(z,0,0,z,Math.round(P[0]),Math.round(P[1])); _tkAt.length=0; _tkAt.push([0,0]); drawTalkBubbles(); ctx.restore(); } _lxTk.length=0; }
+function lxTalkFlush(){ if(!_lxTk.length) return; const z=LX_Cam.z, X=Math.round(LX_VIEW.w/2-LX_Cam.x*z), Y=Math.round(LX_VIEW.h/2-LX_Cam.y*z);   // v5.20.1: clear of every face out on the boards
+  _tkHd.length=0; _tkAt.length=0; for(const h of [LX_lead,LX_follow]) if(h) talkHead(h.x+8,h.y+16,28,1,1);
+  if(LX_MAP==='village'){ for(const a of LX_APE_PREVIEW()) talkHead(a.x,a.y+16,27,a.kit==='guard'?HL_GUARD_SCALE:1); if(G._lsFol) talkHead(G._lsFol.x+8,G._lsFol.y+16,27); }
+  for(const q of _lxTk) _tkAt.push(q); _lxTk.length=0;
+  ctx.save(); ctx.setTransform(z,0,0,z,X,Y); try{ drawTalkBubbles([-X/z,-Y/z,(LX_VIEW.w-X)/z,(LX_VIEW.h-Y)/z]); }finally{ ctx.restore(); } }
 let _hlSpkKit=null, _hlSpkPage=-2, _hlSpkGest=null;   // v5.10.14b: the gesture the CURRENT page asked for
 function hlSpeakerKit(){
   try{
@@ -23724,7 +23740,7 @@ function gameOver(){ /* no combat in Part 1 */ }
 /* ============================================================================
    UI, DIALOGUE, RENDER, LOOP, INIT
    ============================================================================ */
-const GAME_VERSION='5.20.0';   // set this to match the Release Title on GitHub for each release
+const GAME_VERSION='5.20.1';   // set this to match the Release Title on GitHub for each release
 const el={};
 ['objText','objective','objHint','modePill','dialog','dlgSpkr','dlgText','dlgNext','toast','toastBig','toastSmall',
  'flash','filmCap','overlay','titleCard','panelCard','controlsCard','btnMenu','btnContinue','btnStart','btnPart2','btnSettings','backFromControls','chapterCard','chapterText',
@@ -26053,12 +26069,12 @@ function render(){
     if(cs.car&&cs.car.active) list.push({y:cs.car.y+22,car:cs.car});
     if(cs.officer&&cs.officer.active) list.push({y:cs.officer.y+16,officer:cs.officer}); }
   try{ drawDigHeaps(map); }catch(e){}                       // v5.15.0 (Christopher #18)
-  list.sort((a,b)=>a.y-b.y); const _tpg=talkPage(), _tko=talkWho(map,_tpg); _tkAt.length=0;
+  list.sort((a,b)=>a.y-b.y); const _tpg=talkPage(), _tko=talkWho(map,_tpg); _tkAt.length=0; _tkHd.length=0;
   list.push({y:1e9,z:1});
   for(const it of list){
    talkPop(); if(it.z) continue;
-   try{ if(_tpg){ const o=it.o,h=it.h; if(h&&!h.hidden&&talkBoy(h,_tpg)) talkPush(h.x+8,h.y+15,(h.kind==='finn'?30:27)*((map.name==='gwtower'||map.name==='fktower'||map.name==='hlroom_h1')?2:1)); else if(it.officer&&_tpg.spkr==='Police Officer') talkPush(it.officer.x+8,it.officer.y+15,26); else if(it.driver&&_tpg.spkr==='Driver') talkPush(it.driver.x+8,it.driver.y+15,26); else if(o&&o===_tko){
-        const ox=(o.px!=null?o.px:o.tx*TILE)+8+(_tpg.spkr==='Flip'?-20:_tpg.spkr==='Flop'?20:0), oy=(o.py!=null?o.py:o.ty*TILE)+15; talkPush(ox,oy,(o.id==='rusty'?31:TALK_TOP[o.kind]||25)*((o.kind==='hlape'&&map.name==='hlroom_h1')?2:1)); } }
+   try{ if(_tpg){ const o=it.o,h=it.h; if(h&&!h.hidden&&talkBoy(h,_tpg)) talkPush(h.x+8,h.y+15,32*((map.name==='gwtower'||map.name==='fktower'||map.name==='hlroom_h1')?2:1)); else if(it.officer&&_tpg.spkr==='Police Officer') talkPush(it.officer.x+8,it.officer.y+15,26); else if(it.driver&&_tpg.spkr==='Driver') talkPush(it.driver.x+8,it.driver.y+15,26); else if(o&&o===_tko){
+        const ox=(o.px!=null?o.px:o.tx*TILE)+8+(_tpg.spkr==='Flip'?-20:_tpg.spkr==='Flop'?20:0), oy=(o.py!=null?o.py:o.ty*TILE)+15; talkPush(ox,oy,talkTop(o)*((o.kind==='hlape'&&map.name==='hlroom_h1')?2:1)); } }
     if(it.mk){ drawSkyDummy(it.mk); continue; } if(it.sl){ drawSkyLesson(it.sl===2); continue; }      // v5.16.0: a Sky Tree lesson
     if(it.h){ if(map.name==='gwtower'||map.name==='fktower'||map.name==='hlroom_h1'){ const _h=it.h, _cx=_h.x+8, _by=_h.y+15;   // the lamp-room is drawn at cinematic scale, so the boys stand up to match it
         ctx.save(); ctx.translate(_cx,_by); ctx.scale(2,2); ctx.translate(-_cx,-_by); drawHero2(_h,0,0); ctx.restore(); }
@@ -26255,7 +26271,8 @@ function render(){
   if(map.name==='hlroom_h8'){ try{ drawHlPlayOver(ctx); }catch(e){} }      // v5.14.7
   if(map.name==='hlcave'){ try{ drawHlCaveOver(); }catch(e){} }             // v5.15.2
   if(G.hlDoor){ try{ drawHlKeyScene(ctx); }catch(e){} }                    // v5.15.0
-  try{ drawTalkBubbles(); }catch(e){}
+  if(_tkAt.length){ const S=(map.name==='gwtower'||map.name==='fktower'||map.name==='hlroom_h1')?2:1;
+    for(const it of list){ if(it.h&&!it.h.hidden) talkHead(it.h.x+8,it.h.y+15,28,S,1); else if(it.o&&!it.o.hidden&&(it.o.kind==='npc'||TALK_TOP[it.o.kind])) talkHead((it.o.px!=null?it.o.px:it.o.tx*TILE)+8,(it.o.py!=null?it.o.py:it.o.ty*TILE)+15,talkTop(it.o),(it.o.kind==='hlape'&&S===2)?2:1); } }
   } finally { if(ctx.restoreTo) ctx.restoreTo(_d0); else ctx.restore(); }   // always unwind to baseline — never leave the transform/stack dirty for the next frame
   drawTodWash(map);                                    // day -> dusk lighting wash (outdoors), under the HUD
   if(map.name==='gateway') drawGatewayGlow(map,camx,camy,Z);   // lamp + festoon glow punches through the dusk
@@ -26264,6 +26281,7 @@ function render(){
   if(map.name==='fkpipes'||map.name==='fkpipes2'||map.name==='fkpipes3') drawPipeDark(camx,camy,Z); if(G.tridentGrow) drawTridentGrow(camx,camy,Z);          // pitch dark \u2014 Arlo lights the way
   if(G.showerHandoff && map.name==='fkpipes3') drawShowerHandoff();          // #6: the shower passing through the bars
   drawWind();                                          // a gust of leaves sweeps across the screen (screen-space)
+  if(_tkAt.length){ ctx.save(); if(Z!==1) ctx.scale(Z,Z); ctx.translate(-camx,-camy); try{ drawTalkBubbles([camx,camy,camx+NW/Z,camy+NH/Z]); }catch(e){ _tkAt.length=0; } ctx.restore(); }   // v5.20.1
   // HUD: hearts/energy over heroes
   const _behindDoors = (map.name==='hlground' && G.hlLift && hlBoysBehindDoors());   // v5.11.3b: hearts and marker vanish with the boys
   for(const h of heroes()){ if(h.arrHide || G.hlPlay || _behindDoors || (G.swing&&G.swing.h===h)) continue; drawHeartsOver(h,camx,camy,Z); }   // v5.12.3: no hearts over a boy on the bars

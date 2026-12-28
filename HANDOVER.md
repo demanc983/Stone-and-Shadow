@@ -1,4 +1,4 @@
-# Light & Stone — handover (newest section is at the BOTTOM: v5.20.0)
+# Light & Stone — handover (newest section is at the BOTTOM: v5.20.1)
 
 ## Shipped state
 - **Live build: v5.13.2** (see the v5.13.2 section). Before that: **v5.13.1**, **v5.13.0**, then **v5.12.5b.** `index.html` in this bundle is the deployed file; `game.js` is the
@@ -1882,3 +1882,10 @@ Drawing only: no map, object, flag or save field changed.
 - **Music is unchanged on purpose.** His son found new arrangements loud and scary and prefers the older style everywhere, the beacon included.
 - Not done: the travel-map plate of Rowledge still shows tan roads.
 - Part 3 beacon colours: Gateway green, High Line gold, Lake blue. Mock-up "The Night of the Beacon": https://claude.ai/artifact/9k2c1Wr2RgtxP3S3Kkhwz1
+
+
+## v5.20.1 (28 Dec 2026) - the cloud gets out of the way; Rusty's armour
+
+- **The cloud** never covers a face, a boy's hearts or his marker, and never leaves the screen. `_tkHd` = every face on the screen (`talkHead`), `talkSpot` = the nearest clear place, `talkTop(o)` = how tall a character really is (`TALK_ID` for one person, `TALK_TOP` for a kind; measured off the screen). A new tall character needs an entry. Clouds are drawn after the dark, before the hearts; on the boards by `lxTalkFlush`.
+- **Rusty:** a short stiff crest (the tall plume looked like a Christmas hat) and round, two-plate shoulder pads.
+- **Hearts:** drawn on every ordinary map; NOT on the High Line's outside boards (`drawLx`), the forest map, or before an ambush fight starts. Christopher has asked how to make this consistent - see the thread before building.

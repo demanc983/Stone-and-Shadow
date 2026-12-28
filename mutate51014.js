@@ -1556,7 +1556,7 @@ const M = [
   ["5.20.0: a shut box still talks", "return (Dialogue.active && Dialogue.pages && Dialogue.pages[Dialogue.i]) || null;", "return (Dialogue.pages && Dialogue.pages[Dialogue.i]) || null;"],
   ["5.20.0: nobody moves", "function talkSway(g,cx,by){ const t=(G.uiT||0)", "function talkSway(g,cx,by){ const t=0"],
   ["5.20.0: the cloud in his middle", "_tkAt.push([cx,by-top]); _tkDepth=1;", "_tkAt.push([cx,by]); _tkDepth=1;"],
-  ["5.20.0: clouds pile up", "'#5a4030'); } _tkAt.length=0; }", "'#5a4030'); } }"],
+  ["5.20.0: clouds pile up", "_tkAt.length=0; _tkHd.length=0; }", "}"],
   ["5.20.0: the boards still ring", "if(pg.cls!=='finn'&&pg.cls!=='bram') _lxTk.push([wx,wy-(top||27)*(k||1)]); return; }", "return; }"],
   ["5.20.0: lines on the paths again", "function tilePath(g,sx,sy,vx,vy){          // a trodden dirt road: no lines, no squares", "function tilePath(g,sx,sy,vx,vy){ g.fillStyle='#a98b5c'; g.fillRect(sx,sy,TILE,1); "],
   ["5.20.0: the ground breaks at a tile", "const p=gLat(ix,iy), q=gLat(ix+1,iy)", "const p=gLat(ix,iy), q=gLat(ix+9,iy)"],
@@ -1570,6 +1570,17 @@ const M = [
   ["5.20.0: Rusty stays marked", "finally{ c.restore(); o._big=0; } return;", "finally{ c.restore(); } return;"],
   ["5.20.0: Rose has no cloud", "{ o.ringT-=0.5; talkCloud(o,sx,sy,map); }", "{ o.ringT-=0.5; }"],
   ["5.20.0: her cloud never goes", "{ o.ringT-=0.5; talkCloud(o,sx,sy,map); }", "{ talkCloud(o,sx,sy,map); }"],
+  ["5.20.1: Rusty's hat is back", "R(cx-1,by-20,2,1,'#d8604f');", "R(cx-1,by-23,2,4,'#d8604f');"],
+  ["5.20.1: Rusty has one shoulder", "for(const m of [-1,1]){ const D=", "for(const m of [1]){ const D="],
+  ["5.20.1: over a face", "if(w>0&&q>0) o+=w*q; }", "}"],
+  ["5.20.1: off the screen", "if(B) o+=Math.max(0,B[0]+1-l)", "if(0) o+=Math.max(0,B[0]+1-l)"],
+  ["5.20.1: two clouds in one place", " _tkHd.push([x-8,y-8,17,10]);", ""],
+  ["5.20.1: Stewie's helmet", "steward:46,", "steward:36,"],
+  ["5.20.1: Red's shower", "capnred:50,", "capnred:36,"],
+  ["5.20.1: Ben's hat", "hl_oldben:33,", "hl_oldben:27,"],
+  ["5.20.1: the boys have no faces", "if(it.h&&!it.h.hidden) talkHead(", "if(0) talkHead("],
+  ["5.20.1: nobody else has a face", "else if(it.o&&!it.o.hidden&&(it.o.kind==='npc'||TALK_TOP[it.o.kind])) talkHead(", "else if(0) talkHead("],
+  ["5.20.1: faces on the boards", "for(const h of [LX_lead,LX_follow]) if(h) talkHead(", "for(const h of []) if(h) talkHead("],
 ];
 
 let bad = 0;
