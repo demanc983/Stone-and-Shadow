@@ -4554,6 +4554,8 @@ function drawCaveEnt(sx,sy){ const g=ctx, by=sy+TILE;                          /
   g.fillStyle=DK; g.fillRect(sx+8,by-8,1,4); g.fillRect(sx+41,by-7,1,3);       // old cracks
   R(sx+18,by-2,12,1,LT); R(sx+17,by-1,14,1,ST); }                              // worn step at the mouth
 let _caveL=null;
+function caveTorch(){ const m=G&&G.maps&&G.maps.cave; return (m&&m.objects.find(o=>o.cave))||null; }
+function caveTorchSync(){ const o=caveTorch(); if(o && G.flags && G.flags.p2_caveLit && !o.lit) o.lit=true; }      // a save from when his amulet lit the whole cave: the torch is burning already
 function drawCaveDark(camx,camy,Z){
   const lit=G.flags&&G.flags.p2_caveLit;
   try{
@@ -4569,7 +4571,11 @@ function drawCaveDark(camx,camy,Z){
         gr.addColorStop(0,'rgba(0,0,0,0.55)'); gr.addColorStop(1,'rgba(0,0,0,0)');
         c.fillStyle=gr; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); }
       c.globalCompositeOperation='source-over'; }
+    if(!lit){ c.globalCompositeOperation='destination-out'; const hole=(wx,wy,r0,a)=>{ const x=(wx-camx)*Z, y=(wy-camy)*Z, r=r0*Z, gr=c.createRadialGradient(x,y,1,x,y,r); gr.addColorStop(0,'rgba(0,0,0,'+a+')'); gr.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=gr; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); };
+      const o=caveTorch(), t=G.uiT||0; if(o) hole(o.tx*TILE+8,o.ty*TILE+4,17,0.62+0.12*Math.sin(t/11)); if(G.finn&&G.finn.powT>0) hole(G.finn.x+8,G.finn.y+6,58,0.95);
+      c.globalCompositeOperation='source-over'; }
     ctx.drawImage(_caveL,0,0);
+    if(!lit){ const o=caveTorch(), t=G.uiT||0; if(o){ const x=(o.tx*TILE+8-camx)*Z, y=(o.ty*TILE+4-camy)*Z; ctx.save(); ctx.globalCompositeOperation='lighter'; const q=ctx.createRadialGradient(x,y,0.5,x,y,13*Z); q.addColorStop(0,'rgba(255,140,60,'+(0.55+0.15*Math.sin(t/11)).toFixed(2)+')'); q.addColorStop(1,'rgba(255,120,40,0)'); ctx.fillStyle=q; ctx.fillRect(x-13*Z,y-13*Z,26*Z,26*Z); ctx.restore(); } }   // the ember: something to walk towards in the pitch dark
   }catch(e){}
 }
 function drawPipe(sx,sy,o){                                   // a WIDE raised green service pipe opening out of the ground (Fish King Lake, SE)
@@ -19395,9 +19401,6 @@ function onPower(h){
   h.powT=(G.flags.p2_amuletLv4? POW_DUR_LV4 : G.flags.p2_amuletLv3? POW_DUR_LV3 : G.flags.p2_amuletLv2? POW_DUR_LV2 : POW_DUR); Sound.power();   // 3s -> 6s (cave crystal) -> 10s (Stronger Power Potion)
   if(G.flags.forestRevealed && !G.flags.crystalLifted) h.gateArmed=true;   // charged: now face the gate/crystal and press OPEN
   if(h.kind==='finn'){
-    if(G.mapName==='cave' && !G.flags.p2_caveLit){ G.flags.p2_caveLit=true; Sound.chime&&Sound.chime();
-      openDialog([{spkr:'Arlo',cls:'finn',text:'My amulet\u2019s glowing\u2014 there! The whole cave\u2019s lit up now.'}]);
-      try{ saveGame(); }catch(e){} }
     h.invisible=true;
     fxPop(h.x+8,h.y,'Vanish','#aef2ff'); fxBurst(h.x+8,h.y+8,12,['#aef2ff','#6fd0e0','#ffffff'],{up:.4,grav:.02,max:26});
   } else {
@@ -19914,8 +19917,10 @@ function doInteract(h,o){
     if(h.powT<=0){ openDialog([{spkr:'Arlo',cls:'finn',text:'Let me call my Light first \u2014 then I can set it burning.'}]); return; }
     o.lit=true; Sound.chime&&Sound.chime();
     fxBurst(o.tx*TILE+8,o.ty*TILE+6,12,['#ffd479','#ffee9c','#ffffff'],{up:.4,grav:.03,max:26});
+    if(o.cave) G.flags.p2_caveLit=true;
     fxPop(o.tx*TILE+8,o.ty*TILE,'Journey saved','#ffe39a');
     try{ saveGame(); }catch(e){}
+    if(o.cave) openDialog([{spkr:'Arlo',cls:'finn',text:'My amulet\u2019s glowing\u2014 there! The whole cave\u2019s lit up now.'}]);
     return; }
   if(o.interact==='smashwall'){                                       // SMASH: the stone bursts, and there is the wall it broke
     if(!(G.flags&&G.flags.p2_ot_metGale)){                            // v5.9.2 (#4): Gale asks first
@@ -22521,7 +22526,7 @@ function gameOver(){ /* no combat in Part 1 */ }
 /* ============================================================================
    UI, DIALOGUE, RENDER, LOOP, INIT
    ============================================================================ */
-const GAME_VERSION='5.20.2';   // set this to match the Release Title on GitHub for each release
+const GAME_VERSION='5.20.3';   // set this to match the Release Title on GitHub for each release
 const el={};
 ['objText','objective','objHint','modePill','dialog','dlgSpkr','dlgText','dlgNext','toast','toastBig','toastSmall',
  'flash','filmCap','overlay','titleCard','panelCard','controlsCard','btnMenu','btnContinue','btnStart','btnPart2','btnSettings','backFromControls','chapterCard','chapterText',
@@ -25974,6 +25979,7 @@ function loop(){
         if(e){ const ex=e.tx*TILE+8, ey=e.ty*TILE+8;
           if(Math.hypot(G.finn.x+8-ex,G.finn.y+8-ey)<32 || Math.hypot(G.bram.x+8-ex,G.bram.y+8-ey)<32){ G.flags.p2_ericMet=true; greetFaceWave(e,null,ericIntro); } } }
       if(G.part===2 && G.map && G.map.objects){ for(const o2 of G.map.objects){ if(o2.kind==='npc' && (o2.greetWave>0||o2.greetTalk||o2.greetFn)) tickGreet(o2); } }
+      if(G.part===2 && G.mapName==='cave' && G.flags.p2_caveLit) caveTorchSync();
       if(G.part===2 && G.mapName==='cave' && !G.flags.p2_caveLit && !G._caveDarkSaid && !Dialogue.active){
         G._caveDarkSaid=true; openDialog([{spkr:'Axel',cls:'bram',text:'It\u2019s too dark \u2014 how can we see?!'}]); }   // the Registrar records every portal arrival
       updateTod();                                     // day -> dusk cycle (advances outdoors, incl. the portal walk)
@@ -26523,6 +26529,7 @@ function buildCave(){
   m.set(4,6,'path'); addDoor(m,4,6,'gateway',17,4);
   m.obj('trunk',4,2,{interact:'p2trunk',open:false});                        // locked — its key waits in another realm
   m.obj('boulder',7,2,{});
+  m.obj('pipetorch',1,4,{interact:'lighttorch',lit:false,solid:false,cave:true,baseY:5*TILE});   // v5.20.3 (Christopher): on the rock, a step from the way in. LAST in the list: saves go by index
   m.spawn.bram=tilepx(3,4); m.spawn.finn=tilepx(5,4);
   bakeMap(m); return m;
 }

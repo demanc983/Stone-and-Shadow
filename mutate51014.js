@@ -1589,6 +1589,17 @@ const M = [
   ["5.20.1: the boys have no faces", "if(it.h&&!it.h.hidden) talkHead(", "if(0) talkHead("],
   ["5.20.1: nobody else has a face", "else if(it.o&&!it.o.hidden&&(it.o.kind==='npc'||TALK_TOP[it.o.kind])) talkHead(", "else if(0) talkHead("],
   ["5.20.1: faces on the boards", "for(const h of [LX_lead,LX_follow]) if(h) talkHead(", "for(const h of []) if(h) talkHead("],
+  /* v5.20.3 */
+  ['CAVE: POWER lights the cave again', "  if(h.kind==='finn'){\n    h.invisible=true;", "  if(h.kind==='finn'){\n    if(G.mapName==='cave') G.flags.p2_caveLit=true;\n    h.invisible=true;"],
+  ['CAVE: the torch does not light the cave', "    if(o.cave) G.flags.p2_caveLit=true;\n", ""],
+  ['CAVE: any torch lights the cave', "    if(o.cave) G.flags.p2_caveLit=true;\n", "    G.flags.p2_caveLit=true;\n"],
+  ['CAVE: he says nothing when it lights', "    if(o.cave) openDialog([", "    if(false) openDialog(["],
+  ['CAVE: an old save has a dead torch', "if(o && G.flags && G.flags.p2_caveLit && !o.lit) o.lit=true;", ""],
+  ['CAVE: the torch burns before it is lit', "if(o && G.flags && G.flags.p2_caveLit && !o.lit) o.lit=true;", "if(o) o.lit=true;"],
+  ['CAVE: the old save is never checked', "if(G.part===2 && G.mapName==='cave' && G.flags.p2_caveLit) caveTorchSync();", ""],
+  ['CAVE: no ember', "if(o) hole(o.tx*TILE+8,o.ty*TILE+4,17,", "if(0) hole(o.tx*TILE+8,o.ty*TILE+4,17,"],
+  ['CAVE: no pool of light round Arlo', "if(G.finn&&G.finn.powT>0) hole(", "if(0) hole("],
+  ['CAVE: the torch goes first and shifts the saves', "  m.obj('boulder',7,2,{});\n  m.obj('pipetorch',1,4,{interact:'lighttorch',lit:false,solid:false,cave:true,baseY:5*TILE});", "  m.obj('pipetorch',1,4,{interact:'lighttorch',lit:false,solid:false,cave:true,baseY:5*TILE});\n  m.obj('boulder',7,2,{});"],
 ];
 
 let bad = 0;

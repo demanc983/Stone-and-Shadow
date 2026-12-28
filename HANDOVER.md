@@ -1,4 +1,4 @@
-# Light & Stone — handover (newest section is at the BOTTOM: v5.20.2)
+# Light & Stone — handover (newest section is at the BOTTOM: v5.20.3)
 
 ## Shipped state
 - **Live build: v5.13.2** (see the v5.13.2 section). Before that: **v5.13.1**, **v5.13.0**, then **v5.12.5b.** `index.html` in this bundle is the deployed file; `game.js` is the
@@ -1893,3 +1893,12 @@ Drawing only: no map, object, flag or save field changed.
 ## v5.20.2 (28 Dec 2026) - hearts wherever the boys can walk about
 
 Christopher's rule: if you can walk about, you can see your hearts. `LX_drawBoy` queues each boy it paints on foot in `_lxHt`; `lxHearts()` (end of `drawLx`) puts his hearts over him, and the marker over the one being played. An ambush shows them from `reveal`. Still hidden on purpose: the travel map, the bars, the Great Hall's show, story scenes, and behind the lift's shut doors. Nothing saved changed: `hearts` was always on the boy.
+
+## v5.20.3 (28 Dec 2026) - a torch in the Olde Cave, and tidier buttons
+Christopher: POWER should not light some places by itself and not others. The rule for the whole game is now: POWER makes Arlo glow, and a TORCH is what lights a place.
+- `buildCave`: a `pipetorch` with `cave:true` at (1,4), LAST in the object list (saves go by index). `onPower` no longer sets `p2_caveLit`; lighting that torch does, with Arlo's existing line word for word.
+- `drawCaveDark`: before it is lit, a faint ember shows where the torch is, and Arlo has a pool of light round him while his Light lasts.
+- `caveTorchSync()`: a cave already lit in an old save has its torch burning. Tested with a 5.20.2 save.
+- Page styles only: sideways, the small icons sit in two columns (`body.landFill.playing #topRight`), so the coin no longer covers POWER on short screens; SWITCH is a rounded rectangle, 72x42 upright and 66x38 sideways.
+- Held for his approval, NOT in the game: Arlo on pressing POWER in the dark cave, "My amulet's glowing - look, there's an old torch!"
+- Part 3 (mock-up only, not in the live game): the new powers get their own button, WAVE for Arlo and CALL for Axel, above a smaller POWER. No holding.

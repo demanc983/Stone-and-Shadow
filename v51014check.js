@@ -3924,5 +3924,28 @@ console.log('--- v5.15.1 ---');
       T.G.state='play'; T.Dialogue.active=false; }
     global.setTimeout=rt2; }
 
+
+/* ============================ v5.20.3: the torch in the Olde Cave ============================ */
+{ const src=require('fs').readFileSync(require('path').join(__dirname,'game.js'),'utf8');
+  const start2=()=>{ T.startGame(2); T.devJumpRenownDone(); T.G.innSeq=T.G.ericSeq=T.G.arrival=null; T.G.frozen=false; T.G.flags.powers=true; };
+  const flushD=()=>{ const o=[]; let n=0; while(T.Dialogue.active&&n++<60){ const p=T.Dialogue.pages[T.Dialogue.i]; if(p&&o[o.length-1]!==p.text) o.push(p.text); T.Dialogue.advance(); } return o; };
+  const cv=()=>{ T.G.map=T.G.maps.cave; T.G.mapName='cave'; T.G.state='play'; T.Dialogue.active=false; T.G.finn.x=2*16; T.G.finn.y=4*16; T.G.bram.x=4*16; T.G.bram.y=4*16; T.G.finn.powT=0; T.G.finn.dir='left'; T.G.finn.powCd=0; };
+  start2(); const m=T.G.maps.cave, o=m.objects[m.objects.length-1];
+  ok(o.kind==='pipetorch'&&o.cave&&o.interact==='lighttorch'&&o.tx===1&&o.ty===4, 'CAVE TORCH: it is there, and LAST, so no saved object moves');
+  ok(m.objects.slice(0,-1).map(q=>q.kind).filter(k=>k!=='door').join()==='trunk,boulder', 'CAVE TORCH: the trunk and boulder keep their places');
+  ok(!T.tileBlocked(m,2,4)&&T.caveTorch()===o, 'CAVE TORCH: floor to stand on beside it');
+  T.G.flags.p2_caveLit=false; cv(); T.onPower(T.G.finn);
+  ok(!T.G.flags.p2_caveLit&&!o.lit, 'CAVE TORCH: POWER alone no longer lights the cave');
+  let w=flushD(); ok(!w.length&&T.G.finn.powT>0, 'CAVE TORCH: he glows, and no words '+w);
+  T.G.state='play'; T.doInteract(T.G.bram,o); flushD(); ok(!o.lit&&!T.G.flags.p2_caveLit, 'CAVE TORCH: Axel cannot light it');
+  T.G.state='play'; T.G.finn.powT=0; T.doInteract(T.G.finn,o); flushD(); ok(!o.lit&&!T.G.flags.p2_caveLit, 'CAVE TORCH: nor Arlo without his Light');
+  T.G.state='play'; T.G.finn.powT=100; T.doInteract(T.G.finn,o); w=flushD(); ok(o.lit&&T.G.flags.p2_caveLit, 'CAVE TORCH: LIGHT lights torch and cave'); ok(w.join()==='My amulet\u2019s glowing\u2014 there! The whole cave\u2019s lit up now.', 'CAVE TORCH: ...and he says so '+w);
+  o.lit=false; T.caveTorchSync(); ok(o.lit, 'CAVE TORCH: a cave lit in an old save has its torch burning'); o.lit=false; T.G.flags.p2_caveLit=false; T.caveTorchSync(); ok(!o.lit, 'CAVE TORCH: ...a dark one has not');
+  ok(src.split("G.mapName==='cave' && G.flags.p2_caveLit) caveTorchSync();").length===2, 'CAVE TORCH: checked in the cave');
+  ok(src.split("if(o) hole(o.tx*TILE+8,o.ty*TILE+4,17,").length===2&&src.split("if(G.finn&&G.finn.powT>0) hole(").length===2, 'CAVE TORCH: an ember in the dark, and a pool of light round Arlo');
+  { T.G.flags.p2_caveLit=true; const sv=JSON.parse(JSON.stringify(T.gatherSave())); sv.gv='5.20.2'; const c=sv.maps.cave.o; c.pop(); c[0].open=true; T.applySave(sv); const m2=T.G.maps.cave, t2=T.caveTorch();
+    ok(t2&&t2.interact==='lighttorch'&&m2.objects.find(q=>q.kind==='trunk').open===true&&T.G.flags.p2_caveLit, 'CAVE TORCH: a 5.20.2 save loads, trunk as it was left'); T.caveTorchSync(); ok(t2.lit, 'CAVE TORCH: ...and its torch burns'); T.G.flags.p2_caveLit=false; T.G.finn.powT=0; }
+  const other={interact:'lighttorch',kind:'pipetorch',tx:3,ty:3,lit:false}; T.G.state='play'; T.G.flags.p2_caveLit=false; T.G.finn.powT=100; T.doInteract(T.G.finn,other); ok(other.lit&&!T.G.flags.p2_caveLit&&!flushD().length, 'CAVE TORCH: other torches do not light it'); T.Dialogue.active=false; }
+
 console.log('v51014check: '+pass+' passed, '+failN+' failed'+(skipped?', '+skipped+' layout checks left to the gate':''));
 if(failN) process.exit(1);
