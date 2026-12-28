@@ -987,11 +987,18 @@ function drawGargoyle(px,py,phase,alive,opts){
 }
 
 /* ---- ground tiles (baked) ---- */
+/* one soft noise for all the ground, sampled at WORLD pixels: a patch of light or shade runs straight across
+   tile edges, so no square ever shows. gBlend paints a tile's base and only the blocks that differ from it. */
+function gLat(x,y){ return hashi(x*3+11,y*5+7); }
+function gNoise(x,y,s){ const fx=x/s, fy=y/s, ix=Math.floor(fx), iy=Math.floor(fy), u=fx-ix, v=fy-iy, a=u*u*(3-2*u), b=v*v*(3-2*v);
+  const p=gLat(ix,iy), q=gLat(ix+1,iy), m=gLat(ix,iy+1), n=gLat(ix+1,iy+1); return (p+(q-p)*a)*(1-b)+(m+(n-m)*a)*b; }
+function gBlend(g,sx,sy,vx,vy,base,lo,hi,s,k){ g.fillStyle=base; g.fillRect(sx,sy,TILE,TILE);
+  for(let j=0;j<TILE;j+=2) for(let i=0;i<TILE;i+=2){ const X=vx*TILE+i, Y=vy*TILE+j, n=gNoise(X,Y,s)*0.72+gNoise(X+400,Y+90,s*0.38)*0.28+(hashi(X,Y)-0.5)*0.10;
+    const c=n>0.5+k?hi:n<0.5-k?lo:null; if(c){ g.fillStyle=c; g.fillRect(sx+i,sy+j,2,2); } } }
 function tileGrass(g,sx,sy,vx,vy){
-  const n=hashi(vx,vy);
-  g.fillStyle = n<0.5?'#5f9d52':'#69a85a'; g.fillRect(sx,sy,TILE,TILE);
-  g.fillStyle = '#74b562'; for(let i=0;i<3;i++){const r=hashi(vx*7+i,vy*3+i);g.fillRect(sx+(r*14|0),sy+((hashi(vy+i,vx)*14)|0),1,1);}
-  g.fillStyle = '#4e8a44'; g.fillRect(sx+((hashi(vx+5,vy)*13)|0),sy+((hashi(vy+5,vx)*13)|0),1,1);
+  gBlend(g,sx,sy,vx,vy,'#649f56','#5e9850','#6ba85c',46,0.07);
+  g.fillStyle='#74b562'; for(let i=0;i<3;i++){const r=hashi(vx*7+i,vy*3+i);g.fillRect(sx+(r*15|0),sy+((hashi(vy+i,vx)*15)|0),1,1);}
+  g.fillStyle='#4e8a44'; g.fillRect(sx+((hashi(vx+5,vy)*14)|0),sy+((hashi(vy+5,vx)*14)|0),1,2);
 }
 function tileFlower(g,sx,sy,vx,vy){
   tileGrass(g,sx,sy,vx,vy);
@@ -1001,11 +1008,9 @@ function tileFlower(g,sx,sy,vx,vy){
   g.fillStyle='#3f7a3a'; g.fillRect(fx+1,fy+2,1,3);
   g.fillStyle=c; g.fillRect(fx,fy,3,1); g.fillRect(fx+1,fy-1,1,3);
 }
-function tilePath(g,sx,sy,vx,vy){
-  g.fillStyle='#b79a6a'; g.fillRect(sx,sy,TILE,TILE);
-  g.fillStyle='#a98b5c'; g.fillRect(sx,sy,TILE,1); g.fillRect(sx,sy,1,TILE);
-  g.fillStyle='#c8ab7b'; g.fillRect(sx+TILE-1,sy+1,1,TILE-1);
-  for(let i=0;i<4;i++){const r=hashi(vx*5+i,vy*9+i);g.fillStyle=r<.5?'#9c8052':'#c6aa79';g.fillRect(sx+(r*14|0),sy+((hashi(vy*3+i,vx)*14)|0),1,1);}
+function tilePath(g,sx,sy,vx,vy){          // a trodden dirt road: no lines, no squares
+  gBlend(g,sx,sy,vx,vy,'#b79a6a','#ad9061','#c0a474',38,0.07);
+  for(let i=0;i<6;i++){ const r=hashi(vx*5+i,vy*9+i), q=hashi(vy*3+i,vx*7+i); g.fillStyle=r<.45?'#9f8354':r<.85?'#cbb082':'#8f754a'; g.fillRect(sx+(q*15|0),sy+((hashi(vx+i*3,vy*11+i)*15)|0),r>.7?2:1,1); }
 }
 function tileStoneGrey(g,sx,sy,vx,vy){                                            // a cool grey stone floor, square-cut
   const h=(vx*7+vy*13)%10;
@@ -1062,10 +1067,8 @@ function tileMossStone(g,sx,sy,vx,vy){        // ancient cracked flagstones, hal
   g.fillStyle='#83a45c'; g.fillRect(sx+(r*13|0),sy+(hashi(vx,vy+4)*13|0),1,1); g.fillRect(sx+3,sy+3,1,1);
 }
 function tileTarmac(g,sx,sy,vx,vy){           // grey playground surface
-  g.fillStyle='#8d9099'; g.fillRect(sx,sy,TILE,TILE);
-  g.fillStyle='#82858e'; g.fillRect(sx,sy,TILE,1); g.fillRect(sx,sy,1,TILE);
-  g.fillStyle='#979aa3'; g.fillRect(sx+TILE-1,sy+1,1,TILE-1);
-  for(let i=0;i<3;i++){const r=hashi(vx*7+i,vy*5+i);g.fillStyle=r<.5?'#7d8089':'#9aa0a9';g.fillRect(sx+(r*14|0),sy+((hashi(vy*4+i,vx)*14)|0),1,1);}
+  gBlend(g,sx,sy,vx,vy,'#8d9099','#878a93','#94979f',40,0.08);
+  for(let i=0;i<4;i++){const r=hashi(vx*7+i,vy*5+i);g.fillStyle=r<.5?'#7d8089':'#9aa0a9';g.fillRect(sx+(r*15|0),sy+((hashi(vy*4+i,vx)*15)|0),1,1);}
 }
 function tileFloor(g,sx,sy,vx,vy){            // wooden planks
   g.fillStyle='#8a5e38'; g.fillRect(sx,sy,TILE,TILE);
@@ -1075,20 +1078,17 @@ function tileFloor(g,sx,sy,vx,vy){            // wooden planks
 }
 function tilePebble(g,sx,sy,vx,vy){           // OWL TOWN ground: pale grey earth scattered with white pebbles
   const h=(vx*7+vy*13)%10;
-  g.fillStyle=h<3?'#c9cbcf':h<6?'#d0d2d6':'#d6d8dc'; g.fillRect(sx,sy,TILE,TILE);
-  g.fillStyle='#b9bbc0'; g.fillRect(sx,sy,TILE,1); g.fillRect(sx,sy,1,TILE);                        // soft seams
-  g.fillStyle='#e2e4e8'; g.fillRect(sx+TILE-1,sy+1,1,TILE-1);                                        // lit edge
-  for(let i=0;i<4;i++){ const r=hashi(vx*5+i,vy*9+i), rx=sx+(r*13|0), ry=sy+((hashi(vy*3+i,vx)*13)|0);
-    g.fillStyle=r<.4?'#eef0f3':r<.7?'#aeb0b6':'#c4c6cb'; g.fillRect(rx,ry,2,1); g.fillRect(rx,ry+1,1,1); }
-  if(h===7){ g.fillStyle='#edeff2'; g.fillRect(sx+9,sy+4,2,2); g.fillStyle='#c2c4c9'; g.fillRect(sx+9,sy+6,2,1); }   // an odd larger white stone
+  gBlend(g,sx,sy,vx,vy,'#d0d2d6','#c8cace','#d8dade',42,0.07);
+  for(let i=0;i<4;i++){ const r=hashi(vx*5+i,vy*9+i), rx=sx+(r*14|0), ry=sy+((hashi(vy*3+i,vx)*14)|0);
+    g.fillStyle=r<.4?'#eef0f3':r<.7?'#b0b2b8':'#c0c2c8'; g.fillRect(rx,ry,2,1); g.fillRect(rx,ry+1,1,1); }
+  if(h===7){ g.fillStyle='#edeff2'; g.fillRect(sx+9,sy+4,2,2); g.fillStyle='#c2c4c9'; g.fillRect(sx+9,sy+6,2,1); }
 }
 function tileForestDark(g,sx,sy,vx,vy){       // OWL TOWN: dark, dense forest floor outside the walls
   const h=(vx*7+vy*13)%10;
-  g.fillStyle=h<3?'#1b2a17':h<6?'#20301c':'#1d2b19'; g.fillRect(sx,sy,TILE,TILE);
-  g.fillStyle='#152012'; g.fillRect(sx,sy,TILE,1); g.fillRect(sx,sy,1,TILE);
+  gBlend(g,sx,sy,vx,vy,'#1d2b19','#182414','#22331d',40,0.07);
   for(let i=0;i<3;i++){ const r=hashi(vx*5+i,vy*9+i); g.fillStyle=r<.5?'#2a3a22':'#141f0f';
     g.fillRect(sx+(r*14|0),sy+((hashi(vy*3+i,vx)*14)|0),1,1); }
-  if(h===7){ g.fillStyle='#38512c'; g.fillRect(sx+8,sy+5,2,1); }                                     // a fleck of moss on the dark loam
+  if(h===7){ g.fillStyle='#38512c'; g.fillRect(sx+8,sy+5,2,1); }
 }
 function tileShopFloor(g,sx,sy,vx,vy){        // light-grey supermarket tiles
   g.fillStyle='#e3e5e6'; g.fillRect(sx,sy,TILE,TILE);
@@ -1707,14 +1707,23 @@ function drawLowFern(sx,sy,o){                               // v5.15.0 (#11): k
   g.lineCap='round'; for(let i=0;i<7;i++){ const a=-Math.PI*(0.12+0.76*(i/6)), L=6.5+((i*3+sd)%3), x=sx+8+Math.cos(a)*L, y=by-3+Math.sin(a)*L*0.95;
     g.strokeStyle=i%2?'#2f6a30':'#3f8a40'; g.lineWidth=2.2; g.beginPath(); g.moveTo(sx+8,by-2); g.quadraticCurveTo(sx+8+Math.cos(a)*L*0.4,by-4-L*0.6,x,y); g.stroke(); g.fillStyle='#5fae52'; g.fillRect(x-0.8,y-0.8,1.6,1.4); }
 }
+/* v5.20.0 (Christopher): oaks and pines among Rowledge's trees. Worked out from where a tree stands, never stored: a save
+   keeps exactly the trees it had */
+function vilTree(o){ if(!o||!G||G.mapName!=='village'||o.kind!=='tree') return undefined; const n=hashi(o.tx*17+5,o.ty*29+11); if(n<0.26) return ((o.ty===7&&o.tx>=18&&o.tx<=24)||(o.ty===25&&o.tx>=5&&o.tx<=10))?undefined:'oak'; return n<0.50?'pine':undefined; }   // never an oak over the painted name of a lane
+function drawOak(cx,by){ const b=(x,y,rx,ry,c)=>{ ctx.fillStyle=c; ctx.beginPath(); ctx.ellipse(cx+x,by+y,rx,ry,0,0,7); ctx.fill(); };
+  R(cx-3,by-8,6,8,'#5b4127'); R(cx-3,by-8,2,8,'#7a5a38'); R(cx-5,by-2,2,2,'#5b4127'); R(cx+3,by-2,2,2,'#472f1b'); R(cx+1,by-6,1,3,'#3c2716');   // a thick trunk with roots
+  b(0,-13,11,7,'#315a22'); b(-6,-12,5,5,'#315a22'); b(6,-12,5,5,'#294c1c');                                                                     // broad and low, lobed all round
+  b(-5,-15,6,5,'#477a2c'); b(4,-15,6,5,'#417128'); b(0,-18,7,5,'#548936'); b(-3,-20,4,3,'#6f9c42'); b(4,-18,3,2.5,'#6a963e'); b(-7,-15,2.5,2,'#6f9c42'); b(8,-13,2,2,'#4f7a2c');
+  R(cx-5,by-11,1,2,'#b98d45'); R(cx+4,by-12,1,2,'#b98d45'); }                                                      // acorns
 function drawTree(sx,sy,o){
   if(o.v==='lowfern'){ drawLowFern(sx,sy,o); return; }
   if(offPic(ctx,sx-24,sy-40,sx+40,sy+32)) return;                     // the forest floor alone has 340 of them; a tree is ~20 by 24
-  const cx=sx+8, by=sy+TILE, v=o&&o.v;
+  const cx=sx+8, by=sy+TILE, v=(o&&o.v)||vilTree(o);
   if(v==='vine'){ drawHlVine(sx,sy,o); return; } if(v==='bracken'){ drawHlBracken(sx,sy,o); return; }   // v5.10.14: the forest floor's growth - smashed like any tree
   if(v==='sapling'){ drawHlSapling(sx,sy,o); return; }                                                  // v5.10.14c: thin, see-through, in the mouth of the haul road
   ctx.globalAlpha=.28; ctx.fillStyle='#000';
-  ctx.beginPath(); ctx.ellipse(cx,by-1,7,2.5,0,0,7); ctx.fill(); ctx.globalAlpha=1;
+  ctx.beginPath(); ctx.ellipse(cx,by-1,v==='oak'?10:7,2.5,0,0,7); ctx.fill(); ctx.globalAlpha=1;
+  if(v==='oak'){ drawOak(cx,by); return; }
   if(v==='pine'){                                                     // tall dark fir: stacked cones
     R(cx-1,by-5,3,5,'#4c3620'); ctx.fillStyle='#1e4d2a';
     ctx.beginPath(); ctx.moveTo(cx-8,by-4); ctx.lineTo(cx,by-12); ctx.lineTo(cx+8,by-4); ctx.fill();
@@ -3433,17 +3442,38 @@ const OWLPAL={
   rusty  :{body:'#7a4636',bodySh:'#5a3227',belly:'#c98f6a',face:'#e0b98f'},
   tawny  :{body:'#c08a52',bodySh:'#9a6a3a',belly:'#f2d9ac',face:'#ecd2a4'}
 };
+const TALK_ALIAS={ 'The Pike Prince':['fkprince'], 'Flip':['flipflop'], 'Flop':['flipflop'], 'Tinker Mo':['moss','hlmo'], 'Sir Aldric':['aldric','sf_aldric'], 'Slip':['slip'], 'Townsfowl':['townowl'], 'Petey':['benparrot'], 'Soldier':['hlguard0','hlguard1'] };
+const TALK_TOP={ hlparrot:22, hlape:27, capnred:36, sue:26, steward:40, slip:27, marina:26, sunfish:22, standfish:27, dog:16, horse:26, npc:25 };
+function talkPage(){ try{ return (Dialogue.active && Dialogue.pages && Dialogue.pages[Dialogue.i]) || null; }catch(e){ return null; } }
+function talkIs(o,pg){ if(!pg||!pg.spkr||!o) return false; const n=pg.spkr; if(o.name===n) return true; const a=TALK_ALIAS[n]; return !!(a&&a.indexOf(o.id)>=0); }
+function talkWho(map,pg){                        // whoever the page belongs to, in this room. Three Owl Watch share one name: it is the one the boys are standing by
+  if(!pg||!pg.spkr) return null; const L=(typeof leadHero==='function')&&leadHero(); let b=null,bd=1e9;
+  for(const o of map.objects){ if(o.gone||o.vhidden||o.hidden||!talkIs(o,pg)||!(o.kind==='npc'||TALK_TOP[o.kind])) continue;
+    const d=L?Math.hypot((o.px!=null?o.px:o.tx*TILE)-L.x,(o.py!=null?o.py:o.ty*TILE)-L.y):0; if(d<bd){ bd=d; b=o; } }
+  return b; }
+function talkBoy(h,pg){ return !!(pg && h && ((pg.cls===h.kind) || pg.spkr==='Arlo & Axel')); }
+let _tkDepth=0,_tkAt=[];
+function talkCloud(o,sx,sy,map){ _tkAt.push([(o.px!=null?o.px:sx)+8, (o.py!=null?o.py:sy)+15-(o.id==='rusty'?31:TALK_TOP[o.kind]||25)*((o.kind==='hlape'&&map.name==='hlroom_h1')?2:1)]); }
+function talkPop(){ if(_tkDepth){ _tkDepth=0; ctx.restore(); } }
+function talkPush(cx,by,top){ const t=(G.uiT||0), a=Math.sin(t*0.34), b=Math.abs(Math.sin(t*0.17)); _tkAt.push([cx,by-top]); _tkDepth=1;
+  ctx.save(); talkSway(ctx,cx,by); }
+function talkSway(g,cx,by){ const t=(G.uiT||0), a=Math.sin(t*0.34), b=Math.abs(Math.sin(t*0.17)); g.translate(cx,by); g.rotate(Math.sin(t*0.11)*0.035); g.scale(1+a*0.03,1-a*0.045); g.translate(-cx,-by-b*1.2); }
+function drawTalkBubbles(){ const t=(G.uiT||0); for(const [x0,y0] of _tkAt){ const x=Math.round(x0), y=Math.round(y0);
+    R(x-7,y-7,15,7,'#2a1a10'); R(x-8,y-6,17,5,'#2a1a10'); R(x-6,y-6,13,5,'#fffaf0'); R(x-7,y-5,15,3,'#fffaf0'); R(x-2,y,5,1,'#2a1a10'); R(x-1,y+1,3,1,'#2a1a10'); R(x-1,y-1,3,2,'#fffaf0');
+    for(let i=0;i<3;i++) R(x-4+i*4,y-4-(Math.sin(t/7-i*0.9)>0.3?1:0),2,2,'#5a4030'); } _tkAt.length=0; }
 function owlIsSpeaking(o){                                     // v5.7.0: is THIS owl the one talking right now?
   try{ if(!o||!o.name||!Dialogue.active) return false; const pg=Dialogue.pages&&Dialogue.pages[Dialogue.i];
     return !!(pg && pg.spkr===o.name); }catch(e){ return false; } }
-function drawOwlNPC(nx,ny,facing,walk,o){ const g=ctx, T=(G&&G.time)||0, p=OWLPAL[o.owlPal||'brown']||OWLPAL.brown;
-  const talk=owlIsSpeaking(o);
+function drawOwlNPC(nx,ny,facing,walk,o){ if(o.armour==='rusty'&&!o._big){ const c=ctx; o._big=1; try{ c.save(); c.translate(nx+8,ny+15); c.scale(1.25,1.25); c.translate(-(nx+8),-(ny+15)); drawOwlNPC(nx,ny,facing,walk,o); }finally{ c.restore(); o._big=0; } return; }
+  const g=ctx, p=OWLPAL[o.owlPal||'brown']||OWLPAL.brown;
+  const talk=owlIsSpeaking(o), T=(talk?(G&&G.uiT):(G&&G.time))||0;
   const headX=talk?Math.round(Math.sin(T/9)*2.2):0;           // the head turns side to side, owl-fashion, as she speaks
   const beakOpen=talk?((Math.floor(T/7)%2)?1:0):0;
   const flutter=o.flutter?Math.round(Math.sin(T/5)):0, flap=o.flutter?Math.round(Math.sin(T/5)*2):0;
   const bob=(walk>0)?((Math.floor(T/6)%2)?1:0):0, cx=nx+8, by=ny+15-bob-flutter, ed=facing==='left'?-1:facing==='right'?1:0;
   g.globalAlpha=.22; g.fillStyle='#000'; g.beginPath(); g.ellipse(cx,by+1,5,2,0,0,7); g.fill(); g.globalAlpha=1;
   g.fillStyle='#caa24a'; g.fillRect(cx-3,by-1,2,2); g.fillRect(cx+1,by-1,2,2);                    // talons
+  if(o.armour==='rusty'){ R(cx-8,by-9,16,9,'#7d1f1c'); R(cx-8,by-9,2,9,'#a83229'); R(cx-7,by,14,1,'#5c1412'); }          // his captain's cloak
   g.fillStyle=p.bodySh; g.fillRect(cx-7,by-9-flap,3,7); g.fillRect(cx+4,by-9+flap,3,7);           // wings
   if(o.point){ if(o.point==='right'){ R(cx+5,by-9,10,3,p.body); R(cx+14,by-10,3,4,p.bodySh); } else { R(cx-14,by-9,10,3,p.body); R(cx-16,by-10,3,4,p.bodySh); } }   // a wing held straight out, pointing the way
   g.fillStyle=p.body;  g.beginPath(); g.ellipse(cx,by-6,6,7,0,0,7); g.fill();                     // body
@@ -3469,7 +3499,9 @@ function drawOwlNPC(nx,ny,facing,walk,o){ const g=ctx, T=(G&&G.time)||0, p=OWLPA
     if(o.armour==='rusty'){ R(cx-5,by-8,10,2,red); R(cx-1,by-8,2,5,red); }
     R(cx-6,by-15,12,3,gold); R(cx-6,by-15,12,1,'#fff0b0');                                        // helm brim
     R(cx-4,by-18,8,4,gold); R(cx-4,by-18,8,1,'#fff0b0');                                          // helm dome
-    if(o.armour==='rusty'){ g.fillStyle=red; g.beginPath(); g.moveTo(cx,by-21); g.lineTo(cx-2,by-18); g.lineTo(cx+2,by-18); g.closePath(); g.fill(); }
+    if(o.armour==='rusty'){ R(cx-8,by-10,4,3,gold); R(cx-8,by-10,4,1,'#fff0b0'); R(cx+4,by-10,4,3,gold); R(cx+4,by-10,4,1,'#fff0b0'); R(cx-8,by-7,3,1,goldSh); R(cx+5,by-7,3,1,goldSh);   // shoulder plates
+      R(cx-3,by-20,6,2,red); R(cx-2,by-22,5,2,red); R(cx,by-23,4,1,'#d8604f'); R(cx+3,by-20,2,3,'#8c2c26');                 // the plume, swept back
+      if(facing!=='up'){ R(cx+headX-4+ed,by-15,3,1,'#3a1c14'); R(cx+headX+1+ed,by-15,3,1,'#3a1c14'); } }                    // and a brow that means it
     if(o.sword){ R(cx+6,by-8,1,9,'#cfd3da'); R(cx+5,by-1,3,2,'#8a7048'); } }
   if(o.bow){ g.strokeStyle='#e8c24a'; g.lineWidth=1; g.beginPath(); g.arc(cx-8,by-8,6,-1.1,1.1); g.stroke(); }   // golden bow at her side
   if(o.bow||o.quiver){                                                                            // v5.7.0: Glide always wears a quiver of arrows over her shoulder
@@ -5578,15 +5610,8 @@ function drawFX(camx,camy){
      Scratch too, so it is obvious WHO is being pointed at rather than just which way. */
   /* v5.10.2 (Christopher #4): Toot wears one too while he is the one talking - a shopkeeper
      who has just called across his own shop should be as obvious as a pointed wing. */
-  if(G._tootRing && G.map && G.map.name==='tootbooks'){
-    const to=G.map.objects.find(o=>o.id==='toot');
-    if(to){ const cx=(to.px!=null?to.px:to.tx*TILE)+8-camx, cy=(to.py!=null?to.py:to.ty*TILE)+6-camy, t=(G.time||0);
-      const rr=13+Math.sin(t*0.10)*2;
-      ctx.save(); ctx.strokeStyle='#ffffff'; ctx.globalAlpha=0.85; ctx.lineWidth=1.5;
-      ctx.beginPath(); ctx.ellipse(cx,cy,rr,rr*0.62,0,0,Math.PI*2); ctx.stroke();
-      ctx.globalAlpha=0.35; ctx.lineWidth=3;
-      ctx.beginPath(); ctx.ellipse(cx,cy,rr+2,(rr+2)*0.62,0,0,Math.PI*2); ctx.stroke();
-      ctx.restore(); ctx.globalAlpha=1; } }
+  if(G._tootRing && G.map && G.map.name==='tootbooks' && !talkPage()){                // v5.20.0: the cloud. While his box is open the render already puts it there
+    const to=G.map.objects.find(o=>o.id==='toot'); if(to){ talkCloud(to,to.tx*TILE,to.ty*TILE,G.map); drawTalkBubbles(); } }
   if(G._scratchRing){ const sc=scratchObj();
     if(sc){ const cx=sc.tx*TILE+8-camx, cy=sc.ty*TILE+6-camy, t=(G.time||0);
       const rr=13+Math.sin(t*0.10)*2;
@@ -8513,6 +8538,7 @@ function LX_drawBoy(h){
   const P = riding ? LX_liftRiderPos(h)
                    : LX_W2S(h.x+8, h.y+8 + LX_bridgeSagAt(h.x+8,h.y+8));
   const g=LX_ctx; g.save(); g.translate(P[0],P[1]); g.scale(LX_Cam.z,LX_Cam.z); g.translate(-8,-8);
+  if(!riding && G && talkBoy(h,talkPage())){ _lxTk.push([h.x+8,h.y+16-30]); talkSway(g,8,17); }
   if(!riding){ g.globalAlpha=.3; g.fillStyle='#000';
     g.beginPath(); g.ellipse(8,17,6,2.4,0,0,7); g.fill(); g.globalAlpha=1; }
   LX_drawHero(0,0,h.dir,h.moving?h.walk:0,h.pal,{idle:!h.moving,seed:h.kind==='finn'?3:6});
@@ -9897,27 +9923,21 @@ function hlGreetLeave(){
     G._hlGreetOut={pts:r.pts, legs:r.legs, L:r.L, bridge:null, s:0, x:s.x, y:s.y, w:0, f:'down'};
   }catch(e){ G._hlGreetOut=null; G._hlGreetSpot=null; }
 }
-function hlTalkRingLX(wx,wy,k){
+function hlTalkRingLX(wx,wy,k,top){
+  { const pg=talkPage(); if(pg){ if(pg.cls!=='finn'&&pg.cls!=='bram') _lxTk.push([wx,wy-(top||27)*(k||1)]); return; } }          // v5.20.0: while a box is open the cloud says who is speaking
   /* v5.9.10 (phone QA P3): the game's white talking-ring, drawn on the LX frame at a WORLD
      point - dark halo then white, pulsing, the same convention Rose, Sue, Cap'n Red and
      Scratch wear. One painter for every board-side auto-talker (Warmroost's welcome, Slip's
      visits, Oakhide's nudge), so they can never drift apart. Ringed at the feet. */
-  try{
-    const P=LX_W2S(wx, wy-2), z=LX_Cam.z, g=LX_ctx, t=(G.time||0);
-    const rr=(13+Math.sin(t*0.10)*2)*z*(k||1);   // v5.10.15 (Christopher #10): the ring takes the ape's own scale
-    g.save();
-    g.strokeStyle='#3a2716'; g.globalAlpha=0.45; g.lineWidth=3.5*z;
-    g.beginPath(); g.ellipse(P[0],P[1],rr+1.5*z,(rr+1.5*z)*0.62,0,0,Math.PI*2); g.stroke();
-    g.strokeStyle='#ffffff'; g.globalAlpha=0.9; g.lineWidth=1.6*z;
-    g.beginPath(); g.ellipse(P[0],P[1],rr,rr*0.62,0,0,Math.PI*2); g.stroke();
-    g.restore(); g.globalAlpha=1;
-  }catch(e){}
+  _lxTk.push([wx,wy-(top||27)*(k||1)]);
 }
 /* v5.9.12 (Christopher #8): the white ring used to be set ONCE at the top of a scene, so a
    child watching the Council could not tell who was talking after the first line. It follows
    the voice now: on every page turn the ring moves to whoever the page belongs to, and every
    other ape in the room drops theirs, so exactly one is lit at a time. The same lookup tells
    drawHlApe which ape to animate. */
+let _lxTk=[];
+function lxTalkFlush(){ const z=LX_Cam.z; for(const [x,y] of _lxTk){ const P=LX_W2S(x,y); ctx.save(); ctx.setTransform(z,0,0,z,Math.round(P[0]),Math.round(P[1])); _tkAt.length=0; _tkAt.push([0,0]); drawTalkBubbles(); ctx.restore(); } _lxTk.length=0; }
 let _hlSpkKit=null, _hlSpkPage=-2, _hlSpkGest=null;   // v5.10.14b: the gesture the CURRENT page asked for
 function hlSpeakerKit(){
   try{
@@ -10273,8 +10293,8 @@ function hlSlipDraw(){
   const W=G._hlSlipWalk; if(!W) return;
   hlSlipDraw.t=(hlSlipDraw.t||0)+1;                            // v5.12.2 (Christopher #2): the shower's own clock - it runs on every frame DRAWN, dialogue or not
   if(W.ph==='talk'){ const h=LXM.pair && LXM.pair.lead; if(!h) return;
-    hlTalkRingLX(h.x+30, h.y+17);                                // v5.9.10 (phone QA P3): SHE started it - so she wears the talking-ring, exactly as Warmroost does
-    LX_gameSprite(h.x+30, h.y+17, drawSlipShowered, {leaving:true, walkT:0, facing:'left', showerT:hlSlipDraw.t});
+    hlTalkRingLX(h.x+30, h.y+17, 1, 44);                                // v5.9.10 (phone QA P3): SHE started it - so she wears the talking-ring, exactly as Warmroost does
+    const _pg=talkPage(); LX_gameSprite(h.x+30, h.y+17, (sx,sy,o)=>{ ctx.save(); if(_pg&&_pg.spkr==='Slip') talkSway(ctx,sx+8,sy+15); drawSlipShowered(sx,sy,o); ctx.restore(); }, {leaving:true, walkT:0, facing:'left', showerT:hlSlipDraw.t});
     return; }
   LX_gameSprite(W.x, W.y + LX_bridgeSagAt(W.x,W.y), drawSlipShowered, {leaving:true, walkT:W.t*0.5, facing:W.f, showerT:hlSlipDraw.t});   // v5.12.2 #3: she rides the planks' sag on a bridge, as the boys do
 }
@@ -10672,7 +10692,7 @@ function hlThroneApe(o,T,sd,talking){
   g.fillStyle='#2b2013'; g.fillRect(cx-24, cy-14, 8, 18); g.fillRect(cx+16, cy-14, 8, 18);
   g.fillStyle='#5e4726'; g.fillRect(cx-23, cy-13, 6, 16); g.fillRect(cx+17, cy-13, 6, 16);
   g.fillStyle='#7a5f33'; g.fillRect(cx-23, cy-13, 6, 2);  g.fillRect(cx+17, cy-13, 6, 2);
-  if(o.ringT>0){ g.save(); g.globalAlpha=0.75+0.25*Math.sin((G.time||0)/4); for(const [c,w] of [['#3a2716',4],['#ffffff',2]]){ g.strokeStyle=c; g.lineWidth=w; g.beginPath(); g.arc(cx,cy-13,23,0,7); g.stroke(); } g.restore(); }
+  if(o.ringT>0 && !talkPage()) _tkAt.push([cx,cy-44]);
   /* her lap, in her coat, and her legs hanging clear of the seat */
   const E=(x,y,rx,ry,c)=>{ g.fillStyle=c; g.beginPath(); g.ellipse(x,y,rx,ry,0,0,7); g.fill(); };
   for(const q of [-1,1]){ g.fillStyle=P.furD; g.fillRect(cx+q*5-2.6, cy+2, 5.2, 10); g.fillStyle=P.fur; g.fillRect(cx+q*5-1.8, cy+2, 3, 8);
@@ -15324,6 +15344,7 @@ function drawCouncilRoom(){
   for(const c of councilChimps()) LX_drawChimp(c.x, c.y, c.pose, T, Object.assign(hlPewLook(c.seed), {band:c.band, seed:c.seed}));
 }
 function drawLx(){
+  _lxTk.length=0;
   ctx.setTransform(1,0,0,1,0,0);
   LX_render();
   /* the TelePost letter flies in WORLD coordinates; the module's W2S is sx=(x-Cam.x)*z+VIEW.w/2,
@@ -15343,6 +15364,7 @@ function drawLx(){
   try{ hlZipDrawLX&&hlZipDrawLX(); }catch(e){}    // v5.12.0 (Christopher #3): the zip line's cable off the deck, and the boys riding it
   /* v5.12.0 (Christopher #1): hlNudgeDraw is no longer painted here, over everybody - the ring is
      in LX_render's depth sort (see hlNudgeTarget), behind the ape who wears it. */
+  try{ lxTalkFlush(); }catch(e){ _lxTk.length=0; }
   try{ hlBirdDraw&&hlBirdDraw(); }catch(e){}      // v5.9.10b: the knife-twist, once, on the way down
 }
 
@@ -17163,8 +17185,35 @@ function bakeMap(map){
   const c=document.createElement('canvas'); c.width=map.w*TILE; c.height=map.h*TILE;
   const g=c.getContext('2d'); g.imageSmoothingEnabled=false;
   for(let y=0;y<map.h;y++)for(let x=0;x<map.w;x++){ const t=map.g[y][x]; (TILEFN[t]||tileGrass)(g,x*TILE,y*TILE,x,y); }
+  try{ gEdges(g,map); }catch(e){}
   map.bake=c;
 }
+/* v5.20.0 (Christopher): Fullers Road, School Road and Recreation Road are proper roads - grey tarmac, a kerb either
+   side, white lines. PAINT only: the tiles underneath are still 'path', so nothing that asks about them changes. */
+function vilRoad(x,y){ return (y===11||y===12) || (y>=11&&y<=26&&(x===12||x===13||x===30)) || (y===26&&x>=12&&x<=30); }
+function vilRoads(g,map){ const T=TILE, F=(x,y,w,h,c)=>{ g.fillStyle=c; g.fillRect(x,y,w,h); }, open=(x,y)=>{ const t=map.g[y]&&map.g[y][x]; return !t||t==='path'||t==='tarmac'; };
+  for(let y=0;y<map.h;y++)for(let x=0;x<map.w;x++){ if(!vilRoad(x,y)) continue; const X=x*T,Y=y*T;
+    gBlend(g,X,Y,x,y,'#747880','#6e727a','#7a7e87',40,0.08);
+    for(let i=0;i<5;i++){ const r=hashi(x*5+i,y*9+i); g.fillStyle=r<.5?'#676b73':'#868a93'; g.fillRect(X+(r*15|0),Y+((hashi(y*3+i,x)*15)|0),1,1); } }
+  const K='#d3d6db',S='#a4a8b0',D='#5b5f67';                                       // kerb, its shaded side, and the gutter
+  for(let y=0;y<map.h;y++)for(let x=0;x<map.w;x++){ if(!vilRoad(x,y)) continue; const X=x*T,Y=y*T;
+    for(const [dx,dy] of [[0,-1],[0,1],[-1,0],[1,0]]){ const nx=x+dx, ny=y+dy; if(nx<0||ny<0||nx>=map.w||ny>=map.h||vilRoad(nx,ny)) continue; const low=open(nx,ny);
+      if(dy){ const e=dy<0?Y:Y+T-3; if(low) F(X,dy<0?Y:Y+T-1,T,1,S); else { F(X,e,T,3,K); F(X,dy<0?e+2:e,T,1,S); F(X,dy<0?e+3:e-1,T,1,D); for(let i=0;i<T;i+=8) F(X+i,e,1,3,S); } }
+      else { const e=dx<0?X:X+T-3; if(low) F(dx<0?X:X+T-1,Y,1,T,S); else { F(e,Y,3,T,K); F(dx<0?e+2:e,Y,1,T,S); F(dx<0?e+3:e-1,Y,1,T,D); for(let i=0;i<T;i+=8) F(e,Y+i,3,1,S); } } }
+    for(const [dx,dy] of [[-1,-1],[1,-1],[-1,1],[1,1]]) if(vilRoad(x+dx,y)&&vilRoad(x,y+dy)&&!vilRoad(x+dx,y+dy)){     // where two roads meet, the kerb turns the corner
+      const cx=dx<0?X:X+T-4, cy=dy<0?Y:Y+T-4; F(cx,cy,4,4,K); F(dx<0?X+3:X+T-4,cy,1,4,S); F(cx,dy<0?Y+3:Y+T-4,4,1,S); F(dx<0?X+3:X+T-4,dy<0?Y+3:Y+T-4,1,1,'#747880'); } }
+  const W='#eceef1';
+  for(let x=4;x<map.w*T;x+=16){ if(x>12*T-8&&x<14*T) continue; F(x,12*T-1,8,1,W); }                       // Fullers Road's middle
+  for(let y=14*T;y<25*T;y+=16) F(13*T-1,y,1,8,W);                                                       // School Road's middle
+  for(let x=12*T+4;x<13*T-1;x+=4) F(x,13*T+1,2,1,W); for(let x=30*T+4;x<31*T-3;x+=4) F(x,13*T+1,2,1,W);  // give way
+  for(const [x,y] of [[6,12],[22,12],[13,22],[30,21],[18,26]]){ F(x*T+4,y*T+10,5,2,'#484c54'); F(x*T+5,y*T+10,1,2,'#8b8f98'); F(x*T+7,y*T+10,1,2,'#8b8f98'); }   // drains
+}
+function gEdges(g,map){ if(map.name==='village') vilRoads(g,map); const soft={path:1,pebble:1,tarmac:0}, gr=t=>t==='grass'||t==='flower';
+  for(let y=0;y<map.h;y++)for(let x=0;x<map.w;x++){ if(!soft[map.g[y][x]]) continue; const X=x*TILE,Y=y*TILE;
+    for(const [dx,dy] of [[0,-1],[0,1],[-1,0],[1,0]]){ const row=map.g[y+dy]; if(!row||!gr(row[x+dx])) continue;
+      if(map.name==='village' && vilRoad(x,y)) continue;
+      for(let i=0;i<TILE;i+=2){ const d=Math.round(gNoise((dx?Y:X)+i, (dx?X:Y)*3+dx*50+dy*90, 5)*3.4); g.fillStyle=(i%4)?'#5e9850':'#649f56';
+        if(dy<0) g.fillRect(X+i,Y,2,d); else if(dy>0) g.fillRect(X+i,Y+TILE-d,2,d); else if(dx<0) g.fillRect(X,Y+i,d,2); else g.fillRect(X+TILE-d,Y+i,d,2); } } } }
 /* collision: is this tile blocked for walking? */
 function tileBlocked(map,tx,ty){
   if(tx<0||ty<0||tx>=map.w||ty>=map.h) return true;
@@ -17545,9 +17594,9 @@ function buildVillage(){
   // ---- paint the road names INTO the roads ----
   const gb=m.bake.getContext('2d');
   gb.textAlign='center'; gb.textBaseline='middle'; gb.font='bold 7px "Trebuchet MS",sans-serif';
-  const roadLabel=(txt,px,py,ang)=>{ gb.save(); gb.translate(px,py); if(ang)gb.rotate(ang);
-    gb.fillStyle='rgba(255,255,255,.30)'; gb.fillText(txt,0,1);
-    gb.fillStyle='#5d4a28'; gb.fillText(txt,0,0); gb.restore(); };
+  const roadLabel=(txt,px,py,ang)=>{ gb.save(); gb.translate(px,py); if(ang)gb.rotate(ang); const tar=/FULLERS|SCHOOL|RECREATION/.test(txt);   // v5.20.0: white paint on the tarmac
+    gb.fillStyle=tar?'rgba(40,44,52,.55)':'rgba(255,255,255,.30)'; gb.fillText(txt,0,1);
+    gb.fillStyle=tar?'#f2f4f6':'#5d4a28'; gb.fillText(txt,0,0); gb.restore(); };
   roadLabel('FULLERS ROAD',    11*TILE+8, 11*TILE+9, 0);
   roadLabel('SCHOOL ROAD',     13*TILE+8, 19*TILE,  -Math.PI/2);
   roadLabel('RECREATION ROAD', 30*TILE+8, 17*TILE,  -Math.PI/2);
@@ -17555,7 +17604,7 @@ function buildVillage(){
   roadLabel('ROSEMARY LANE',   21*TILE,  6*TILE+9, 0);
   roadLabel('CHURCH LANE',      8*TILE, 24*TILE+9, 0);
   roadLabel('SNICKET',         34*TILE+8, 10*TILE,  -Math.PI/2);
-  gb.fillStyle='#7a5230'; gb.fillRect(34*TILE, 6*TILE, 1, 10*TILE); gb.fillRect(35*TILE-1, 6*TILE, 1, 10*TILE);  // thin brown line either side of the Snicket
+  gb.fillStyle='#7a5230'; for(const [a,b] of [[6,11],[13,16]]){ gb.fillRect(34*TILE, a*TILE, 1, (b-a)*TILE); gb.fillRect(35*TILE-1, a*TILE, 1, (b-a)*TILE); }  // thin brown line either side of the Snicket
   // playground green boundary line — darker & thicker (gap at top middle for the entrance; closed all the way round incl. the SW corner)
   { const pL=14*TILE+1, pR=17*TILE-1, pT=18*TILE+1, pB=21*TILE-1;
     const ring=()=>{
@@ -22471,7 +22520,7 @@ function gameOver(){ /* no combat in Part 1 */ }
 /* ============================================================================
    UI, DIALOGUE, RENDER, LOOP, INIT
    ============================================================================ */
-const GAME_VERSION='5.19.2';   // set this to match the Release Title on GitHub for each release
+const GAME_VERSION='5.20.0';   // set this to match the Release Title on GitHub for each release
 const el={};
 ['objText','objective','objHint','modePill','dialog','dlgSpkr','dlgText','dlgNext','toast','toastBig','toastSmall',
  'flash','filmCap','overlay','titleCard','panelCard','controlsCard','btnMenu','btnContinue','btnStart','btnPart2','btnSettings','backFromControls','chapterCard','chapterText',
@@ -24800,9 +24849,12 @@ function render(){
     if(cs.car&&cs.car.active) list.push({y:cs.car.y+22,car:cs.car});
     if(cs.officer&&cs.officer.active) list.push({y:cs.officer.y+16,officer:cs.officer}); }
   try{ drawDigHeaps(map); }catch(e){}                       // v5.15.0 (Christopher #18)
-  list.sort((a,b)=>a.y-b.y);
+  list.sort((a,b)=>a.y-b.y); const _tpg=talkPage(), _tko=talkWho(map,_tpg); _tkAt.length=0;
+  list.push({y:1e9,z:1});
   for(const it of list){
-   try{
+   talkPop(); if(it.z) continue;
+   try{ if(_tpg){ const o=it.o,h=it.h; if(h&&!h.hidden&&talkBoy(h,_tpg)) talkPush(h.x+8,h.y+15,(h.kind==='finn'?30:27)*((map.name==='gwtower'||map.name==='fktower'||map.name==='hlroom_h1')?2:1)); else if(it.officer&&_tpg.spkr==='Police Officer') talkPush(it.officer.x+8,it.officer.y+15,26); else if(it.driver&&_tpg.spkr==='Driver') talkPush(it.driver.x+8,it.driver.y+15,26); else if(o&&o===_tko){
+        const ox=(o.px!=null?o.px:o.tx*TILE)+8+(_tpg.spkr==='Flip'?-20:_tpg.spkr==='Flop'?20:0), oy=(o.py!=null?o.py:o.ty*TILE)+15; talkPush(ox,oy,(o.id==='rusty'?31:TALK_TOP[o.kind]||25)*((o.kind==='hlape'&&map.name==='hlroom_h1')?2:1)); } }
     if(it.mk){ drawSkyDummy(it.mk); continue; } if(it.sl){ drawSkyLesson(it.sl===2); continue; }      // v5.16.0: a Sky Tree lesson
     if(it.h){ if(map.name==='gwtower'||map.name==='fktower'||map.name==='hlroom_h1'){ const _h=it.h, _cx=_h.x+8, _by=_h.y+15;   // the lamp-room is drawn at cinematic scale, so the boys stand up to match it
         ctx.save(); ctx.translate(_cx,_by); ctx.scale(2,2); ctx.translate(-_cx,-_by); drawHero2(_h,0,0); ctx.restore(); }
@@ -24826,9 +24878,11 @@ function render(){
        ringT rides along in the save file, so a stale value landing on a shelf put a white ring
        round the furniture and sent a child to press a newspaper stand. Furniture cannot speak,
        so furniture is not ringed. */
-    const _ringOK = o.ringOK || o.kind==='npc' || o.kind==='hlape' || o.kind==='gargoyle' || o.kind==='decksteps' || o.id==='hlmo';
+    const _ringOK = o.ringOK || TALK_TOP[o.kind] || o.kind==='npc' || o.kind==='hlape' || o.kind==='gargoyle' || o.kind==='decksteps' || o.id==='hlmo';
     if(o.ringT>0 && !_ringOK) o.ringT=0;
-    if(o.ringT>0 && o.throne) o.ringT-=0.5;                             // v5.15.1: in the chair her ring is drawn with her, over the wood (hlThroneApe)
+    if(o.ringT>0 && _tpg) o.ringT-=0.5;                                 // v5.20.0: a box is open - the cloud says who is speaking
+    else if(o.ringT>0 && o.throne) o.ringT-=0.5;                             // v5.15.1: in the chair her ring is drawn with her, over the wood (hlThroneApe)
+    else if(o.ringT>0 && (o.kind==='npc'||o.kind==='hlape'||o.id==='hlmo'||TALK_TOP[o.kind])){ o.ringT-=0.5; talkCloud(o,sx,sy,map); }          // v5.20.0 (Christopher): the talking cloud, in place of the white ring
     else if(o.ringT>0){ o.ringT-=0.5; const rx=(o.px!=null?o.px:sx)+8, ry=(o.py!=null?o.py:sy)+8;   // v5.14.5: round Longsight, not half a tile west of the chair
       ctx.globalAlpha=0.75+0.25*Math.sin((G.time||0)/4);
       ctx.strokeStyle='#3a2716'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(rx,ry,14,0,7); ctx.stroke();   // dark halo so it reads on pale stone
@@ -24921,8 +24975,8 @@ function render(){
         if(o.book){ const by=sy+TILE; R(sx+4,by-15,8,5,'#3f6e4f'); R(sx+4,by-15,8,1,'#6bbf83'); R(sx+5,by-14,6,3,'#efe7cf'); R(sx+8,by-15,1,5,'#2c4d38'); }   // a field-guide left open on top
         break;
       case 'whiteTable':drawWhiteTable(sx,sy,o);break; case 'ceilingSlope':drawCeilingSlope(sx,sy,o);break; case 'windowS':drawWindowS(sx,sy);break;
-      case 'npc': if(o.noBody){ break; } if(o.owl){ const ox=(o.px!=null?o.px:sx), oy=(o.py!=null?o.py:sy); if(o.greetWave>0){ const _pr=12+1.4*Math.sin((G.time||0)/3); ctx.save(); ctx.strokeStyle='#ffffff'; ctx.globalAlpha=.95; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(ox+8,oy+8,_pr,0,7); ctx.stroke(); ctx.restore(); } drawOwlNPC(ox,oy,o.facing||'down',o.walk||0,o); if(o.say&&o.sayT>0) drawSayBubble(ox,oy,o.say); break; }
-        if(o.ride) drawCyclist(o.px,o.py,o.facing,G.time,o.pal); else if(o.gwander){ const gx=o.px, gy=o.py; if(o.walk>0) drawHero(gx,gy,o.facing,o.walk,o.pal,{}); else drawNPC(gx,gy,G.time,o.pal,o.facing,false); if(o.acc) drawNPCAcc(gx,gy,o); } else if(o.wander) drawHero(o.px,o.py,o.facing,o.walk||0,o.pal,{}); else if(o.walkDraw){ const _by=(o.walk>0)?-Math.abs(Math.sin(o.walk*1.6))*1.4:0; drawNPC(o.px,o.py+_by,G.time,o.pal,o.facing,false); if(o.acc) drawNPCAcc(o.px,o.py+_by,o); if(o.carryCog) drawHlCarriedCog(o); }   /* v5.12.5 (Christopher #8): Tinker Mo, walking in the Hoist House */ else if(o.rest==='sit'&&!o.owl){ drawNPCSeated((o.px!=null?o.px:sx),(o.py!=null?o.py:sy),o); }   /* v5.7.12: sat down for a spell */ else { const nx=(o.px!=null?o.px:sx), ny=(o.py!=null?o.py:sy); if(o.greetWave>0){ const _gt=G.time||0, _pr=12+1.4*Math.sin(_gt/3); ctx.save(); ctx.strokeStyle='#ffffff'; ctx.globalAlpha=.95; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(nx+8,ny+8,_pr,0,7); ctx.stroke(); ctx.globalAlpha=.4; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(nx+8,ny+8,_pr+2.5,0,7); ctx.stroke(); ctx.restore(); } if(o.seated){ drawSeatedScribe(nx,ny,o); } else if(o.sit){ drawSeatedGuest(nx,ny,o); } else if(o.child){ drawHero(nx,ny,o.facing,o.walk||0,o.pal,{}); if(o.acc) drawNPCAcc(nx,ny,o); } else if(o.walking){ drawHero(nx,ny,o.facing,o.walk||0,o.pal,{}); if(o.acc) drawNPCAcc(nx,ny,o); } else { drawNPC(nx, ny, G.time, o.pal, o.facing, o.greetWave>0); if(o.acc) drawNPCAcc(nx,ny,o); if(o.carryV && o.facing!=='up') drawCarryTray(nx,ny,o.carryV); } } break;
+      case 'npc': if(o.noBody){ break; } if(o.owl){ const ox=(o.px!=null?o.px:sx), oy=(o.py!=null?o.py:sy); if(o.greetWave>0) talkCloud(o,sx,sy,map); drawOwlNPC(ox,oy,o.facing||'down',o.walk||0,o); if(o.say&&o.sayT>0) drawSayBubble(ox,oy,o.say); break; }
+        if(o.ride) drawCyclist(o.px,o.py,o.facing,G.time,o.pal); else if(o.gwander){ const gx=o.px, gy=o.py; if(o.walk>0) drawHero(gx,gy,o.facing,o.walk,o.pal,{}); else drawNPC(gx,gy,G.time,o.pal,o.facing,false); if(o.acc) drawNPCAcc(gx,gy,o); } else if(o.wander) drawHero(o.px,o.py,o.facing,o.walk||0,o.pal,{}); else if(o.walkDraw){ const _by=(o.walk>0)?-Math.abs(Math.sin(o.walk*1.6))*1.4:0; drawNPC(o.px,o.py+_by,G.time,o.pal,o.facing,false); if(o.acc) drawNPCAcc(o.px,o.py+_by,o); if(o.carryCog) drawHlCarriedCog(o); }   /* v5.12.5 (Christopher #8): Tinker Mo, walking in the Hoist House */ else if(o.rest==='sit'&&!o.owl){ drawNPCSeated((o.px!=null?o.px:sx),(o.py!=null?o.py:sy),o); }   /* v5.7.12: sat down for a spell */ else { const nx=(o.px!=null?o.px:sx), ny=(o.py!=null?o.py:sy); if(o.greetWave>0) talkCloud(o,sx,sy,map); if(o.seated){ drawSeatedScribe(nx,ny,o); } else if(o.sit){ drawSeatedGuest(nx,ny,o); } else if(o.child){ drawHero(nx,ny,o.facing,o.walk||0,o.pal,{}); if(o.acc) drawNPCAcc(nx,ny,o); } else if(o.walking){ drawHero(nx,ny,o.facing,o.walk||0,o.pal,{}); if(o.acc) drawNPCAcc(nx,ny,o); } else { drawNPC(nx, ny, G.time, o.pal, o.facing, o.greetWave>0); if(o.acc) drawNPCAcc(nx,ny,o); if(o.carryV && o.facing!=='up') drawCarryTray(nx,ny,o.carryV); } } break;
       case 'ball':drawBall(o.px,o.py,G.time,o.nursery);break;   // v5.10.15: the nursery's is yellow and red
       case 'bball':drawBball(o.px!=null?o.px:sx,o.py!=null?o.py:sy,G.time,!!(o.held||o.shot));break;
       case 'hoop':drawHoop(sx,sy);break;
@@ -24997,6 +25051,7 @@ function render(){
   if(map.name==='hlroom_h8'){ try{ drawHlPlayOver(ctx); }catch(e){} }      // v5.14.7
   if(map.name==='hlcave'){ try{ drawHlCaveOver(); }catch(e){} }             // v5.15.2
   if(G.hlDoor){ try{ drawHlKeyScene(ctx); }catch(e){} }                    // v5.15.0
+  try{ drawTalkBubbles(); }catch(e){}
   } finally { if(ctx.restoreTo) ctx.restoreTo(_d0); else ctx.restore(); }   // always unwind to baseline — never leave the transform/stack dirty for the next frame
   drawTodWash(map);                                    // day -> dusk lighting wash (outdoors), under the HUD
   if(map.name==='gateway') drawGatewayGlow(map,camx,camy,Z);   // lamp + festoon glow punches through the dusk

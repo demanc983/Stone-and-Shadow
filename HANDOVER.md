@@ -1,4 +1,4 @@
-# Light & Stone — handover (newest section is at the BOTTOM: v5.19.2)
+# Light & Stone — handover (newest section is at the BOTTOM: v5.20.0)
 
 ## Shipped state
 - **Live build: v5.13.2** (see the v5.13.2 section). Before that: **v5.13.1**, **v5.13.0**, then **v5.12.5b.** `index.html` in this bundle is the deployed file; `game.js` is the
@@ -1869,3 +1869,16 @@ Sir Aldric knew the Great Ape: one talk (`p2_aldApe`) when Longsight leads, or b
 - `hlLsDue()` / `hlLsDoorHeld()`: the chamber door waits (no button) until her scene is over. `hlLsCouncilWatch()`, every frame: offers the scene again if something talked over it, lets go of one left behind, and after `HL_LS_TRIES` gives up and opens the door.
 - **Where to start:** Inkpaw GUESSES the spitting hall when he stamps them, and again until `p2_hl_spatOnce`; the banner says "maybe start at the spitting hall?" until then. Christopher: he must not sound as if he knows.
 - Part 3 mock-ups since v5.19.1 are linked from the story document.
+
+
+## v5.20.0 (28 Dec 2026) - the new look
+
+Drawing only: no map, object, flag or save field changed.
+- **The talking cloud** (three dots) replaces the white talking ring for everybody. `talkPage()` = the page on screen, `talkIs/talkWho/talkBoy` = who that is (`TALK_ALIAS`), `talkSway` = the movement while they speak, `TALK_TOP` = how high the cloud sits. Clouds queue in `_tkAt` and `drawTalkBubbles()` draws them last. The High Line boards use `_lxTk` / `lxTalkFlush`. `greetWave`, `ringT`, `G._tootRing` and `hlTalkRingLX` now ask for a cloud. The rings on Scratch (pointed at), the gargoyle count and the deck step stay: those cannot talk.
+- It runs on `G.uiT`, because a box freezes `G.time`.
+- **Rusty** is a quarter bigger, with cloak, shoulder plates and plume.
+- **Ground:** no square tiles on grass, paths, pebble, dark forest or tarmac (`gNoise`, `gBlend`, ragged edges in `gEdges`). Stone floors indoors keep their flagstones: Christopher wants them kept.
+- **Rowledge:** Fullers, School and Recreation Roads are grey with kerbs (`vilRoads`). The tiles underneath are STILL `'path'`: `vilRoad(tx,ty)` decides by position. `vilTree` picks round tree, oak or pine by position; nothing is stored.
+- **Music is unchanged on purpose.** His son found new arrangements loud and scary and prefers the older style everywhere, the beacon included.
+- Not done: the travel-map plate of Rowledge still shows tan roads.
+- Part 3 beacon colours: Gateway green, High Line gold, Lake blue. Mock-up "The Night of the Beacon": https://claude.ai/artifact/9k2c1Wr2RgtxP3S3Kkhwz1

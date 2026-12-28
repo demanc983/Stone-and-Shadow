@@ -525,9 +525,9 @@ has("if(s.maps && s.maps.hlroom_h5 && _verLt(s.gv,'5.10.15')){", 'the nursery mi
   { /* the ring follows: Oakhide's pages ring the guard, Inkpaw's ring the Clerk */
     const gi=pgs.findIndex(x=>x.spkr==='Inkpaw');
     const REC10=[]; global.__REC=REC10;
-    T.Dialogue.i=0; T.hlNudgeDraw(); const atGuard=REC10.length;
-    REC10.length=0; T.Dialogue.i=gi; T.hlNudgeDraw(); const atClerk=REC10.length;
-    ok(atGuard>0 && atClerk>0, 'a ring is drawn for both speakers');
+    T.lxTk(); T.Dialogue.i=0; T.hlNudgeDraw(); const atGuard=T.lxTk();
+    T.Dialogue.i=gi; T.hlNudgeDraw(); const atClerk=T.lxTk();
+    ok(atGuard.length===1 && atClerk.length===1 && atGuard[0].join()!==atClerk[0].join() && REC10.length===0, 'the cloud is over each speaker in turn, and no ring (RECONCILED v5.20.0)');
     global.__REC=null; }
   let d10=0; while(T.G.state==='dialog'&&d10++<30) T.Dialogue.advance(); }
 { /* the hug ends with her line */
@@ -1165,8 +1165,7 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
   { T.G._hlNudge=true; T.G.state='dialog'; T.Dialogue.pages=[{spkr:'Inkpaw',text:'Go on in. I am coming behind you.'}]; T.Dialogue.i=0; T.G._hlGreeting=false;
     const REC=[]; global.__REC=REC; T.hlGreetDraw(); global.__REC=null;
     ok(REC.length===0, 'RING: ...and hlGreetDraw paints NO second Inkpaw - the roster ape by the door is him ('+REC.length+' ops)');
-    const REC2=[]; global.__REC=REC2; T.hlNudgeDraw(); global.__REC=null;
-    ok(REC2.some(r=>r[0]==='arc'||r[0]==='ellipse'||r[0]==='stroke'), 'RING: ...with the white ring under him');
+    T.Dialogue.active=true; T.lxTk(); T.hlNudgeDraw(); { const q=T.lxTk(); ok(q.length===1 && q[0][1]<home.y, 'RING: ...with the cloud over his head (RECONCILED v5.20.0)'); }
     T.Dialogue.pages=[{spkr:'Oakhide',text:'Council doors.'}]; const REC3=[]; global.__REC=REC3; T.hlGreetDraw(); global.__REC=null;
     ok(REC3.length===0, 'RING: ...and not while Oakhide has the page');
     T.G._hlNudge=false; T.G.state='play'; T.Dialogue.pages=[]; }
@@ -1215,7 +1214,7 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
   L.x=q.x-8; L.y=q.y+4; T.hlInkpawAsk();   // stood just below him - nearer him than Oakhide
   ok(T.G.state==='dialog' && F.p2_hl_inkAsked && T.Dialogue.pages.length===1 && T.Dialogue.pages[0].spkr==='Inkpaw' && T.Dialogue.pages[0].text==='Do you have it!? Let me see please!', 'INK: near him with the Law, he asks for it himself');
   ok(T.G._hlNudge===true, 'INK: ...ringed (the nudge flag is up)');
-  { const REC=[]; global.__REC=REC; T.hlNudgeDraw2(); global.__REC=null; ok(REC.length>0, 'INK: ...and the ring is drawn on his page'); }
+  { T.lxTk(); T.hlNudgeDraw2(); ok(T.lxTk().length===1, 'INK: ...and the cloud is over him on his page (RECONCILED v5.20.0)'); }
   { let k=0; while(T.G.state==='dialog'&&k++<10) T.Dialogue.advance(); } ok(T.G.state==='play' && !T.G._hlNudge, 'INK: the box closes and the flag drops');
   T.hlInkpawAsk(); ok(T.G.state==='play', 'INK: he asks once');
   /* v5.12.4 (Christopher #16): the button says TALK - the book is GIVEN from the pack */
@@ -1232,7 +1231,7 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
   ok(pg.length===7 && pg.every(p=>words(p.text)<=14) && !pg.some(p=>p.spkr==='Arlo'||p.spkr==='Axel'), 'STAMP: seven pages (RECONCILED v5.19.2), fourteen words or fewer, nothing for the boys to say - the GIVE said it');
   ok(T.G._hlNudge==='inkpaw', 'RINGS: the talk is ringed - on HIM (RECONCILED v5.12.5a #1)');   // (hlGiveLaw sets the nudge for the giving)
   /* every ape wears the ring on his own page */
-  const where=[]; for(let i=0;i<pg.length;i++){ T.Dialogue.i=i; const REC=[]; global.__REC=REC; T.hlNudgeDraw2(); global.__REC=null; const arcs=REC.filter(r=>r[0]==='ellipse'||r[0]==='arc'); where.push(arcs.length?[arcs[0][2]|0,arcs[0][3]|0].join(','):'-'); }
+  const where=[]; for(let i=0;i<pg.length;i++){ T.Dialogue.i=i; T.lxTk(); T.hlNudgeDraw2(); const q=T.lxTk(); where.push(q.length?q[0].map(v=>v|0).join(','):'-'); }   // RECONCILED v5.20.0: the cloud, not the ring
   const oak=T.hlBoardsApe('oakhide'), iron=T.hlBoardsApe('ironback');
   ok(where[0]!=='-' && where.slice(0,5).every(w=>w===where[0]), 'RINGS: Inkpaw wears it for his five pages (RECONCILED v5.19.2)');
   ok(where[5]!=='-' && where[5]!==where[0], 'RINGS: Oakhide wears it on his');
@@ -3683,7 +3682,7 @@ console.log('--- v5.15.1 ---');
   /* 2. in the chair */
   { const F=hall(); F.p2_hl_seated=F.p2_hl_nominated=true; const ls=T.G.map.objects.find(o=>o.kit==='longsight'&&!o.hall); T.hlCouncilState(T.G.map); ls.ringT=0; const R=DOC(()=>T.hlThroneApe(ls,0,0,false)); const i=(f)=>R.findIndex(f), last=(f)=>{ let k=-1; R.forEach((r,j)=>{ if(f(r)) k=j; }); return k; };
     ok(!R.some(r=>r[0]==='ERR'), 'CHAIR: drawn clean'); ok(R.some(r=>r[0]==='scale'&&r[2]>=1.3), 'CHAIR: as big as the guards beside her'); ok(last(r=>r[1]==='#46694c')>last(r=>r[1]==='#2f5e46') && last(r=>r[1]==='#46694c')>last(r=>r[1]==='#7a5f33'), 'CHAIR: her lap and legs are in front of the wood, not behind it');
-    ls.ringT=100; const Q=DOC(()=>T.hlThroneApe(ls,0,0,false)); const ring=Q.findIndex(r=>r[0]==='arc'&&r.includes(23)); ok(ring>0 && Q.slice(0,ring).some(r=>r[1]==='#7a5f33'), 'CHAIR: her ring is whole, over the chair');  ls.ringT=0; }
+    ls.ringT=100; T.Dialogue.active=false; T.tkAt().length=0; DOC(()=>T.hlThroneApe(ls,0,0,false)); ok(T.tkAt().length===1, 'CHAIR: the cloud is over her, in the chair (RECONCILED v5.20.0)'); T.tkAt().length=0; T.Dialogue.active=true; DOC(()=>T.hlThroneApe(ls,0,0,false)); ok(T.tkAt().length===0, 'CHAIR: ...one cloud, not two, while she speaks'); T.Dialogue.active=false; ls.ringT=0; }
   /* 3, 4. the charge */
   for(const claw of [false,true]){ const F=hall(); F.p2_hl_seated=F.p2_hl_nominated=true; F.p2_hl_clawFound=true; if(claw) F.p2_hl_clawShown=true; const rt=global.setTimeout; global.setTimeout=()=>0; T.hlFirstOrderScene(); const pg=pages().slice(), t=pg.map(p=>p.text).join(' ');
     ok(!/fish|Slip/i.test(t), 'CHARGE: not a word about Slip'); ok(/Gargoyle who wrecked our Sky Tree/.test(t)===claw && /stone claw/.test(t)===claw, claw?'CHARGE: given the claw, she names Gargoyle and shows the proof':'CHARGE: never given it, she says nothing of it');
@@ -3875,6 +3874,34 @@ console.log('--- v5.15.1 ---');
       go({p2_ot_part3Seen:true,p2_aldricLed:true,p2_aldricWoke:true}); t=say(); ok(AP.test(t)&&t.split(' | ').length===3, 'ALDRIC: ...and to a save already past it all, before his rumours '+t.slice(0,80)); ok(!AP.test(say()), 'ALDRIC: ...once there too');
       go({p2_ot_part3Seen:true,p2_aldricLed:true,p2_aldricWoke:false}); say(); ok(/I felt the ground move/.test(say()), 'ALDRIC: ...and it does not cost him his next lines');
       has("worked out why.'},\n          {spkr:'Sir Aldric',cls:'',text:'They lost more than a harvest that year, lads.'}", 'ALDRIC: more than a harvest', 1); }
+    /* ===== v5.20.0: the cloud, everybody moves, the ground, Rowledge's roads and trees, Rusty ===== */
+    { const TILE=16, rec=f=>{ const q=[]; global.__REC=q; try{ f(); }finally{ global.__REC=null; } return q; };
+      T.startGame(2); run2(); T.devJumpLessons(); run2(); T.setLXM(null); const go=(m,x,y)=>{ T.Dialogue.active=false; T.G.state='play'; T.G.map=T.G.maps[m]; T.G.mapName=m; for(const h of [T.G.finn,T.G.bram]){ h.x=x; h.y=y; h.hidden=false; } };
+      const page=(spkr,cls)=>{ T.Dialogue.active=true; T.Dialogue.pages=[{spkr,cls:cls||'',text:'Hello.'}]; T.Dialogue.i=0; }, by=id=>T.G.map.objects.find(o=>o.id===id), who=()=>T.talkWho(T.G.map,T.talkPage());
+      go('owltown',18*16,20*16); page('Rusty'); ok(who()===by('rusty'), 'CLOUD: Rusty, on his page'); page('Brown Owl'); ok(who()===by('brownowl'), 'CLOUD: ...then Brown Owl');
+      page('Arlo','finn'); ok(who()===null && T.talkBoy(T.G.finn,T.talkPage()) && !T.talkBoy(T.G.bram,T.talkPage()), 'CLOUD: a boy\u2019s page is his alone'); page('Arlo & Axel'); ok(T.talkBoy(T.G.finn,T.talkPage())&&T.talkBoy(T.G.bram,T.talkPage()), 'CLOUD: ...or both of theirs');
+      for(const id of ['watchE','watchW','watchS']){ const w=by(id); go('owltown',w.tx*16,w.ty*16+16); page('Owl Watch'); ok(who()===w, 'CLOUD: three guards share a name - it is the one they are stood by ('+id+')'); }
+      page('Townsfowl'); ok(who()&&who().id==='townowl', 'CLOUD: the Townsfowl'); page(''); ok(who()===null, 'CLOUD: a page with no speaker has none'); T.Dialogue.active=false; ok(T.talkPage()===null, 'CLOUD: ...nor a shut box');
+      go('fishlake',300,300); for(const [n,id] of [['Slip','slip'],['Flip','flipflop'],['Flop','flipflop'],['Steward Stewie','steward'],['Marina','marina'],['Wavy','wavy']]){ page(n); const o=by(id); if(o&&!o.gone&&!o.vhidden&&!o.hidden) ok(who()===o, 'CLOUD: '+n); }
+      go('gateway',160,300); for(const [n,id] of [['Eric the Gatekeeper','eric'],['Registrar Fern','registrar'],['Tinker Mo','moss'],['Sir Aldric','aldric'],['Elsbeth','elsbeth'],['Orin the Wizard','orin'],['Trader Wren','wren']]){ page(n); const o=by(id); if(o&&!o.gone&&!o.vhidden&&!o.hidden) ok(who()===o, 'CLOUD: '+n); }
+      { const o=by('elsbeth'), v=o.vhidden; o.vhidden=true; page('Elsbeth'); ok(who()===null, 'CLOUD: nobody who is not there'); o.vhidden=v; T.Dialogue.active=false; }
+      { T.G.uiT=5; T.tkAt().length=0; const a=rec(()=>{ T.talkPush(100,100,25); T.talkPop(); }); T.G.uiT=20; const b=rec(()=>{ T.talkPush(100,100,25); T.talkPop(); }); ok(a.length>0&&JSON.stringify(a)!==JSON.stringify(b), 'MOVE: whoever speaks sways, on the clock that runs while a box is open'); ok(T.tkAt().length===2&&T.tkAt()[0].join()==='100,75', 'MOVE: ...and the cloud sits over the head'); T.drawTalkBubbles(); ok(T.tkAt().length===0, 'MOVE: ...drawn once'); }
+      T.Dialogue.active=false; T.G.state='play';
+      /* the ground: nothing is ruled at a tile's edge */
+      { let m=0; for(let y=0;y<200;y+=7)for(let x=1;x<40;x++) m=Math.max(m,Math.abs(T.gNoise(x*16-1,y,40)-T.gNoise(x*16,y,40))); ok(m<0.09, 'GROUND: a patch runs straight across the edge of a tile ('+m.toFixed(3)+')'); }
+      ok(!/g\.fillStyle='#a98b5c'; g\.fillRect\(sx,sy,TILE,1\)/.test(src) && !/n<0\.5\?'#5f9d52':'#69a85a'; g\.fillRect\(sx,sy,TILE,TILE\)/.test(src), 'GROUND: no lines on the paths, no chequers on the grass');
+      ok(/g\.fillStyle='#6b6f79'; g\.fillRect\(sx,sy,TILE,1\)/.test(src) && /R\(sx,sy,TILE,1,'#b0b3ba'\)/.test(src), 'GROUND: the inn and the stone rooms keep their flagstones');
+      /* Rowledge */
+      T.startGame(1); run2(); { const v=T.G.maps.village, R=(x,y)=>T.vilRoad(x,y); T.G.map=v; T.G.mapName='village';
+        ok(R(0,11)&&R(35,12)&&R(12,20)&&R(13,20)&&R(30,17)&&R(21,26), 'ROADS: Fullers, School and Recreation'); ok(!R(20,6)&&!R(16,8)&&!R(6,24)&&!R(34,8)&&!R(20,20), 'ROADS: ...the lanes and the Snicket are still lanes');
+        let bad=0,n=0; for(let y=0;y<v.h;y++)for(let x=0;x<v.w;x++) if(R(x,y)){ n++; if(v.g[y][x]!=='path'||v.s[y][x]) bad++; } ok(n>90&&bad===0, 'ROADS: paint only - every one is still a path underneath, and open ('+n+')');
+        const tr=v.objects.filter(o=>o.kind==='tree'), k=tr.map(o=>T.vilTree(o)), oak=k.filter(q=>q==='oak').length, pine=k.filter(q=>q==='pine').length; ok(oak>25&&pine>25&&k.length-oak-pine>60, 'TREES: a mixture ('+oak+' oaks, '+pine+' pines, of '+k.length+')');
+        ok(tr.every(o=>o.v===undefined), 'TREES: ...never written on the tree, so never in a save'); ok(!tr.some(o=>o.ty===7&&o.tx>=18&&o.tx<=24&&T.vilTree(o)==='oak'), 'TREES: no oak over the name of a lane');
+        T.G.mapName='gateway'; ok(tr.every(o=>T.vilTree(o)===undefined), 'TREES: ...and only in Rowledge'); T.G.mapName='village'; }
+      { const o={armour:'rusty',owlPal:'rusty',name:'Rusty'}, g={armour:'gold',owlPal:'guard',name:'Owl Watch'}, S=q=>q.filter(e=>e[0]==='scale').map(e=>e[2]); ok(S(rec(()=>T.drawOwlNPC(50,50,'down',0,o))).includes(1.25)&&!o._big, 'RUSTY: a quarter bigger'); ok(!S(rec(()=>T.drawOwlNPC(50,50,'down',0,g))).includes(1.25), 'RUSTY: ...and only Rusty'); }
+      ok(!/arc\(cx,cy-13,23,0,7\)/.test(src) && !/greetWave>0\)\{ const (_gt=G\.time\|\|0, )?_pr=/.test(src) && (src.match(/rr\*0\.62/g)||[]).length===1, 'CLOUD: no white ring round anybody, anywhere');
+      { T.startGame(2); run2(); T.devJumpLessons(); run2(); T.setLXM(null); go('lantern',160,150); const o=by('rose'); o.ringT=20; T.tkAt().length=0; let n=0, top=0; const d0=T.drawTalkBubbles; const q=rec(()=>T.render()); ok(o.ringT<20&&q.filter(e=>e[0]==='fillStyle='&&e[1]==='#fffaf0').length>=3, 'CLOUD: Rose wants a word - the cloud, not the ring'); o.ringT=0; const q2=rec(()=>T.render()); ok(q2.filter(e=>e[0]==='fillStyle='&&e[1]==='#fffaf0').length<q.filter(e=>e[0]==='fillStyle='&&e[1]==='#fffaf0').length, 'CLOUD: ...and it goes'); }
+      T.G.state='play'; T.Dialogue.active=false; }
     global.setTimeout=rt2; }
 
 console.log('v51014check: '+pass+' passed, '+failN+' failed'+(skipped?', '+skipped+' layout checks left to the gate':''));
