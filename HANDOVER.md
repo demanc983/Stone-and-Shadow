@@ -1,4 +1,4 @@
-# Light & Stone — handover (newest section is at the BOTTOM: v5.21.0)
+# Light & Stone — handover (newest section is at the BOTTOM: v5.21.1)
 
 ## Shipped state
 - **Live build: v5.13.2** (see the v5.13.2 section). Before that: **v5.13.1**, **v5.13.0**, then **v5.12.5b.** `index.html` in this bundle is the deployed file; `game.js` is the
@@ -1916,3 +1916,8 @@ Words only; no save is touched.
 - **Sky Whirl lesson:** `skyLessonWalk()` runs the first lesson's own walk (`sfWalkOff`, `G.sfWalk.sky=true`): sword up, treeline, "Hmmm... Bel... ock.", a beat (`phase 'opened'`), then the path, the card and `skyLessonTrip()`. Home again (won or "Later") is `skyLessonHome()`: back along the path, sword planted, he sits, `skyLessonSat()` says "Returnio." and `sfShutPath()` puts the trees back. No other words: the boys have seen the trick before.
 - **Saves:** `sfMend()` shuts the path and brings back Sir Aldric and his sword. It runs as the lesson reaches the clearing, and on every Part 2 load, because a screen lock half-way down the path saved him as gone. It covers the first lesson too; a first lesson saved in the clearing with the Seal won gets its path opened again, so the walk home still plays.
 - **Olde Cave:** the first time Arlo's POWER is on in the dark cave: "My amulet's glowing - look, there's an old torch!" (`G._caveGlowSaid`, not saved). Approved by Christopher.
+
+## v5.21.1 (29 Dec 2026) - test link: "Longsight chosen"
+Menu, Testing, `mTestLongsight` -> `devJumpLongsight()`: the Renown link, then `DEV_HL_LONGSIGHT` on top. All three Trials won, both of Slip's visits, the claw shown, Longsight in the chair, the medals and the silver seed given; the boys stand free in the Great Hall with the seed to plant and the Great Owl to tell. The other test links stay.
+- **`DEV_HL_LONGSIGHT` is RECORDED**: `node longcap.js` plays on from `devJumpRenownDone()` through the game's own scenes and writes the line into game.js. **`node longcap.js --check` is now in the pipeline, after `renowncap.js --check`** (it stands on that recording: re-run both, in that order, if either goes stale).
+- Like every test link it replaces the saved game on that phone.

@@ -3218,6 +3218,19 @@ console.log('--- v5.13.2 ---');
   ok(T.G.flags.p2_hl_chRenown && !T.G.flags.p2_hl_chStrength && T.G.flags.p2_ot_westOpen, 'JUMP: survives a save and reload');
 }
 
+/* ===== v5.21.1 (Christopher, 29 Dec): the "High Line: Longsight chosen" test link ===== */
+console.log('--- v5.21.1 link ---');
+{ const pg=fs.readFileSync('index.html','utf8'); ok(/<button class="menuBtn sub" id="mTestLongsight">.*Longsight chosen<\/button>/.test(pg)&&/id="mTestRenown"/.test(pg), 'LINK: the Testing menu has "Longsight chosen", and keeps the others');
+  ok(/chapterCard\('High Line: Longsight chosen \(test\)', \(\)=>devJumpLongsight\(\)\)/.test(src)&&/'mTestRenown','mTestLongsight',/.test(src), 'LINK: the button runs the jump');
+  T.Dialogue.active=false; T.G.state='play'; T.G.hlFinale=null; T.G._hallChant=null; T.G.frozen=false; T.devJumpLongsight(); let F=T.G.flags;
+  const same=()=>['p2_hl_chRenown','p2_hl_chStrength','p2_hl_chWisdom','p2_hl_hwDone','p2_hl_nominated','p2_hl_seated','p2_hl_support','p2_hl_medals','p2_hl_seedGiven','p2_hl_partEnd','p2_hl_slip1','p2_hl_slip2','p2_hl_clawShown','p2_hl_moGone','p2_hl_ascentShown'].filter(q=>!F[q]);
+  ok(!same().length, 'JUMP L: three Trials, Longsight in the chair, the medals and the seed '+same()); ok(!F.p2_ot_part3Seen&&!F.p2_hl_skyPlanted&&!F.p2_hl_skySword&&!F.p2_skyBow, 'JUMP L: ...and nothing after her charge');
+  ok(F.p2_ot_westOpen&&F.p2_fk_scrollGiven&&F.p2_swordHomeDone&&F.p2_fishkingDone&&F.p2_allChallengesDone, 'JUMP L: the Gateway, Owl Town and the Lake behind them');
+  ok(T.G.mapName==='hlroom_council'&&T.G.state==='play'&&!T.G.frozen&&!T.Dialogue.active&&!T.boxBlocked(T.G.map,T.G.finn.x,T.G.finn.y)&&!T.boxBlocked(T.G.map,T.G.bram.x,T.G.bram.y), 'JUMP L: stood in the Great Hall, free to walk'); ok(!T.hlInkWant()&&T.hlTrialsLeft()===0, 'JUMP L: nobody is left waiting to speak');
+  T.setObjective(); ok(/Plant the silver seed/.test(T.el.objText.textContent), 'JUMP L: the seed first, on the High Line'); T.G.map=T.G.maps.gateway; T.G.mapName='gateway'; T.setObjective(); ok(/Go to Owl Town and tell the Great Owl/.test(T.el.objText.textContent), 'JUMP L: ...and the Great Owl once they are down');
+  { const M=T.G.maps.hlground; ok(M.objects.some(o=>o.kind==='hlbeam'&&o.gone)&&!T.hlHallGathered(), 'JUMP L: the beam is up, and the hall has emptied'); } { const o=T.G.maps.owltown.objects.find(q=>q.id==='brownowl'); T.G.map=T.G.maps.owltown; T.G.mapName='owltown'; T.G.state='play'; T.doTalk(o,T.G.finn); ok(T.Dialogue.active, 'JUMP L: Brown Owl hears them out'); let n=0; while(T.Dialogue.active&&n++<60) T.Dialogue.advance(); ok(T.G.flags.p2_ot_part3Seen, 'JUMP L: ...and the message is given'); T.G.state='play'; }
+  T.devJumpLongsight(); const sv=JSON.parse(JSON.stringify(T.gatherSave())); T.applySave(sv); F=T.G.flags; ok(!same().length&&T.G.mapName==='hlroom_council', 'JUMP L: survives a save and reload'); T.Dialogue.active=false; T.G.state='play'; }
+
 /* ===== v5.14.0 (Christopher, 22 Dec): twenty-nine changes ===== */
 console.log('--- v5.14.0 ---');
 { const pg=fs.readFileSync('index.html','utf8');

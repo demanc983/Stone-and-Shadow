@@ -66,7 +66,8 @@ Splice: replace the inner text of the ONE `<script>` containing `const GAME_VERS
 `'\n'+game.js.strip('\n')+'\n'`; then `node build_tsx.js` (reads index.html) and
 `node --check engine_check.js`.
 
-## Live build: v5.21.0 (29 Dec 2026)
+## Live build: v5.21.1 (29 Dec 2026)
+v5.21.1: test link "Longsight chosen", recorded by `longcap.js` (run `node longcap.js --check` after `node renowncap.js --check`).
 v5.21.0: the Sky Whirl lesson walks Sir Aldric's hidden path there and back (Bel-ock, Returnio); Arlo spots the cave torch.
 v5.20.5: the Sky Tree lessons in his words (Sky Volley, Sky Whirl); no sentence in any dialogue ends on a word in capitals unless he asks.
 v5.20.4: Dragon Hill on the travel map is the black castle of the Great Owl's map.
