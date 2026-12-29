@@ -1,4 +1,4 @@
-# Light & Stone — handover (newest section is at the BOTTOM: v5.20.4)
+# Light & Stone — handover (newest section is at the BOTTOM: v5.20.5)
 
 ## Shipped state
 - **Live build: v5.13.2** (see the v5.13.2 section). Before that: **v5.13.1**, **v5.13.0**, then **v5.12.5b.** `index.html` in this bundle is the deployed file; `game.js` is the
@@ -1905,3 +1905,9 @@ Christopher: POWER should not light some places by itself and not others. The ru
 
 ## v5.20.4 (28 Dec 2026) - Dragon Hill on the travel map matches the Great Owl's map
 Drawing only; no save is touched. In `OW`: `gPeaks()` (grey peaks at every `DRG` point, clear of the castle) replaces `gDragon()`, and `gCastle(126,40)` is now the black castle on its green ridge behind one long wall, the same shapes and places as the Great Owl's library map, in night colours. The castle is drawn AFTER the roads, so the north road stops at its gate. Guarded in harness.js, which fails if the peaks, the wall or the tall turret go.
+
+## v5.20.5 (29 Dec 2026) - the Sky Tree lessons in his words; no last word in capitals
+Words only; no save is touched.
+- The two lessons carry Christopher's own edits. The powers are the **Sky Volley** and the **Sky Whirl** everywhere (dialogue, challenge book, the pop over the boy's head). The three rounds are "Group 1 of 3", because WAVE is to be the name of a button.
+- **House rule for ALL dialogue:** a sentence never ends on a word in capitals unless he asks for it. About 80 lines were changed. Left alone: button names (REEL, LAY), OK, a laugh, and boxes that are shouted from start to finish.
+- v51014check holds both rules; the approved-words check now ignores capitals.

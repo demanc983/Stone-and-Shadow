@@ -32,6 +32,6 @@ module.exports=function(T, drain, opts){
   if(!F().p2_hl_hwDone||F().p2_hl_chWisdom) fail('healing the roots did not finish the Hollow, and only the Hollow');
   T.setLXM(null); T.G.map=m; T.G.mapName='hlhollow'; T.G.state='play'; T.Dialogue.active=false;
   const back=m.objects.find(o=>o.kind==='door'&&o.to); T.Dialogue.active=false; T.enterDoor(back); if(T.G.mapName!=='hlground') fail('the way out did not reach the floor');
-  const heard=require('./deckwalk.js')(T, drain, opts); if(!F().p2_hl_chWisdom) fail('Inkpaw never entered Wisdom'); if(!/HARVESTING/.test(heard.join(' '))) fail('nobody said the tree is harvesting');
+  const heard=require('./deckwalk.js')(T, drain, opts); if(!F().p2_hl_chWisdom) fail('Inkpaw never entered Wisdom'); if(!/harvesting/.test(heard.join(' '))) fail('nobody said the tree is harvesting');
   return true;
 };

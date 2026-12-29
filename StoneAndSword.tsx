@@ -9488,11 +9488,11 @@ const LX_TALK_POOL_TREE=[                                   // v5.13.0 (Christop
   'Somebody went down that hollow at last. About time.',
   'Silver seeds! Plant one and anything might come up.'];
 const LX_TALK_ROLE={
-  elder:'I remember when the lift RAN. Best view in the forest, going up.',
+  elder:'I remember when the lift ran. Best view in the forest, going up.',
   clerk:'The Stores opens when Coppergrip feels like it. He mostly feels like it.'};
 const LX_TALK_ROLE_DONE={
   elder:'A named leader. I had given up, you know. Gladly wrong.',
-  clerk:'Coppergrip is CHEERFUL. The whole shelf is rearranged. It is unsettling.'};
+  clerk:'Coppergrip is cheerful. The whole shelf is rearranged. It is unsettling.'};
 function lxTalk(){
   const n=lxNpcHere(); if(!n) return false;
   if(n.kit==='guard'){
@@ -9551,16 +9551,16 @@ function hlInkWant(){ const F=G.flags||{};
 function hlInkMeetPages(what){
   const F=G.flags, I=t=>({spkr:'Inkpaw',cls:'',text:t});
   if(what==='harvest'){ F.p2_hl_hwTold=true;
-    const pg=[I('Lads! LADS! The Sky Tree! It is HARVESTING!'), I('Flowers! Silver seeds! We have not seen one in twenty years!'),
+    const pg=[I('Lads! Lads! The Sky Tree! It is harvesting!'), I('Flowers! Silver seeds! We have not seen one in twenty years!'),
       {spkr:'Arlo',cls:'finn',text:'Its roots were broken. We found out why, and we mended them.'}, I('YOU did this? You two?')];
     if(F.p2_hl_chStrength) return pg.concat([I('Strongknot has the winch ready. Get up there and see it, quick!')]);
     F.p2_hl_chWisdom=true;                                                  // no winch to ride yet: he enters it here
     return pg.concat([I('Then you have worked out what no ape could. THAT is Wisdom!')], hlInkFanfare()||[]).concat(hlTrialsLeft()?[I('Mend that big lift, and you can ride up and see it!')]:[]); }
   F.p2_hl_inkMeet=null;
   if(what==='wisdom'){ F.p2_hl_chWisdom=true;
-    return [I('Well? WELL? Is it true? Right to the top?'), {spkr:'Arlo',cls:'finn',text:'Every branch. Flowers AND seeds.'},
+    return [I('Well? Well? Is it true? Right to the top?'), {spkr:'Arlo',cls:'finn',text:'Every branch. Flowers AND seeds.'},
             I('Then you have worked out what no ape could. THAT is Wisdom!')].concat(hlInkFanfare()||[]); }
-  return [I('I saw it ALL! Up through the roof, right to the crown!')].concat(hlInkFanfare()||[I('The Trial of Strength. Entered, and stamped!')]);
+  return [I('I saw it all! Up through the roof, right to the crown!')].concat(hlInkFanfare()||[I('The Trial of Strength. Entered, and stamped!')]);
 }
 function hlInkMeetFrame(){
   if(!LXM || LX_MAP!=='village'){ G._hlInkMeet=null; return; }
@@ -11168,7 +11168,7 @@ function hlEggTake(h,o){
          asked them for it. Until she has, the third egg is simply theirs. */
       openDialog([stone ? {spkr:'Axel',cls:'bram',text:'Three. She pecked me every time and I never felt it.'}
                         : {spkr:'Arlo',cls:'finn',text:'Three. She never looked up once.'},
-                  {spkr:'Muddystep',cls:'',text:'THREE? Off HER?'},   // v5.12.3 (Christopher #9): the hen is Muddystep's now
+                  {spkr:'Muddystep',cls:'',text:'THREE? Off her?'},   // v5.12.3 (Christopher #9): the hen is Muddystep's now
                   {spkr:'Muddystep',cls:'',text:'Two for the village. The third is yours, as promised.'}].concat(
         F.p2_hl_hpTold ? [{spkr:'Axel',cls:'bram',text:'The Sky Kitchen. Honeypaw wanted one.'},
                           {spkr:'Muddystep',cls:'',text:'Go on then. Mind how you carry it.'}]
@@ -12133,7 +12133,7 @@ function hlInkFanfare(){
     if(t==='renown')   out.push({spkr:'Inkpaw',cls:'',text:'I hear you boys are the talk of the village\u2014the spitting record indeed!'},   // v5.12.2 (Christopher #4): plain words, his
                                 {spkr:'Inkpaw',cls:'',text:'That right there is Renown!'},
                                 {spkr:'Inkpaw',cls:'',text:'Your names on his wall, and now in MY record. Look at that!'});
-    if(t==='strength') out.push({spkr:'Inkpaw',cls:'',text:'STRENGTH! The big lift TURNS! Dead my whole clerkship, and it turns!'},
+    if(t==='strength') out.push({spkr:'Inkpaw',cls:'',text:'STRENGTH! The big lift turns! Dead my whole clerkship, and it turns!'},
                                 {spkr:'Inkpaw',cls:'',text:'I heard the drum from here. I thought it was thunder.'});
     if(t==='wisdom')   out.push({spkr:'Inkpaw',cls:'',text:'WISDOM! In the record, with today\u2019s date. The Sky Tree harvests!'},   // v5.15.0
                                 {spkr:'Inkpaw',cls:'',text:'Twenty years that tree went hungry. Two boys, and it drinks.'}); }
@@ -12191,7 +12191,7 @@ const HL_TREE_LINES={
   hlfan2:['Quickthumb','I have chalked today on the wall. Tree Day.'],
   hlfan3:['Softbark','Silver up the bark. Twenty years, and there it is again.'],
   hlfan4:['Mosstooth','Seed baskets to haul. Best ache I ever had.'],
-  hlfan5:['Smallpaw','The tree is SPARKLY! Did you do that?']
+  hlfan5:['Smallpaw','The tree is sparkly! Did you do that?']
 };
 const HL_BEAM_WOW={   // v5.14.0 (Christopher #27): the beam is up, the cog is not yet - and word has got round
   oakhide:  [{spkr:'Oakhide',cls:'',text:'Is it true? You found the Sky Tree beam?!'},
@@ -12261,7 +12261,7 @@ function hlSayCore(id){
       /* v5.10.17: THE RECORD. He keeps it; he does not hold the key. One scene, once. */
       if(F.p2_hl_keyTold && !F.p2_hl_keyRecord){ F.p2_hl_keyRecord=true; setObjective&&setObjective(); saveGame&&saveGame();
         return [{spkr:'Arlo',cls:'finn',text:'The Hollow is locked, sir. Who has the key?'},
-                {spkr:'Inkpaw',cls:'',text:'The Founders\u2019 Key? Oh, nobody has THAT. Not whole.', gest:'shake'},
+                {spkr:'Inkpaw',cls:'',text:'The Founders\u2019 Key? Oh, nobody has that. Not whole.', gest:'shake'},
                 {spkr:'Inkpaw',cls:'',text:'When the Great Ape left us they broke it in two.', gest:'hands'},
                 {spkr:'Inkpaw',cls:'',text:'A half to each founding line. So nobody opens it alone.'},
                 {spkr:'Axel',cls:'bram',text:'Which lines?'},
@@ -12280,7 +12280,7 @@ function hlSayCore(id){
         /* v5.12.5a (Christopher #5): both have said yes to Longsight - outside the chamber, the boys ask HIM */
         if(K==='agreed') return hlLsHollowAsk('inkpaw');
         if(K==='follow') return [{spkr:'Inkpaw',cls:'',text:'Longsight! Into the chamber, all of you.'}]; }
-      if(n===2) return [{spkr:'Inkpaw',cls:'',text:'Two Trials in the record. TWO.'},
+      if(n===2) return [{spkr:'Inkpaw',cls:'',text:'Two Trials in the record. Two.'},
                         {spkr:'Inkpaw',cls:'',text:'My hand shakes writing it. One more, lads.'}];
       if(n===1) return [{spkr:'Inkpaw',cls:'',text:'One Trial, entered and stamped.'},
                         {spkr:'Inkpaw',cls:'',text:'Nobody has had two. Go and have two.'}];
@@ -12388,7 +12388,7 @@ function hlSayCore(id){
                                             {spkr:'Oakhide',cls:'',text:'Now let her sit, and let us hear what she says.'}];
       if(n>=3) return [{spkr:'Oakhide',cls:'',text:'All three. I said I would open this door myself.'},
                        {spkr:'Oakhide',cls:'',text:'It is open. The whole village is inside. In you go.'}];   // v5.13.0
-      if(n===2) return [{spkr:'Oakhide',cls:'',text:'Two down. TWO.'},
+      if(n===2) return [{spkr:'Oakhide',cls:'',text:'Two down. Two.'},
                         {spkr:'Oakhide',cls:'',text:'One more and I open this door for you myself.'}];
       if(n===1) return [{spkr:'Oakhide',cls:'',text:'One already? The hall is talking about you.'},
                         {spkr:'Oakhide',cls:'',text:'Two to go. Keep at it.'}];
@@ -12526,7 +12526,7 @@ function hlSayCore(id){
     if(F.p2_hl_nominated) return [{spkr:'Greybrow',cls:'',text:'Twenty years of asking, and the asking was the fault.'},
                                   {spkr:'Greybrow',cls:'',text:'Well. Let her sit. Let us hear what she does with it.'}];
     if(F.p2_hl_registered) return [{spkr:'Greybrow',cls:'',text:'Never asked for it? Everyone asks for it!'},   // v5.11.2b: once the Clerk has been told, not the moment the boys have read it
-                                {spkr:'Greybrow',cls:'',text:'That is what a throne is FOR!'}];
+                                {spkr:'Greybrow',cls:'',text:'That is what a throne is for!'}];
     return [{spkr:'Greybrow',cls:'',text:'Crown me and my apes are yours.'},
             {spkr:'Arlo',cls:'finn',text:'And before that?'},
             {spkr:'Greybrow',cls:'',text:'Before that there is only this room. Sorry, lad.'}];
@@ -12638,7 +12638,7 @@ function hlSayCore(id){
                 {spkr:'Longsight',cls:'',text:'A key nobody may hold alone.'},
                 {spkr:'Longsight',cls:'',text:'That was a wiser law than the one about the chair.'},
                 {spkr:'Longsight',cls:'',text:'Take it. It is yours now, not mine. Go and open that door.'},
-                {spkr:'Arlo',cls:'finn',text:'Why did they both trust YOU?'},
+                {spkr:'Arlo',cls:'finn',text:'Why did they both trust you?'},
                 {spkr:'Longsight',cls:'',text:'Because I never asked either of them for anything. That is all.'}]; }
       if(K==='carrying'){ const which=F.p2_hl_halfG?'g':'m';
         if(which==='g'){ F.p2_hl_halfG=false; F.p2_hl_halfGGiven=true; }
@@ -12690,7 +12690,7 @@ function hlSayCore(id){
     if(F.p2_hl_hw && F.p2_hl_hw.seen && !hlTreeWell())
       return [{spkr:'Longsight',cls:'',text:F.p2_hl_clawShown?'Gargoyle\u2019s raiders. Mend it, and he loses twice.':'Gargoyle\u2019s raiders, I\u2019d wager. Mend it, and he loses twice.'}];
     /* v5.10.17 (QA #7): "go and name somebody sensible" was still said after they had named HER */
-    if(F.p2_hl_nominated) return [{spkr:'Longsight',cls:'',text:'Me. You named ME.'},
+    if(F.p2_hl_nominated) return [{spkr:'Longsight',cls:'',text:'Me. You named me.'},
                                   {spkr:'Longsight',cls:'',text:'The whole hall, shouting my name. I am still catching up.'}];
     if(done) return [{spkr:'Longsight',cls:'',text:'All three Trials. Well done, both of you.'},
                      {spkr:'Longsight',cls:'',text:'The whole village is going to the Great Hall. I shall be there.'}];   // v5.13.0
@@ -13242,7 +13242,7 @@ function hlSayCore(id){
        big lift IS the Trial of Strength, and why. Then the work. */
     if(first){ out.push({spkr:'Arlo',cls:'finn',text:'We need a leader here, to get a vote to mend the lift.'},
                         {spkr:'Axel',cls:'bram',text:'And to support Owl Town. So we are doing the Trials.'},
-                        {spkr:'Strongknot',cls:'',text:'The Trials? You two are CHALLENGERS? Are you now\u2026?'},
+                        {spkr:'Strongknot',cls:'',text:'The Trials? You two are Challengers? Are you now\u2026?'},
                         {spkr:'Strongknot',cls:'',text:'\u2026Wait. Mending the big lift IS Strength. Nothing heavier on the High Line.'},
                         {spkr:'Strongknot',cls:'',text:'Find the beam and fix the cog, and I dare say'},
                         {spkr:'Strongknot',cls:'',text:'you will have shown strength worthy enough for the Strength Trial!'}); }
@@ -13301,7 +13301,7 @@ function hlSayCore(id){
               {spkr:'Axel',cls:'bram',text:'Where is she?'},
               {spkr:'Keeneye',cls:'',text:'In the big chair, in the Great Hall. Go up to the rail and talk to her.'},
               {spkr:'Keeneye',cls:'',text:'I have not blinked since. Not once.'}]; }
-    return [{spkr:'Keeneye',cls:'',text:F.p2_ot_part3Seen?'I saw the Big Owl\u2019s eyes light up. From HERE!':'All quiet, sirs. I am watching the whole forest.'}];
+    return [{spkr:'Keeneye',cls:'',text:F.p2_ot_part3Seen?'I saw the Big Owl\u2019s eyes light up. From here!':'All quiet, sirs. I am watching the whole forest.'}];
   case 'hlfan1':                                            // BRACKENFOOT - forager, walks the understorey
     if(F.p2_hl_support) return [{spkr:'Brackenfoot',cls:'',text:'A leader at last. I have waited a long while for that.'}];
     if(F.p2_hl_registered && hlTrialsLeft()===0) return [{spkr:'Brackenfoot',cls:'',text:'I shall be at the Great Hall. I might even say something.'}];      // v5.16.0: he keeps up with the story
@@ -13400,10 +13400,10 @@ function hlSayCore(id){
   case 'hlfan5':                                            // SMALLPAW - youngest, Downfeather's charge
     if(F.p2_hl_support) return (F.p2_hl_medals?[{spkr:'Smallpaw',cls:'',text:'Is that a REAL medal? Can I hold it?'}]:[]).concat(   // v5.14.4
       [{spkr:'Smallpaw',cls:'',text:'Everyone is talking at once and nobody is cross!'}]);
-    if(F.p2_hl_registered && hlTrialsLeft()===0) return [{spkr:'Smallpaw',cls:'',text:'Everybody is going to the Great Hall! I am sitting at the FRONT.'}];
+    if(F.p2_hl_registered && hlTrialsLeft()===0) return [{spkr:'Smallpaw',cls:'',text:'Everybody is going to the Great Hall! I am sitting at the front.'}];
     if(F.p2_hl_rung) return [{spkr:'Smallpaw',cls:'',text:'You rang it! I practised all night. I hit my own foot.'}];
     if(F.p2_hl_registered) return [{spkr:'Smallpaw',cls:'',text:'Are you Challengers? REAL ones? Can I be one?'},
-                                   {spkr:'Smallpaw',cls:'',text:'Downfeather says when I am bigger. I am bigger NOW.'}];
+                                   {spkr:'Smallpaw',cls:'',text:'Downfeather says when I am bigger. I am bigger now.'}];
     if(F.p2_hl_metLongsight) return [{spkr:'Smallpaw',cls:'',text:'Downfeather says I am too young to sit in here.'},
                                      {spkr:'Smallpaw',cls:'',text:'Why does nobody just DO what Longsight says?'}];
     return [{spkr:'Smallpaw',cls:'',text:'Downfeather lets me watch. Not spit. Only watch.'},
@@ -13747,7 +13747,7 @@ function hlHallChantTick(map){
       openDialog([{spkr:'Longsight',cls:'',text:'Me? You are calling for me?'},
                   {spkr:'Axel',cls:'bram',text:'Every ape in the High Line is!'},
                   {spkr:'Greybrow',cls:'',text:'\u2026Even me.'},                                       // v5.14.4: the two who DID ask, coming round - two words each, so the naming stays short
-                  {spkr:'Muddyleaf',cls:'',text:'Even ME.'}], ()=>{ C.ph='chant2'; C.t=0; G._councilHush=false; hlHallCheer(true); }); }
+                  {spkr:'Muddyleaf',cls:'',text:'Even me.'}], ()=>{ C.ph='chant2'; C.t=0; G._councilHush=false; hlHallCheer(true); }); }
     return; }
   if(C.ph==='chant2'){ hlChantBeat(C, 16);
     if(C.t>=HL_CHANT2){ C.ph='yes'; hlHallCheer(false); G._councilHush=true; hlRingObj('longsight');
@@ -13811,7 +13811,7 @@ function hlFirstOrderScene(){
        if the boys GAVE her the stone claw, she lays the wrecking of the Sky Tree at Gargoyle's door, and holds up the proof */
   ].concat(F.p2_hl_clawShown ? [
     {spkr:'Longsight',cls:'',text:'And it was Gargoyle who wrecked our Sky Tree. I can prove it.'},
-    {spkr:'Longsight',cls:'',text:'This stone claw was wedged in our own beam. It is HIS.', onShow:()=>{ G._lsClaw=hlNow(); try{ Sound.chime&&Sound.chime(); }catch(e){} }},
+    {spkr:'Longsight',cls:'',text:'This stone claw was wedged in our own beam. It is his.', onShow:()=>{ G._lsClaw=hlNow(); try{ Sound.chime&&Sound.chime(); }catch(e){} }},
     {spkr:'Oakhide',cls:'',text:'So THAT is who starved us! Twenty years!'}] : []).concat([
     {spkr:'Longsight',cls:'',text:'The High Line stands with Owl Town. Every ape!'},
     {spkr:'Oakhide',cls:'',text:'High Line! High Line!'},
@@ -15192,9 +15192,9 @@ function readApeLaw(){
      opened, not a wall of dialogue boxes. */
   if(typeof readApeLawBook==='function'){ readApeLawBook(null, false); return; }   // theirs now: they turn the pages
   openDialog([{spkr:'',cls:'',text:'BOUGH AND CROWN \u2014 THE APE TRIALS'},
-              {spkr:'',cls:'',text:'Show RENOWN. Let the village cheer your name.'},
-              {spkr:'',cls:'',text:'Show STRENGTH. Lift what the village cannot.'},
-              {spkr:'',cls:'',text:'Show WISDOM. Answer what the village cannot.'},
+              {spkr:'',cls:'',text:'Show Renown. Let the village cheer your name.'},
+              {spkr:'',cls:'',text:'Show Strength. Lift what the village cannot.'},
+              {spkr:'',cls:'',text:'Show Wisdom. Answer what the village cannot.'},
               {spkr:'',cls:'',text:'Win all three and you may name a leader.'},
               {spkr:'',cls:'',text:'But name only an ape who has never asked for the chair.'}]);
 }
@@ -19057,11 +19057,11 @@ function removeBlockerAt(map,tx,ty){ if(!map) return;                  // v5.8.1
   if(o){ o.gone=true; o.solid=false; } }
 /* v5.18.0 (Christopher): nothing on Bramble's shelves is for sale yet, but every look finds something - each boy has his own remarks, taken in turn */
 const MM_LOOK={
-  bottles:{finn:['This one says DO NOT SHAKE. It is shaking all by itself.', 'Bottled moonlight. Best before the next full moon.'],
+  bottles:{finn:['This one says Do Not Shake. It is shaking all by itself.', 'Bottled moonlight. Best before the next full moon.'],
     bram:['A purple fizzy one! It just burped at me.', 'Giggle Juice. Hee hee! I only sniffed it!']},
   plants:{finn:['Dragon mint. It is still warm.', 'Nettles, sorted by how much they sting.'],
     bram:['This plant is looking at me. I looked away first.', 'Phew! This one smells like Pappa\u2019s socks.']},
-  scrolls:{finn:['How to Turn a Frog Into a Prince. Somebody has written: DON\u2019T.', 'A recipe for invisibility. Half the page is missing. Or is it?'],
+  scrolls:{finn:['How to Turn a Frog Into a Prince. Somebody has written: Don\u2019t.', 'A recipe for invisibility. Half the page is missing. Or is it?'],
     bram:['It is all squiggles. Maybe it is a spell. Or a worm.', 'This one is just soup!']}};
 function mmLook(o,h){ const L=MM_LOOK[o.v]&&MM_LOOK[o.v][h.kind]; if(!L||!(G.map&&G.map.name==='mossmortar')) return null;
   const N=G._mmLook=G._mmLook||{}, k=o.v+h.kind, n=N[k]|0; N[k]=n+1; return L[n%L.length]; }
@@ -19100,7 +19100,7 @@ function lunaGreet(auto){ const F=G.flags||{};
   if(F.p2_glideWantsOwnBow && !F.p2_cdRestocked){                      // v5.7.14: they got here before Sir Aldric could send them - Luna has the news herself
     F.p2_cdRestocked=true; F.p2_cdLunaTold=true; F.p2_cdLunaAck=true; try{saveGame();}catch(e){}
     openDialog([
-      {spkr:'Luna',cls:'',text:'Well, my loves \u2014 the cart came at LAST. Fully stocked, and not a moment too soon.'},
+      {spkr:'Luna',cls:'',text:'Well, my loves \u2014 the cart came at last. Fully stocked, and not a moment too soon.'},
       {spkr:'Luna',cls:'',text:'Glide sent word ahead that two young archers would be wanting bows of their own. They\u2019re on the wall there \u2014 good yew, every one.'},
       {spkr:'Moon',cls:'',text:'The DOGGY one\u2019s in too! Woof woof!'}
     ]); return; }
@@ -19110,7 +19110,7 @@ function lunaGreet(auto){ const F=G.flags||{};
   if(auto){ openDialog([{spkr:'Luna',cls:'',text:'Back again? Lovely! Still waiting on that stock, I\u2019m afraid \u2014 but try on whatever you fancy.'}]); return; }
   openDialog([
     {spkr:'Luna',cls:'',text:'No stock to sell yet, my loves \u2014 the cart\u2019s late again. Soon, I hope! But do keep trying things on.'},
-    {spkr:'Moon',cls:'',text:'Try the DOGGY! The doggy one\u2019s the best! Hee hee!'}
+    {spkr:'Moon',cls:'',text:'Try the doggy! The doggy one\u2019s the best! Hee hee!'}
   ]);
 }
 function moonTalk(){ const lines=[
@@ -19924,7 +19924,7 @@ function doInteract(h,o){
     if(F.p2_fk_ringFound){                                                 // v5.14.6 (Christopher #9): the cart's one job is done - from any side of it, this is Mo
       const _mo=(G.map.objects||[]).find(x=>x.id==='moss'&&!x.gone); if(_mo){ doInteract(h,_mo); return; }
       openDialog([{spkr:h.kind==='finn'?'Arlo':'Axel',cls:h.kind,text:'Mo\u2019s cart. She must be up at the big lift.'}]); return; }
-    if(h.kind!=='bram' || !(h.powT>0)){ openDialog([{spkr:'Arlo',cls:'finn',text:'That\u2019s a job for your Stone strength, Axel \u2014 touch the amulet and HEAVE!'}]); return; }
+    if(h.kind!=='bram' || !(h.powT>0)){ openDialog([{spkr:'Arlo',cls:'finn',text:'That\u2019s a job for your Stone strength, Axel \u2014 touch the amulet and heave!'}]); return; }
     startCartLift(o,h); return; }
   if(o.interact==='fkgate'){                                          // the rusted sluice gate - Axel's Stone strength FORCEs it wide
     if(o.gone){ return; }
@@ -20141,9 +20141,9 @@ function doInteract(h,o){
     openDialog([
       {spkr:'Arlo',cls:'finn',text:'This one is about apes. Bough and Crown.'},
       {spkr:'',cls:'',text:'THE APE TRIALS'},
-      {spkr:'',cls:'',text:'Show RENOWN. Let the village cheer your name.'},
-      {spkr:'',cls:'',text:'Show STRENGTH. Lift what the village cannot.'},
-      {spkr:'',cls:'',text:'Show WISDOM. Answer what the village cannot.'},
+      {spkr:'',cls:'',text:'Show Renown. Let the village cheer your name.'},
+      {spkr:'',cls:'',text:'Show Strength. Lift what the village cannot.'},
+      {spkr:'',cls:'',text:'Show Wisdom. Answer what the village cannot.'},
       {spkr:'',cls:'',text:'Win all three and you may name a leader.'},
       {spkr:'',cls:'',text:'But name only an ape who has never asked for the chair.'},
       {spkr:'Axel',cls:'bram',text:'Never asked for it?'},
@@ -20333,12 +20333,12 @@ function doInteract(h,o){
     if(tpNetworkOn()){ postboxUse(h); return; }                  // v5.7.1: the Gateway pillar box is for USING a stamp
     openDialog([{spkr:nm,cls:h.kind,text: o.ooo ? 'It says \u201COut of Order\u201D.' : 'It\u2019s not working currently.'}]); return; }
   if(o.interact==='showerknob'){ const s=G.pikeScene||(G.pikeScene={phase:'idle',showerOff:false,rise:0,t:0,attention:false});
-    if(s.phase!=='idle'){ openDialog([{spkr:'Steward Stewie',cls:'',text:'Leave my shower ALONE!'}]); return; }
-    if(!h.invisible){ openDialog([{spkr:'Steward Stewie',cls:'',text:'Excuse me \u2014 I am USING that! Paws OFF.'}]); return; }   // he can see you
+    if(s.phase!=='idle'){ openDialog([{spkr:'Steward Stewie',cls:'',text:'Leave my shower alone!'}]); return; }
+    if(!h.invisible){ openDialog([{spkr:'Steward Stewie',cls:'',text:'Excuse me \u2014 I am USING that! Paws off.'}]); return; }   // he can see you
     s.showerOff=true; s.phase='diving'; s.t=0; s.hinted=false; Sound.blip&&Sound.blip(300,.08,'square',.1);              // Arlo unseen: shut it off, and he panics and dives
     const _kn=(G.flags.p2_fk_knobN=(G.flags.p2_fk_knobN||0)+1);                                  // v5.6.1: he has suffered this indignity before
     openDialog([
-      {spkr:'Steward Stewie',cls:'',text: _kn>1 ? 'Not again!' : 'My \u2014 my WATER! Where has it GONE?! I can\u2019t dry out \u2014 I MUST have water \u2014 aaargh!'}
+      {spkr:'Steward Stewie',cls:'',text: _kn>1 ? 'Not again!' : 'My \u2014 my water! Where has it gone?! I can\u2019t dry out \u2014 I MUST have water \u2014 aaargh!'}
     ]); return; }
   if(o.interact==='redbutton'){ const s=G.pikeScene||(G.pikeScene={phase:'idle',showerOff:false,rise:0,t:0,attention:false}); const nm=h.kind==='finn'?'Arlo':'Axel';
     if(s.phase==='up'||s.phase==='rising'||s.phase==='lowering'){ openDialog([{spkr:'Steward Stewie',cls:'',text:'His Majesty is already risen. Do NOT press it again!'}]); return; }
@@ -20711,7 +20711,7 @@ function archeryAct(h){                                   // ATTACK, routed here
   if(A.phase==='aim'){
     if(!_archAimDown(A)){ A.phase='chide';
       openDialog([{spkr:'Glide',cls:'',text: A.mode==='lookout'
-        ? 'Not into the town, lad! Out over the WALL \u2014 you may angle it now, but it goes NORTH.'
+        ? 'Not into the town, lad! Out over the WALL \u2014 you may angle it now, but it goes north.'
         : 'Whoa \u2014 not that way! Point it straight DOWN the range, away from us all, and stay safe.'}], ()=>{ if(G.archery) G.archery.phase='aim'; });
       return; }
     A.phase='power'; A.gauge={ p:0, dir:1, speed:1.75 }; Sound.blip&&Sound.blip(680,.05,'square',.14); return; }
@@ -21190,12 +21190,12 @@ function doTalk(o,h){ const F=G.flags;
       try{ fxBurst(_rx,_ry-2,18,['#ffe39a','#ffffff','#d8b25a'],{up:.55,grav:.03,max:34}); }catch(e){}
       openDialog([
         {spkr:'Arlo',cls:'finn',text:'Your sword, Captain. And there are three of them out in the wood.'},
-        {spkr:'Rusty',cls:'',text:'Three. THREE. They just don\u2019t stop!'},
+        {spkr:'Rusty',cls:'',text:'Three. Three. They just don\u2019t stop!'},
         {spkr:'Rusty',cls:'',text:'The Pike King behind us, Level Two on your arm, a swordsman\u2019s Seal, and now my watch kept.'}, {spkr:'Rusty',cls:'',text:'You\u2019ve done everything I asked, and done it well.'},
         {spkr:'Rusty',cls:'',text:'The WEST GATE is open to you. High Line Village is up in the treetops beyond it.'}, {spkr:'Rusty',cls:'',text:'Their Council is the last we need. Win them, and Owl Town won\u2019t stand alone.'},
         {spkr:'Rusty',cls:'',text:'But hear me. That Council is a hall full of apes, and every one of them shouts over the others.'},
         {spkr:'Rusty',cls:'',text:'The Great Ape has been gone twenty years. Since then, nobody has got them to DECIDE a thing.'},
-        {spkr:'Rusty',cls:'',text:'And mind the FOREST ROADS. Gargoyle\u2019s raiding parties are thick on them now.'}, {spkr:'Rusty',cls:'',text:'They\u2019ll fall on you between one town and the next. Keep that blade handy.'},
+        {spkr:'Rusty',cls:'',text:'And mind the forest roads. Gargoyle\u2019s raiding parties are thick on them now.'}, {spkr:'Rusty',cls:'',text:'They\u2019ll fall on you between one town and the next. Keep that blade handy.'},
         {spkr:'Rusty',cls:'',text:'So go careful, lads. Winning their support will be the greatest challenge you have faced yet.'}
       ], ()=>{ try{setObjective&&setObjective();}catch(e){}
         F.p2_ambFirstDue=true;                                                 // v5.8.7: his warning is not idle - the very next road trip IS ambushed
@@ -21223,7 +21223,7 @@ function doTalk(o,h){ const F=G.flags;
       const left=['Renown','Strength','Wisdom'].filter(x=>won.indexOf(x)<0);
       if(won.length===3){
         openDialog([{spkr:'Rusty',cls:'',text:'All three Trials taken. By two lads from a village school.'},
-                    {spkr:'Rusty',cls:'',text:'Go and name them a leader, and make it one who will actually MOVE.'}]); return; }
+                    {spkr:'Rusty',cls:'',text:'Go and name them a leader, and make it one who will actually move.'}]); return; }
       if(won.length){
         openDialog([{spkr:'Axel',cls:'bram',text:'Captain \u2014 we have won '+(won.length===1?'a Trial':'two Trials')+'. '+won.join(' and ')+'.'},
                     {spkr:'Rusty',cls:'',text:'Have you, by thunder. Then that hall is listening to you already.'},
@@ -21337,7 +21337,7 @@ function doTalk(o,h){ const F=G.flags;
       ][(n-1)%4])); return; }
     openDialog([
       {spkr:'Arlo',cls:'finn',text:'Please! Longsight sent us. The apes are coming!'},
-      {spkr:'Brown Owl',cls:'',text:'The APES? Coming HERE? To stand with us?'},
+      {spkr:'Brown Owl',cls:'',text:'The apes? Coming here? To stand with us?'},
       {spkr:'Axel',cls:'bram',text:'We have to tell the Great Owl. The time has come.'}].concat(clawPg).concat([
       {spkr:'Brown Owl',cls:'',text:'Then the Great Owl must be woken. Wait here.'}
     ]), ()=>{ F.p2_ot_part3Seen=true; try{ setObjective(); saveGame&&saveGame(); }catch(e){}
@@ -21354,7 +21354,7 @@ function doTalk(o,h){ const F=G.flags;
     if(F.p2_ot_metBrownOwl){                                        // he has said his piece
       openDialog([{spkr:'Brown Owl',cls:'',text: F.p2_ot_wished ? 'Come back soon \u2014 I hope your wish comes true.' : 'Come back another time, please. But do feel free to make a wish at one of our fountains \u2014 just USE a coin beside one.'}]); return; }
     openDialog([
-      {spkr:'Brown Owl',cls:'',text:'The Library is CLOSED. The Great Owl sleeps, and is not to be disturbed \u2014 by anyone.'},
+      {spkr:'Brown Owl',cls:'',text:'The Library is closed. The Great Owl sleeps, and is not to be disturbed \u2014 by anyone.'},
       {spkr:'Brown Owl',cls:'',text:'Times are very stressful right now, what with the recent Gargoyle attacks on our palisade wall. We really need some heroes.'},
       {spkr:'Arlo',cls:'finn',text:'Lord Gargoyle has kidnapped our Mamma and Pappa, we have to stop him!'},
       {spkr:'Brown Owl',cls:'',text:'You might want to speak to Glide in the archery park. She could help.'}, {spkr:'Brown Owl',cls:'',text:'Or make a wish at one of our beautiful fountains. Just USE a coin beside it.'}
@@ -21367,7 +21367,7 @@ function doTalk(o,h){ const F=G.flags;
         {spkr:'Glide',cls:'',text:'Word travels \u2014 Challengers on the High Line!'},
         {spkr:'Glide',cls:'',text:'Then you will meet Longsight. Her fifth badge is real. I watched the shot.'},
         {spkr:'Glide',cls:'',text:'A pine cone, off a branch, at two hundred paces, in rain.'},
-        {spkr:'Glide',cls:'',text:'Whatever those apes are arguing about, listen to HER.'}
+        {spkr:'Glide',cls:'',text:'Whatever those apes are arguing about, listen to her.'}
       ]); return; }
     /* v5.8.7 (#14): the fletcher's kit is an archer's kit - Glide would notice it first. */
     if(L && L.outfit==='fletcher' && !F.p2_glideSawFletcher){ F.p2_glideSawFletcher=true; try{ saveGame(); }catch(e){}
@@ -21433,9 +21433,9 @@ function doTalk(o,h){ const F=G.flags;
         openDialog([
           {spkr:'Scratch',cls:'',text:'Well, hoo-hoo! New faces! Welcome, welcome to Owl Town \u2014 the very heart of the forest, and the finest little place in it.'},
           {spkr:'Scratch',cls:'',text:'I\u2019m Scratch, keeper of the TelePost. That great carved owl in the middle is our Library.'}, {spkr:'Scratch',cls:'',text:'The Great Owl lives there. The wisest soul you\u2019ll ever meet.'},
-          {spkr:'Scratch',cls:'',text:'Only\u2026 the whole TelePost network is DOWN. Lord Gargoyle\u2019s lot came through and wrecked the lines. Not a letter can fly.'},
+          {spkr:'Scratch',cls:'',text:'Only\u2026 the whole TelePost network is down. Lord Gargoyle\u2019s lot came through and wrecked the lines. Not a letter can fly.'},
           {spkr:'Scratch',cls:'',text:'It\u2019ll be back up and running soon enough, they promise. Till then I sit here selling nothing to nobody. Hoo, it\u2019s dull.'},
-          {spkr:'Scratch',cls:'',text:'What would cheer me is a JOKE. I laugh so hard I fair WEEP!'}, {spkr:'Scratch',cls:'',text:'Toot\u2019s bookshop keeps a cracking joke book. Learn me a couple, would you?'},
+          {spkr:'Scratch',cls:'',text:'What would cheer me is a joke. I laugh so hard I fair weep!'}, {spkr:'Scratch',cls:'',text:'Toot\u2019s bookshop keeps a cracking joke book. Learn me a couple, would you?'},
           {spkr:'Scratch',cls:'',text:'Here, take this map of Owl Town. A little gift from the TelePost.'}, {spkr:'Scratch',cls:'',text:'Toot\u2019s bookshop is west. Glide teaches the bow in the park to the east.'},
           {spkr:nm,cls:bn,text:'We\u2019ll find you a good one, Scratch!'}
         ], ()=>{ if(!F.hasOwlMap){ F.hasOwlMap=true; F.owlMapArea='owltown';
@@ -21524,20 +21524,20 @@ function doTalk(o,h){ const F=G.flags;
   if(o.id==='mortar'){ mortarGreet(false); return; }
   if(o.id==='luna'){ lunaGreet(false); return; }
   if(o.id==='steward'){ const nm=(h&&h.kind==='finn')?'Arlo':'Axel', bn=(h&&h.kind)||'finn';
-    { const ps=G.pikeScene; if(ps && (ps.phase==='up'||ps.phase==='rising'||ps.phase==='lowering')){ openDialog([{spkr:'Steward Stewie',cls:'',text:'SILENCE! His Majesty is RISEN. Do NOT embarrass me in front of the King!'}]); return; } }
+    { const ps=G.pikeScene; if(ps && (ps.phase==='up'||ps.phase==='rising'||ps.phase==='lowering')){ openDialog([{spkr:'Steward Stewie',cls:'',text:'SILENCE! His Majesty is risen. Do NOT embarrass me in front of the King!'}]); return; } }
     if(!F.p2_fkl_metStewie){ F.p2_fkl_metStewie=true; try{saveGame&&saveGame();}catch(e){}
       openDialog([
         {spkr:nm,cls:bn,text:'Excuse me \u2014 are you the Pike King? We came to meet him!'},
-        {spkr:'Steward Stewie',cls:'',text:'The KING? Do I LOOK like the King? I am STEWARD STEWIE, Trusted Advisor to His Majesty the Pike King!'}, {spkr:'Steward Stewie',cls:'',text:'The most important fish in all of Fish King Lake\u2026 save His Majesty himself, naturally.'},
+        {spkr:'Steward Stewie',cls:'',text:'The King? Do I LOOK like the King? I am STEWARD STEWIE, Trusted Advisor to His Majesty the Pike King!'}, {spkr:'Steward Stewie',cls:'',text:'The most important fish in all of Fish King Lake\u2026 save His Majesty himself, naturally.'},
         {spkr:'Steward Stewie',cls:'',text:'\u2026and maybe the Prince. But he\u2019s always off on some silly frolic.'},   /* v5.8.4 */
-        {spkr:'Steward Stewie',cls:'',text:'His Majesty does not simply MEET people. One must have a need of sufficient GRAVITY.'}, {spkr:'Steward Stewie',cls:'',text:'You are two damp little land-walkers. Your need is not great enough.'},
+        {spkr:'Steward Stewie',cls:'',text:'His Majesty does not simply MEET people. One must have a need of sufficient gravity.'}, {spkr:'Steward Stewie',cls:'',text:'You are two damp little land-walkers. Your need is not great enough.'},
         {spkr:nm,cls:bn,text:'If you\u2019re the King\u2019s most trusted advisor\u2026 why are you standing under a shower?'},
         {spkr:'Steward Stewie',cls:'',text:'\u2026'},
         {spkr:'Steward Stewie',cls:'',text:'Because fish need water to breathe!'}, {spkr:'Steward Stewie',cls:'',text:'And it lets me stand guard all the time, so no fish can press this red button and call the King!'}
       ]); return; }
     /* v5.8.7 (#11): once the scroll is theirs, the King has moved on to mustering. Stewie has
        nothing else to say, so he says only this. */
-    if(F.p2_fk_hasScroll || F.p2_pikeSupport){ openDialog([{spkr:'Steward Stewie',cls:'',text:'His Majesty is BUSY. He is readying his war schools for Owl Town, and has no time for damp little land-walkers.'}]); return; }
+    if(F.p2_fk_hasScroll || F.p2_pikeSupport){ openDialog([{spkr:'Steward Stewie',cls:'',text:'His Majesty is busy. He is readying his war schools for Owl Town, and has no time for damp little land-walkers.'}]); return; }
     if(F.p2_pikeAsked){ openDialog([{spkr:'Steward Stewie',cls:'',text:'His Majesty is CONSIDERING your little request. Do not pester the most important fish in the Lake while he thinks.'}]); return; }
     openDialog([
       {spkr:'Steward Stewie',cls:'',text:'Still here? His Majesty is busy. I am busy \u2014 advising him, obviously. Everyone but you is busy. Off you go.'},
@@ -21547,7 +21547,7 @@ function doTalk(o,h){ const F=G.flags;
     if(!F.p2_metMarina){ F.p2_metMarina=true; try{saveGame&&saveGame();}catch(e){}
       openDialog([
         {spkr:'Marina',cls:'',text:'Oh, hello! I\u2019m Marina \u2014 I practically live on this jetty.'},
-        {spkr:'Marina',cls:'',text:'Funny old lake, this: you won\u2019t catch fish here, you\u2019ll catch RUBBISH!'},
+        {spkr:'Marina',cls:'',text:'Funny old lake, this: you won\u2019t catch fish here, you\u2019ll catch rubbish!'},
         ...(F.p2_hasRod ? [{spkr:'Marina',cls:'',text:'Walk to the END of my jetty, right to the water\u2019s edge. Open your backpack and USE the rod to cast.'}, {spkr:'Marina',cls:'',text:'Wait for a tug on the line, then REEL! Tap the button quickly, five times!'}, {spkr:'Marina',cls:'',text:'Whatever you haul up, take it to Cap\u2019n Red and TALK to him. He pays a coin a piece.'}]
           : [{spkr:'Marina',cls:'',text:'You\u2019ll want a rod first. Try Cap\u2019n Red\u2019s shop, Hook, Line and Sinker, right behind me.'}, {spkr:'Marina',cls:'',text:'Fetch one and I\u2019ll teach you to cast. I\u2019m a bit of a pro, if I say so myself.'}])   /* v5.7.12: the two lessons merged into one */
       ]); return; }
@@ -21576,7 +21576,7 @@ function doTalk(o,h){ const F=G.flags;
     if(F.p2_fk_wavyDone){ openDialog([{spkr:'Wavy',cls:'',text:'Peace and petals, friends! Ten whole flowers \u2014 the shore\u2019s a picture now. Crowns and garlands for everyone, on the house forever!'}]); return; }
     if(!F.p2_metWavy){ F.p2_metWavy=true; try{saveGame&&saveGame();}catch(e){}
       openDialog([
-        {spkr:'Wavy',cls:'',text:'Heyyy, welcome to FLOWER POWER! I\u2019m Wavy. I gather the lake\u2019s wild flowers and weave them into crowns and garlands \u2014 free for every visitor, always.'},
+        {spkr:'Wavy',cls:'',text:'Heyyy, welcome to Flower Power! I\u2019m Wavy. I gather the lake\u2019s wild flowers and weave them into crowns and garlands \u2014 free for every visitor, always.'},
         {spkr:'Wavy',cls:'',text:'Flowers bring folk together, you dig? If you spot any round the shore, PICK them and GIVE them to me.'}, {spkr:'Wavy',cls:'',text:'I\u2019ll make something beautiful for the whole lake.'},
         {spkr:nm,cls:bn,text:'We\u2019ll gather some for you, Wavy!'}
       ], ()=>{ try{setObjective&&setObjective();}catch(e){} }); return; }
@@ -21613,7 +21613,7 @@ function doTalk(o,h){ const F=G.flags;
   if(o.id==='flipflop'){ const nm=(h&&h.kind==='finn')?'Arlo':'Axel', bn=(h&&h.kind)||'finn';
     if(!F.p2_fkl_metClerks){ F.p2_fkl_metClerks=true; try{saveGame&&saveGame();}catch(e){}
       openDialog([
-        {spkr:'Flip',cls:'',text:'Well, glug my gills \u2014 visitors! Welcome, welcome to FISH KING LAKE!'},
+        {spkr:'Flip',cls:'',text:'Well, glug my gills \u2014 visitors! Welcome, welcome to Fish King Lake!'},
         {spkr:'Flop',cls:'',text:'The jewel of the forest, young sirs \u2014 come to relax, have you? To enjoy the calm blue waters of the Pike King\u2019s realm?'},
         {spkr:'Flop',cls:'',text:'I\u2019m Flop, that\u2019s Flip. We run the TelePost. Or we WOULD, if the whole network weren\u2019t down.'}, {spkr:'Flop',cls:'',text:'Lord Gargoyle\u2019s lot, you know. Not a letter can swim.'},
         {spkr:'Flip',cls:'',text:'Here, a holiday map, on the house!'}, {spkr:'Flip',cls:'',text:'The Pike King holds court on the great pontoon to the south. Do go and say hello. But mind his steward!'},
@@ -21796,7 +21796,7 @@ function aldricClimbTalk(){
         F.p2_hl_aldricSeen1=true; F.p2_hl_aldricSeen2=true; try{ saveGame&&saveGame(); }catch(e){}
         return openDialog([
           {spkr:'Axel',cls:'bram',text:'All three, Sir Aldric. Renown, Strength and Wisdom.'},
-          {spkr:'Sir Aldric',cls:'',text:'All three. ALL THREE. I have not heard the like in forty years.'},
+          {spkr:'Sir Aldric',cls:'',text:'All three. All three. I have not heard the like in forty years.'},
           {spkr:'Sir Aldric',cls:'',text:'Now go and name somebody. You know who by now. You have watched them.'}]); }
       if(won.length===2 && !F.p2_hl_aldricSeen2){
         F.p2_hl_aldricSeen1=true; F.p2_hl_aldricSeen2=true; try{ saveGame&&saveGame(); }catch(e){}
@@ -21811,7 +21811,7 @@ function aldricClimbTalk(){
         F.p2_hl_aldricSeen1=true; try{ saveGame&&saveGame(); }catch(e){}
         return openDialog([
           {spkr:'Arlo',cls:'finn',text:'Sir Aldric! We won a Trial. The Trial of '+won[0]+'.'},
-          {spkr:'Sir Aldric',cls:'',text:'Did you now. Did you NOW.'},
+          {spkr:'Sir Aldric',cls:'',text:'Did you now. Did you now.'},
           {spkr:'Sir Aldric',cls:'',text:'No outsider has taken one of those in living memory, and you have taken it at your age.'},
           {spkr:'Sir Aldric',cls:'',text:'Two to go, and I shall not tell you which order to take them. That is yours to choose.'},
           {spkr:'Sir Aldric',cls:'',text:'Come and tell me when the next one falls. I want to hear all of it.'}]); }
@@ -21949,7 +21949,7 @@ function aldricClimbTalk(){
     if(F.p2_ot_metGlide && !F.p2_aldricPostGlide){ F.p2_aldricPostGlide=true; try{ saveGame(); }catch(e){}
       openDialog([
         {spkr:'Sir Aldric',cls:'',text:'You\u2019ve found Glide! Splendid \u2014 she\u2019s the finest archer in all the forest.'},
-        {spkr:'Sir Aldric',cls:'',text:'Now hear me on a graver matter, lads. Lord Gargoyle\u2019s army is VAST. No single town can hope to stand against it alone.'},
+        {spkr:'Sir Aldric',cls:'',text:'Now hear me on a graver matter, lads. Lord Gargoyle\u2019s army is vast. No single town can hope to stand against it alone.'},
         {spkr:'Sir Aldric',cls:'',text:'To beat him we\u2019ll need every town in the forest united \u2014 the Gateway, Owl Town, High Line Village\u2026 and Fish King Lake.'},
         {spkr:'Sir Aldric',cls:'',text:'But mark me: the Pike King will be HARD to win. He is proud, and slow to take a side.'}, {spkr:'Sir Aldric',cls:'',text:'Win him, and the others may follow.'},
         {spkr:'Sir Aldric',cls:'',text:'Earn Glide\u2019s badge, then take it to Captain Rusty at the NORTH GATE in Owl Town. He will send you EAST to the Lake.'}, {spkr:'Sir Aldric',cls:'',text:'Come back and tell me all you find. That is how heroes are made.'}
@@ -21972,7 +21972,7 @@ function aldricClimbTalk(){
     if(F.p2_chestOpen && !F.p2_aldricSawKey){ openDialog([
       {spkr:'Sir Aldric',cls:'',text:'You found it?! Show me, show me! A hero\u2019s TRUE potential awaits\u2026'},
       {spkr:'Axel',cls:'bram',text:'It\u2019s\u2026 a key. A rusty old key shaped like a fish.'},
-      {spkr:'Sir Aldric',cls:'',text:'A\u2026 key? All those years dreaming over that map, and it guarded a KEY?'},
+      {spkr:'Sir Aldric',cls:'',text:'A\u2026 key? All those years dreaming over that map, and it guarded a key?'},
       {spkr:'Sir Aldric',cls:'',text:'Oh, my aching legs \u2014 AND my aching heart. Keep it, lads. And here \u2014 two coins for your troubles.'},
       {spkr:'Sir Aldric',cls:'',text:'Though\u2026 a key buried that deep was hiding from something. Whatever it opens must surely be near at hand.'},
       {spkr:'Arlo & Axel',cls:'finn',text:'If it does, we\u2019ll find it!'}
@@ -22027,7 +22027,7 @@ function aldricClimbTalk(){
     if(F.p2_fk_hasShower && !F.p2_fk_showerFixed){
       if(!F.p2_fk_moFavour){ F.p2_fk_moFavour=true;
         openDialog([
-          {spkr:'Tinker Mo',cls:'',text:'Well now \u2014 what have we HERE? A portable shower, so a fish might walk on dry land? That\u2019s proper clever engineering, that is.'},
+          {spkr:'Tinker Mo',cls:'',text:'Well now \u2014 what have we here? A portable shower, so a fish might walk on dry land? That\u2019s proper clever engineering, that is.'},
           {spkr:'Tinker Mo',cls:'',text:'Whoever dreamed this up has a real gift. Who was it, then? Go on, out with it.'},
           {spkr:nm,cls:cls,text:'We\u2026 we promised not to say. But please, Mo \u2014 we badly need it fixed, and fast.'},
           {spkr:'Tinker Mo',cls:'',text:'A secret! Ha \u2014 fair enough, I love a mystery. I\u2019ll mend it. But do me one favour first.'},
@@ -22550,7 +22550,7 @@ function gameOver(){ /* no combat in Part 1 */ }
 /* ============================================================================
    UI, DIALOGUE, RENDER, LOOP, INIT
    ============================================================================ */
-const GAME_VERSION='5.20.4';   // set this to match the Release Title on GitHub for each release
+const GAME_VERSION='5.20.5';   // set this to match the Release Title on GitHub for each release
 const el={};
 ['objText','objective','objHint','modePill','dialog','dlgSpkr','dlgText','dlgNext','toast','toastBig','toastSmall',
  'flash','filmCap','overlay','titleCard','panelCard','controlsCard','btnMenu','btnContinue','btnStart','btnPart2','btnSettings','backFromControls','chapterCard','chapterText',
@@ -22608,7 +22608,7 @@ const TP_AREAS=[{a:'gateway',m:'gateway',n:'Forest Gateway'},{a:'owltown',m:'owl
 const EAVES_FLIPFLOP=[
   [{spkr:'Flop',cls:'',text:'Flip. Flip! Did you feel that? A shiver, right down to my tail feathers.'},
    {spkr:'Flip',cls:'',text:'That\u2019s the lake breeze, Flop. Stop imagining ghosts.'},
-   {spkr:'Flop',cls:'',text:'\u2026I still say something walked past. Something SNEAKY.'}],
+   {spkr:'Flop',cls:'',text:'\u2026I still say something walked past. Something sneaky.'}],
   [{spkr:'Flip',cls:'',text:'Between you and me, Flop \u2014 I never did learn to swim.'},
    {spkr:'Flop',cls:'',text:'FLIP. We run a LAKE resort.'},
    {spkr:'Flip',cls:'',text:'Which is exactly why you\u2019ll keep that to yourself.'}],
@@ -22847,7 +22847,7 @@ function telepostSell(h,who){                                  // v5.7.1: Scratc
   if(who==='scratch'){
     if(!F.p2_tpSaidScratch){ F.p2_tpSaidScratch=true; try{saveGame&&saveGame();}catch(e){}
       openDialog([
-        {spkr:'Scratch',cls:'',text:'Lads \u2014 LADS! Do you hear it? The lines are humming again. The TelePost is BACK!'},
+        {spkr:'Scratch',cls:'',text:'Lads \u2014 lads! Do you hear it? The lines are humming again. The TelePost is back!'},
         {spkr:'Scratch',cls:'',text:'And you\u2019re my very first customers, just as I promised. Stamps are three coins each.'},
         {spkr:'Scratch',cls:'',text:'USE one at any TelePost box and choose where you\u2019re bound \u2014 a puff of paper and off you fly.',opts:opts}
       ]); return; }
@@ -22998,7 +22998,7 @@ function challengesFor(){ const F=G.flags||{};
       {t:'Find the joke book at Toot\u2019s Bookshop', done:!!F.p2_readJokes},
       {t:'Collect Scratch\u2019s owl tears', done:!!(F.p2_ot_tearsDone||F.p2_flaskTears)},
       {t:'Make a wish at a fountain', done:!!F.p2_ot_wished},
-      {t:'Learn the Sky Tree Volley from Glide', done:!!F.p2_skyVolley, hide:!F.p2_skyBow}      // v5.16.0
+      {t:'Learn the Sky Volley from Glide', done:!!F.p2_skyVolley, hide:!F.p2_skyBow}      // v5.16.0
     ].filter(c=>!c.hide);
     return [                                                       // Forest Gateway notepad
       {t:'Feed Mo\u2019s horse', done:!!F.p2_horseFed},
@@ -23007,7 +23007,7 @@ function challengesFor(){ const F=G.flags||{};
       {t:'Find Sir Aldric\u2019s treasure', done:!!F.p2_chestOpen},
       {t:'Fix Eric\u2019s festoon lights', done:!!F.p2_lightFixed},
       {t:'Sleep at the inn', done:!!F.p2_sleptInn},
-      {t:'Learn the Sky Tree Whirl from Sir Aldric', done:!!F.p2_skyWhirl, hide:!F.p2_hl_skySword}      // v5.16.0
+      {t:'Learn the Sky Whirl from Sir Aldric', done:!!F.p2_skyWhirl, hide:!F.p2_hl_skySword}      // v5.16.0
     ].filter(c=>!c.hide);
   }
   return [
@@ -23672,7 +23672,7 @@ function capnRedTalk(h){                                          // TALK from e
   }
   if(F.p2_fk_hasTrident){
     openDialog([
-      {spkr:"Cap'n Red",cls:'',text:'Well shiver me timbers\u2026 bring that here, lad. Closer.'}, {spkr:"Cap'n Red",cls:'',text:'By every wave I ever sailed, it\u2019s the GOLDEN TRIDENT! I never believed the old tale was true.'},
+      {spkr:"Cap'n Red",cls:'',text:'Well shiver me timbers\u2026 bring that here, lad. Closer.'}, {spkr:"Cap'n Red",cls:'',text:'By every wave I ever sailed, it\u2019s the Golden Trident! I never believed the old tale was true.'},
       {spkr:nm,cls:bn,text:'The prince\u2019s map led us right to it, buried deep in the pipes.'},
       {spkr:"Cap'n Red",cls:'',text:'Legend says this little trident will help vanquish a great evil.'}, {spkr:"Cap'n Red",cls:'',text:'But it CHOOSES its own bearer. It\u2019ll not answer to just anyone.'},
       {spkr:"Cap'n Red",cls:'',text:'Would ye let an old sea dog hold it, just once? Call it the last wish of an adventurous fool.'},
@@ -23849,7 +23849,7 @@ function useHeld(h){
           try{ bakeMap&&bakeMap(G.map); }catch(e){}
           openDialog([{spkr:nm,cls:h.kind,text:_sw3 ? 'Poured the water away and scooped the ape spit up instead. Thick as rope.' : 'In it goes. Thick as rope.'},
                       {spkr:'Axel',cls:'bram',text:'That is the last thing the Maximum Power Potion wanted.'},   // ported from the old scoop (v5.9.9b)
-                      {spkr:'Warmroost',cls:'',text:'You are collecting SPIT?'},
+                      {spkr:'Warmroost',cls:'',text:'You are collecting spit?'},
                       {spkr:'Axel',cls:'bram',text:'Yes.'},
                       {spkr:'Warmroost',cls:'',text:'...Good lads.'}]);
           updateStats&&updateStats(); setObjective&&setObjective(); saveGame&&saveGame(); return; } }
@@ -23938,7 +23938,7 @@ function useHeld(h){
         try{ fxBurst(bxS,byS-2,16,['#ffe39a','#ffffff','#d8b25a'],{up:.5,grav:.03,max:30}); }catch(e){}
         openDialog([
           {spkr:'Rusty',cls:'',text:'A Swordsmen Seal \u2014 and old Aldric\u2019s own mark upon it. So he DID take you into the wood. Good.'},
-          {spkr:'Rusty',cls:'',text:'One last thing before the West Gate, and it is a TEST. Climb the North Gate Tower and take my sword down off the rack.'},
+          {spkr:'Rusty',cls:'',text:'One last thing before the West Gate, and it is a test. Climb the North Gate Tower and take my sword down off the rack.'},
           {spkr:'Rusty',cls:'',text:'Then tap every gargoyle you can find out in that wood, and show me you know exactly how many there are.'},
           {spkr:'Rusty',cls:'',text:'Be careful. If you are seen, I\u2019ll know you\u2019re not ready for the West Gate yet.'}
         ], ()=>{ try{saveGame&&saveGame();}catch(e){} try{setObjective&&setObjective();}catch(e){} }); returnHeld(); return; }
@@ -25252,7 +25252,7 @@ function startCartLift(cart,h){                               // Axel heaves the
   const cx=cart.tx*TILE+8, cy=cart.ty*TILE+8;
   openDialog([
     {spkr:'Arlo',cls:'finn',text:'Ready, Axel? Lift it high \u2014 right up over your head!', onShow:()=>{ if(cart) cart.lifting=true; try{ Sound.power&&Sound.power(); fxBurst(cx,cy,14,['#eafff0','#cdeacb','#ffffff'],{up:.6,grav:.03,max:30}); }catch(e){} }},
-    {spkr:'Axel',cls:'bram',text:'Up\u2026 it\u2026 GOES! There. Now \u2014 what\u2019s hiding under here?'},
+    {spkr:'Axel',cls:'bram',text:'Up\u2026 it\u2026 goes! There. Now \u2014 what\u2019s hiding under here?'},
     {spkr:'Arlo',cls:'finn',text:'A little gold ring, down in the mud! Got it!', onShow:()=>{ if(G.finn) G.finn.dir='down'; F.p2_fk_ringFound=true; try{ fxPop(cx,cy+TILE,'\u2727 gold ring','#ffe07a'); Sound.chime&&Sound.chime(); }catch(e){} }},
     {spkr:'Tinker Mo',cls:'',text:'My mother\u2019s ring! Oh, you clever, strong pair \u2014 I\u2019d long given it up for lost. Set the cart down, gently now.'},
     {spkr:'Axel',cls:'bram',text:'Down she comes. Here\u2019s the shower, then, Mo. Can you truly mend it?', onShow:()=>{ if(cart) cart.lifting=false; }},
@@ -25454,7 +25454,7 @@ function pikeSummonSpeak(){                                        // the Pike K
     F.p2_pikeSupport=true; F.p2_fishkingDone=true; F.p2_ot_towerOk=true; F.p2_fk_hasScroll=true;
     openDialog([
       {spkr:'The Pike King',cls:'',text:'YOU! My son has told me how you went down into the dark and carried him home.'}, {spkr:'The Pike King',cls:'',text:'A father does not forget such a thing.'},
-      {spkr:'The Pike King',cls:'',text:'I was undecided. I am undecided NO LONGER. You have my full support!'}, {spkr:'The Pike King',cls:'',text:'Fish King Lake stands with Owl Town against Lord Gargoyle.'},
+      {spkr:'The Pike King',cls:'',text:'I was undecided. I am undecided no longer. You have my full support!'}, {spkr:'The Pike King',cls:'',text:'Fish King Lake stands with Owl Town against Lord Gargoyle.'},
       {spkr:'Steward Stewie',cls:'',text:'His Majesty\u2019s pledge, sealed and signed. Carry this scroll to Rusty, at Owl Town \u2014 he will know what it means.'},
       {spkr:nm,cls:bn,text:'Thank you, Your Majesty! We\u2019ll take it to Rusty straight away.'}
     ], ()=>{ if(G.pikeScene) G.pikeScene.phase='lowering'; try{saveGame&&saveGame();}catch(e){} setObjective&&setObjective(); }); return; }
@@ -25468,7 +25468,7 @@ function pikeSummonSpeak(){                                        // the Pike K
     {spkr:nm,cls:bn,text:'Your Majesty! Lord Gargoyle has stolen our Mamma and Pappa away.'},
     {spkr:nm,cls:bn,text:'We are rallying Owl Town to stand against him. We came to ask \u2014 will Fish King Lake fight alongside Owl Town against Lord Gargoyle\u2019s army?'},
     {spkr:'The Pike King',cls:'',text:'\u2026War. I won\u2019t easily risk the calm of my lake and the safety of my son, the Prince, for a strangers\u2019 war.'},   /* v5.8.4 */
-    {spkr:'The Pike King',cls:'',text:'I am UNDECIDED. It is no small thing you ask of the Lake. I shall think on it \u2014 more.'},
+    {spkr:'The Pike King',cls:'',text:'I am undecided. It is no small thing you ask of the Lake. I shall think on it \u2014 more.'},
     {spkr:'The Pike King',cls:'',text:'Do not summon me again lightly. \u2026Now I return to the deep.'}
   ], ()=>{ F.p2_pikeAsked=true; if(G.pikeScene) G.pikeScene.phase='lowering'; try{saveGame&&saveGame();}catch(e){} setObjective&&setObjective(); });
 }
@@ -25818,7 +25818,7 @@ function updatePikeScene(){                                        // FISH KING 
       openDialog([{spkr:nm,cls:cl,text:'The big red button \u2014 quick, PRESS it!'}]); }
     if(s.t>=420){ s.phase='idle'; s.showerOff=false; s.t=0; } }
   else if(s.phase==='jumpback'){ s.t++; if(s.t>=26){ s.phase='stewieout'; s.attention=true; s.spoke=false;
-    openDialog([{spkr:'Steward Stewie',cls:'',text:((G.flags.p2_fk_btnN||0)>1) ? 'Not the red button again too!' : 'Not the button! You\u2019ve gone and woken him \u2014 stand back, and show some respect. His Majesty is ARISING!'}], ()=>{ if(G.pikeScene){ G.pikeScene.phase='rising'; G.pikeScene.rise=0; G.pikeScene.risePlayed=false; } }); } }
+    openDialog([{spkr:'Steward Stewie',cls:'',text:((G.flags.p2_fk_btnN||0)>1) ? 'Not the red button again too!' : 'Not the button! You\u2019ve gone and woken him \u2014 stand back, and show some respect. His Majesty is arising!'}], ()=>{ if(G.pikeScene){ G.pikeScene.phase='rising'; G.pikeScene.rise=0; G.pikeScene.risePlayed=false; } }); } }
   else if(s.phase==='stewieout'){ /* 5.5.6: Stewie is out and speaking; the King waits until the box is dismissed */ }
   else if(s.phase==='rising'){
     if(!s.risePlayed){ s.risePlayed=true; try{ Sound.fanfare&&Sound.fanfare(true); }catch(e){} }
@@ -27082,7 +27082,7 @@ function buildHlRoom(h){
   } else if(h.id==='h4'){                                        // HIGH LINE STORES - Coppergrip
     shelf(1,2,'Jars of honeyed nuts, arranged by size. Then rearranged by colour. Then by size again.');
     shelf(2,2,'Rope, string, twine and cord. Coppergrip insists these are four different things.');
-    shelf(3,2,'Dried berries in paper twists. A sign says FRESH-ISH.', true);   // v5.9.14d: the bow stand fronts this one now
+    shelf(3,2,'Dried berries in paper twists. A sign says fresh-ish.', true);   // v5.9.14d: the bow stand fronts this one now
     /* v5.9.14d: the bow stand now fronts THIS shelf, so it retires and the lamp-oil one at
        (5,2) - freed when the stands left the middle column - takes back its voice. */
     shelf(4,2,'Little brass odds and ends \u2014 hooks, buckles, one bell with no clapper.');
@@ -27513,8 +27513,8 @@ function hwCarvePages(){
   const P=(t,i)=>({spkr:i%2?'Axel':'Arlo',cls:i%2?'bram':'finn',text:'\u201C'+t+'\u201D'}), pg=[];      // they read it out, turn about
   if(first) pg.push({spkr:'Arlo',cls:'finn',text:'It is a book. The Great Ape wrote it himself!'});
   pg.push(P('HOW TO TEND THE SKY TREE. By the Great Ape.',1),
-    P('ONE. Keep her roots CLEAR. No stones, no rubbish, nothing lying on them.',0),
-    P('TWO. Dig her soil DEEP. Lay each root in its bed. Tread it down.',1),
+    P('ONE. Keep her roots clear. No stones, no rubbish, nothing lying on them.',0),
+    P('TWO. Dig her soil deep. Lay each root in its bed. Tread it down.',1),
     P('THREE. Give her WATER, always. Let the stream run all the way round her.',0),
     P('And do not let the stove go out. She likes warm feet.',1));
   if(!n){ pg.push({spkr:'Arlo',cls:'finn',text:'All done, every rule. He would be so pleased.'}); return pg; }
@@ -27643,7 +27643,7 @@ function hlHollowFrame(){
   if(!S.seen && m.objects.filter(o=>o.kind==='pipetorch'&&o.hw).every(o=>o.lit)){ S.seen=1; try{ saveGame(); }catch(e){}
     openDialog([{spkr:'Axel',cls:'bram',text:'Someone smashed it all up.'},
                 {spkr:'Arlo',cls:'finn',text:'Look at the tree. It\u2019s gone grey, all round the roots.', look:'hwheart'},
-                {spkr:'Axel',cls:'bram',text:'It isn\u2019t grey up there. So it starts down HERE.'},
+                {spkr:'Axel',cls:'bram',text:'It isn\u2019t grey up there. So it starts down here.'},
                 {spkr:'Arlo',cls:'finn',text:'They\u2019re not even in the ground. They can\u2019t drink.'},
                 {spkr:'Axel',cls:'bram',text:'Water! I can hear water! Behind the wall!', look:'hwfall'},
                 {spkr:'Arlo',cls:'finn',text:'And there\u2019s a book, on a stand. Somebody left it open.', look:'hwcarve'},
@@ -28060,7 +28060,7 @@ function hlNurseryState(map){
       G.dfHug={phase:'call', t:0}; G.dfHugDone=true;
       hlFaceBoys(ape);
       try{ hlRingObj&&hlRingObj('downfeather'); }catch(e){}
-      openDialog([{spkr:'Downfeather',cls:'',text:'The BOYS!'}]); }
+      openDialog([{spkr:'Downfeather',cls:'',text:'The boys!'}]); }
     return; }
   const W=G.dfHug;
   if(W.phase==='call'){ if(!Dialogue.active) W.phase='walk'; }
@@ -28719,7 +28719,7 @@ function spitLanded(S){
     /* v5.10.17 (Christopher): the HALL cheers in words - the regulars who have sat at that line
        for years say so, and the narrated opening page is Axel's */
     openDialog([
-      {spkr:'Axel',cls:'bram',text:'It rang! Arlo, it RANG!'},
+      {spkr:'Axel',cls:'bram',text:'It rang! Arlo, it rang!'},
       {spkr:'Warmroost',cls:'',text:'He has rung it! A human has rung it!'},
       {spkr:'Quickthumb',cls:'',text:'I was STOOD here! I saw it! The whole length!'},
       {spkr:'Mosstooth',cls:'',text:'Chalk it, Quickthumb! Chalk it before anyone blinks!'},
@@ -29262,7 +29262,7 @@ function hlSkyBedAct(h){
   fxPop(h.x+8,h.y-46,'THE SKY TREE SWORD!','#eef8f0'); return true;
 }
 function skySwordSay(){
-  openDialog([{spkr:'Axel',cls:'bram',text:'A sword! It grew a SWORD!'},
+  openDialog([{spkr:'Axel',cls:'bram',text:'A sword! It grew a sword!'},
               {spkr:'Arlo',cls:'finn',text:'It is as light as a leaf. And look, the plant has gone.'},
               {spkr:'Axel',cls:'bram',text:'We should show Sir Aldric. He can teach us how to use it.'}]);
 }
@@ -30817,7 +30817,7 @@ function skyStart(k){
   const h=leadHero(); if(!skyKnows(k) || !skyCan(h)) return false;
   G.sky={k, who:h.kind, t:0, a:{up:-1.571,down:1.571,left:3.1416,right:0}[h.dir]||0, vx:0, vy:0, next:4};
   if(G.state==='ambush'){ h.ambWeapon=k; other(h).ambWeapon=(k==='bow'?'blade':'bow'); h.ambSwing=null; h.bp='ready'; h.gauge=null; } else for(const x of heroes()){ x.dispWeapon=(k==='bow')?'bow':'sword'; x.dispBorrowed=false; }
-  try{ Sound.swoosh&&Sound.swoosh(); }catch(e){} fxPop(h.x+8,h.y-14,k==='bow'?'Sky Tree Volley!':'Sky Tree Whirl!','#b9dcc4'); return true;
+  try{ Sound.swoosh&&Sound.swoosh(); }catch(e){} fxPop(h.x+8,h.y-14,k==='bow'?'Sky Volley!':'Sky Whirl!','#b9dcc4'); return true;
 }
 function skyStop(){ const S=G.sky; if(!S) return; G.sky=null; G.skyRest=SKY.REST; const h=G[S.who]; for(let i=0;i<12;i++){ const a=i/12*6.283; skyBit(h.x+8,h.y+9,Math.cos(a)*1.7,Math.sin(a)*1.1,SKY_BIT[i%3],26); } }
 function skyMayFell(o){
@@ -30936,18 +30936,18 @@ function sklRing(S){ const C=SKL[S.k], cx=C.spot[0]*TILE+8, cy=C.spot[1]*TILE+9;
 function sklReach(cx,cy,a,far){ let r=24; while(r<far && !tileBlocked(G.map,(cx+Math.cos(a)*(r+8))/TILE|0,(cy+Math.sin(a)*(r+8))/TILE|0)) r+=4; return r; }      // as far out as the open ground goes
 function sklWave(S){ const h=leadHero(), cx=h.x+8, cy=h.y+9, n=SKL_WAVES[S.wave], a0=Math.random()*6.283; S.marks=[]; S.t=0;
   for(let i=0;i<n;i++){ const a=a0+i/n*6.283, r=sklReach(cx,cy,a,SKL[S.k].far); S.marks.push(sklMark(cx+Math.cos(a)*r,cy+Math.sin(a)*r,{go:true,sp:SKL_PACE*Math.max(0.42,r/SKL[S.k].far)})); }
-  fxPop(h.x+8,h.y-16,'Wave '+(S.wave+1)+' of '+SKL_WAVES.length,'#ffe39a'); try{ Sound.chime&&Sound.chime(); }catch(e){} }
+  fxPop(h.x+8,h.y-16,'Group '+(S.wave+1)+' of '+SKL_WAVES.length,'#ffe39a'); try{ Sound.chime&&Sound.chime(); }catch(e){} }
 function sklHit(m){ if(m.dead) return; m.dead=true; m.fall=0; const S=G.skyLes; if(S) S.down=(S.down|0)+1; try{ fxBurst(m.x,m.y-6,9,['#e6cf95','#c9a86a','#8f939c'],{up:.6,grav:.07,max:24}); Sound.hit&&Sound.hit(); }catch(e){} }
 function skyLessonAsk(k){                                     // the talk that starts it. true if he or she had something to say
   const F=G.flags; if(!sklPending(k) || G.skyLes) return false;
   const again=!!(F.p2_sklMet||{})[k]; F.p2_sklMet=F.p2_sklMet||{}; F.p2_sklMet[k]=true; try{ saveGame&&saveGame(); }catch(e){}
   const q=k==='bow'
     ? (again ? [sklT(k,'Ready to loose that bow in every direction?')]
-      : [sklMe('Glide! Coppergrip sold us a Sky Tree bow.'), sklT(k,'Let me see that. Oh, my. I have not held one since I was a chick.'),
-         sklT(k,'Any bow can shoot forwards. This one can shoot ALL the way round.'), sklT(k,'We call it the Volley. Shall I teach you?')])
+      : [sklMe('Glide! We have the Sky Tree bow.'), sklT(k,'Let me see that. Oh, my. I have not held one since I was a chick.'),
+         sklT(k,'Any bow can shoot forwards. This one can shoot ALL around you, ALL at once.'), sklT(k,'We call it the Sky Volley. Shall I teach you?')])
     : (again ? [sklT(k,'Back for the Whirl, are we? The clearing is waiting.')]
-      : [sklMe('Sir Aldric, look! It grew from a Sky Tree seed.'), sklT(k,'A Sky Tree blade. Well, bless my boots. I thought they were a story.'),
-         sklT(k,'My own teacher had one. He did not swing it, lads. He SPUN with it.'), sklT(k,'The Whirl. One against many. Shall I show you?')]);
+      : [sklMe('Sir Aldric, look! It grew from a Sky Tree seed.'), sklT(k,'A Sky Tree blade. Well, bless my boots. I thought they were long gone.'),
+         sklT(k,'My own teacher had one. He did not swing it, lads. He SPUN with it.'), sklT(k,'The Sky Whirl. One against many. Shall I show you?')]);
   const L=q[q.length-1]; L.opts=[{t:'Yes please!', fn:()=>{ if(k==='bow') skyLessonStart('bow'); else skyLessonTrip(); }},
     {t:'Not right now', fn:()=>openDialog([sklT(k,k==='bow'?'It will keep. So will I. Come back when you are ready.':'No hurry. I have been sat here for years.')])}];
   openDialog(q); return true; }
@@ -30979,7 +30979,7 @@ function skyLessonTick(){
     return; }
   if(S.ph==='ring'){ const up=S.marks.filter(m=>!m.dead).length;
     if(!up && !G.sky && !(G.skyAr||[]).length){ S.ph='brief'; G.frozen=true; openDialog([sklT(k,k==='bow'?'Every one! But straw stands still. Gargoyles do not.':'HA! Round like a sycamore seed! But they will not stand still for you.'),
-        sklT(k,'Three waves, from every side. Let them come CLOSE, then hold.'), sklT(k,'Three may reach you. No more than that.')], ()=>{ if(G.skyLes!==S) return; S.ph='waves'; S.wave=0; S.bop=0; G.frozen=false; sklWave(S); }); return; }
+        sklT(k,'Three groups, from every side. Let them come CLOSE, then hold.'), sklT(k,'Three may reach you. No more than that.')], ()=>{ if(G.skyLes!==S) return; S.ph='waves'; S.wave=0; S.bop=0; G.frozen=false; sklWave(S); }); return; }
     if(up && up<8 && !G.sky && !SkyHold && !(G.skyAr||[]).length && S.t>40){ fxPop(h.x+8,h.y-16,'Hold it for longer!','#ffe39a'); sklRing(S); S.t=0; }
     else if(up===8 && !SkyHold && !G.sky && S.t%240===100) fxPop(h.x+8,h.y-16,'Hold '+C.btn+' down!','#eef8f0');
     return; }
@@ -30995,8 +30995,8 @@ function skyLessonTick(){
 function skyLessonLeave(S){ const k=S.k; skyLessonEnd(); if(k==='blade') skyLessonHome(); }
 function skyLessonHome(){ fadeTo(()=>{ const m=G.maps.gateway; if(!m) return; G.map=m; G.mapName='gateway'; G.finn.x=11*TILE; G.finn.y=20*TILE; G.bram.x=13*TILE; G.bram.y=20*TILE; for(const h of heroes()){ h.dir='up'; h.moving=false; } try{ const c=camTarget(); Cam.follow(c.x,c.y,m,true); musicForMap&&musicForMap('gateway'); setObjective&&setObjective(); saveGame&&saveGame(); }catch(e){} }); }
 function skyLessonWon(S){ const k=S.k, F=G.flags; S.ph='won'; G.frozen=true; F[SKL[k].flag]=true; try{ saveGame&&saveGame(); setObjective&&setObjective(); Sound.celebrate&&Sound.celebrate(); confettiBlast&&confettiBlast(); }catch(e){}
-  openDialog(k==='bow' ? [sklT(k,'MAGNIFICENT! Not a straw left standing!'), sklT(k,'That is the Sky Tree Volley, and now it is yours. Both of you.'), sklT(k,'Hold BOW, and nobody can creep up on you. Not ever.'), sklMe('Thank you, Glide!')]
-    : [sklT(k,'HA! Did you see that, wood? All of them!'), sklT(k,'That is the Sky Tree Whirl. It is yours now, both of you.'), sklT(k,'Keep it for the day you are alone, and they are many.'), sklMe('We will remember, Sir Aldric.')], ()=>skyLessonLeave(S)); }
+  openDialog(k==='bow' ? [sklT(k,'MAGNIFICENT! Not a straw left standing!'), sklT(k,'That is the Sky Volley, and now it is yours. Both of you.'), sklT(k,'Hold BOW, and nobody can creep up on you. Not ever.'), sklMe('Thank you, Glide!')]
+    : [sklT(k,'HA! Did you see that, wood? All of them!'), sklT(k,'That is the Sky Whirl. It is yours now, both of you.'), sklT(k,'Keep it for the day you are alone, and they are many.'), sklMe('We will remember, Sir Aldric.')], ()=>skyLessonLeave(S)); }
 function drawSkyDummy(m){                                     // a gargoyle of straw and painted board, on a stick
   const g=ctx, T=(G.time||0), k=m.up, w=m.go&&!m.dead?Math.sin((T+m.sd*7)*0.25)*1.2:0; g.save(); g.globalAlpha=m.dead?Math.max(0,1-m.fall*1.05):1; g.fillStyle='rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(m.x,m.y+7,6,2,0,0,7); g.fill();
   g.translate(m.x,m.y+7); if(m.dead) g.rotate(m.fall*1.4*(m.sd%2?1:-1)); g.scale(1,k); g.translate(0,w);
@@ -31008,7 +31008,7 @@ function drawSkyLesson(front){                                // the teacher's o
   const S=G.skyLes; if(!S || S.ph!=='show' || S.t<26) return; const g=ctx, h={x:S.o.px,y:S.o.py};
   if(S.k==='blade'){ const keep=G.sky; G.sky={t:Math.min(SKY.T-14,S.t-12),a:S.a}; try{ skyArc(h,front); }finally{ G.sky=keep; } }
   else if(front===(Math.sin(S.a)>=-0.2)){ g.save(); g.translate(h.x+8+Math.cos(S.a)*8,h.y+8+Math.sin(S.a)*5); g.rotate(S.a); drawSkyBow(g,0.86,0.5); g.restore(); } }
-function drawSkyLessonHUD(){ const S=G.skyLes; if(!S || S.ph!=='waves') return; const g=ctx; g.save(); g.font='8px monospace'; g.fillStyle='rgba(0,0,0,.55)'; g.fillRect(6,6,86,24); g.fillStyle='#ffe39a'; g.textAlign='left'; g.fillText('Wave '+(S.wave+1)+' of '+SKL_WAVES.length,10,15); g.fillStyle='#ff9a78'; g.fillText('Reached you '+S.bop,10,26); g.restore(); }
+function drawSkyLessonHUD(){ const S=G.skyLes; if(!S || S.ph!=='waves') return; const g=ctx; g.save(); g.font='8px monospace'; g.fillStyle='rgba(0,0,0,.55)'; g.fillRect(6,6,86,24); g.fillStyle='#ffe39a'; g.textAlign='left'; g.fillText('Group '+(S.wave+1)+' of '+SKL_WAVES.length,10,15); g.fillStyle='#ff9a78'; g.fillText('Reached you '+S.bop,10,26); g.restore(); }
 /* ============================================================================
    THE FOREST TALKS  (v5.16.0, Christopher): from the day the Sky Tree wakes, everybody in the Gateway, Owl Town and Fish King
    Lake has something to say about it - and nobody knows what comes next. Three moods: `a` the tree has woken; `b` the forest
@@ -31021,10 +31021,10 @@ const FR={
   eric:{a:['Silver light over the trees last night! My lamps looked dull beside it.','Folk say the Sky Tree woke. I thought it was a bedtime story.'],
         b:['Owls, fish and apes on one side! I shall need a bigger gate.','Nobody has knocked for days. I do not like it.|A quiet gargoyle is a busy gargoyle, my old dad said.'],
         c:['The ground shook and all my lamps danced. Was that the Great Owl?','Lock the gates and wait, I say. But nobody asks the gatekeeper.']},
-  registrar:{a:['A tree that wakes up? There is no form for that. I looked.'], b:['The whole forest joining together! Think of the PAPERWORK!','Thirty-one visitors today. Thirty asked if a battle is coming.|The other one asked for the toilet.'], c:['I have made a new form. It says: are you ready? Yes or no.']},
+  registrar:{a:['A tree that wakes up? There is no form for that. I looked.'], b:['The whole forest joining together! Think of the paperwork!','Thirty-one visitors today. Thirty asked if a battle is coming.|The other one asked for the toilet.'], c:['I have made a new form. It says: are you ready? Yes or no.']},
   wren:{a:['Everybody wants seeds since that tree lit up. Everybody!','My beans grew a foot overnight. Something is in the soil again.'], b:['The owls want bread. The apes want bananas. Who feeds a fish army?','Nobody should march on an empty tummy. That is my only advice.'], c:['Half my customers say attack now. The other half bought padlocks.']},
   moss:{a:['That tree is humming, loves. I can hear it down my spanner.','Twenty years cold, and now it glows. I would love a look inside!'], b:['If it comes to a fight, stone cracks. And I own big hammers.','The apes want carts. The owls want bolts. I want a cup of tea.'], c:['Every spoon on my cart rattled. That was no ordinary shake!','Go to him, or wait for him? Me, I am building for both.']},
-  orin:{a:['The festoon lights are blinking faster. The Sky Tree set them off.','Old magic is awake. My left eyebrow has tingled all week.'], b:['I asked my crystal ball who strikes first. It asked ME.','Some see a battle in the stars. I see a very large spoon.'], c:['The stars have all gone quiet. Even they are waiting.','Something moved in my crystal ball. Then it hid. Rude.']},
+  orin:{a:['The festoon lights are blinking faster. The Sky Tree set them off.','Old magic is awake. My left eyebrow has tingled all week.'], b:['I asked my crystal ball who strikes first. It asked me.','Some see a battle in the stars. I see a very large spoon.'], c:['The stars have all gone quiet. Even they are waiting.','Something moved in my crystal ball. Then it hid. Rude.']},
   elsbeth:{a:['Silver leaves on the wind, dears. My cat brought one home.','When the Sky Tree wakes, old things stir. Good ones AND bad ones.'], b:['The whole forest, holding hands. I have waited years for that.','My cat stares at the door all night. At nothing.|At least, I hope it is nothing.'], c:['He remembers everything, the Great Owl. I do hope I was polite.','Will they come to us, or we to them? The tea leaves say yes.']},
   aldric:{b:['Strike first, say the young. Wait, say the old. I am both.','Axel: Should we attack him first, Sir Aldric?|Be ready, lad. Ready beats first.','An enemy who goes quiet is not asleep, lads. He is thinking.'], c:['The whole wood holds its breath. I have felt that only once before.','It may be tomorrow. It may be spring. Sleep well either way.']},
   rose:{a:['Travellers came in covered in silver dust! I swept up a bucketful.'], b:['Every bed is full. They all want to be near friends tonight.','The soup table says attack. The pie table says wait. I just serve.'], c:['My glasses rang all by themselves when the ground shook!']},
@@ -31037,10 +31037,10 @@ const FR={
   /* --- Owl Town --- */
   rusty:{b:['Some of my guards want to march tonight. Brave lads. Wrong, but brave.','Three nights, and nothing at the north gate. Not one stone footprint.|I would sleep better if they knocked.'], c:['We hold the walls until the Great Owl speaks. That is my order.','Axel: Will he attack us, Captain?|If I knew that, lad, I would take my boots off.']},
   glide:{b:['Strike first, I say! An arrow does not wait to be asked.|Rusty says wait. We have agreed to disagree. Loudly.','I have counted my arrows twice. I never count them twice.'], c:['The Great Owl will know what to do. I hope he says attack.','Owls see in the dark. Tonight we see nothing. That bothers me.']},
-  gale:{a:['The whole wall glowed silver last night. Even my patched bit!'], b:['I am building the wall higher. Nobody has told me to stop.'], c:['The wall shook, and it HELD! That is your bit, lad. Good work.']},
+  gale:{a:['The whole wall glowed silver last night. Even my patched bit!'], b:['I am building the wall higher. Nobody has told me to stop.'], c:['The wall shook, and it held! That is your bit, lad. Good work.']},
   watchE:{a:['Something lit up the west last night. A tree, the Captain says.'], b:['Apes on patrol with owls! One tried on my helmet.'], c:['I felt the tower move. I did not scream. Somebody else did.']},
   watchW:{a:['Best post in town, this. I watched the Sky Tree light up!'], b:['The apes wave at me from the trees now. I wave back.'], c:['March out or stay in? I have packed for both. Two hats.']},
-  watchS:{a:['Silver in the sky, and I was facing the wrong way.'], b:['They say the lake is sending fish. How do fish MARCH?'], c:['Quiet road, quiet night. I do not trust either of them.']},
+  watchS:{a:['Silver in the sky, and I was facing the wrong way.'], b:['They say the lake is sending fish. How do fish march?'], c:['Quiet road, quiet night. I do not trust either of them.']},
   scratch:{a:['Every letter today says the same thing. The tree, the tree, the tree!'], b:['Twelve letters say attack. Twelve say wait. One says happy birthday.','Post from the lake arrives damp, but it says they are with us!'], c:['That shake knocked my stamps into next week!']},
   toot:{a:['The Sky Tree! It is in the oldest book I have. Page one!'], b:['I looked it up. Forests that stand together last longer.','The war books are all borrowed. So are the books on hiding.'], c:['No book says what happens next. I have checked them all.']},
   'townowl@0':{a:['My chicks saw silver in the sky. They will not go to bed!'], b:['My sister says attack. My brother says under the bed.'], c:['The Great Owl moved! I dropped all my shopping!']},
@@ -31048,12 +31048,12 @@ const FR={
   'townfolk@0':{a:['The air smells of honey since that tree woke up.'], b:['I heard he is frightened of us now. I also heard the opposite.'], c:['I unbarred one shutter today. Just the little one.']},
   'townfolk@1':{a:['Is it good magic? It looks like good magic.'], b:['It is too quiet. Even the crickets are whispering.'], c:['Do we go and find him, or does he come and find us?']},
   /* --- Fish King Lake --- */
-  flipflop:{a:['Flip: A silver light, right across the water! Flop fell in.'], b:['Flop: The whole forest, together! We have run out of welcome maps.','Flip: I say swim at him now!|Flop: You say that about lunch.'], c:['Flip: The lake went all wobbly! Was that an owl? From HERE?']},
+  flipflop:{a:['Flip: A silver light, right across the water! Flop fell in.'], b:['Flop: The whole forest, together! We have run out of welcome maps.','Flip: I say swim at him now!|Flop: You say that about lunch.'], c:['Flip: The lake went all wobbly! Was that an owl? From here?']},
   steward:{a:['A shining tree? Most improper. Nobody asked His Majesty.'], b:['The war schools are drilling. LEFT fin! RIGHT fin! Quite splendid.','His Majesty may attack. Or he may wait. He is being KINGLY about it.'], c:['The water trembled. I did NOT tremble. That was the water.']},
   marina:{a:['The fish were all jumping last night. They liked the light.'], b:['The far shore is ever so still lately. I keep looking at it.'], c:['Not a ripple all day. Then one big wobble. What WAS it?']},
-  wavy:{a:['The Sky Tree is blooming again! That is, like, the biggest flower EVER.'], b:['Apes, owls, fish, all one big garland. Beautiful, friends.','Could we give Gargoyle a flower? Has anybody tried that?'], c:['The ground hummed and my petals stood up. Groovy. Scary. Both.']},
+  wavy:{a:['The Sky Tree is blooming again! That is, like, the biggest flower ever.'], b:['Apes, owls, fish, all one big garland. Beautiful, friends.','Could we give Gargoyle a flower? Has anybody tried that?'], c:['The ground hummed and my petals stood up. Groovy. Scary. Both.']},
   capnred:{a:['Silver on the water, and not one bit of it fish!'], b:['I\u2019d sail at him tomorrow. If only he lived in a lake.'], c:['That wobble tipped my tea. There will be a reckoning.']},
-  sue:{a:['I put a silver leaf in the maki. It tastes of summer.'], b:['I am packing lunch for a whole forest. Battle or picnic, who knows?'], c:['My rolls ROLLED! Right off the counter!']},
+  sue:{a:['I put a silver leaf in the maki. It tastes of summer.'], b:['I am packing lunch for a whole forest. Battle or picnic, who knows?'], c:['My rolls rolled! Right off the counter!']},
   'sunfish:sun1':{a:['I dreamed of a silver tree. Then I woke up. Still there!'], b:['Should I cut my holiday short? Nobody will tell me.'], c:['Did the beach just move?']},
   'sunfish:sun2':{a:['Everybody is looking west. I shall look west too.'], b:['The King\u2019s army swam past at breakfast. Very shiny. Very wet.'], c:['I am not worried. I am only lying here with my eyes open.']},
   'sunfish:sun3':{a:['Nothing beats a warm shower. Except maybe that light.'], b:['They say he has gone. They also said the caf\u00e9 was open.'], c:['A big shower of ripples, that was. Too big.']},
@@ -31064,7 +31064,7 @@ const FR={
   tour3:{a:['Wavy says the flowers can feel it too.'], b:['I made friends with an ape. He ate my crown.'], c:['Is he coming, or is he running? Nobody can say.']},
   tour4:{a:['Pure bliss, and now with sparkles!'], b:['Not a care in the world. Well, one. A big stone one.'], c:['I am very relaxed. VERY relaxed. Was that a noise?']},
   tour5:{a:['Best holiday ever. Free lights every night!'], b:['My boys play owls and gargoyles. Nobody wants to be gargoyle.'], c:['Will it be all right? You two look like you would know.']},
-  owl1:{a:['I flew over that tree. Silver, all the way down. Hoo!'], b:['From up high I see campfires. Ours, I think. I hope.'], c:['That was HIM. I know that hoot in my feathers.']},
+  owl1:{a:['I flew over that tree. Silver, all the way down. Hoo!'], b:['From up high I see campfires. Ours, I think. I hope.'], c:['That was him. I know that hoot in my feathers.']},
   owl2:{a:['My crown turned silver for a minute. A whole minute!'], b:['Go at night, I say. We can see in the dark. Can he?'], c:['Should I fly home to Owl Town? Or is it safer here?']},
   owl3:{a:['A garland AND a glowing tree. What a week.'], b:['I wrote home. Mother says stay put. Father says charge.'], c:['Every owl on the lake looked up at once. Even me.']}
 };
@@ -31180,7 +31180,7 @@ function sueReceive(h,hd,gaveN){
     F.p2_sueDone=true; F.p2_fishScales=(F.p2_fishScales||0)+1; F.p2_sueScaleAwarded=true;
     try{updateStats&&updateStats();}catch(e){} try{checkChallengeProgress&&checkChallengeProgress();}catch(e){} try{flashChallengeTick&&flashChallengeTick();}catch(e){} try{saveGame&&saveGame();}catch(e){} try{setObjective&&setObjective();}catch(e){}
     openDialog([
-      {spkr:'Sue',cls:'',text:'That\u2019s EVERYTHING \u2014 my kitchen is stocked! Oh, I can hardly believe it. I can finally OPEN! Look \u2014 customers are already coming!'},
+      {spkr:'Sue',cls:'',text:'That\u2019s EVERYTHING \u2014 my kitchen is stocked! Oh, I can hardly believe it. I can finally open! Look \u2014 customers are already coming!'},
       {spkr:'Sue',cls:'',text:'Here, my last magic fish scale, as promised. Guard it well; one scale can make a power potion mightier still. Thank you, thank you!'}
     ]); return; }
   openDialog([{spkr:'Sue',cls:'',text:'Wonderful \u2014 fresh '+SUE_NAME[key]+'! ('+have+' of '+SUE_LIST.length+' now.) Still after: '+sueMissingList().join(', ')+'.'}]);
@@ -32942,7 +32942,7 @@ function updateAmbush(){
           {spkr:ln,cls:lc,text:'So this is what Rusty warned us of. Steady, brother \u2014 back to back, and we do NOT give an inch!'}
         ];
       } else if(n===2){                                     // the SECOND time
-        lines=[{spkr:ln,cls:lc,text:'Oh no\u2026 not AGAIN!'}];
+        lines=[{spkr:ln,cls:lc,text:'Oh no\u2026 not again!'}];
       } else {                                              // third time onward
         lines=[{spkr:ln,cls:lc,text:'Let\u2019s do this!'}];
       }

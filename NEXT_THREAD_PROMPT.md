@@ -66,7 +66,8 @@ Splice: replace the inner text of the ONE `<script>` containing `const GAME_VERS
 `'\n'+game.js.strip('\n')+'\n'`; then `node build_tsx.js` (reads index.html) and
 `node --check engine_check.js`.
 
-## Live build: v5.20.4 (28 Dec 2026)
+## Live build: v5.20.5 (29 Dec 2026)
+v5.20.5: the Sky Tree lessons in his words (Sky Volley, Sky Whirl); no sentence in any dialogue ends on a word in capitals unless he asks.
 v5.20.4: Dragon Hill on the travel map is the black castle of the Great Owl's map.
 v5.20.3: a torch lights the Olde Cave (POWER alone no longer does); two columns of icons sideways; SWITCH is a pill. Part 3 mock-up: new powers have their own WAVE / CALL button, no holding.
 

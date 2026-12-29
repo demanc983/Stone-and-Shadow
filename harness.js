@@ -2738,7 +2738,7 @@ console.log('ALL v4.9.4 CHECKS PASSED (Lv1 badge \u2192 Rusty + read-all-books +
     // v5.7.8: the TelePost stays down until the West Gate opens, then revives with a broadcast
     { const kf=Object.assign({},F);
       F.p2_ot_westOpen=false; F.p2_fk_scrollGiven=true;
-      assert(!T.tpNetworkOn(),'the network is DOWN even after the scroll is delivered - it waits for the West Gate');
+      assert(!T.tpNetworkOn(),'the network is down even after the scroll is delivered - it waits for the West Gate');
       F.p2_ot_westOpen=true;
       assert(T.tpNetworkOn(),'and comes back ON the moment the West Gate opens');
       const src=require('fs').readFileSync('game.js','utf8');
@@ -2981,7 +2981,7 @@ console.log('ALL v4.9.4 CHECKS PASSED (Lv1 badge \u2192 Rusty + read-all-books +
         assert(/SPEED\*0\.78/.test(src),'the following boy moves at SPEED*0.78 - a touch slower');
         assert(!/const sp=1\.2\*\(slow/.test(src),'the old faster ambush speed is gone');
         assert(/GARGOYLES.{0,12}on the road/.test(src),'first ambush has a dramatic announcement');
-        assert(/Oh no.{0,10}not AGAIN/.test(src),'second ambush is "oh no, not again"');
+        assert(/Oh no.{0,10}not again/.test(src),'second ambush is "oh no, not again"');
         assert(/p2_ambushCount/.test(src),'encounters are counted for the opening line'); }
 
       // v5.7.5: the ambush uses the SAME sounds/sprites as the rest of the game
@@ -3138,18 +3138,18 @@ console.log('ALL v4.9.4 CHECKS PASSED (Lv1 badge \u2192 Rusty + read-all-books +
     // v5.7.1: keepers SELL stamps (with a one-time "we're back" line); boxes only USE them
     { const src=require('fs').readFileSync('game.js','utf8');
       assert(/function telepostSell/.test(src) && /function postboxUse/.test(src),'selling and using are separate');
-      assert(/TelePost is BACK/.test(src),'Scratch announces the network is back the first time');
+      assert(/TelePost is back/.test(src),'Scratch announces the network is back the first time');
       assert(/the TelePost is back on the network/.test(src),'and so do Flip & Flop');
       assert(/telepostSell\(h,'scratch'\)/.test(src) && /telepostSell\(h,'flip'\)/.test(src),'the keepers sell');
       assert(/postboxUse\(h\)/.test(src) && !/telepostCounter/.test(src),'the boxes only let you use a stamp');
       const kf=Object.assign({},F); F.p2_fk_scrollGiven=true; F.p2_tpSaidScratch=false;
       T.Dialogue.active=false; T.telepostSell(T.leadHero(),'scratch');
       const say=()=>(T.Dialogue.pages||[]).map(p=>p.text||'').join(' ');
-      assert(/BACK/.test(say()),'first Scratch visit announces it');
+      assert(/back/.test(say()),'first Scratch visit announces it');
       const optT=(T.Dialogue.pages[T.Dialogue.pages.length-1].opts||[]).map(o=>o.t).join(' ');
       assert(/Buy a stamp/.test(optT),'and offers to sell a stamp');
       T.Dialogue.active=false; T.telepostSell(T.leadHero(),'scratch');
-      assert(!/BACK/.test(say()) && /Fancy any stamps/.test(say()),'the second visit just asks how they are');
+      assert(!/humming again/.test(say()) && /Fancy any stamps/.test(say()),'the second visit just asks how they are');
       for(const k of Object.keys(F)) delete F[k]; Object.assign(F,kf); T.Dialogue.active=false; }
 
     // v5.7.1: the Swordsmen Seal is a real backpack item
@@ -4823,7 +4823,7 @@ console.log('ALL v4.9.8 CHECKS PASSED (BOW/BLADE buttons + drawn-ring + coin chi
     assert(G.pikeScene.phase==='up','\u2026and he breaches fully (rise complete)');
     assert(T.Dialogue.active && T.Dialogue.pages.some(pg=>/disturb the rest of the Pike King/.test(pg.text||'')),'v5.0.0: the instant he is up, the KING himself demands who disturbs his rest');
     assert(T.Dialogue.pages.some(pg=>/Fish King Lake fight alongside Owl Town/.test(pg.text||'')),'\u2026the boys ask if the Lake will stand with Owl Town against Lord Gargoyle');
-    assert(T.Dialogue.pages.some(pg=>/UNDECIDED/.test(pg.text||'')),'\u2026and the King is UNDECIDED, and will think on it');
+    assert(T.Dialogue.pages.some(pg=>/undecided/.test(pg.text||'')),'\u2026and the King is undecided, and will think on it');
     G.pikeScene.phase='lowering'; G.flags.p2_pikeAsked=true;
     for(let i=0;i<400;i++) T.updatePikeScene();
     assert(G.pikeScene.phase==='idle','\u2026then he sinks back into the deep, and the set-piece resets');
@@ -4858,7 +4858,7 @@ console.log('ALL v4.9.8 CHECKS PASSED (BOW/BLADE buttons + drawn-ring + coin chi
                   'p2_recipeStrongPower','p2_amuletLv2','p2_hasFlask','hasOwlMap','hasPack','hasNotepad'])
     assert(!!F[f],'v5.0.0 dev shortcut: '+f+' is done');
   assert(!F.p2_amuletLv3,'v5.0.0 dev shortcut: the amulet is NOT yet Lv3\u2026');
-  assert(!F.p2_fishScales,'\u2026because the fish scale is what Fish King Lake is FOR');
+  assert(!F.p2_fishScales,'\u2026because the fish scale is what Fish King Lake is for');
   assert(T.G.coins>=100,'\u2026and the purse is full');
 }
 
@@ -7352,7 +7352,7 @@ console.log('ALL v5.4 CHECKS PASSED (north lookout + BOW/TARGET/SET/FIRE + the n
             assert(/Two Trials now/.test(rung('Renown','Strength')),
               'v5.9.12a: \u2026two won in one go still gets the two-Trial roar');
             const all=rung('Renown','Strength','Wisdom');
-            assert(/ALL THREE/.test(all) && !/Two to go/.test(all),
+            assert(/All three/.test(all) && !/Two to go/.test(all),
               'v5.9.12a: \u2026and all three in one go is never met with "two to go"');
             assert(/name somebody\. You know who by now/.test(all) && !/Longsight/.test(all), 'v5.9.12a: \u2026he sends them to name somebody - without naming her (v5.10.17: oblique)'); }
 
@@ -8022,7 +8022,7 @@ console.log('ALL v5.4 CHECKS PASSED (north lookout + BOW/TARGET/SET/FIRE + the n
         reset(); F.p2_hl_lawRead=true; F.p2_hl_registered=true;   // v5.11.2b: once stamped - not the moment the boys have read it
         assert(/Would they\?/.test(T.hlSay('muddyleaf').map(p=>p.text).join(' ')),
           'QA M2: Muddyleaf\u2019s "never asked" doubt reaches the player');
-        assert(/what a throne is FOR/.test(T.hlSay('greybrow').map(p=>p.text).join(' ')),
+        assert(/what a throne is for/.test(T.hlSay('greybrow').map(p=>p.text).join(' ')),
           'QA M2: \u2026and Greybrow\u2019s outburst with it');
 
         /* M3 + M4: nobody freezes on a stale line */

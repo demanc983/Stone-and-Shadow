@@ -722,7 +722,7 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
   T.LB_turn(1); ok(T.LB_pageNow===0, 'a tap on the page does nothing');
   ok(T.LB_act()===true, 'and ACT is swallowed, so it cannot reach the game');
   T.LB_close(); ok(T.LB_openNow===true, 'nor can the book be shut');
-  /* v5.12.1c (Christopher): the FRONT of the book is held two seconds before it opens, taps or no taps */
+  /* v5.12.1c (Christopher): the front of the book is held two seconds before it opens, taps or no taps */
   { let c=0; while(c<119){ T.LB_frame(); c++; if(c%20===0){ T.LB_act(); T.LB_turn(1); } }
     ok(T.LB_COVER_HOLD===120 && T.LB_coverHold()===120 && T.LB_stateNow==='opening' && T.LB_tNow===119, 'BOOK: v5.12.1c - after 119 frames of Toot\u2019s reading the cover is still up, whatever was tapped');
     { const R=[]; global.__REC=R; T.LB_render(); global.__REC=null; ok(R.some(r=>r[0]==='globalAlpha='&&r[1]===1) && !R.some(r=>r[0]==='globalAlpha='&&r[1]>0&&r[1]<1), 'BOOK: ...drawn at full, nothing of the first spread showing yet'); }
@@ -768,7 +768,7 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
   F=fresh(2); F.p2_hl_lawRead=true; F.p2_hl_chRenown=F.p2_hl_chStrength=F.p2_hl_chWisdom=true; F.p2_hl_nominated=true; F.p2_hl_metLongsight=true; F.p2_hl_whyNot=true; F.p2_hl_dfTold=true; F.p2_hl_egg=true; F.p2_hl_eggThanks=true;
   ok(/asking was the fault/.test(say('greybrow')), 'QA #7: Greybrow after the naming');
   ok(/never going to be me/.test(say('muddyleaf')), 'QA #7: Muddyleaf after the naming');
-  ok(/You named ME/.test(say('longsight')), 'QA #7: Longsight after the naming');
+  ok(/You named me/.test(say('longsight')), 'QA #7: Longsight after the naming');
   ok(/I SAID it/.test(say('downfeather')), 'QA #7: Downfeather after the naming');
   /* #16 Longsight counts while the Trials run */
   F=fresh(2); F.p2_hl_lawRead=true; F.p2_hl_metLongsight=true; F.p2_hl_whyNot=true; F.p2_hl_chRenown=true;
@@ -1924,7 +1924,7 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
     F.p2_flaskPond=true; T.Dialogue.active=false; T.G.held={id:'pondwater',action:'use'}; T.useHeld(lh);
     const said=(T.Dialogue.pages||[]).map(p=>p.text);
     ok(T.itemCount('apespit')===1 && pool.gone && !F.p2_flaskPond && /Poured the water away and scooped the ape spit/.test(said[0]), 'SPIT: a flask of water is tipped out and takes the spit');
-    ok(said.some(t=>/You are collecting SPIT\?/.test(t)) && said[said.length-1]==='...Good lads.', 'SPIT: ...with Warmroost’s reaction, ported from the old scoop');
+    ok(said.some(t=>/You are collecting spit\?/.test(t)) && said[said.length-1]==='...Good lads.', 'SPIT: ...with Warmroost’s reaction, ported from the old scoop');
     for(const t of said) ok(t.split(/\s+/).length<=14, 'SPIT page within 14: '+t);
     T.Dialogue.active=false; ok(T.spitPoolNear(lh)===null, 'SPIT: ...and the pool is gone');
     T.doInteract(lh,pool); ok(/We have got the ape spit/.test((T.Dialogue.pages||[]).map(p=>p.text).join(' ')), 'SPIT: holding it, the pool only says so'); T.Dialogue.active=false;
@@ -1939,7 +1939,7 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
   T.G.time=0; T.spitThrow(); { let n=0; while(T.getSpit() && (T.getSpit().fly||T.getSpit().ringWait>0) && n++<200) T.spitFrame(); }
   ok(F.p2_hl_rung===true && !F.p2_hl_chRenown && T.hlTrialsLeft()===3, 'RENOWN: the thick draught rings the brass - p2_hl_rung - and the Trial is NOT yet ticked');
   { const txt=(T.Dialogue.pages||[]).map(p=>p.text);
-    ok(txt.some(t=>/It rang! Arlo, it RANG!/.test(t)) && txt.some(t=>t==='Axel! Let’s go and tell Inkpaw. That has to count as Renown!'), 'RENOWN: the hall cheers, and Arlo says to go and tell Inkpaw');
+    ok(txt.some(t=>/It rang! Arlo, it rang!/.test(t)) && txt.some(t=>t==='Axel! Let’s go and tell Inkpaw. That has to count as Renown!'), 'RENOWN: the hall cheers, and Arlo says to go and tell Inkpaw');
     ok(txt.some(t=>/ape spit on the floor/.test(t)), 'RENOWN: ...and Axel spots the spit, still lying there');
     for(const t of txt) ok(t.split(/\s+/).length<=14, 'RENOWN page within 14: '+t); T.Dialogue.close(); T.G.state='play'; }
   T.setObjective(); ok(/Tell Inkpaw you rang the brass/.test(T.el.objText.textContent), 'RENOWN: the banner sends them to Inkpaw: '+T.el.objText.textContent);
@@ -2284,7 +2284,7 @@ has("readApeLawBook(null, false); return; }", 'the pack version is the boys\' ow
       ok(hen.alarmUntil>T.hlNow() && hen.facing==='east', 'HEN: ...she still goes for him - wings up, shrieking - it just does nothing');
       { const tx=(T.Dialogue.pages||[]).map(p=>p.text); ok(tx[0]==='Peck away. I cannot feel a thing.' && /Two more, Axel. Quick, while the Stone lasts/.test(tx[2]), 'HEN: ...and says so'); } drain('stone 1');
       T.hlEggTake(b,clutch); drain('stone 2'); T.hlEggTake(b,clutch); ok(F.p2_hl_eggN===3 && F.p2_hl_egg===true, 'HEN: three eggs by stone - the errand is done');
-      { const tx=(T.Dialogue.pages||[]).map(p=>p.text); ok(tx[0]==='Three. She pecked me every time and I never felt it.' && /THREE\? Off HER\?/.test(tx[1]) && tx.some(t=>/Pocket it, Axel|The Sky Kitchen/.test(t)), 'HEN: ...Axel counts them, Muddystep is amazed, Arlo pockets it'); } drain('stone 3');
+      { const tx=(T.Dialogue.pages||[]).map(p=>p.text); ok(tx[0]==='Three. She pecked me every time and I never felt it.' && /THREE\? Off her\?/.test(tx[1]) && tx.some(t=>/Pocket it, Axel|The Sky Kitchen/.test(t)), 'HEN: ...Axel counts them, Muddystep is amazed, Arlo pockets it'); } drain('stone 3');
       /* and the Light way still works */
       delete F.p2_hl_eggN; delete F.p2_hl_egg; T.G.hlEggsSeen=0; b.powT=0; f.invisible=true; T.hlEggTake(f,clutch); ok(F.p2_hl_eggN===1, 'HEN: Arlo unseen still takes an egg'); drain('light'); f.invisible=false;
       ok(/The hen pecks! Be unseen, or be stone!/.test(src), 'HEN: the parrot names both ways');
@@ -3101,8 +3101,8 @@ console.log('--- v5.13.0 ---');
   { F=fresh(2); F.p2_hl_metLongsight=true; F.p2_hl_whyNot=true; F.p2_hl_hollowKey=true; F.p2_hl_hw={seen:1};
     const t1=say('longsight'); ok(/Gargoyle was beaten/.test(t1) && /last wicked thing/.test(t1) && F.p2_hl_hwSeenLS, 'VILLAGE: Longsight suspects Gargoyle\u2019s raiders, once asked');
     ok(/Gargoyle\u2019s raiders, I\u2019d wager/.test(say('longsight')), 'VILLAGE: ...then a short reminder');
-    F.p2_hl_chWisdom=true; const a1=say('hlfan5'); ok(/The tree is SPARKLY/.test(a1), 'VILLAGE: after the waking each ape says so');
-    ok(!/The tree is SPARKLY/.test(say('hlfan5')), 'VILLAGE: ...once');
+    F.p2_hl_chWisdom=true; const a1=say('hlfan5'); ok(/The tree is sparkly/.test(a1), 'VILLAGE: after the waking each ape says so');
+    ok(!/The tree is sparkly/.test(say('hlfan5')), 'VILLAGE: ...once');
     ok(Object.keys(T.HL_TREE_LINES).length>=19 && Object.values(T.HL_TREE_LINES).every(L=>words(L[1])<=14), 'VILLAGE: nineteen apes have a line, each within fourteen');
     F.p2_hl_support=true; delete F.p2_hl_treeSaid; ok(!/Seed baskets to haul/.test(say('hlfan4')), 'VILLAGE: ...and none after her charge');
     F=fresh(2); ok(T.hlSlipPending()===0, 'SLIP: nothing before a Trial');
@@ -3375,7 +3375,7 @@ console.log('--- v5.14.0 ---');
     F=reg(); F.p2_hl_metLongsight=true; F.p2_hl_whyNot=true; F.p2_hl_hollowKey=true; F.p2_hl_hw={seen:1}; t=TX(say('longsight')); ok(/can\u2019t prove it/.test(t), 'CLAW: the Hollow first - she can only suspect'); F.p2_hl_clawFound=true; t=TX(give()); ok(/there is my proof/.test(t), 'CLAW: ...and then the claw is her proof');
     F=reg(); F.p2_hl_metLongsight=true; F.p2_hl_whyNot=true; F.p2_hl_hollowKey=true; F.p2_hl_hw={seen:1}; F.p2_hl_clawFound=true; const p=give(), pA=(pg=>pg.concat((T.G._dlgMore&&T.G._dlgMore.after===pg[pg.length-1])?T.G._dlgMore.pages:[]))(p); t=TX(pA); ok(t.indexOf('prove it')>=0 && t.indexOf('there is my proof')>t.indexOf('prove it') && p.length<=14 && p.every(x=>words(x.text)<=14), 'CLAW: both at once - the suspicion, then the proof'); }
   /* 8. */ ok(/fish has gone down the lift/.test(src) && /fish came through here not long ago/.test(src), 'SLIP: down the lift, and through Owl Town not long after (RECONCILED v5.14.5)');
-  /* 10. */ ok(/Every ape in the High Line is!'\},\s*\{spkr:'Greybrow',cls:'',text:'\\u2026Even me\.'\},[^\n]*\s*\{spkr:'Muddyleaf',cls:'',text:'Even ME\.'\}\]/.test(src), 'NAMING: the two who asked for the chair come round, in two words each');
+  /* 10. */ ok(/Every ape in the High Line is!'\},\s*\{spkr:'Greybrow',cls:'',text:'\\u2026Even me\.'\},[^\n]*\s*\{spkr:'Muddyleaf',cls:'',text:'Even me\.'\}\]/.test(src), 'NAMING: the two who asked for the chair come round, in two words each');
   /* 11. */ ok(!/Water\. Stone\. Wing/.test(src) && /A sun, a stone, a drop\. Light\. Stone\. Water\./.test(src) && /Light, stone, water\. It was on the door!/.test(src), 'DOOR: the carving names what the Hollow asks for, and the boys say so at the end');
   /* 13, 14. the splice */
   { const F=reg(); F.p2_hl_knotTold=F.p2_hl_knotMet=F.p2_hl_gearAsked=F.p2_hl_hoistBeam=F.p2_hl_hoistGear=true; const m=T.G.maps.hlroom_h8; T.setLXM(null); T.G.map=m; T.G.mapName='hlroom_h8'; F.p2_hl_ascentShown=true;
@@ -3603,10 +3603,10 @@ console.log('--- v5.15.0 ---');
   { const F=reg(); F.p2_hl_chRenown=F.p2_hl_rung=F.p2_hl_slip1=true; F.p2_hl_chStrength=true; F.p2_hl_inkMeet='strength'; T.setObjective(); ok(/Go outside and see Inkpaw/.test(T.el.objText.textContent), '9 INKPAW: the banner sends them out to him');
     boards(); const L=T.getLXLead(), h8=T.LX_HUTS.find(h=>h.id==='h8'); L.x=h8.x+500; L.y=h8.y; for(let i=0;i<200;i++) T.hlInkMeetFrame(); ok(T.G._hlInkMeet.ph==='post' && !T.G.frozen, '9 INKPAW: he waits by the hut - no shouting across the village');
     ok(T.hlSlipPending()===2, '9 INKPAW: (Slip is due)'); for(let i=0;i<200;i++){ T.G._deckCrowd=null; T.hlSlipFrame(); } ok(!T.G._hlSlipWalk, '9 INKPAW: ...but she does not come while he is waiting');
-    const said=require('./deckwalk.js')(T,dr).join(' '); ok(/I saw it ALL/.test(said) && /TWO Trials/.test(said) && !/Great Hall/.test(said) && !F.p2_hl_inkMeet, '9 INKPAW: he enters the second Trial, and the hall is not called yet'); }
+    const said=require('./deckwalk.js')(T,dr).join(' '); ok(/I saw it all/.test(said) && /TWO Trials/.test(said) && !/Great Hall/.test(said) && !F.p2_hl_inkMeet, '9 INKPAW: he enters the second Trial, and the hall is not called yet'); }
   /* 24. told on the planks, seen from the top, entered on the planks */
   { const F=reg(); F.p2_hl_chStrength=F.p2_hl_ascentShown=F.p2_hl_moGone=F.p2_hl_hoistBeam=F.p2_hl_hoistGear=F.p2_hl_moCalled=F.p2_hl_slip1=true; F.p2_hl_hwDone=true; const pg=[]; const said=require('./deckwalk.js')(T,dr,{on:p=>pg.push(...p)}), t=said.join(' '); const at=(x)=>t.indexOf(x);
-    ok(at('It is HARVESTING')>=0 && at('Get up there and see it')>at('It is HARVESTING') && at('On EVERY branch')>at('Get up there') && at('A harvest. I never thought')>at('On EVERY branch') && at('Is it true? Right to the top')>at('A harvest. I never') && at('WISDOM! In the record')>at('Right to the top') && F.p2_hl_chWisdom, '24 END: Inkpaw tells them, they ride up and see it, Strongknot hears it, and only then is Wisdom entered'); ok(pg.every(p=>p.spkr&&words(p.text)<=14), '24 END: all of it spoken, fourteen words a page');
+    ok(at('It is harvesting')>=0 && at('Get up there and see it')>at('It is harvesting') && at('On EVERY branch')>at('Get up there') && at('A harvest. I never thought')>at('On EVERY branch') && at('Is it true? Right to the top')>at('A harvest. I never') && at('WISDOM! In the record')>at('Right to the top') && F.p2_hl_chWisdom, '24 END: Inkpaw tells them, they ride up and see it, Strongknot hears it, and only then is Wisdom entered'); ok(pg.every(p=>p.spkr&&words(p.text)<=14), '24 END: all of it spoken, fourteen words a page');
     boards(); T.G._hlInkMeet={ph:'talk',x:500,y:400,f:'left'}; const q=T.hlClerkWhere(); ok(q.x===492 && q.y===400, '9 INKPAW: the ring is round his feet'); T.G._hlInkMeet=null; }
   /* 10. the guards */
   { const F=reg(); inRoom('hlground'); const gs=T.G.map.objects.filter(o=>o.gj!=null), dx=T.HLG.shaft.x/16; T.hlGroundGuards(T.G.map); ok(gs.length===2 && gs.every(o=>o.solid) && Math.abs((gs[0].px+gs[1].px)/2+8-T.HLG.shaft.x)<=8 && gs[0].px<T.HLG.shaft.x-20 && gs[1].px>T.HLG.shaft.x+4, '10 GUARDS: one either side of the lift on the ground');
@@ -3636,7 +3636,7 @@ console.log('--- v5.15.0 ---');
     ok(T.packCatalog().find(i=>i.id==='founderskey').acts.length===0, '16 KEY: nothing left to use it on'); inRoom('hlground'); put(D[0],D[1]+1); T.G.bram.dir='up'; T.doInteract(T.G.bram,d); ok(T.G.mapName==='hlhollow', '16 KEY: next time they just go in');
     const shut=DOC(()=>T.drawHlHollowDoor(100,100,0)), op=DOC(()=>T.drawHlHollowDoor(100,100,1)); ok(!shut.some(r=>r[0]==='scale') && op.some(r=>r[0]==='scale'&&r[2]<0.3), '16 KEY: the boards are swung back on their hinge'); }
   /* 17. the book */
-  { const F=reg(); inRoom('hlhollow'); T.hlHollowFrame(); dr(); const o=T.G.map.objects.find(q=>q.id==='hwcarve'); ok(o.part==='book', '17 BOOK: a book, where the carving was'); F.p2_hl_hw.seen=1; const p=T.hwCarvePages(), t=TX(p); ok(/Great Ape wrote it himself/.test(t) && p.filter(x=>/ONE\.|TWO\.|THREE\./.test(x.text)).length===3 && /roots CLEAR/.test(t) && /soil DEEP/.test(t) && /WATER, always/.test(t) && /stove/.test(t), '17 BOOK: three clear rules in the Great Ape\u2019s own hand - clear, deep, water - and the stove'); ok(p.every(x=>x.spkr&&words(x.text)<=14), '17 BOOK: read aloud, fourteen words a page');
+  { const F=reg(); inRoom('hlhollow'); T.hlHollowFrame(); dr(); const o=T.G.map.objects.find(q=>q.id==='hwcarve'); ok(o.part==='book', '17 BOOK: a book, where the carving was'); F.p2_hl_hw.seen=1; const p=T.hwCarvePages(), t=TX(p); ok(/Great Ape wrote it himself/.test(t) && p.filter(x=>/ONE\.|TWO\.|THREE\./.test(x.text)).length===3 && /roots clear/.test(t) && /soil deep/.test(t) && /WATER, always/.test(t) && /stove/.test(t), '17 BOOK: three clear rules in the Great Ape\u2019s own hand - clear, deep, water - and the stove'); ok(p.every(x=>x.spkr&&words(x.text)<=14), '17 BOOK: read aloud, fourteen words a page');
     ok(!/wrote it himself/.test(TX(T.hwCarvePages())), '17 BOOK: ...the find is only once'); ok(sane(DOC(()=>T.drawHwProp(20,20,o))), '17 BOOK: drawn clean'); }
   /* 18. the shovel */
   { reg(); const m=inRoom('hlground'), h=T.G.finn; h.x=20*16; h.y=22*16; const o={kind:'digspot',tx:21,ty:22}; T.G._digHeaps=[]; T.startDig(h,o); ok(h.dir==='right', '18 DIG: he turns to it'); let ys=[], heap=[], last=null, n=0, bad=0;
@@ -3783,7 +3783,7 @@ console.log('--- v5.15.1 ---');
       if(held&&T.G.skyRest>0&&!T.G.sky){ T.skyUp(); held=false; } T.G.time++; T.skyTick(); T.skyLessonTick(); } T.skyUp(); run(); return {n,seen:seen.join('>'),lines:lines.join(' '),opt}; };
   /* asking */
   start(); ok(!T.skyKnows('blade')&&!T.skyKnows('bow')&&T.sklPending('blade')&&T.sklPending('bow'), 'LESSON: both weapons in hand, neither move known');
-  { let t=talk('owltown','glide').join(' '); ok(/Coppergrip sold us a Sky Tree bow/.test(t)&&/ALL the way round/.test(t)&&/Shall I teach you\?/.test(t), 'LESSON: Glide sees the bow and offers the Volley'); T.Dialogue.i=T.Dialogue.pages.length-1; T.Dialogue.pick(1); ok(!T.G.skyLes, 'LESSON: ...not right now is allowed'); flush(); t=talk('owltown','glide').join(' '); ok(/Ready to loose/.test(t)&&!/Coppergrip/.test(t), 'LESSON: ...and she keeps the second asking short'); flush(); F.p2_skyBow=false; t=talk('owltown','glide').join(' '); ok(!/Volley|every direction/.test(t), 'LESSON: no Sky Tree bow, no offer'); flush(); F.p2_skyBow=true; }
+  { let t=talk('owltown','glide').join(' '); ok(/We have the Sky Tree bow/.test(t)&&/ALL around you/.test(t)&&/Shall I teach you\?/.test(t), 'LESSON: Glide sees the bow and offers the Volley'); T.Dialogue.i=T.Dialogue.pages.length-1; T.Dialogue.pick(1); ok(!T.G.skyLes, 'LESSON: ...not right now is allowed'); flush(); t=talk('owltown','glide').join(' '); ok(/Ready to loose/.test(t)&&!/Coppergrip/.test(t), 'LESSON: ...and she keeps the second asking short'); flush(); F.p2_skyBow=false; t=talk('owltown','glide').join(' '); ok(!/Volley|every direction/.test(t), 'LESSON: no Sky Tree bow, no offer'); flush(); F.p2_skyBow=true; }
   { const t=talk('gateway','aldric').join(' '); ok(/It grew from a Sky Tree seed/.test(t)&&/He SPUN with it/.test(t)&&/Shall I show you\?/.test(t), 'LESSON: Sir Aldric sees the sword and offers the Whirl'); flush(); F.p2_hl_skySword=false; const u=talk('gateway','aldric').join(' '); ok(!/Whirl/.test(u), 'LESSON: no Sky Tree sword, no offer'); flush(); F.p2_hl_skySword=true; }
   /* the volley, on Glide's range */
   start(); { at('owltown',27,13); ok(T.skyLessonStart('bow')&&T.G.frozen, 'VOLLEY LESSON: it begins, and she has the floor'); const o=npc('owltown','glide'); const R=drive('bow',{hold:d=>d<45}); ok(R.seen==='gather>show>aside>ring>waves', 'VOLLEY LESSON: she shows it, a ring that stands still, then waves ('+R.seen+')'); ok(F.p2_skyVolley&&T.skyKnows('bow')&&!F.p2_skyWhirl, 'VOLLEY LESSON: ...and it is theirs - only that one'); ok(/Volley, and now it is yours\. Both of you/.test(R.lines), 'VOLLEY LESSON: ...both of theirs, she says'); ok(!T.G.skyLes&&!T.G.frozen&&T.G.mapName==='owltown'&&o.tx===26&&o.ty===12&&o.solid!==undefined, 'VOLLEY LESSON: ...and everybody is back where they were'); ok(!T.skyLessonAsk('bow'), 'VOLLEY LESSON: once is enough'); at('owltown',27,13); ok(T.skyStart('bow'), 'VOLLEY LESSON: ...and it works afterwards'); T.skyClear(); }
@@ -3838,9 +3838,10 @@ console.log('--- v5.15.1 ---');
       const b=pin('hlroom_ben',5,5), h=pin('hlhollow',5,5), g1=pin('hlground',22,12), g2=pin('hlground',35,17); ok(b.x>250&&b.y>285, 'MAP: Old Ben\u2019s hut'); ok(h.card==='hmapCard'&&h.x>220&&h.x<240&&h.y<125, 'MAP: the Hollow, at the Sky Tree'); ok(g1.x===149&&g2.x>255, 'MAP: the forest floor, from the lift to Ben');
       const u=card('umapCard'), P=T.buildFkPipes3?T.buildFkPipes3():T.G.maps.fkpipes3, D=P.objects.find(o=>o.trident), X=58+(D.tx+.5-3)*15.69, Y=120+(D.ty+.5-3)*15.08, m=u.match(/<circle cx="(\d+)" cy="(\d+)" r="12"/); ok(D&&Math.abs(m[1]-X)<8&&Math.abs(m[2]-Y)<8, 'MAP: the Prince\u2019s X is where the trident is ('+m[1]+','+m[2]+' / '+X.toFixed()+','+Y.toFixed()+')'); const st=u.match(/<circle cx="(\d+)" cy="(\d+)" r="4\.5"/); ok(Math.abs(st[1]-(58+(9.5-3)*15.69))<8&&st[2]<125, 'MAP: and the steps are at the top');
       ok((card('rmapCard').match(/>Snicket</g)||[]).length===1, 'MAP: one Snicket'); const t=card('tmapCard'); ok(/>X marks<\/tspan>/.test(t)&&/>ye treasure<\/tspan>/.test(t)&&/North Entrance/.test(t), 'MAP: the treasure label fits'); }
+    /* v5.20.5 */ ok(!/My rolls ROLLED|HARVESTING!|not AGAIN!|FLOWER POWER!|Paws OFF/.test(src), 'WORDS: no last word in capitals'); ok(!/Sky Tree (Volley|Whirl)/.test(src)&&/the Sky Volley/.test(src)&&/The Sky Whirl/.test(src), 'LESSON: they are the Sky Volley and the Sky Whirl'); has("'Group '+(S.wave+1)", 'LESSON: groups, not waves', 2); has('We have the Sky Tree bow.', 'LESSON: his words for the bow', 1); has('I have not held one since I was a chick', 'LESSON: hers', 1);
     /* ===== v5.18.0: the dialogue Christopher approved (approval/index.html, 99 of 99) ===== */
-    { const lit=src.replace(/\\u([0-9a-fA-F]{4})/g,(m,h)=>String.fromCharCode(parseInt(h,16))).replace(/\\'/g,"'"); const S=JSON.parse(fs.readFileSync('approval/index.html','utf8').match(/const S=(\[.*?\]),N=\d+/s)[1].replace(/<\\\//g,'</')); let n=0; const miss=[]; const loose=t=>t.replace(/\u2019/g,"'"); const L=loose(lit);
-      for(const c of S) for(const [k,w,o,b] of c.items){ for(const t of b){ n++; const u=loose(t); if(!(L.includes("'"+u+"'") || (k===2&&L.includes("'One night, soon after the Great Ape was gone.'")&&L.includes("'They meant to starve us out.'")) || (k===94&&L.includes(u.slice(0,40))))) miss.push(k+': '+t.slice(0,50)); } }
+    { const lit=src.replace(/\\u([0-9a-fA-F]{4})/g,(m,h)=>String.fromCharCode(parseInt(h,16))).replace(/\\'/g,"'"); const S=JSON.parse(fs.readFileSync('approval/index.html','utf8').match(/const S=(\[.*?\]),N=\d+/s)[1].replace(/<\\\//g,'</')); let n=0; const miss=[]; const loose=t=>t.replace(/\u2019/g,"'").toLowerCase(); const L=loose(lit);
+      for(const c of S) for(const [k,w,o,b] of c.items){ for(const t of b){ n++; const u=loose(t); if(!(L.includes("'"+u+"'") || (k===2&&L.includes("'one night, soon after the great ape was gone.'")&&L.includes("'they meant to starve us out.'")) || (k===94&&L.includes(u.slice(0,40))))) miss.push(k+': '+t.slice(0,50)); } }
       ok(n>150&&!miss.length, 'WORDS: every approved box is in the game, word for word ('+n+') '+miss.slice(0,4)); }
     { T.startGame(2); run2(); T.devJumpLessons(); run2(); F=T.G.flags; T.setLXM(null); T.G.map=T.G.maps.mossmortar; T.G.mapName='mossmortar'; const sh=v=>T.G.map.objects.find(o=>o.kind==='shelfx'&&o.v===v&&o.interact); const seen={}; for(const v of ['bottles','plants','scrolls']) for(const h of [T.G.finn,T.G.bram]) for(let i=0;i<3;i++){ T.Dialogue.active=false; T.G.state='play'; T.doInteract(h,sh(v)); const p=T.Dialogue.pages[0]; (seen[h.kind+v]=seen[h.kind+v]||[]).push(p.text); } T.Dialogue.active=false;
       const all=Object.values(seen); ok(new Set(all.flat()).size===12, 'SHELVES: twelve things to find'); ok(all.every(a=>a[0]!==a[1]&&a[0]===a[2]), 'SHELVES: a new one each look, then round again'); ok(/Pappa/.test(seen.bramplants.join())&&!/Pappa/.test(seen.finnplants.join()), 'SHELVES: each boy has his own'); }

@@ -159,7 +159,7 @@ const M = [
   ['Coppergrip gives the secret before a throw', "    if(!F.p2_hl_spatOnce) return [{spkr:'Coppergrip',cls:'',text:'Challengers. Then go and have a throw at Warmroost\\u2019s.'},", "    if(false) return [{spkr:'Coppergrip',cls:'',text:'Challengers. Then go and have a throw at Warmroost\\u2019s.'},"],
   ['Honeypaw gives the hen hint with the tube in their pack', "    if(F.p2_hl_draughtItem)\n      return [{spkr:'Honeypaw',cls:'',text:'It is in your pack, love. Take it to the hall.'},", "    if(false)\n      return [{spkr:'Honeypaw',cls:'',text:'It is in your pack, love. Take it to the hall.'},"],
   ['Darkfeather sends a bird for an ape already coming', "    if(F.p2_hl_moCalled && !F.p2_hl_hoistGear)\n      return [{spkr:'Darkfeather',cls:'',text:'Tinker Mo is coming. The whole forest heard her say so.'},", "    if(false)\n      return [{spkr:'Darkfeather',cls:'',text:'Tinker Mo is coming. The whole forest heard her say so.'},"],
-  ['Longsight asks them to name somebody after they named her', "    if(F.p2_hl_nominated) return [{spkr:'Longsight',cls:'',text:'Me. You named ME.'},", "    if(false) return [{spkr:'Longsight',cls:'',text:'Me. You named ME.'},"],
+  ['Longsight asks them to name somebody after they named her', "    if(F.p2_hl_nominated) return [{spkr:'Longsight',cls:'',text:'Me. You named me.'},", "    if(false) return [{spkr:'Longsight',cls:'',text:'Me. You named me.'},"],
   ['Muddystep answers the Honeypaw question nobody asked', "      return (F.p2_hl_hpTold ? [{spkr:'Muddystep',cls:'',text:'Honeypaw sent you? Not even she has had any luck with this one.'}] : []).concat([", "      return (true ? [{spkr:'Muddystep',cls:'',text:'Honeypaw sent you? Not even she has had any luck with this one.'}] : []).concat(["],   // re-aimed v5.12.3 #9
   ["Aldric falls through to the dug key after the vote", "    if(F.p2_hl_support){\n      /* v5.19.1 (Christopher): he KNEW", "    if(false){\n      /* v5.19.1 (Christopher): he KNEW"],   // re-aimed v5.16.0
   ["the landing narrates again", "text:'Arlo! The whole village came out to watch you!'", "text:'The whole village has come out onto the deck.'"],   // RE-AIMED (v5.14.7)
@@ -472,7 +472,7 @@ const M = [
   ['a flask of tears takes the spit too', "          if(G.flags.p2_flaskTears){ G.held=null; openDialog([{spkr:nm,cls:h.kind,text:'The flask is full of owl tears. We cannot put spit in with those.'}]); return; }", ""],
   ['the water stays in the flask with the spit', "          const _sw3=!!G.flags.p2_flaskPond; G.held=null; G.flags.p2_flaskPond=false;", "          const _sw3=!!G.flags.p2_flaskPond; G.held=null;"],
   ['the pool is not emptied by the flask', "          pool.gone=true; Sound.pickup&&Sound.pickup(); fxBurst&&fxBurst(pool.tx*TILE+8,pool.ty*TILE+8,12,['#9ad27a','#c8e89a','#ffffff'],{up:.4,grav:.03,max:28});", "          Sound.pickup&&Sound.pickup();"],
-  ['Warmroost says nothing about collecting spit', "                      {spkr:'Warmroost',cls:'',text:'You are collecting SPIT?'},\n                      {spkr:'Axel',cls:'bram',text:'Yes.'},\n                      {spkr:'Warmroost',cls:'',text:'...Good lads.'}]);", "                      ]);"],
+  ['Warmroost says nothing about collecting spit', "                      {spkr:'Warmroost',cls:'',text:'You are collecting spit?'},\n                      {spkr:'Axel',cls:'bram',text:'Yes.'},\n                      {spkr:'Warmroost',cls:'',text:'...Good lads.'}]);", "                      ]);"],
   ['spitPoolNear finds a hidden pool', "  const ok=o=>o&&o.kind==='hlapespit'&&!o.gone&&!o.vhidden;", "  const ok=o=>o&&o.kind==='hlapespit'&&!o.gone;"],
   ['spitPoolNear only looks underfoot', "  for(const o of map.objects){ if(ok(o) && Math.abs(o.tx-ct.x)<=1 && Math.abs(o.ty-ct.y)<=1) return o; }\n  return null;\n}\nfunction tearsNear(h){", "  return null;\n}\nfunction tearsNear(h){"],
   ['the demo offer is never made again', "  if(!pages || !pages.length || F.p2_hl_demoSeen || !F.p2_hl_demoAsked || F.p2_hl_rung || F.p2_hl_support) return pages;", "  return pages;"],
@@ -990,7 +990,7 @@ const M = [
   ['the seed is not in the pack', "  if(F.p2_hl_seedGiven && !F.p2_hl_skyPlanted) list.push({id:'skyseed'", "  if(false) list.push({id:'skyseed'"],
   ["the banner forgets her charge", "? 'Go to Owl Town and tell the Great Owl.'", "? 'Return to Owl Town and tell Rusty.'"],   // RE-AIMED (v5.14.4)
   ['Brown Owl never hears it', "  if(o.id==='brownowl' && F.p2_hl_support){", "  if(o.id==='brownowl' && false){"],
-  ['Owl Town calls her the Wise Owl again', "The Library is CLOSED. The Great Owl sleeps", "The Library is CLOSED. The Wise Owl sleeps"],
+  ['Owl Town calls her the Wise Owl again', "The Library is closed. The Great Owl sleeps", "The Library is closed. The Wise Owl sleeps"],
   ['the carved owl does not point at the door', "text:'The Great Owl is in there. Brown Owl keeps the door.'}", "text:'A big owl.'}"],
   ["the seed bed is not last", "  m.obj('hwskybed',HL_SKYBED[0],HL_SKYBED[1],{id:'hwskybed', interact:'hlSkyBed', solid:false, vhidden:true, baseY:(HL_SKYBED[1]+1)*TILE});\n", ""],   // re-aimed v5.14.0
   ["the plant is never seen", "o.vhidden=!(st==='growing'||st==='grown'||G._skyAway);", "o.vhidden=true;"],   // re-aimed v5.15.2
@@ -1483,6 +1483,10 @@ const M = [
   ["5.16.0 QC: the old price", "cost:125, flag:'p2_skyBow'", "cost:100, flag:'p2_skyBow'"],
   ["5.16.0 QC: Brackenfoot stands still", "if(F.p2_hl_registered) return [{spkr:'Brackenfoot'", "if(false) return [{spkr:'Brackenfoot'"],
   ["5.16.0 QC: Smallpaw stands still", "if(F.p2_hl_rung) return [{spkr:'Smallpaw'", "if(false) return [{spkr:'Smallpaw'"],
+  ["5.20.5 WORDS: his bow line lost", "Glide! We have the Sky Tree bow.", "Glide! Coppergrip sold us a Sky Tree bow."],
+  ["5.20.5 WORDS: a last word shouted again", "My rolls rolled!", "My rolls ROLLED!"],
+  ["5.20.5 LESSON: the old name", "We call it the Sky Volley.", "We call it the Sky Tree Volley."],
+  ["5.20.5 LESSON: waves again", "fxPop(h.x+8,h.y-16,'Group '+(S.wave+1)", "fxPop(h.x+8,h.y-16,'Wave '+(S.wave+1)"],
   ["5.17.0: the road shut again", "return !!F.p2_ot_westOpen;", "return !!F._x;"],
   ["5.17.0: the road never locked", "return !!F.p2_ot_westOpen;", "return true;"],
   ["5.17.0: arriving goes nowhere", "if(n.id==='highline'){ if(highOpen()){", "if(n.id==='highline'){ if(false){"],
