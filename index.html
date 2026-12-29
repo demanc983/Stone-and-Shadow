@@ -23755,7 +23755,7 @@ function gameOver(){ /* no combat in Part 1 */ }
 /* ============================================================================
    UI, DIALOGUE, RENDER, LOOP, INIT
    ============================================================================ */
-const GAME_VERSION='5.20.5';   // set this to match the Release Title on GitHub for each release
+const GAME_VERSION='5.21.0';   // set this to match the Release Title on GitHub for each release
 const el={};
 ['objText','objective','objHint','modePill','dialog','dlgSpkr','dlgText','dlgNext','toast','toastBig','toastSmall',
  'flash','filmCap','overlay','titleCard','panelCard','controlsCard','btnMenu','btnContinue','btnStart','btnPart2','btnSettings','backFromControls','chapterCard','chapterText',
@@ -27211,6 +27211,8 @@ function loop(){
       if(G.part===2 && G.mapName==='cave' && G.flags.p2_caveLit) caveTorchSync();
       if(G.part===2 && G.mapName==='cave' && !G.flags.p2_caveLit && !G._caveDarkSaid && !Dialogue.active){
         G._caveDarkSaid=true; openDialog([{spkr:'Axel',cls:'bram',text:'It\u2019s too dark \u2014 how can we see?!'}]); }   // the Registrar records every portal arrival
+      if(G.part===2 && G.mapName==='cave' && !G.flags.p2_caveLit && !G._caveGlowSaid && !Dialogue.active && G.finn.powT>0 && (G._caveGlowT=(G._caveGlowT|0)+1)>24){
+        G._caveGlowSaid=true; openDialog([{spkr:'Arlo',cls:'finn',text:'My amulet\u2019s glowing \u2014 look, there\u2019s an old torch!'}]); }   // v5.21.0 (Christopher)
       updateTod();                                     // day -> dusk cycle (advances outdoors, incl. the portal walk)
       if(G.endWalk){ updateExitWalk(); const _ew=camTarget(); Cam.follow(_ew.x,_ew.y,G.map,false); }
       else if(G.innSeq){ try{ updateInnSeq(); updateInn(G.map); }catch(e){} const _iw=camTarget(); Cam.follow(_iw.x,_iw.y,G.map,false); }
@@ -27549,6 +27551,7 @@ function applySave(s){
     if(o.gwander){ o.vphase='idle'; o.vqueue=null; o.vqi=0; o.vtrip=0; o.walk=0; o.vnext=120+((Math.random()*240)|0);
       const b=GBUILDINGS.find(x=>x.node===o.vnode)||GBUILDINGS[0]; o.vbuilding=b; o.vnode=b.node;     // snap back to a shopfront so they never resume mid-street with no path
       o.px=b.front[0]*TILE; o.py=b.front[1]*TILE; o.facing='down'; o.tx=b.front[0]; o.ty=b.front[1]; o.baseY=o.py+16; } } }
+  G.sfWalk=null; if(G.part===2){ sfMend(); if(s.mapName==='swordfield' && G.flags.p2_swordSeal && !G.flags.p2_swordHomeDone) sfOpenTrack(); }   // v5.21.0: a save made while he led them down his path
   G.map=G.maps[s.mapName]||G.maps.home||G.maps.gateway; G.mapName=G.map.name;   // keep map + name consistent; fall back sensibly per chapter
   if(s.cats) s.cats.forEach((cp,i)=>{ if(G.cats[i]) for(const k in cp) G.cats[i][k]=cp[k]; });
   // a non-finite hero position (e.g. from an old/partial save) would push the camera off-screen and blank the scene
@@ -32153,11 +32156,17 @@ function skyLessonAsk(k){                                     // the talk that s
     : (again ? [sklT(k,'Back for the Whirl, are we? The clearing is waiting.')]
       : [sklMe('Sir Aldric, look! It grew from a Sky Tree seed.'), sklT(k,'A Sky Tree blade. Well, bless my boots. I thought they were long gone.'),
          sklT(k,'My own teacher had one. He did not swing it, lads. He SPUN with it.'), sklT(k,'The Sky Whirl. One against many. Shall I show you?')]);
-  const L=q[q.length-1]; L.opts=[{t:'Yes please!', fn:()=>{ if(k==='bow') skyLessonStart('bow'); else skyLessonTrip(); }},
+  const L=q[q.length-1]; L.opts=[{t:'Yes please!', fn:()=>{ if(k==='bow') skyLessonStart('bow'); else skyLessonWalk(); }},
     {t:'Not right now', fn:()=>openDialog([sklT(k,k==='bow'?'It will keep. So will I. Come back when you are ready.':'No hurry. I have been sat here for years.')])}];
   openDialog(q); return true; }
+/* v5.21.0 (Christopher): he leads them to the clearing by his hidden path, as he did for the first lesson: Bel-ock on the way
+   out, Returnio when they are home. While they are IN the clearing the wood is shut and he is back in his seat, out of
+   sight, so a game saved there never comes back to a missing knight or a hole in the trees. */
+function skyLessonWalk(){ if(G.mapName!=='gateway'){ skyLessonTrip(); return; } sfWalkOff(); if(G.sfWalk) G.sfWalk.sky=true; }
+function sfMend(){ const m=G.maps&&G.maps.gateway; if(!m) return; if(m._sfTrack) sfCloseTrack();
+  for(const o of m.objects){ if(o._sfFelled){ o.gone=false; o.solid=true; o._sfFelled=false; } if((o.id==='aldric'||o.kind==='bigsword')&&o.gone){ o.gone=false; if(o.kind==='bigsword') o.solid=true; else o.facing='left'; } } }
 function skyLessonTrip(){ chapterCard('A short forest walk later\u2026.', ()=>fadeTo(()=>{ const m=G.maps.swordfield; if(!m) return; G.swordTest=null;
-    G.map=m; G.mapName='swordfield'; const w=SKL.blade.watch; G.finn.x=w[0][0]*TILE; G.finn.y=w[0][1]*TILE; G.bram.x=w[1][0]*TILE; G.bram.y=w[1][1]*TILE; for(const h of heroes()){ h.dir='left'; h.moving=false; }
+    sfMend(); G.map=m; G.mapName='swordfield'; const w=SKL.blade.watch; G.finn.x=w[0][0]*TILE; G.finn.y=w[0][1]*TILE; G.bram.x=w[1][0]*TILE; G.bram.y=w[1][1]*TILE; for(const h of heroes()){ h.dir='left'; h.moving=false; }
     for(const o of m.objects) if(o.kind==='swordbox'||o.kind==='swordtrack') o.gone=true;
     G.userZoom=1; try{ const c=camTarget(); Cam.follow(c.x,c.y,m,true); musicForMap&&musicForMap('swordfield'); setObjective&&setObjective(); }catch(e){} skyLessonStart('blade'); })); }
 function skyLessonStart(k){ const C=SKL[k], o=(G.map.objects||[]).find(q=>q.id===C.id); if(!o || G.mapName!==C.map) return false;
@@ -32198,7 +32207,14 @@ function skyLessonTick(){
     return; }
 }
 function skyLessonLeave(S){ const k=S.k; skyLessonEnd(); if(k==='blade') skyLessonHome(); }
-function skyLessonHome(){ fadeTo(()=>{ const m=G.maps.gateway; if(!m) return; G.map=m; G.mapName='gateway'; G.finn.x=11*TILE; G.finn.y=20*TILE; G.bram.x=13*TILE; G.bram.y=20*TILE; for(const h of heroes()){ h.dir='up'; h.moving=false; } try{ const c=camTarget(); Cam.follow(c.x,c.y,m,true); musicForMap&&musicForMap('gateway'); setObjective&&setObjective(); saveGame&&saveGame(); }catch(e){} }); }
+function skyLessonHome(){ fadeTo(()=>{ const m=G.maps.gateway; if(!m) return; G.map=m; G.mapName='gateway'; G.frozen=true;
+  sfOpenTrack(); for(const o of m.objects) if(o.id==='aldric'||o.kind==='bigsword') o.gone=true;      // he walks, and his sword is in his hand
+  G.finn.x=17*TILE; G.finn.y=19*TILE; G.bram.x=18*TILE; G.bram.y=19*TILE+6; for(const h of heroes()){ h.dir='left'; h.moving=false; }
+  G.sfWalk={ phase:'return', sky:true, x:16*TILE, y:19*TILE, walk:0, face:'left', homeX:12*TILE, t:0 };
+  try{ const c=camTarget(); Cam.follow(c.x,c.y,m,true); musicForMap&&musicForMap('gateway'); setObjective&&setObjective(); }catch(e){} }); }
+function sfShutPath(){ sfCloseTrack(); try{ magicJingle&&magicJingle(); }catch(e){} for(let x=16;x<=21;x++){ try{ puffSmoke(x*TILE+8, 19*TILE+8); }catch(e){} }
+  try{ fxBurst&&fxBurst(18*TILE,19*TILE+6,26,['#bfe0ff','#ffffff','#cfe6d0','#9fd0a0'],{up:.4,grav:0.02,max:40,sp:1.0}); }catch(e){} }
+function skyLessonSat(){ openDialog([{spkr:'Sir Aldric',cls:'',text:'Returnio.'}], ()=>{ sfShutPath(); G.frozen=false; try{ setObjective&&setObjective(); saveGame&&saveGame(); }catch(e){} }); }
 function skyLessonWon(S){ const k=S.k, F=G.flags; S.ph='won'; G.frozen=true; F[SKL[k].flag]=true; try{ saveGame&&saveGame(); setObjective&&setObjective(); Sound.celebrate&&Sound.celebrate(); confettiBlast&&confettiBlast(); }catch(e){}
   openDialog(k==='bow' ? [sklT(k,'MAGNIFICENT! Not a straw left standing!'), sklT(k,'That is the Sky Volley, and now it is yours. Both of you.'), sklT(k,'Hold BOW, and nobody can creep up on you. Not ever.'), sklMe('Thank you, Glide!')]
     : [sklT(k,'HA! Did you see that, wood? All of them!'), sklT(k,'That is the Sky Whirl. It is yours now, both of you.'), sklT(k,'Keep it for the day you are alone, and they are many.'), sklMe('We will remember, Sir Aldric.')], ()=>skyLessonLeave(S)); }
@@ -33772,10 +33788,7 @@ function sfReturnHome(){                                  // v5.7.9: they walk b
 function sfReturnSpeak(){                                 // v5.7.9: he is sat, the sword is planted - now he speaks
   const F=G.flags;
   openDialog([{spkr:'Sir Aldric',cls:'',text:'Returnio.'}],()=>{
-    sfCloseTrack();
-    try{ magicJingle&&magicJingle(); }catch(e){}
-    for(let x=16;x<=21;x++){ try{ puffSmoke(x*TILE+8, 19*TILE+8); }catch(e){} }
-    try{ fxBurst&&fxBurst(18*TILE,19*TILE+6,26,['#bfe0ff','#ffffff','#cfe6d0','#9fd0a0'],{up:.4,grav:0.02,max:40,sp:1.0}); }catch(e){}
+    sfShutPath();
     openDialog([
       {spkr:'Sir Aldric',cls:'',text:'You\u2019re swordsmen now, and that brings a great responsibility.'},
       {spkr:'Sir Aldric',cls:'',text:'Be brave. Be vigilant. Be smart.'},
@@ -33816,7 +33829,7 @@ function updateSfWalkOff(){
       const dd=tx-h.x;
       if(Math.abs(dd)>0.6){ set=false; h.x+=Math.sign(dd)*Math.min(sp,Math.abs(dd)); h.moving=true; h.walk+=0.22; h.dir=(dd<0)?'left':'right'; }
       else h.moving=false;
-      const gy=19*TILE+((h===G.bram)?6:0), dy=gy-h.y; if(Math.abs(dy)>0.6){ set=false; h.y+=Math.sign(dy)*Math.min(0.6,Math.abs(dy)); } }
+      const gy=19*TILE+((h===G.bram&&!W.sky)?6:0), dy=gy-h.y; if(Math.abs(dy)>0.6){ set=false; h.y+=Math.sign(dy)*Math.min(0.6,Math.abs(dy)); } }
     if(set || W.t>240){ G.finn.moving=false; G.bram.moving=false; W.phase='placeSword'; W.t=0; }
     return;
   }
@@ -33830,7 +33843,7 @@ function updateSfWalkOff(){
   if(W.phase==='sitDown'){                                // he settles onto his seat, and only then speaks
     if(W.t>22){ const m=G.maps&&G.maps.gateway, ald=m&&m.objects.find(o=>o.id==='aldric');
       if(ald){ ald.gone=false; ald.facing='left'; }
-      G.sfWalk=null; try{ sfReturnSpeak(); }catch(e){} }
+      G.sfWalk=null; try{ if(W.sky) skyLessonSat(); else sfReturnSpeak(); }catch(e){} }
     return;
   }
   if(W.phase==='take'){                                   // he straightens up, takes the sword and turns east
@@ -33851,6 +33864,7 @@ function updateSfWalkOff(){
         try{ magicJingle(); }catch(e){}
         for(let tx=16;tx<=21;tx++){ try{ puffSmoke(tx*TILE+8, 19*TILE+8); }catch(e){} }
         try{ fxBurst&&fxBurst(18*TILE, 19*TILE+6, 30, ['#fff6c8','#ffe39a','#bfe0ff','#ffffff'],{up:.5,grav:-0.01,max:44,sp:1.1}); }catch(e){}
+        if(W.sky){ W.phase='opened'; W.t=0; return; }                       // they have seen this trick before
         openDialog([{spkr:'Arlo & Axel',cls:'finn',text:'Woah! You made the trees disappear!'}],()=>{
           openDialog([{spkr:'Sir Aldric',cls:'',text:'Ha, this old dog still has a trick or two. Let\u2019s go.'}],()=>{
             const W2=G.sfWalk; if(W2){ W2.phase='walk'; W2.t=0; } });
@@ -33859,6 +33873,7 @@ function updateSfWalkOff(){
     }
     return;
   }
+  if(W.phase==='opened'){ if(W.t>46){ W.phase='walk'; W.t=0; } return; }      // a moment to look at it
   if(W.phase==='walk'){
     const sp=0.85;
     W.x+=sp; W.walk+=0.22;
@@ -33877,7 +33892,7 @@ function updateSfWalkOff(){
       G.sfWalk=null; G.frozen=false;
       const m2=G.maps&&G.maps.gateway;                     // he is back at his post by the time they walk home
       if(m2){ const a2=m2.objects.find(o=>o.id==='aldric'); if(a2){ a2.gone=false; a2.facing='left'; } }
-      sfTrip();
+      if(W.sky){ G.frozen=true; skyLessonTrip(); } else sfTrip();
     }
   }
 }
