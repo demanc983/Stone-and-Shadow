@@ -1615,6 +1615,14 @@ const M = [
   ['CAVE: no ember', "if(o) hole(o.tx*TILE+8,o.ty*TILE+4,17,", "if(0) hole(o.tx*TILE+8,o.ty*TILE+4,17,"],
   ['CAVE: no pool of light round Arlo', "if(G.finn&&G.finn.powT>0) hole(", "if(0) hole("],
   ['CAVE: the torch goes first and shifts the saves', "  m.obj('boulder',7,2,{});\n  m.obj('pipetorch',1,4,{interact:'lighttorch',lit:false,solid:false,cave:true,baseY:5*TILE});", "  m.obj('pipetorch',1,4,{interact:'lighttorch',lit:false,solid:false,cave:true,baseY:5*TILE});\n  m.obj('boulder',7,2,{});"],
+  ["5.21.2 LOCK: Testing opens to anyone", "return; } if(!requireTestCode()) return;", "return; } if(!requireForestCode()) return;"],
+  ["5.21.2 LOCK: any code will do", "if(testCodeKey(t)===TEST_KEY) return true;", "if(testCodeKey(t)) return true;"],
+  ["5.21.2 LOCK: the wrong code in the key", "const TEST_KEY=5", "const TEST_KEY=9"],
+  ["5.21.2 LOCK: Cancel is told off", "if(t===null) return false;", ""],
+  ["5.21.2 LOCK: left unfolded", "if(el.menuForest)el.menuForest.classList.remove('show'); if(el.menuAbout)", "if(el.menuAbout)"],
+  ["5.21.2 LOCK: the title screen writes over the save", "closeMenu(); if(!onTitle()) saveGame();", "closeMenu(); saveGame();"],
+  ["5.21.2 LOCK: Part 2 shut out", "if(el.btnPart2) el.btnPart2.addEventListener('click',()=>{ if(!requireForestCode()) return;", "if(el.btnPart2) el.btnPart2.addEventListener('click',()=>{ if(!requireTestCode()) return;"],
+  ["5.21.2 LOCK: the link goes nowhere", "location.href='part3.html?v='+GAME_VERSION", "location.href='#'"],
 ];
 
 let bad = 0;

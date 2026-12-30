@@ -3231,6 +3231,18 @@ console.log('--- v5.21.1 link ---');
   { const M=T.G.maps.hlground; ok(M.objects.some(o=>o.kind==='hlbeam'&&o.gone)&&!T.hlHallGathered(), 'JUMP L: the beam is up, and the hall has emptied'); } { const o=T.G.maps.owltown.objects.find(q=>q.id==='brownowl'); T.G.map=T.G.maps.owltown; T.G.mapName='owltown'; T.G.state='play'; T.doTalk(o,T.G.finn); ok(T.Dialogue.active, 'JUMP L: Brown Owl hears them out'); let n=0; while(T.Dialogue.active&&n++<60) T.Dialogue.advance(); ok(T.G.flags.p2_ot_part3Seen, 'JUMP L: ...and the message is given'); T.G.state='play'; }
   T.devJumpLongsight(); const sv=JSON.parse(JSON.stringify(T.gatherSave())); T.applySave(sv); F=T.G.flags; ok(!same().length&&T.G.mapName==='hlroom_council', 'JUMP L: survives a save and reload'); T.Dialogue.active=false; T.G.state='play'; }
 
+/* ===== v5.21.2 (Christopher, 30 Dec): the Testing menu is behind a code; Part 3 so far has a link in it ===== */
+console.log('--- v5.21.2 testing lock ---');
+{ const pg=fs.readFileSync('index.html','utf8'); ok(/<div class="menuShare" id="menuForest">[\s\S]{0,700}id="mTestPart3">.*Part 3 so far<\/button>/.test(pg)&&/'mTestLongsight','mTestPart3',/.test(src), 'LOCK: "Part 3 so far" is in the Testing menu, and wired');
+  has("contains('show')){ el.menuForest.classList.remove('show'); return; } if(!requireTestCode()) return;", 'LOCK: opening Testing asks for the code', 1);
+  has("function openMenu(){ if(!el.menuModal)return; if(el.menuForest)el.menuForest.classList.remove('show');", 'LOCK: the menu always opens with Testing folded away', 1);
+  has("if(el.btnPart2) el.btnPart2.addEventListener('click',()=>{ if(!requireForestCode()) return;", "LOCK: the title screen's Part 2 button is not behind the code", 1); has("function requireForestCode(){ return true; }", 'LOCK: ...and its own check stays open', 1);
+  has("closeMenu(); if(!onTitle()) saveGame();\n    try{ sessionStorage.setItem('lns_p3',", 'LOCK: a game in play is saved first, and the title screen never writes over one', 1); has("location.href='part3.html?v='+GAME_VERSION", 'LOCK: Part 3 opens on a page of its own', 1);
+  const cut=src.slice(src.indexOf('function testCodeKey('), src.indexOf('function requireForestCode(')), KEY=+(src.match(/TEST_KEY=(\d+)/)||[])[1]; let ans=null, said=0;
+  const ask=v=>{ ans=v; return new Function('window','alert','TEST_KEY',cut+';return requireTestCode();')({prompt:()=>ans},()=>{ said++; },KEY); };
+  let hits=0, hit=''; for(let i=0;i<10000;i++){ const c=String(i).padStart(4,'0'); if(ask(c)){ hits++; hit=c; } } ok(hits===1&&ask(' '+hit+' '), 'LOCK: one four-figure code opens it, and one only');
+  said=0; ok(!ask('')&&said===1&&!ask(null)&&said===1, 'LOCK: a wrong code says so; Cancel says nothing'); }
+
 /* ===== v5.14.0 (Christopher, 22 Dec): twenty-nine changes ===== */
 console.log('--- v5.14.0 ---');
 { const pg=fs.readFileSync('index.html','utf8');

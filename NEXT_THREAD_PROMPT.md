@@ -1,11 +1,11 @@
-# NEXT THREAD — Light & Stone, after v5.19.2
+# NEXT THREAD — Light & Stone, after v5.21.2
 
-Read this first, then `HANDOVER.md` (newest sections at the bottom: **v5.19.2**, **v5.19.1**, **v5.15.4**, **v5.15.3**, **v5.15.2**, **v5.15.1**, **v5.15.0**, **v5.14.7**, **v5.14.6**, **v5.14.5**, **v5.14.4**, **v5.14.3**, **v5.14.2**, **v5.14.1**, **v5.14.0**, then v5.13.x and
-back). Everything lives on GitHub now — there is no zip.
+Read this first, then `HANDOVER.md` (newest sections at the bottom: **v5.21.2**, **v5.19.2**, **v5.19.1**, **v5.15.4**, **v5.15.3**, **v5.15.2**, **v5.15.1**, **v5.15.0**, **v5.14.7**, **v5.14.6**, **v5.14.5**, **v5.14.4**, **v5.14.3**, **v5.14.2**, **v5.14.1**, **v5.14.0**, then v5.13.x and
+back). Parts 1 and 2 live on GitHub. **Part 3 is worked on from a private zip Christopher keeps** (`light-and-stone-part3.zip`; ask him for it) with its own prompt inside.
 
 ## Where everything is
 - Repo: `demanc983/Stone-and-Shadow` (old name `stone-and-shadow` still redirects).
-- **`main`** = the live game. GitHub Pages serves `index.html` from it. Only `index.html` is
+- **`main`** = the live game. GitHub Pages serves `index.html` from it. Only `index.html` and, since v5.21.2, `part3.html` (Part 3 so far, opened from Testing behind a code) are
   committed there (plus README/DEPLOY/icon/manifest, untouched).
 - **`dev-tools`** branch = the whole toolchain: `game.js` (the readable source; `main` holds the compacted build of it),
   every test suite, the headless-screenshot kit, `HANDOVER.md`, this file. It is never served.
@@ -66,7 +66,8 @@ Splice: replace the inner text of the ONE `<script>` containing `const GAME_VERS
 `'\n'+game.js.strip('\n')+'\n'`; then `node build_tsx.js` (reads index.html) and
 `node --check engine_check.js`.
 
-## Live build: v5.21.1 (29 Dec 2026)
+## Live build: v5.21.2 (30 Dec 2026)
+v5.21.2: Testing locked by a code; `part3.html`.
 v5.21.1: test link "Longsight chosen", recorded by `longcap.js` (run `node longcap.js --check` after `node renowncap.js --check`).
 v5.21.0: the Sky Whirl lesson walks Sir Aldric's hidden path there and back (Bel-ock, Returnio); Arlo spots the cave torch.
 v5.20.5: the Sky Tree lessons in his words (Sky Volley, Sky Whirl); no sentence in any dialogue ends on a word in capitals unless he asks.

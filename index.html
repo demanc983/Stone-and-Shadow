@@ -746,6 +746,7 @@
         <div class="menuShare" id="menuForest">
           <button class="menuBtn sub" id="mTestRenown"><span class="mi">🏆</span> High Line: Renown won</button>
           <button class="menuBtn sub" id="mTestLongsight"><span class="mi">🌳</span> Longsight chosen</button>
+          <button class="menuBtn sub" id="mTestPart3"><span class="mi">🏰</span> Part 3 so far</button>
           <button class="menuBtn sub" id="mTestLake"><span class="mi">🐟</span> Arrive at Fish King Lake</button>
           <button class="menuBtn sub" id="mTestFKDone"><span class="mi">🔱</span> Fish King Lake completed</button>
         </div>
@@ -23756,12 +23757,12 @@ function gameOver(){ /* no combat in Part 1 */ }
 /* ============================================================================
    UI, DIALOGUE, RENDER, LOOP, INIT
    ============================================================================ */
-const GAME_VERSION='5.21.1';   // set this to match the Release Title on GitHub for each release
+const GAME_VERSION='5.21.2';   // set this to match the Release Title on GitHub for each release
 const el={};
 ['objText','objective','objHint','modePill','dialog','dlgSpkr','dlgText','dlgNext','toast','toastBig','toastSmall',
  'flash','filmCap','overlay','titleCard','panelCard','controlsCard','btnMenu','btnContinue','btnStart','btnPart2','btnSettings','backFromControls','chapterCard','chapterText',
  'btnAct','btnMap','btnPack','btnChallenges','chTick','challengeModal','challengeList','packModal','packItems','packMsg','packLegend','packNote','coinChip','coinCount','sweetCount','catfoodCount','stick','btnSw','coach','coachHole','coachCap','statsPill','btnBow','btnBlade','mapModal','shopModal','shopMsg','btnPow',
- 'menuModal','menuClose','mHowto','mShare','menuShare','mShareWA','mShareEmail','mTestRenown','mTestLongsight','mSoundSection','menuSound','mSound','mSfx','mReadAloud','mAbout','menuAbout','mDataSection','menuData','mGetCode','mLoadCode','mEnterCode','mRefresh','mTitle','mForestSection','menuForest','mTestHL','mTestLake','mTestFKDone','aboutVer','btnLoad',
+ 'menuModal','menuClose','mHowto','mShare','menuShare','mShareWA','mShareEmail','mTestRenown','mTestLongsight','mTestPart3','mSoundSection','menuSound','mSound','mSfx','mReadAloud','mAbout','menuAbout','mDataSection','menuData','mGetCode','mLoadCode','mEnterCode','mRefresh','mTitle','mForestSection','menuForest','mTestHL','mTestLake','mTestFKDone','aboutVer','btnLoad',
  'achWrap','achScrim','achFlash','achRing','achIcon','achCap','achCapText']
  .forEach(id=>{ el[id]=document.getElementById(id); });
 if(el.aboutVer) el.aboutVer.textContent='Version: '+GAME_VERSION;
@@ -27364,7 +27365,13 @@ function updateReadAloudBtn(){ if(!el.mReadAloud) return; const on=Speech.on, ok
 function updateSoundBtn(){ if(!el.mSound) return; const on=Sound.on;
   el.mSound.classList.remove('disabled');
   el.mSound.innerHTML='<span class="mi">'+(on?'\uD83D\uDD0A':'\uD83D\uDD07')+'</span> '+(on?'Music \u0026 Effects: On':'<span class="strikeOff">Music \u0026 Effects: Off</span>'); }
-let _forestCodeOk=true;
+let _forestCodeOk=true; const TEST_KEY=557612;
+/* v5.21.2 (Christopher): the whole Testing menu is behind a code, asked for every time it is opened. It is its own
+   lock: requireForestCode() also stands on the title screen's Part 2 button, which players need. It keeps players
+   out, not somebody reading this file. */
+function testCodeKey(t){ let a=7; for(const c of String(t==null?'':t).trim()) a=(a*131+c.charCodeAt(0))%999983; return a; }
+function requireTestCode(){ const t=window.prompt('Testing is locked. Enter the code:'); if(t===null) return false;
+  if(testCodeKey(t)===TEST_KEY) return true; alert('That code is not right.'); return false; }
 function requireForestCode(){ return true; }   /* v5.9.8: the access code is retired - the test links open for everyone */
 function updateSoundBtns(){
   if(el.mSound){ const on=Music.enabled; el.mSound.classList.remove('disabled');
@@ -35125,7 +35132,7 @@ function wire(){
   const SHARE_MSG='Play A Brothers\u2019 Adventure: Light \u0026 Stone \u2014 Arlo\u2019s birthday adventure! ';
   const shareURL=()=>{ try{ return location.href.split('#')[0]; }catch(e){ return ''; } };
   function onTitle(){ return el.overlay && !el.overlay.classList.contains('hidden') && el.titleCard && el.titleCard.style.display!=='none'; }
-  function openMenu(){ if(!el.menuModal)return; if(el.menuAbout)el.menuAbout.classList.remove('show'); if(el.menuSound)el.menuSound.classList.remove('show'); if(el.menuData)el.menuData.classList.remove('show'); if(el.menuShare)el.menuShare.classList.remove('show');
+  function openMenu(){ if(!el.menuModal)return; if(el.menuForest)el.menuForest.classList.remove('show'); if(el.menuAbout)el.menuAbout.classList.remove('show'); if(el.menuSound)el.menuSound.classList.remove('show'); if(el.menuData)el.menuData.classList.remove('show'); if(el.menuShare)el.menuShare.classList.remove('show');
     if(el.mTitle) el.mTitle.style.display = onTitle() ? 'none' : '';
     el.menuModal.classList.add('show'); try{ renderVolBars(); }catch(e){} }
   function closeMenu(){ if(el.menuModal)el.menuModal.classList.remove('show'); }
@@ -35145,7 +35152,7 @@ function wire(){
   if(el.mDataSection) el.mDataSection.addEventListener('click',()=>{ if(el.menuData)el.menuData.classList.toggle('show'); });
   if(el.mSound) el.mSound.addEventListener('click',()=>{ setMusic(!Music.enabled); });
   if(el.mSfx) el.mSfx.addEventListener('click',()=>{ setSfx(!Sound.on); });
-  if(el.mForestSection) el.mForestSection.addEventListener('click',()=>{ if(el.menuForest&&el.menuForest.classList.contains('show')){ el.menuForest.classList.remove('show'); return; } if(!requireForestCode()) return; if(el.menuForest)el.menuForest.classList.add('show'); });
+  if(el.mForestSection) el.mForestSection.addEventListener('click',()=>{ if(el.menuForest&&el.menuForest.classList.contains('show')){ el.menuForest.classList.remove('show'); return; } if(!requireTestCode()) return; if(el.menuForest)el.menuForest.classList.add('show'); });
   /* v5.14.0 (Christopher #1): the "High Line Village" link is RETIRED - it completed the Gateway
      only, so Owl Town and the Lake were left undone behind it. "High Line: Renown won" is the way
      in now. (devJumpHighLine stays, for the #dev hash and the tests.) */
@@ -35154,6 +35161,10 @@ function wire(){
   });
   /* v5.13.2 (Christopher): the road-ambush link is replaced - the ambush still comes on the roads
      in play, and #dev-ambush still forces it. This one: the High Line, the Trial of Renown just won. */
+  /* v5.21.2 (Christopher): Part 3 so far is a page of its own, part3.html, so players download none of it. The game is
+     saved first, as "Return to Title" does; that page never touches the save. The ticket lets it open without asking again. */
+  if(el.mTestPart3) el.mTestPart3.addEventListener('click',()=>{ closeMenu(); if(!onTitle()) saveGame();
+    try{ sessionStorage.setItem('lns_p3', String(TEST_KEY)); }catch(e){} location.href='part3.html?v='+GAME_VERSION; });
   if(el.mTestLongsight) el.mTestLongsight.addEventListener('click',()=>{
     closeMenu(); if(el.overlay)el.overlay.classList.add('hidden'); chapterCard('High Line: Longsight chosen (test)', ()=>devJumpLongsight()); });
   if(el.mTestRenown) el.mTestRenown.addEventListener('click',()=>{

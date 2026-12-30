@@ -1,4 +1,4 @@
-# Light & Stone — handover (newest section is at the BOTTOM: v5.21.1)
+# Light & Stone — handover (newest section is at the BOTTOM: v5.21.2)
 
 ## Shipped state
 - **Live build: v5.13.2** (see the v5.13.2 section). Before that: **v5.13.1**, **v5.13.0**, then **v5.12.5b.** `index.html` in this bundle is the deployed file; `game.js` is the
@@ -1921,3 +1921,9 @@ Words only; no save is touched.
 Menu, Testing, `mTestLongsight` -> `devJumpLongsight()`: the Renown link, then `DEV_HL_LONGSIGHT` on top. All three Trials won, both of Slip's visits, the claw shown, Longsight in the chair, the medals and the silver seed given; the boys stand free in the Great Hall with the seed to plant and the Great Owl to tell. The other test links stay.
 - **`DEV_HL_LONGSIGHT` is RECORDED**: `node longcap.js` plays on from `devJumpRenownDone()` through the game's own scenes and writes the line into game.js. **`node longcap.js --check` is now in the pipeline, after `renowncap.js --check`** (it stands on that recording: re-run both, in that order, if either goes stale).
 - Like every test link it replaces the saved game on that phone.
+
+## v5.21.2 (30 Dec 2026) - the Testing menu is locked; "Part 3 so far"
+- **Menu, Testing asks for a code every time it is opened** (`requireTestCode()`, `TEST_KEY`). `openMenu()` folds it away again. Christopher knows the code; it is not written here because this branch is public. To change it, set `TEST_KEY` to `testCodeKey('new code')` and rebuild `part3.html`.
+- `requireForestCode()` still returns true ON PURPOSE: the title screen's Part 2 button stands on it, and players need that button.
+- **`mTestPart3` opens `part3.html`**, a second file on `main`: Part 3 so far, a page of its own (about 8 MB), so players download none of it. It asks for the same code if opened directly. It keeps everything in memory: `_ls()` never reaches the real saved game there.
+- `part3.html` is BUILT from Christopher's private Part 3 zip (`beacon/live.py`, after `bj.sh`), which is not in this repo. Never edit it by hand. Rebuild and push it with `index.html` whenever Part 3 changes.
