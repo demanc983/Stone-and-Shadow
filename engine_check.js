@@ -20152,7 +20152,7 @@ function doInteract(h,o){
       return; }
     openDialog([{spkr:nm,cls:h.kind,text:'\u201c'+(o.bookText||'\u2026')+'\u201d'}]); return; }
   if(o.interact==='lookJokes'){ readJokeBook(o.bookText); return; }   // only reachable from a pre-4.9.11 save; no longer gated
-  if(o.interact==='pickFeather'){ o.gone=true; G.flags.p2_owlFeather=(G.flags.p2_owlFeather||0)+1;      // v5.22.0 (#9): an owl feather for the Big Heart Potion
+  if(o.interact==='pickFeather'){ o.gone=true; o.interact=null; G.flags.p2_owlFeather=(G.flags.p2_owlFeather||0)+1;      // v5.22.0 (#9): an owl feather for the Big Heart Potion
     try{ Sound.pickup(); fxPop(o.tx*TILE+8,o.ty*TILE,'+1 Owl Feather','#f4ecd8'); updateStats&&updateStats(); saveGame(); }catch(e){} return; }
   if(o.interact==='lookTears'){ const nm=h.kind==='finn'?'Arlo':'Axel';
     openDialog([{spkr:nm,cls:h.kind,text:G.flags.p2_flaskTears?'The owl tears are safely in our flask now.':(G.flags.p2_hasFlask?'Shimmering owl tears! Let\u2019s USE our empty flask to catch them.':'Shimmering owl tears\u2026 if only we had something to catch them in.')}]); return; }
@@ -22541,7 +22541,7 @@ function gameOver(){ /* no combat in Part 1 */ }
 /* ============================================================================
    UI, DIALOGUE, RENDER, LOOP, INIT
    ============================================================================ */
-const GAME_VERSION='5.22.0';   // set this to match the Release Title on GitHub for each release
+const GAME_VERSION='5.22.1';   // set this to match the Release Title on GitHub for each release
 const el={};
 ['objText','objective','objHint','modePill','dialog','dlgSpkr','dlgText','dlgNext','toast','toastBig','toastSmall',
  'flash','filmCap','overlay','titleCard','panelCard','controlsCard','btnMenu','btnContinue','btnStart','btnPart2','btnSettings','backFromControls','chapterCard','chapterText',
@@ -23099,10 +23099,11 @@ const RECIPES=[
   { id:'maxpower', card:'p2_recipeMaxPower', name:'Maximum Power Potion', emoji:'\u2697\uFE0F',
     desc:'Combine a tomato, a flower from the Sky Tree and the spit of an ape',
     need:[ {id:'crop:tomato', n:1}, {id:'skyflower', n:1}, {id:'apespit', n:1} ] },
-  /* v5.22.0 (Christopher #9): the first potion out of a BOOK - Toot's. One thing from each of the four villages: water from the
-     Gateway pond, a feather from beside the Big Owl, maki from Fish King Lake, bananas from the High Line. */
+  /* v5.22.0 (Christopher #9): the first potion out of a BOOK - Toot's. One thing from each of the four villages: pond water,
+     an owl feather (they drift down in Owl Town), maki from Fish King Lake, bananas from the High Line. v5.22.1: the page
+     names no village and nobody. */
   { id:'heart', card:'p2_bookHeart', book:'The Little Book of Brews', name:'Big Heart Potion', emoji:'\u2697\uFE0F',
-    desc:'Mix water from the Gateway pond with an owl feather, maki rolls and a banana. One extra heart each',
+    desc:'Mix pond water with an owl feather, maki rolls and a banana. One extra heart each',
     need:[ {id:'pondwater', n:1}, {id:'owlfeather', n:1}, {id:'maki', n:1}, {id:'banana', n:1} ] }
 ];
 const POTION_COL={ quickpower:'#5ad86a', strongpower:'#e2483a', maxpower:'#4aa8f0', heart:'#ff5f93' };   // v5.7.14: green, red, blue \u2014 the same liquid the boys hand Bramble (v5.22.0: and pink)
@@ -23365,17 +23366,27 @@ function tootPotionBook(usual){ const F=G.flags;
         {spkr:'Toot',cls:'',text:'It wants something from all four villages. Happy hunting!'}],
       ()=>{ F.p2_bookHeart=true; F.canCombine=true; try{ Sound.chime&&Sound.chime(); }catch(e){} showRecipeCard('heart',()=>{ try{ checkChallengeProgress&&checkChallengeProgress(); updateStats&&updateStats(); setObjective&&setObjective(); saveGame(); }catch(e){} }); }); }},
     {t:'Just saying hello', fn:()=>{ usual&&usual(); }}]}]); }
-/* v5.22.0 (Christopher): the Owl Town ingredient is AN OWL FEATHER, lying by the Big Owl. While the book is theirs and they
-   carry none, one is there to pick up. Made here and never by the map's builder, so no save can disagree with it. */
-const OWL_FEATHER_AT=[[20,20],[16,20],[21,20],[15,20],[20,21],[16,21]];      // by the Big Owl's feet, clear of Brown Owl at his door
-function owlFeatherSync(){ const F=G.flags||{}, m=G.maps&&G.maps.owltown; if(!m) return; let o=m.objects.find(q=>q.kind==='owlfeather');
-  const want=!!F.p2_bookHeart && !(F.p2_owlFeather>0);
-  if(!want){ if(o && !o.gone && !F.p2_bookHeart) o.gone=true; return; }
-  if(o){ o.gone=false; return; }
-  const t=OWL_FEATHER_AT.find(p=>!m.objects.some(q=>!q.gone&&q.tx===p[0]&&q.ty===p[1])) || OWL_FEATHER_AT[0];
-  m.obj('owlfeather',t[0],t[1],{interact:'pickFeather',solid:false,baseY:t[1]*TILE+15}); }
-function drawOwlFeather(sx,sy,o){ const g=ctx, T=(G&&G.time)||0; g.save(); g.translate(sx+8,sy+11+Math.sin(T*0.07)*0.8); g.rotate(-0.7);
-  g.fillStyle='rgba(0,0,0,.16)'; g.beginPath(); g.ellipse(1,4,5,1.6,0.7,0,6.283); g.fill();
+/* v5.22.1 (Christopher): OWL FEATHERS DRIFT DOWN IN OWL TOWN, now and then. One at a time, somewhere the boys can walk to: the
+   first a little while after they arrive, the next a good while after the last was picked up or blew away, so there is one
+   to be found but never one always lying there, and never two. Nothing about it is saved, and no builder makes it. */
+const OWL_FEATHER={ first:[15*60,40*60], gap:[45*60,100*60], stay:150*60, near:4, far:16 };
+function owlFeatherSpot(m,h){ const C=OWL_FEATHER, sx=((h.x+8)/TILE)|0, sy=((h.y+12)/TILE)|0, seen=new Set([sx+','+sy]), q=[[sx,sy,0]], out=[];
+  while(q.length){ const [x,y,d]=q.shift();
+    if(d>=C.near && !m.objects.some(o=>!o.gone&&o.tx===x&&o.ty===y)) out.push([x,y]);
+    if(d>=C.far) continue;
+    for(const [ax,ay] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx=x+ax, ny=y+ay, k=nx+','+ny; if(seen.has(k) || tileBlocked(m,nx,ny)) continue; seen.add(k); q.push([nx,ny,d+1]); } }
+  return out.length ? out[(Math.random()*out.length)|0] : null; }
+function owlFeatherTick(m){ if(!m || m.name!=='owltown') return; const C=OWL_FEATHER, rnd=r=>(r[0]+Math.random()*(r[1]-r[0]))|0;
+  let o=m.objects.find(q=>q.kind==='owlfeather'); const lying=!!(o && !o.gone);
+  if(G._ofMap!==m){ G._ofMap=m; if(!lying) G._ofT=rnd(C.first); }                         // just walked into town
+  if(lying){ if(o.fall>0){ o.fall=Math.max(0,o.fall-1/70); if(!o.fall) o.interact='pickFeather'; } if(--o.life<=0){ o.gone=true; G._ofT=rnd(C.gap); } return; }
+  if(--G._ofT>0) return;
+  const t=owlFeatherSpot(m,leadHero()); if(!t){ G._ofT=120; return; }
+  if(!o) o=m.obj('owlfeather',t[0],t[1],{solid:false});
+  o.gone=false; o.tx=t[0]; o.ty=t[1]; o.baseY=t[1]*TILE+15; o.fall=1; o.interact=null; o.life=C.stay; G._ofT=rnd(C.gap); }
+function drawOwlFeather(sx,sy,o){ const g=ctx, T=(G&&G.time)||0, f=(o&&o.fall)||0; g.save();
+  if(!f){ g.fillStyle='rgba(0,0,0,.16)'; g.beginPath(); g.ellipse(sx+9,sy+14,5,1.6,0,0,6.283); g.fill(); }
+  g.translate(sx+8+Math.sin(f*9)*6, sy+11-f*46+(f?0:Math.sin(T*0.07)*0.8)); g.rotate(-0.7+Math.sin(f*7)*0.5);
   g.fillStyle='#f4ecd8'; g.beginPath(); g.ellipse(0,-1,2.4,6,0,0,6.283); g.fill();
   g.fillStyle='#b9a47c'; g.beginPath(); g.ellipse(0,-5,1.6,2.2,0,0,6.283); g.fill();
   g.fillStyle='#8a7654'; g.fillRect(-0.5,-6,1,13); g.restore(); }
@@ -23466,7 +23477,7 @@ function packCatalog(){
   if((F.p2_skyFlowers||0)>0) list.push({id:'skyflower',name:'Sky Tree Flower',emoji:'\uD83C\uDF3A',n:F.p2_skyFlowers,acts:[]});
   if((F.p2_apeSpit||0)>0) list.push({id:'apespit',name:'Ape Spit',emoji:'\uD83E\uDDEA',n:F.p2_apeSpit,acts:[]});
   if(F.p2_hl_gum && !F.p2_hl_draughtItem && !F.p2_hl_draught) list.push({id:'treegum',name:'Fresh Tree Gum',emoji:'\uD83C\uDF6F',n:1,acts:[]});   // v5.12.2: Old Ben's, for Honeypaw
-  if(F.p2_owlFeather>0) list.push({id:'owlfeather',name:'Owl Feather',emoji:'\uD83E\uDEB6',n:F.p2_owlFeather,acts:[]});   // v5.22.0 (#9): from beside the Big Owl
+  if(F.p2_owlFeather>0) list.push({id:'owlfeather',name:'Owl Feather',emoji:'\uD83E\uDEB6',n:F.p2_owlFeather,acts:[]});   // v5.22.0 (#9), v5.22.1: one that drifted down in Owl Town
   if(F.p2_hasCrown) list.push({id:'crown',name:'Flower Crown',emoji:'\uD83C\uDF38',n:1,acts:['use']});   // #4 (5.5.8): USE to wear / take off
   if(F.p2_hasFlask){ if(F.p2_flaskPond) list.push({id:'pondwater',name:'Flask of Water',emoji:'\uD83D\uDCA7',n:1,acts:['use']});   // 14: filled at the Gateway pond (v5.7.12: USE it anywhere to tip out and refill)
     else if(F.p2_flaskTears) list.push({id:'owltears',name:'Flask of Owl Tears',emoji:'\uD83E\uDDEA',n:1,acts:['use']});   // the flask, brimming with happy tears \u2014 a COMBINE ingredient
@@ -26089,7 +26100,7 @@ function loop(){
       if(G.map.name==='gateway'){ try{ updateGatewayWanderers(G.map); updateGatewayGarden(G.map); updateGatewayDeer(); }catch(e){ if(!G._gwErr){ G._gwErr=true; try{ console.error('gateway update error',e); }catch(_){} } } }
       if(G.map.name==='lantern'){ try{ updateInn(G.map); }catch(e){} }
       if(G.map.name==='mossmortar'){ try{ updateMossMortar(G.map); }catch(e){} }
-      if(G.map.name==='owltown' && (G.time|0)%30===0){ try{ owlFeatherSync(); }catch(e){} }      // v5.22.0 (#9)
+      if(G.map.name==='owltown'){ try{ owlFeatherTick(G.map); }catch(e){} } else if(G._ofMap) G._ofMap=null;      // v5.22.1: a feather drifts down now and then
       if(G.map.name==='hlground'){ try{ hlGroundFrame(G.map); }catch(e){} hlBananaSpin(); }
       /* v5.10.15 (Christopher #2): the nursery's football sat where it was kicked. The ball's
          physics live in updateMovers, which only ever ran on the village map - so the toy in
