@@ -2188,12 +2188,13 @@ console.log('ALL v4.9.4 CHECKS PASSED (Lv1 badge \u2192 Rusty + read-all-books +
 
       // 9. the flask Bramble carries is the colour the boys handed him
       assert(/function brambleApprovePotion\(pid\)/.test(src),'the approval sequence is told which brew it is');
-      assert(/G\._potionForApproval=pid\|\|_pendingPotion\(\)\|\|'quickpower'/.test(src),'...preferring what was handed over');
+      assert(/pid=pid\|\|_pendingPotion\(\)\|\|'quickpower';/.test(src) && /G\._potionForApproval=pid;/.test(src),'...preferring what was handed over');   // RECONCILED (v5.22.0) #8: the same rule, written in two steps
       assert(/const _gp=hd\.id\.slice\(7\); returnHeld\(\); brambleApprovePotion\(_gp\)/.test(src),'...and the GIVE names it');
       { const ct=src.slice(src.indexOf('function drawCarryTray'), src.indexOf('function drawCarryTray')+1400);
         assert(/POTION_COL\[_pid\]/.test(ct),'...so his flask takes that potion\u2019s colour');
         assert(/POTION_LIT\[_pid\]/.test(ct),'...highlight and all'); }
-      { const keepP=G.potions, keepA=G._potionForApproval, keepS=G.brambleSeq;
+      { const keepP=G.potions, keepA=G._potionForApproval, keepS=G.brambleSeq, keepM=G.map, keepN=G.mapName, keepOK=G.flags.p2_potionOK, keepFz=G.frozen;
+        G.map=G.maps.mossmortar; G.mapName='mossmortar'; G.flags.p2_potionOK={};   // RECONCILED (v5.22.0) #8: the GIVE starts the scene at once, so it has to be given AT his counter, and be one he has not passed
         G.brambleSeq=null; G._potionForApproval=null;
         G.potions={quickpower:1, strongpower:1};          // both in the pack: the id must decide, not the search order
         T.brambleApprovePotion('strongpower');
@@ -2202,7 +2203,8 @@ console.log('ALL v4.9.4 CHECKS PASSED (Lv1 badge \u2192 Rusty + read-all-books +
         T.brambleApprovePotion('quickpower');
         assert(G._potionForApproval==='quickpower','...and the Quicker Power names the Quicker Power');
         let g=0; while(T.Dialogue.active && g++<25) T.Dialogue.advance();
-        G.potions=keepP; G._potionForApproval=keepA; G.brambleSeq=keepS; }
+        { const b=G.map.objects.find(o=>o.id==='mortar'); if(b){ b.px=null; b.py=null; } }
+        G.potions=keepP; G._potionForApproval=keepA; G.brambleSeq=keepS; G.map=keepM; G.mapName=keepN; G.flags.p2_potionOK=keepOK; G.frozen=keepFz; }
 
       // v5.8.3 play-test findings: no rung may send them somewhere they have already been
       { const gm2=G.maps.gateway, ald2=gm2.objects.find(o=>o.id==='aldric');
@@ -2532,7 +2534,7 @@ console.log('ALL v4.9.4 CHECKS PASSED (Lv1 badge \u2192 Rusty + read-all-books +
 
     // v5.7.14b: potion colours, Moss & Mortar's zoom, and the rod away from the water
     { const src=require('fs').readFileSync('game.js','utf8');
-      assert(/POTION_COL=\{ quickpower:'#5ad86a', strongpower:'#e2483a', maxpower:'#4aa8f0' \}/.test(src),'green, red and blue potions');
+      assert(/POTION_COL=\{ quickpower:'#5ad86a', strongpower:'#e2483a', maxpower:'#4aa8f0', heart:'#ff5f93' \}/.test(src),'green, red and blue potions');   // RECONCILED (v5.22.0) #9: and a pink one out of Toot's book
       assert(/function potionIcon\(pid\)/.test(src),'they share one flask icon');
       for(const p of ['quickpower','strongpower','maxpower'])
         assert(src.indexOf("emoji:potionIcon('"+p+"')")>0,'...'+p+' uses it');
@@ -3423,8 +3425,10 @@ console.log('ALL v4.9.5 CHECKS PASSED (Sir Aldric hero-teacher thread)');
     F.p2_recipeQuickPower=true; F.p2_recipeStrongPower=false; F.p2_hasFlask=false;
     G.map=G.maps.mossmortar; G.mapName='mossmortar'; G.state='play';
     G.bram.x=4*16; G.bram.y=5*16; G.finn.x=6*16; G.finn.y=5*16;
-    T.Dialogue.active=false; T.brambleApprovePotion();
-    assert(/Is that a potion for me/i.test(((T.Dialogue.pages||[])[0]||{}).text||''),'Bramble asks for it first, before anything else happens');
+    /* RECONCILED (v5.22.0) #8: he asks when they come in, and the scene itself waits for the GIVE */
+    T.Dialogue.active=false; { const km=F.p2_metMortar, ko=F.p2_potionOK; F.p2_metMortar=true; F.p2_potionOK={}; T.mortarGreet(true);
+    assert(/Is that a potion for me/i.test(((T.Dialogue.pages||[])[0]||{}).text||'') && !G.brambleSeq,'Bramble asks for it first, before anything else happens');
+    let g0=0; while(T.Dialogue.active && g0++<20) T.Dialogue.advance(); T.brambleApprovePotion('quickpower'); F.p2_metMortar=km; if(ko) F.p2_potionOK=Object.assign(F.p2_potionOK||{},ko); }
     let g=0; while(T.Dialogue.active && g++<20) T.Dialogue.advance();
     g=0; while(G.brambleSeq && g++<5000){ G.time++; T.updateBrambleSeq();
       let k=0; while(T.Dialogue.active && k++<30) T.Dialogue.advance(); }
@@ -4475,6 +4479,9 @@ console.log('ALL v4.9.8 CHECKS PASSED (BOW/BLADE buttons + drawn-ring + coin chi
   T.doInteract(T.G.finn, br);
   assert(/Welcome boys! Is that a potion for me\?/.test(T.Dialogue.pages[0].text),'13: "Welcome boys! Is that a potion for me?" comes FIRST');
   T.Dialogue.advance(); T.Dialogue.advance();
+  /* RECONCILED (v5.22.0) #8: the question is all he does until the potion is GIVEN from the pack */
+  assert(!T.G.brambleSeq,'\u2026and he waits for it to be given');
+  { if(T.Dialogue.active) T.Dialogue.close(); T.G.state='play'; T.G.active='finn'; F.p2_potionOK={}; T.G.finn.x=br.tx*16; T.G.finn.y=br.ty*16+24; T.G.held={id:'potion:quickpower',action:'give',n:1}; T.useHeld(T.G.finn); }
   assert(T.G.brambleSeq && T.G.brambleSeq.phase==='give','\u2026then the boys hand the flask over');
   const saw={}; let guard=0;
   while(T.G.brambleSeq && guard++ < 4000){

@@ -8536,7 +8536,10 @@ function LX_drawBoy(h){
   if(!riding) _lxHt.push([h,LX_bridgeSagAt(h.x+8,h.y+8)]);
   if(!riding){ g.globalAlpha=.3; g.fillStyle='#000';
     g.beginPath(); g.ellipse(8,17,6,2.4,0,0,7); g.fill(); g.globalAlpha=1; }
+  const _bk=skyBackOn(h);
+  if(_bk && h.dir!=='up') skyBack(g,0,0,h.dir);                                               // v5.22.0 (#7): on the boards too
   LX_drawHero(0,0,h.dir,h.moving?h.walk:0,h.pal,{idle:!h.moving,seed:h.kind==='finn'?3:6});
+  if(_bk && h.dir==='up') skyBack(g,0,0,h.dir);
   try{ if(lanternOn(h) && !riding) drawLantern(0,0,h.dir); }catch(e){}   // v5.14.4
   g.restore();
 }
@@ -9934,6 +9937,7 @@ function hlTalkRingLX(wx,wy,k,top){
 let _lxTk=[], _lxHt=[];
 function lxHearts(){ const L=_lxHt; _lxHt=[]; if(!G || !L.length || G.hlPlay) return;                       // v5.20.2 (Christopher): if you can walk about, you can see your hearts - out on the boards too
   if(LX_boysInHead() && LX_LIFT.doors<0.5) return;                                                            // ...but not through the lift's shut doors
+  if(LX_boysRising()) return;                                                                                 // v5.22.0 (Christopher #2): nor waiting at the doors while the car is still bringing them up, or after it has taken them down
   const z=LX_Cam.z, X=Math.round(LX_VIEW.w/2-LX_Cam.x*z), Y=Math.round(LX_VIEW.h/2-LX_Cam.y*z);
   for(const [h,sag] of L){ if(!h || h.arrHide || h.hidden) continue; ctx.save(); ctx.setTransform(z,0,0,z,X,Y+Math.round(sag*z));
     try{ drawHeartsOver(h,0,0,1);
@@ -16044,7 +16048,7 @@ function drawHlGroundMap(map){
   hlgDrawLight(g,T);                                      // v5.10.14: light through the canopy, on the floor under the trees
   /* v5.12.5 (Christopher #2): Old Ben's DUG EARTH is ground, painted here under everything - it was painted
      by the plot itself in the depth sort, so a boy standing on a dug bed sank into it to the knees */
-  try{ for(const o of hlBenBeds(G.map)) if(o.kind==='plot' && !o.gone) tileMud(g, o.tx*TILE, o.ty*TILE, o.tx, o.ty); }catch(e){}
+  try{ for(const o of hlBenBeds(G.map).concat(hlBenExtras(G.map))) if(o.kind==='plot' && !o.gone) tileMud(g, o.tx*TILE, o.ty*TILE, o.tx, o.ty); }catch(e){}
   try{ hlBenGardenDraw(g); }catch(e){}                    // v5.12.2 (Christopher): the red marks for Old Ben's garden, on the ground under everything
   /* v5.10.14c (Christopher): THE GREAT TREES. They used to be painted only in the strip above
      the palisade - which the camera, at this zoom, barely reaches - so from the road there were
@@ -16175,6 +16179,7 @@ function updateHlLift(){
   const L=G.hlLift; if(!L) return;
   L.t++;
   hlBananaSpin();                                        // v5.11.3 (Christopher): the handle finishes its swing DURING the scene - state is 'hllift', so the play tick never ran it
+  if(G.mapName==='hlground') try{ hlGroundGuards(G.map); }catch(e){}   // v5.22.0 (Christopher #1): and the same went for the guards, who never did step aside down here
   const S=HLG.shaft, lead=leadHero(), foll=other(lead);
   if(L.ph==='descending'){
     /* the car comes down the glass with them inside it, and only then do the doors open.
@@ -18698,6 +18703,7 @@ function enterDoor(o){ if(hlLsDoorHeld()) return; skyClear(); G._innT=0; G._mmT=
     if(o.to==='sushihut' && !G.flags.p2_metSue){ const _su=G.map&&G.map.objects&&G.map.objects.find(x=>x.id==='sue'); if(_su) _su.ringT=150; setTimeout(()=>{ try{ if(hlRoomStill('sushihut')) sueTalk(leadHero()); }catch(e){} }, 520); }   // phone QA P6: only if they are still in her hut
     if(o.to==='fishshop' && !G.flags.p2_metCapn){ const _cr=G.map&&G.map.objects&&G.map.objects.find(x=>x.id==='capnred'); if(_cr) _cr.ringT=150; setTimeout(()=>{ try{ if(hlRoomStill('fishshop')) capnRedTalk(leadHero()); }catch(e){} }, 520); }   // phone QA P6
     Music.play(musicForMap(o.to));                       // crossfade inside<->outside on the location change
+    try{ skyStowAt(o.to); }catch(e){}                    // v5.22.0 (Christopher #7): no drawn blade in a shop or an inn
     const lead=leadHero(), follow=(lead===G.bram)?G.finn:G.bram;
     lead.x=o.sx*TILE; lead.y=o.sy*TILE;
     const cand=[[o.sx+1,o.sy],[o.sx-1,o.sy],[o.sx,o.sy+1],[o.sx,o.sy-1]];
@@ -18832,6 +18838,7 @@ function actionLabelFor(h){
     if(o.interact==='bin') return 'GIVE';
     if(o.interact==='hlSpitPool') return 'LOOK';   // v5.12.2 #1: the flask does the collecting
     if(o.interact==='hlEgg') return (G.flags&&G.flags.p2_hl_egg)?'LOOK':'PICK';   // v5.10.6 (Christopher #5)
+    if(o.interact==='pickFeather') return 'PICK';                                // v5.22.0 (#9)
     if(o.interact==='hlPay') return ((G.coins||0)>0)?'PAY':'LOOK';                // v5.10.9 (Christopher #7)
     if(o.interact==='hlPitchPot'||o.interact==='hlHen') return 'LOOK';   // v5.9.10 (QA M5): the pitch pot and the wild hen   // v5.9.10 (QA B1): the ape spit on the boards - it had a handler and NO BUTTON, and the potion was unreachable
     if(o.interact==='lookSword'||o.interact==='lookShelf'||o.interact==='lookBook'||o.interact==='lookJokes'||o.interact==='lookTears'||o.interact==='lookMirror'||o.interact==='lookOwl'||o.interact==='lookBookstore'||o.interact==='lookBow'||o.interact==='lookRecv') return 'LOOK';
@@ -19045,7 +19052,7 @@ function mortarGreet(auto){ const F=G.flags||{};
   /* v5.10.5 (Christopher): the raw-pitch scene is GONE with the errand that fed it. Nothing
      sets p2_hl_resinRaw any more, so this branch could never have fired again - and a branch
      that cannot fire is exactly the dead code the Renown re-cut set out to remove. */
-  if(F.p2_metMortar && _pendingPotion() && !potionApproved()){ brambleApprovePotion(); return; }   // they\u2019ve brought the brewed potion for sign-off
+  if(F.p2_metMortar && _pendingPotion() && !potionApproved()){ openDialog([{spkr:'Master Bramble',cls:'',text:'Welcome boys! Is that a potion for me?'}]); return; }   // v5.22.0 (Christopher #8): he asks, and nothing more - the potion has to be GIVEN to him from the pack
   if(!F.p2_metMortar){ F.p2_metMortar=true;
     openDialog([
       {spkr:'Master Bramble',cls:'',text:'Welcome to the Moss & Mortar, young sirs! Potions, draughts, and every ingredient a spell could ask for.'}, {spkr:'Master Bramble',cls:'',text:'Busy times for a potion-maker, with Gargoyle stirring.'},
@@ -19054,7 +19061,9 @@ function mortarGreet(auto){ const F=G.flags||{};
       {spkr:'Master Bramble',cls:'',text:'Here \u2014 your first recipe card, to get you brewing. Off you go!'}
     ], ()=>{ giveRecipeCard('quickpower'); });
     try{ saveGame(); }catch(e){} return; }
-  if(F.p2_potionLicence){ openDialog([{spkr:'Master Bramble',cls:'',text:'Licensed and ready! Nothing is for sale just yet. But have a good look along my shelves.'}]); return; }
+  if(F.p2_potionLicence){ const q=[{spkr:'Master Bramble',cls:'',text:'Licensed and ready! Nothing is for sale just yet. But have a good look along my shelves.'}];
+    if(!F.p2_bookHeart){ F.p2_bookTold=true; q.push({spkr:'Master Bramble',cls:'',text:'New potions are written in potion books. Ask Toot in Owl Town.'}); }   // v5.22.0 (#9): a save that was licensed before now is told too
+    openDialog(q); return; }
   openDialog([{spkr:'Master Bramble',cls:'',text:'Hard at work brewing, I hope? Three different potions of your own making, and the licence is yours.'}]);
 }
 function updateMossMortar(m){                             // Master Bramble greets the boys the moment they step inside
@@ -20143,6 +20152,8 @@ function doInteract(h,o){
       return; }
     openDialog([{spkr:nm,cls:h.kind,text:'\u201c'+(o.bookText||'\u2026')+'\u201d'}]); return; }
   if(o.interact==='lookJokes'){ readJokeBook(o.bookText); return; }   // only reachable from a pre-4.9.11 save; no longer gated
+  if(o.interact==='pickFeather'){ o.gone=true; G.flags.p2_owlFeather=(G.flags.p2_owlFeather||0)+1;      // v5.22.0 (#9): an owl feather for the Big Heart Potion
+    try{ Sound.pickup(); fxPop(o.tx*TILE+8,o.ty*TILE,'+1 Owl Feather','#f4ecd8'); updateStats&&updateStats(); saveGame(); }catch(e){} return; }
   if(o.interact==='lookTears'){ const nm=h.kind==='finn'?'Arlo':'Axel';
     openDialog([{spkr:nm,cls:h.kind,text:G.flags.p2_flaskTears?'The owl tears are safely in our flask now.':(G.flags.p2_hasFlask?'Shimmering owl tears! Let\u2019s USE our empty flask to catch them.':'Shimmering owl tears\u2026 if only we had something to catch them in.')}]); return; }
   if(o.interact==='bookvoucher'){ const nm=h.kind==='finn'?'Arlo':'Axel';
@@ -21083,6 +21094,7 @@ function doTalk(o,h){ const F=G.flags;
     openDialog([{spkr:o.name||'',cls:'',text:'Who said that?!'}]); return;
   }
   if(G.skyLes && o.id===SKL[G.skyLes.k].id){ openDialog([sklT(G.skyLes.k,'Eyes on the straw, not on me!')]); return; }      // v5.16.0
+  if(o.id==='toot' && G.flags.p2_potionLicence && !G.flags.p2_bookHeart && !G._tootUsual){ tootPotionBook(()=>{ G._tootUsual=true; try{ doTalk(o,h); }finally{ G._tootUsual=false; } }); return; }   // v5.22.0 (Christopher #9): the potion book, if they ask for it - before the rumours, or he would never be asked
   if(frTalk(o,h)) return;                              // v5.16.0 (Christopher): the forest talks
   if(o.kind==='hlape' && hlTalkNpc(o)) return;          // v5.9.10 (phone QA P1): the High Line's own, spoken to on the TALK button - hlSay() holds every line, and the ascent cue rides on hlTalkNpc exactly as before
   if(o.id==='fkprince'){
@@ -22223,6 +22235,9 @@ function tickDig(){
   if(G.dig.t<=0 && G.dig.o.kind==='hwgrit'){ const o=G.dig.o;   // v5.13.0: a square of the Hollow's grit dug down to soil
     o.dug=true; G.dig=null; Sound.pickup(); fxPop(o.tx*TILE+8,o.ty*TILE,o.bed==='S'?'Clear!':'Soil!','#c9a24a');
     try{ hwAfterWork(); }catch(e){} try{ saveGame(); }catch(e){} return; }
+  if(G.dig.t<=0 && G.dig.o.kind==='benspot'){ const s=G.dig.o; G.dig=null; hlBenExtraAdd(s.tx,s.ty);   // v5.22.0 (Christopher #4): a bed of their own
+    if(G.held && G.held.id==='shovel' && hlBenExtras().length>=BEN_EXTRA.max) G.held=null;
+    Sound.pickup(); fxPop(s.tx*TILE+8,s.ty*TILE,'Dug!','#c9a24a'); try{ saveGame(); }catch(e){} return; }
   if(G.dig.t<=0 && G.dig.o.kind==='benbed'){ const o=G.dig.o;   // v5.12.2 (Christopher): a garden bed dug - it is a PLOT now, ready for seed
     o.kind='plot'; o.interact='plot'; o.state='empty'; o.crop=null; o.growEnd=0; o.solid=false; o.vhidden=false; o.dug=true;
     if(G.held && G.held.id==='shovel' && !(G.map.objects||[]).some(x=>x.kind==='benbed'&&!x.gone)) G.held=null;   // v5.12.4a (#12): the last bed dug - the shovel goes back in the pack
@@ -22526,7 +22541,7 @@ function gameOver(){ /* no combat in Part 1 */ }
 /* ============================================================================
    UI, DIALOGUE, RENDER, LOOP, INIT
    ============================================================================ */
-const GAME_VERSION='5.21.2';   // set this to match the Release Title on GitHub for each release
+const GAME_VERSION='5.22.0';   // set this to match the Release Title on GitHub for each release
 const el={};
 ['objText','objective','objHint','modePill','dialog','dlgSpkr','dlgText','dlgNext','toast','toastBig','toastSmall',
  'flash','filmCap','overlay','titleCard','panelCard','controlsCard','btnMenu','btnContinue','btnStart','btnPart2','btnSettings','backFromControls','chapterCard','chapterText',
@@ -23055,6 +23070,9 @@ function itemAdd(id,delta){    // adjust the owned count (shovel is a tool, neve
   else if(id==='stamp'){ G.flags.p2_stamps=Math.max(0,(G.flags.p2_stamps||0)+delta); }
   else if(id==='skyflower'){ G.flags.p2_skyFlowers=Math.max(0,(G.flags.p2_skyFlowers||0)+delta); }
   else if(id==='apespit'){ G.flags.p2_apeSpit=Math.max(0,(G.flags.p2_apeSpit||0)+delta); }
+  else if(id==='owlfeather'){ G.flags.p2_owlFeather=Math.max(0,(G.flags.p2_owlFeather||0)+delta); }
+  else if(id==='maki'){ G.flags.p2_maki=Math.max(0,(G.flags.p2_maki||0)+delta); }            // v5.22.0: both go into the Big Heart Potion
+  else if(id==='banana'){ G.flags.p2_bananas=Math.max(0,(G.flags.p2_bananas||0)+delta); }
   else if(id==='swordseal'){ if(delta>0) G.flags.p2_swordSeal=true; else if(delta<0) G.flags.p2_swordSeal=false; }
 }
 function isEdible(id){ return id==='sweet' || id.indexOf('crop:')===0; }
@@ -23080,10 +23098,15 @@ const RECIPES=[
     need:[ {id:'fishscale', n:1}, {id:'crop:beans', n:1}, {id:'flower', n:1}, {id:'pondwater', n:1} ] },
   { id:'maxpower', card:'p2_recipeMaxPower', name:'Maximum Power Potion', emoji:'\u2697\uFE0F',
     desc:'Combine a tomato, a flower from the Sky Tree and the spit of an ape',
-    need:[ {id:'crop:tomato', n:1}, {id:'skyflower', n:1}, {id:'apespit', n:1} ] }
+    need:[ {id:'crop:tomato', n:1}, {id:'skyflower', n:1}, {id:'apespit', n:1} ] },
+  /* v5.22.0 (Christopher #9): the first potion out of a BOOK - Toot's. One thing from each of the four villages: water from the
+     Gateway pond, a feather from beside the Big Owl, maki from Fish King Lake, bananas from the High Line. */
+  { id:'heart', card:'p2_bookHeart', book:'The Little Book of Brews', name:'Big Heart Potion', emoji:'\u2697\uFE0F',
+    desc:'Mix water from the Gateway pond with an owl feather, maki rolls and a banana. One extra heart each',
+    need:[ {id:'pondwater', n:1}, {id:'owlfeather', n:1}, {id:'maki', n:1}, {id:'banana', n:1} ] }
 ];
-const POTION_COL={ quickpower:'#5ad86a', strongpower:'#e2483a', maxpower:'#4aa8f0' };   // v5.7.14: green, red, blue \u2014 the same liquid the boys hand Bramble
-const POTION_LIT={ quickpower:'#9bf0a6', strongpower:'#ff8a72', maxpower:'#9ad2ff' };
+const POTION_COL={ quickpower:'#5ad86a', strongpower:'#e2483a', maxpower:'#4aa8f0', heart:'#ff5f93' };   // v5.7.14: green, red, blue \u2014 the same liquid the boys hand Bramble (v5.22.0: and pink)
+const POTION_LIT={ quickpower:'#9bf0a6', strongpower:'#ff8a72', maxpower:'#9ad2ff', heart:'#ffc2d6' };
 function potionIcon(pid){                                        // a conical flask of bubbling potion, drawn inline so the colour can vary
   const c=POTION_COL[pid]||'#5ad86a', l=POTION_LIT[pid]||'#9bf0a6';
   return '<svg viewBox="0 0 16 16" width="15" height="15" style="vertical-align:-3px" aria-hidden="true">'+
@@ -23193,12 +23216,13 @@ function bowmanBadgeIcon(lv){                                    // v5.8.6 (#11)
 }
 const POTION_META={ quickpower:{name:'Quicker Power Potion', emoji:potionIcon('quickpower')},
                     strongpower:{name:'Stronger Power Potion', emoji:potionIcon('strongpower')},
-                    maxpower:{name:'Maximum Power Potion', emoji:potionIcon('maxpower')} };
+                    maxpower:{name:'Maximum Power Potion', emoji:potionIcon('maxpower')},
+                    heart:{name:'Big Heart Potion', emoji:potionIcon('heart')} };
 function recipeById(id){ return RECIPES.find(r=>r.id===id); }
 function hasRecipeCard(r){ return !!(G.flags && G.flags[r.card]); }
 function hasTearRecipe(){ return RECIPES.some(r=>hasRecipeCard(r) && r.need.some(ing=> ing.id==='owltears' || (ing.any&&ing.any.indexOf('owltears')>=0))); }
 function showRecipeCard(rid, onClose){ const r=recipeById(rid); if(!r){ onClose&&onClose(); return; }
-  openDialog([{spkr:'\uD83D\uDCDC Recipe Card',cls:'',italic:true,text:'\u201c'+r.name+'\u201d \u2014 '+r.desc+'.'}], onClose); }
+  openDialog([{spkr:r.book?'\uD83D\uDCD6 '+r.book:'\uD83D\uDCDC Recipe Card',cls:'',italic:true,text:'\u201c'+r.name+'\u201d \u2014 '+r.desc+'.'}], onClose); }
 function giveRecipeCard(id){ const r=recipeById(id); if(!r) return; const F=G.flags;
   F[r.card]=true; F.canCombine=true; F.p2_gotRecipe=true; F.p2_hasFlask=true; Sound.chime&&Sound.chime();
   showRecipeCard(id, ()=>{ openDialog([
@@ -23224,17 +23248,18 @@ function _bramble(){ const m=G.map; return (m&&m.objects)?m.objects.find(o=>o.id
 function _pendingPotion(){ const p=G.potions||{};                                 // 5.5.9: whichever brew is waiting on Bramble
   for(const k of ['maxpower','strongpower','quickpower']) if(p[k]>0) return k; return null; }
 function potionApproved(pid){ const F=G.flags||{};                                // 5.5.9 fix: EACH brew needs its own sign-off
+  if(pid==='heart') return true;                                                   // v5.22.0: brewed by licensed potion-makers - nobody signs it off
   pid=pid||_pendingPotion(); if(!pid) return !!F.p2_potionApproved;
   return !!(F.p2_potionOK && F.p2_potionOK[pid]); }
 function brambleApprovePotion(pid){
   if(G.brambleSeq) return;
-  G._potionForApproval=pid||_pendingPotion()||'quickpower';   // v5.8.3: told outright, so the flask he carries is the colour they handed him
+  pid=pid||_pendingPotion()||'quickpower';
+  if(pid==='heart' || ((G.flags||{}).p2_potionOK||{})[pid]){ mortarGreet(false); return; }   // v5.22.0: one he has already passed, or never needs to - he just talks
+  G._potionForApproval=pid;                                           // v5.8.3: told outright, so the flask he carries is the colour they handed him
   const br=_bramble();
-  openDialog([{spkr:'Master Bramble',cls:'',text:'Welcome boys! Is that a potion for me?'}], ()=>{
-    if(!br){ swapRecipeToStrongPower(); return; }                       // no Bramble on this map: just do the swap
-    if(br.px==null){ br.px=br.tx*TILE; br.py=br.ty*TILE; }
-    G.frozen=true; G.brambleSeq={phase:'give',t:0,route:null};
-  });
+  if(!br){ swapRecipeToStrongPower(); return; }                         // no Bramble on this map: just do the swap
+  if(br.px==null){ br.px=br.tx*TILE; br.py=br.ty*TILE; }
+  G.frozen=true; G.brambleSeq={phase:'give',t:0,route:null};           // v5.22.0 (Christopher #8): it starts with the GIVE itself - he asked his question when they came in
 }
 function updateBrambleSeq(){
   const q=G.brambleSeq; if(!q) return; q.t++;
@@ -23303,6 +23328,13 @@ function swapRecipeToStrongPower(){
   Sound.chime&&Sound.chime();
   const _after=()=>{
     const pages=[{spkr:'Arlo',cls:'finn',text:line}];
+    if(!next){ F.p2_bookTold=true;                                       // v5.22.0 (Christopher #9): the licence goes into the pack, and he sends them after potion books
+      pages.unshift({spkr:'Master Bramble',cls:'',text:'Three true potions! You are potion-makers now, young sirs.'},
+                    {spkr:'Master Bramble',cls:'',text:'Here is your Potion Licence. Keep it safe in your pack.',onShow:()=>{ try{ Sound.celebrate&&Sound.celebrate(); }catch(e){} }});
+      pages.push({spkr:'Master Bramble',cls:'',text:'My recipe cards end here. The rest are written in potion books.'},
+                 {spkr:'Master Bramble',cls:'',text:'Find a potion book, and you can brew whatever is inside.'},
+                 {spkr:'Axel',cls:'bram',text:'Where do we find a potion book?'},
+                 {spkr:'Master Bramble',cls:'',text:'Ask Toot in Owl Town. That owl keeps every book going.'}); }
     if(next==='maxpower') pages.push({spkr:'Master Bramble',cls:'',text:'Both grow high above the forest floor \u2014 up in High Line Village, west beyond Owl Town\u2019s West Gate. You\u2019ll find neither this side of it.'});
     openDialog(pages, ()=>{
       if(G.brambleSeq){ G.brambleSeq.phase='settle'; G.brambleSeq.t=0; G.brambleSeq.route=null; }
@@ -23313,6 +23345,40 @@ function swapRecipeToStrongPower(){
   };
   if(next) showRecipeCard(next, _after); else _after();
 }
+/* v5.22.0 (Christopher #9): THE BIG HEART POTION. The first one drunk gives each boy one more heart for good; any after
+   that fills every heart they have. */
+function useHeartPotion(){ const F=G.flags; if(!(G.potions&&G.potions.heart>0)) return;
+  G.potions.heart=Math.max(0,(G.potions.heart||0)-1); const first=!F.p2_heartUp; F.p2_heartUp=true;
+  for(const x of heroes()){ if(first) x.max=Math.max(4,(x.max||3)+1); x.hearts=x.max; x.downed=false; x.downT=0;
+    try{ fxBurst(x.x+8,x.y+2,14,['#ff5f93','#ffc2d6','#ffffff'],{up:.7,grav:.02,max:40}); }catch(e){} }
+  try{ Sound.celebrate&&Sound.celebrate(); updateStats&&updateStats(); saveGame(); }catch(e){}
+  openDialog(first ? [{spkr:'Axel',cls:'bram',text:'An extra heart each! I feel enormous.'},{spkr:'Arlo',cls:'finn',text:'Four hearts. Lord Gargoyle will not like that.'}]
+                   : [{spkr:'Arlo',cls:'finn',text:'Every heart full again!'}]); }
+/* Toot keeps the one potion book in Owl Town, and hands it over when the boys ask. */
+function tootPotionBook(usual){ const F=G.flags;
+  openDialog([{spkr:'Toot',cls:'',text:'Hello again, my young friends! What can I find you?', opts:[
+    {t:'Do you have a potion book?', fn:()=>{ openDialog([
+        {spkr:'Toot',cls:'',text:'A potion book? I have exactly one, my dears.'},
+        {spkr:'Toot',cls:'',text:'The Little Book of Brews. Do mind the sticky pages.'},
+        {spkr:'Toot',cls:'',text:'Page one is the Big Heart Potion. One extra heart each!'},
+        {spkr:'Axel',cls:'bram',text:'An extra heart? We need that!'},
+        {spkr:'Toot',cls:'',text:'It wants something from all four villages. Happy hunting!'}],
+      ()=>{ F.p2_bookHeart=true; F.canCombine=true; try{ Sound.chime&&Sound.chime(); }catch(e){} showRecipeCard('heart',()=>{ try{ checkChallengeProgress&&checkChallengeProgress(); updateStats&&updateStats(); setObjective&&setObjective(); saveGame(); }catch(e){} }); }); }},
+    {t:'Just saying hello', fn:()=>{ usual&&usual(); }}]}]); }
+/* v5.22.0 (Christopher): the Owl Town ingredient is AN OWL FEATHER, lying by the Big Owl. While the book is theirs and they
+   carry none, one is there to pick up. Made here and never by the map's builder, so no save can disagree with it. */
+const OWL_FEATHER_AT=[[20,20],[16,20],[21,20],[15,20],[20,21],[16,21]];      // by the Big Owl's feet, clear of Brown Owl at his door
+function owlFeatherSync(){ const F=G.flags||{}, m=G.maps&&G.maps.owltown; if(!m) return; let o=m.objects.find(q=>q.kind==='owlfeather');
+  const want=!!F.p2_bookHeart && !(F.p2_owlFeather>0);
+  if(!want){ if(o && !o.gone && !F.p2_bookHeart) o.gone=true; return; }
+  if(o){ o.gone=false; return; }
+  const t=OWL_FEATHER_AT.find(p=>!m.objects.some(q=>!q.gone&&q.tx===p[0]&&q.ty===p[1])) || OWL_FEATHER_AT[0];
+  m.obj('owlfeather',t[0],t[1],{interact:'pickFeather',solid:false,baseY:t[1]*TILE+15}); }
+function drawOwlFeather(sx,sy,o){ const g=ctx, T=(G&&G.time)||0; g.save(); g.translate(sx+8,sy+11+Math.sin(T*0.07)*0.8); g.rotate(-0.7);
+  g.fillStyle='rgba(0,0,0,.16)'; g.beginPath(); g.ellipse(1,4,5,1.6,0.7,0,6.283); g.fill();
+  g.fillStyle='#f4ecd8'; g.beginPath(); g.ellipse(0,-1,2.4,6,0,0,6.283); g.fill();
+  g.fillStyle='#b9a47c'; g.beginPath(); g.ellipse(0,-5,1.6,2.2,0,0,6.283); g.fill();
+  g.fillStyle='#8a7654'; g.fillRect(-0.5,-6,1,13); g.restore(); }
 function usePotionLevelUp(pid){ const F=G.flags; pid=pid||'quickpower';                          // drink an approved potion: the cave-style level-up cinematic
   if(!(G.potions&&G.potions[pid]>0)){ potionTakeToBramble(); return; }
   G.potions[pid]=Math.max(0,(G.potions[pid]||0)-1);
@@ -23338,7 +23404,7 @@ function doCombine(){ const sel=packCombineSel||{};
     else if(id==='pondwater'){ G.flags.p2_flaskPond=false; G.flags.p2_hasFlask=true; }          // likewise the pond/lake-water one
     else itemAdd(id,-ing.n); }
   G.potions=G.potions||{}; G.potions[made.id]=(G.potions[made.id]||0)+1;
-  G.flags.p2_potionApproved=false;                                                          // brewed, but Bramble hasn't signed it off yet
+  if(made.id!=='heart') G.flags.p2_potionApproved=false;                                    // brewed, but Bramble hasn't signed it off yet (v5.22.0: a book potion needs nobody's say-so)
   packCombineSel={}; Sound.jingle&&Sound.jingle(); Sound.celebrate&&Sound.celebrate();
   updateStats&&updateStats(); saveGame&&saveGame(); closePack();
   const h=leadHero()||G.finn, nm=(h&&h.kind==='finn')?'Arlo':'Axel';
@@ -23347,7 +23413,7 @@ function doCombine(){ const sel=packCombineSel||{};
   else openDialog([{spkr:nm,cls:(h&&h.kind)||'finn',text:'We made a '+made.name+'! \u2728'}]); }
 function itemCat(id){                                             // which inventory group an item belongs to
   if(id.indexOf('crop:')===0||id==='gwseeds'||id==='flower'||id==='apple') return 'nature';        // fruit, veg, seeds, flowers
-  if(id==='flask'||id==='owltears'||id.indexOf('potion:')===0) return 'potions';                    // the flask (empty or full of tears) and brewed potions
+  if(id==='flask'||id==='owltears'||id==='potionlicence'||id.indexOf('recipe:')===0||id.indexOf('potion:')===0) return 'potions';                    // the flask (empty or full of tears) and brewed potions
   if(id.indexOf('weapon:')===0||id==='bow') return 'weapons';                                       // carried weapons (none yet)
   if(id.indexOf('costume:')===0) return 'costumes';                                                 // v5.9.14 (Christopher #9)
   return 'basic';                                                 // coins, tools, tokens, badges, snacks \u2014 and anything unclassified
@@ -23400,12 +23466,14 @@ function packCatalog(){
   if((F.p2_skyFlowers||0)>0) list.push({id:'skyflower',name:'Sky Tree Flower',emoji:'\uD83C\uDF3A',n:F.p2_skyFlowers,acts:[]});
   if((F.p2_apeSpit||0)>0) list.push({id:'apespit',name:'Ape Spit',emoji:'\uD83E\uDDEA',n:F.p2_apeSpit,acts:[]});
   if(F.p2_hl_gum && !F.p2_hl_draughtItem && !F.p2_hl_draught) list.push({id:'treegum',name:'Fresh Tree Gum',emoji:'\uD83C\uDF6F',n:1,acts:[]});   // v5.12.2: Old Ben's, for Honeypaw
+  if(F.p2_owlFeather>0) list.push({id:'owlfeather',name:'Owl Feather',emoji:'\uD83E\uDEB6',n:F.p2_owlFeather,acts:[]});   // v5.22.0 (#9): from beside the Big Owl
   if(F.p2_hasCrown) list.push({id:'crown',name:'Flower Crown',emoji:'\uD83C\uDF38',n:1,acts:['use']});   // #4 (5.5.8): USE to wear / take off
   if(F.p2_hasFlask){ if(F.p2_flaskPond) list.push({id:'pondwater',name:'Flask of Water',emoji:'\uD83D\uDCA7',n:1,acts:['use']});   // 14: filled at the Gateway pond (v5.7.12: USE it anywhere to tip out and refill)
     else if(F.p2_flaskTears) list.push({id:'owltears',name:'Flask of Owl Tears',emoji:'\uD83E\uDDEA',n:1,acts:['use']});   // the flask, brimming with happy tears \u2014 a COMBINE ingredient
     else list.push({id:'flask',name:'Empty Potion Flask',emoji:'\uD83E\uDDEB',n:1,acts:['use']}); }                              // USE the empty flask on the owl tears to catch them
   { const pot=G.potions||{}; for(const pid in pot){ if(pot[pid]>0){ const m=POTION_META[pid]||{name:pid,emoji:'\u2697\uFE0F'}; list.push({id:'potion:'+pid,name:m.name,emoji:m.emoji,n:pot[pid],acts:['use','give']}); } } }   // a flask of gold, bubbly potion \u2014 USE tells you it needs Bramble\u2019s approval first
-  for(const r of RECIPES){ if(F[r.card]) list.push({id:'recipe:'+r.id,name:'Recipe: '+r.name,emoji:'\uD83D\uDCDC',n:1,acts:['use']}); }   // USE a recipe card to read it again
+  for(const r of RECIPES){ if(F[r.card]) list.push({id:'recipe:'+r.id,name:r.book?'Potion Book: '+r.book:'Recipe: '+r.name,emoji:r.book?'\uD83D\uDCD6':'\uD83D\uDCDC',n:1,acts:['use']}); }   // USE a recipe card to read it again
+  if(F.p2_potionLicence) list.push({id:'potionlicence',name:'Potion Licence',emoji:'\uD83C\uDF96\uFE0F',n:1,acts:[]});   // v5.22.0 (Christopher #9): Master Bramble's, for three true potions
   return list;
 }
 function packGroupedRows(items, rowFn){                           // same groups + order everywhere: inventory, USE, GIVE, EAT, COMBINE
@@ -23547,6 +23615,7 @@ function packDo(){
   if(a==='use' && id==='sketchbook'){ closePack(); DP_bookOpen(); return; }                           // v5.12.1 (Christopher #6): the sketchbook, latest page first
   if(a==='use' && id==='tridentmap'){ closePack(); openTridentMap(); return; }                        // #5: read the prince's trident map
   if(a==='use' && id.indexOf('recipe:')===0){ closePack(); showRecipeCard(id.slice(7)); return; }   // read a stored recipe card
+  if(a==='use' && id==='potion:heart'){ closePack(); useHeartPotion(); return; }                     // v5.22.0 (#9)
   if(a==='use' && id.indexOf('potion:')===0){ closePack(); if(potionApproved(id.slice(7))) usePotionLevelUp(id.slice(7)); else potionTakeToBramble(); return; }   // drink it once Bramble has signed it off
   if(a==='use' && id.indexOf('costume:')===0){ closePack(); wearOwnedCostume(id.slice(8)); return; }   // wear a bought outfit
   if(a==='use' && id==='gwseeds'){ useGwSeeds(); return; }        // Gateway: take out the seeds to sow on mud
@@ -23593,7 +23662,7 @@ function updateGatewayGarden(map){
     const t=heroTile(h); if(t.x<0||t.y<0||t.x>=map.w||t.y>=map.h) continue;
     let o=map.objects.find(p=>p.kind==='plot'&&p.tx===t.x&&p.ty===t.y&&!p.gone);
     if(h.seeds>0){
-      if((map.g[t.y] && map.g[t.y][t.x]==='mud') || (o && o.ben)){                      // planting is ONLY allowed on mud tiles (v5.12.2: or on one of Old Ben's dug beds)
+      if((map.g[t.y] && map.g[t.y][t.x]==='mud') || (o && (o.ben||o.xp))){                      // planting is ONLY allowed on mud tiles (v5.12.2: or on one of Old Ben's dug beds)
         if(!o) o=map.obj('plot',t.x,t.y,{interact:'plot',solid:false,state:'empty',crop:null,growEnd:0,baseY:(t.y+1)*TILE,gw:true});
         if(o.state==='empty') plantPlot(h,o); }
     } else if(h.can && o && o.state==='seeded'){ waterPlot(h,o); }
@@ -23727,6 +23796,7 @@ function digTargetFor(h){
   for(const t of [ct,ft]){ const o=map.objAt(t.x,t.y); if(ok(o)) return o; }
   for(const o of map.objects){ if(o.kind==='benbed' && ok(o) && Math.abs(o.tx-ct.x)<=1 && Math.abs(o.ty-ct.y)<=1) return o; }   // v5.12.2: a bed beside the boy
   for(const o of map.objects){ if(o.p2 && ok(o) && Math.abs(o.tx-ct.x)<=1 && Math.abs(o.ty-ct.y)<=1) return o; }   // Part 2: standing on the X or any tile beside it
+  if(map.name==='hlground'){ for(const t of [ct,ft]) if(hlBenExtraOk(t.x,t.y)) return {kind:'benspot',tx:t.x,ty:t.y}; }   // v5.22.0 (Christopher #4): bare floor by Old Ben's - a new bed
   return null;
 }
 function spitPoolNear(h){                                              // v5.12.2 (Christopher #1): the ape-spit pool on/beside the hero, once it is showing
@@ -23802,7 +23872,7 @@ function useHeld(h){
   if(hd.action==='use'){
     if(hd.id==='shovel'){
       const tgt=digTargetFor(h);
-      if(tgt){ if(tgt.kind!=='benbed' && tgt.kind!=='hwgrit') G.held=null; startDig(h,tgt); return; }   // dig! (the shovel stays in the backpack - v5.12.4a (Christopher #12): but in his HAND at Old Ben's beds, so DIG follows DIG until every bed is dug)
+      if(tgt){ if(tgt.kind!=='benbed' && tgt.kind!=='hwgrit' && tgt.kind!=='benspot') G.held=null; startDig(h,tgt); return; }   // dig! (the shovel stays in the backpack - v5.12.4a (Christopher #12): but in his HAND at Old Ben's beds, so DIG follows DIG until every bed is dug)
       G.held=null;
       openDialog([{spkr:nm,cls:h.kind,text:'I can\u2019t use a shovel for that!'}]); return;
     }
@@ -24361,7 +24431,10 @@ function drawHero2(h,camx,camy){
     const seed = h.kind==='finn'?1.7:4.2;
     const bl = idle && (((Math.floor(G.time||0)+(h.kind==='finn'?0:140))%250) < 6);   // occasional desynced blink
     const pal = h.outfit ? outfitPal(h.pal,h.outfit) : h.pal;
+    const _bk=skyBackOn(h) && scale===1;
+    if(_bk && h.dir!=='up') skyBack(ctx,h.x,h.y,h.dir,alpha);                            // v5.22.0 (Christopher #7): slung behind him...
     drawHero(h.x,h.y,h.dir,h.walk,pal,{alpha, scale, idle, blink:bl, seed, outfit:h.outfit, noPack:!!h.outfit});
+    if(_bk && h.dir==='up') skyBack(ctx,h.x,h.y,h.dir,alpha);                            // ...and across his back when he walks away from us
     if(lanternOn(h) && !h.downed) try{ drawLantern(h.x,h.y,h.dir); }catch(e){}                   // v5.14.4
     if(G.flags.amuletsTaken){                             // glowing amulet worn low on the torso, clear of the face
       const ax=h.x+8, ay=h.y+10, gold=(h.kind==='bram'), gl=0.5+0.5*Math.sin((G.time||0)/9);
@@ -24846,7 +24919,7 @@ function render(){
   const list=[];
   for(const o of map.objects){ if(o.gone||o.vhidden)continue; list.push({y:(o.kind==='door'&&o.wide)?-1e6:o.baseY,o}); }   // v5.14.2 (Christopher): an exit is a hole in the building - always UNDER the boys, never over them
   for(const e of map.enemies){ if(!e.dead) list.push({y:e.y+16,e}); }
-  if(G.skyLes){ for(const mk of G.skyLes.marks) if(!(mk.dead&&mk.fall>=1)) list.push({y:mk.y+8,mk}); if(G.skyLes.ph==='show'){ const b=G.skyLes.o.py; list.push({y:b+15.5,sl:1}); list.push({y:b+16.5,sl:2}); } }
+  if(G.skyLes){ if(G.skyLes.rails) list.push({y:-1e9,rl:1}); for(const mk of G.skyLes.marks) if(!(mk.dead&&mk.fall>=1)) list.push({y:mk.y+8,mk}); if(G.skyLes.ph==='show'){ const b=G.skyLes.o.py; list.push({y:b+15.5,sl:1}); list.push({y:b+16.5,sl:2}); } }
   for(const h of heroes()){ if(h.arrHide || hlPlayHides(h)) continue; list.push({y:h.y+16,h}); }
   if(map.name==='village'&&G.cats) for(const c of G.cats) list.push({y:c.y+14,c});
   if(map.name==='village'&&G.traffic) for(const v of G.traffic.vs) list.push({y:v.y+TILE+2,veh:v});
@@ -24861,7 +24934,7 @@ function render(){
    talkPop(); if(it.z) continue;
    try{ if(_tpg){ const o=it.o,h=it.h; if(h&&!h.hidden&&talkBoy(h,_tpg)) talkPush(h.x+8,h.y+15,32*((map.name==='gwtower'||map.name==='fktower'||map.name==='hlroom_h1')?2:1)); else if(it.officer&&_tpg.spkr==='Police Officer') talkPush(it.officer.x+8,it.officer.y+15,26); else if(it.driver&&_tpg.spkr==='Driver') talkPush(it.driver.x+8,it.driver.y+15,26); else if(o&&o===_tko){
         const ox=(o.px!=null?o.px:o.tx*TILE)+8+(_tpg.spkr==='Flip'?-20:_tpg.spkr==='Flop'?20:0), oy=(o.py!=null?o.py:o.ty*TILE)+15; talkPush(ox,oy,talkTop(o)*((o.kind==='hlape'&&map.name==='hlroom_h1')?2:1)); } }
-    if(it.mk){ drawSkyDummy(it.mk); continue; } if(it.sl){ drawSkyLesson(it.sl===2); continue; }      // v5.16.0: a Sky Tree lesson
+    if(it.rl){ drawSkyRails(); continue; } if(it.mk){ if(it.mk.rail!=null) drawSkyCrate(it.mk); else drawSkyDummy(it.mk); continue; } if(it.sl){ drawSkyLesson(it.sl===2); continue; }      // v5.16.0: a Sky Tree lesson
     if(it.h){ if(map.name==='gwtower'||map.name==='fktower'||map.name==='hlroom_h1'){ const _h=it.h, _cx=_h.x+8, _by=_h.y+15;   // the lamp-room is drawn at cinematic scale, so the boys stand up to match it
         ctx.save(); ctx.translate(_cx,_by); ctx.scale(2,2); ctx.translate(-_cx,-_by); drawHero2(_h,0,0); ctx.restore(); }
       else if(G.swing && G.swing.h===it.h){ drawHlSwingBoy(it.h); }                      // v5.12.3 (Christopher #10): hanging from the bars
@@ -24928,7 +25001,7 @@ function render(){
       case 'hlapespit':drawApeSpitPool(sx,sy,o);break;
       case 'hwprop':drawHwProp(sx,sy,o);break;                 // v5.13.0: the Founders' Hollow
       case 'hwskybed':drawHwSkyBed(sx,sy,o);break;             // v5.13.0: the first Sky Tree seed, in Old Ben's garden
-      case 'stool':drawStool(sx,sy);break; case 'stage':drawStage(sx,sy,o);break; case 'tallcupboard':drawTallCupboard(sx,sy,o);break; case 'cauldron':drawCauldron(sx,sy,o);break; case 'foldcounter':drawFoldCounter(sx,sy,o);break; case 'bookshelf':drawBookshelf(sx,sy,o);break; case 'bookcupboard':drawBookcupboard(sx,sy,o);break; case 'bookbox':drawBookbox(sx,sy,o);break; case 'bookpile':drawBookpile(sx,sy,o);break; case 'hanglantern':drawHangLantern(sx,sy,o);break; case 'walllamp':drawWallLamp(sx,sy,o);break; case 'bowrack':drawBowRack(sx,sy,o);break; case 'oweartears':drawOwlTears(sx,sy,o);break; case 'bard':drawBard(sx,sy,o);break; case 'dog':drawDog((o.px!=null?Math.round(o.px):sx),(o.py!=null?Math.round(o.py):sy),o);break;
+      case 'stool':drawStool(sx,sy);break; case 'stage':drawStage(sx,sy,o);break; case 'tallcupboard':drawTallCupboard(sx,sy,o);break; case 'cauldron':drawCauldron(sx,sy,o);break; case 'foldcounter':drawFoldCounter(sx,sy,o);break; case 'bookshelf':drawBookshelf(sx,sy,o);break; case 'bookcupboard':drawBookcupboard(sx,sy,o);break; case 'bookbox':drawBookbox(sx,sy,o);break; case 'bookpile':drawBookpile(sx,sy,o);break; case 'hanglantern':drawHangLantern(sx,sy,o);break; case 'walllamp':drawWallLamp(sx,sy,o);break; case 'bowrack':drawBowRack(sx,sy,o);break; case 'oweartears':drawOwlTears(sx,sy,o);break; case 'owlfeather':drawOwlFeather(sx,sy,o);break; case 'bard':drawBard(sx,sy,o);break; case 'dog':drawDog((o.px!=null?Math.round(o.px):sx),(o.py!=null?Math.round(o.py):sy),o);break;
       case 'innbar':drawInnBar(sx,sy,o);break; case 'innhearth':drawInnHearth(sx,sy,o);break; case 'armchair':drawArmchair(sx,sy);break;
       case 'innrug':drawInnRug(sx,sy,o);break; case 'longtable':drawLongTable(sx,sy,o);break; case 'innbench':drawInnBench(sx,sy,o);break;
       case 'stove':drawStove(sx,sy);break; case 'worktop':drawWorktop(sx,sy,o);break;
@@ -26016,6 +26089,7 @@ function loop(){
       if(G.map.name==='gateway'){ try{ updateGatewayWanderers(G.map); updateGatewayGarden(G.map); updateGatewayDeer(); }catch(e){ if(!G._gwErr){ G._gwErr=true; try{ console.error('gateway update error',e); }catch(_){} } } }
       if(G.map.name==='lantern'){ try{ updateInn(G.map); }catch(e){} }
       if(G.map.name==='mossmortar'){ try{ updateMossMortar(G.map); }catch(e){} }
+      if(G.map.name==='owltown' && (G.time|0)%30===0){ try{ owlFeatherSync(); }catch(e){} }      // v5.22.0 (#9)
       if(G.map.name==='hlground'){ try{ hlGroundFrame(G.map); }catch(e){} hlBananaSpin(); }
       /* v5.10.15 (Christopher #2): the nursery's football sat where it was kicked. The ball's
          physics live in updateMovers, which only ever ran on the village map - so the toy in
@@ -26189,6 +26263,8 @@ function applySave(s){
   if(!s || typeof s!=='object') s={};
   buildWorld(s.part===2?2:1); G.part=(s.part===2?2:1);   // old codes with no `part` default to Part 1
   if(s.flags) Object.assign(G.flags, s.flags);
+  { const b=G.flags.p2_hl_skyBed;                          // v5.22.0 (#3): the garden moved down a row, and a Sky Tree seed planted in it moves with its bed
+    if(_verLt(s.gv,'5.22.0') && Array.isArray(b) && b[0]>=28 && b[0]<=31 && b[1]>=17 && b[1]<=20) G.flags.p2_hl_skyBed=[b[0],b[1]+1]; }
   { const F=G.flags;                                       // v4.9.7: the glass tube was retired — the flask holds the tears now
     if(F.p2_hasTube || F.p2_tubeFull){
       if(F.p2_tubeFull){ F.p2_hasFlask=true; F.p2_flaskTears=true; }   // tears already caught: they're in the flask now
@@ -26207,6 +26283,7 @@ function applySave(s){
   G.flowerCols=Array.isArray(s.flowerCols)?s.flowerCols.slice():[]; G.crops=s.crops||{}; G.potions=s.potions||{}; G.shopBought=s.shopBought||{};
   const applyH=(h,p)=>{ if(!p) return; for(const k in p) h[k]=p[k]; h.carrying=null; h.carryMap=null; };
   applyH(G.bram,s.bram); applyH(G.finn,s.finn);
+  if(G.flags.p2_heartUp) for(const h of [G.bram,G.finn]) if(h && !(h.max>=4)) h.max=4;      // v5.22.0 (#9): the Big Heart Potion's extra heart is for keeps
   // the game auto-saves on every screen-lock / app-switch, so a save can capture a hero mid-animation.
   // resume in a clean, controllable standing state so the boys are never frozen on Continue.
   for(const h of [G.bram,G.finn]){
@@ -26287,9 +26364,11 @@ function applySave(s){
   if(s.maps){ const _p2=s.maps.fkpipes2, _p3=s.maps.fkpipes3;
     const _stalePipes = (_p2&&_p2.o&&_p2.o.some(o=>o&&o.gateGrp==='guardcell')) || (_p3&&_p3.o&&_p3.o.some(o=>o&&o.gateGrp==='princecell'));
     if(_stalePipes || _verLt(s.gv,'5.5.5')){ delete s.maps.fkpipes2; delete s.maps.fkpipes3; } }   // any pre-5.5.5 pipe snapshot is index-incompatible with the rebuilt maps
+  try{ hlBenExtraSync(); }catch(e){}                                                            // v5.22.0 (#4): their own beds exist before the save is laid over them
   for(const nm in (s.maps||{})){ const m=G.maps[nm]; if(!m) continue; const ms=s.maps[nm]||{};
     if(nm==='lantern') continue;                                  // the inn keeps no persistent state — a stale save must never overwrite its layout
-    if(ms.o) ms.o.forEach((p,i)=>{ const o=m.objects[i]; if(o && (p.kind==null || o.kind===p.kind || (o.ben && p.ben))) _applyObj(o,p); });   // v5.12.2: Old Ben's beds CHANGE kind when dug (benbed -> plot) and must still restore   // v5.5.1 belt-and-braces: a kind mismatch means this builder's object list shifted since the save was written -> skip that overlay rather than land stale data on the wrong object
+    if(ms.o) ms.o.forEach((p,i)=>{ const o=m.objects[i]; if(o && !(p&&p.xp) && !o.xp && (p.kind==null || o.kind===p.kind || (o.ben && p.ben))) _applyObj(o,p); });
+    if(ms.o && nm==='hlground') for(const p of ms.o){ if(p && p.xp){ const o=m.objects.find(q=>q.xp&&q.tx===p.tx&&q.ty===p.ty); if(o) _applyObj(o,p); } }   // v5.22.0 (#4): the boys' own beds, matched by their square   // v5.12.2: Old Ben's beds CHANGE kind when dug (benbed -> plot) and must still restore   // v5.5.1 belt-and-braces: a kind mismatch means this builder's object list shifted since the save was written -> skip that overlay rather than land stale data on the wrong object
     if(ms.e&&m.enemies) ms.e.forEach((p,i)=>{ const o=m.enemies[i]; if(o && (p.kind==null || o.kind===p.kind)) _applyObj(o,p); }); }
   if(G._benRow3Mig && G.maps.hlground){ const F=G.flags; G._benRow3Mig=false;   // v5.14.0 (#17): the new third row, as far as the garden had got
     for(const o of hlBenBeds(G.maps.hlground)){ if(!o.extra) continue;
@@ -26699,15 +26778,19 @@ function buildHlGround(){
   { const wp=hlgPosts().find(p=>p.west); if(wp) m.obj('hlgtorch',(wp.x/TILE)|0,(wp.y/TILE)|0,{id:'hlgtorchW', solid:false, px:wp.x, py:wp.y, baseY:wp.y+1}); }   // v5.15.0 (#11). APPENDED
   m.obj('blocker',BEN_FOUNTAIN[0]+1,BEN_FOUNTAIN[1],{id:'benfountainB', water:true, interact:'benFountain'});   // v5.15.0 (#4): its other half. APPENDED
   /* v5.15.0 (Christopher #10): the two soldiers on the lift, at the bottom. APPENDED. */
-  for(const [j,sd] of [[0,-1],[1,1]]) m.obj('hlape',dx+sd*2,dy+1,{id:'hlguard'+j, kit:'liftguard', gj:j, hx:dx+sd*2, facing:'down', solid:true, interact:'talk', baseY:(dy+2)*TILE});
+  for(const [j,sd] of [[0,-1],[1,1]]) m.obj('hlape',hlGuardHx(j),dy+1,{id:'hlguard'+j, kit:'liftguard', gj:j, hx:hlGuardHx(j), facing:'down', solid:true, interact:'talk', baseY:(dy+2)*TILE});
   m.spawn.bram=tilepx(dx-1,dy+3); m.spawn.finn=tilepx(dx,dy+3);
   bakeMap(m); return m;
 }
+/* v5.22.0 (Christopher #1): the doorway is two tiles wide, so its guards stand on the tile either side of it (the east one
+   was a tile too far out), and they step ONE WHOLE TILE apart while the boys go in and out. Their posts are read from
+   here every frame, so a save from before puts them right by itself. */
+function hlGuardHx(j){ const dx=(HLG.shaft.x/TILE)|0; return j ? dx+1 : dx-2; }
 function hlGroundGuards(m){
   /* they step aside while the lift is in use, and back to their posts after */
   const busy=!!(G.hlLift||G.hlRide);
   for(const o of m.objects){ if(o.gj==null) continue; const sd=o.gj?1:-1; o.k=Math.max(0,Math.min(1,(o.k||0)+(busy?0.04:-0.04)));
-    o.tx=o.hx; const mv=o.k>0&&o.k<1; o.px=o.hx*TILE+sd*12*o.k; o.py=o.ty*TILE; o.facing=mv?((sd<0)===busy?'left':'right'):'down'; o.walkPh=mv?((o.walkPh||0)+0.04)%1:0; }
+    o.hx=hlGuardHx(o.gj); o.tx=o.hx; const mv=o.k>0&&o.k<1; o.px=o.hx*TILE+sd*TILE*o.k; o.py=o.ty*TILE; o.facing=mv?((sd<0)===busy?'left':'right'):'down'; o.walkPh=mv?((o.walkPh||0)+0.04)%1:0; }
 }
 function buildHighLine(){
   const m=newMap('highline',92,84,'hlvoid');
@@ -29201,8 +29284,9 @@ const BEN={ hut:{tx:35, foot:16, r:84}, clearing:[32,38,10,18], path:[35,17,21],
    seed, the same crops, three rows now. The walk in moves down to row 19, and the Sky Tree
    seed's bed with it. A save with the garden already sown gets the new row sown too. */
 /* v5.15.0 (Christopher #5): the whole square, one row further down */
-const BEN_GARDEN={ x0:28, x1:31, y0:17, y1:20, rows:[17,18,19], req:[17,18], path:[[35,17],[35,19],[34,19],[33,19],[32,19]] };
-const HL_SKYBED=[28,20];
+/* v5.22.0 (Christopher #3): and one row further down again */
+const BEN_GARDEN={ x0:28, x1:31, y0:18, y1:21, rows:[18,19,20], req:[18,19], path:[[35,17],[35,20],[34,20],[33,20],[32,20]] };
+const HL_SKYBED=[28,21];
 const BEN_FOUNTAIN=[39,17];   // v5.15.0 (Christopher #4): two tiles wide, in the crook of the track where it comes south and turns west (was [37,18], ON the track)
 const HL_SKY_GROW=600;                                      // ten seconds on the floor, and it has grown
 function hlSkyBedState(){ const F=G.flags||{};              // null, 'bare' (the seed is in the pack), 'growing', 'grown', 'done' (picked: the plant has gone, the bed is Ben's again)
@@ -29274,10 +29358,25 @@ function hlGroundHomes(m){
   for(const o of m.objects){ if(!o.ben) continue; const n=o.extra?b++:a++; o.tx=B.x0+n%4; o.ty=o.extra?B.rows[2]:B.req[(n/4)|0]; o.baseY=(o.ty+1)*TILE; }
   for(const o of m.objects){ if(o.id==='benfountain'||o.id==='benfountainB'){ o.tx=BEN_FOUNTAIN[0]+(o.id==='benfountainB'?1:0); o.ty=BEN_FOUNTAIN[1]; o.baseY=(o.ty+1)*TILE; }
     if(o.kind==='tree' && hlgTorchVerge(o.tx,o.ty)){ o.v='lowfern'; if(!o.gone) o.solid=true; }
-    if(o.gj!=null){ o.tx=o.hx; o.k=0; }
-    if(o.kind==='tree' && !o.gone && (hlBenGardenMargin(o.tx,o.ty) || hlCaveWay(o.tx,o.ty) || (hlBenGardenIn(o.tx,o.ty) && ((G.flags||{}).p2_hl_benDug||(G.flags||{}).p2_hl_gum)))){ o.gone=true; o.solid=false; } }      // no crown over a bed he has already dug
+    if(o.gj!=null){ o.hx=hlGuardHx(o.gj); o.tx=o.hx; o.k=0; }
+    if(o.kind==='tree' && !o.gone && (hlBenGardenMargin(o.tx,o.ty) || hlCaveWay(o.tx,o.ty) || (hlBenGardenIn(o.tx,o.ty) && ((G.flags||{}).p2_hl_benCleared||(G.flags||{}).p2_hl_benDug||(G.flags||{}).p2_hl_gum)))){ o.gone=true; o.solid=false; } }      // no crown over a bed he has already dug (v5.22.0: or a square he has already cleared)
 }
 function hlBenBeds(m){ m=m||(G.maps&&G.maps.hlground); return m ? m.objects.filter(o=>o.ben) : []; }
+/* v5.22.0 (Christopher #4): MORE BEDS. Once Old Ben's own garden is made, the shovel turns any bare square of forest floor
+   round his hut into another bed - sown, watered and picked like his. A map only keeps what its builder made, so each new
+   bed is written down in flags.p2_benPlots and made again (in that order, at the END of the list) before a save is laid
+   over the map; what is growing in it is then matched by its square, not by its place in the list. */
+const BEN_EXTRA={ x0:24, x1:41, y0:15, y1:26, max:12 };
+function hlBenExtras(m){ m=m||(G.maps&&G.maps.hlground); return m ? m.objects.filter(o=>o.xp&&!o.gone) : []; }
+function hlBenExtraOk(tx,ty){ const m=G.maps&&G.maps.hlground, F=G.flags||{}, B=BEN_EXTRA; if(!m || G.map!==m || !F.p2_hl_gum) return false;
+  if(tx<B.x0||tx>B.x1||ty<B.y0||ty>B.y1 || (m.g[ty]||[])[tx]!=='hlfloor') return false;
+  if(hlBenGardenIn(tx,ty) || BEN_GARDEN.path.some(p=>p[0]===tx&&p[1]===ty) || hlCaveWay(tx,ty)) return false;   // his own square, and the walk in to it, stay as they are
+  if(m.objects.some(o=>!o.gone && o.tx===tx && o.ty===ty)) return false;                                  // something is standing on it
+  return hlBenExtras(m).length<B.max; }
+function hlBenExtraAdd(tx,ty){ const m=G.maps&&G.maps.hlground, F=G.flags; if(!m) return null; F.p2_benPlots=F.p2_benPlots||[];
+  if(!F.p2_benPlots.some(p=>p[0]===tx&&p[1]===ty)) F.p2_benPlots.push([tx,ty]);
+  return m.objects.find(o=>o.xp&&o.tx===tx&&o.ty===ty) || m.obj('plot',tx,ty,{interact:'plot',solid:false,state:'empty',crop:null,growEnd:0,baseY:(ty+1)*TILE,xp:true,dug:true}); }
+function hlBenExtraSync(){ const F=G.flags||{}; if(!Array.isArray(F.p2_benPlots) || !(G.maps&&G.maps.hlground)) return; for(const p of F.p2_benPlots) if(Array.isArray(p)) hlBenExtraAdd(p[0]|0,p[1]|0); }
 function hlBenGardenStage(){
   /* null (not asked) | 'clear' (trees still on the square) | 'dig' (beds to dig) | 'sow' (plots to seed) | 'sown' (all sown, the gum not yet given) | 'done' */
   const F=G.flags||{}; if(!F.p2_hl_benGumAsked) return null;
@@ -29300,7 +29399,7 @@ function hlBenGardenFrame(map){
   /* v5.14.0 (Christopher #10): the packet keeps sowing - bed after bed as they walk them - until
      there is no dug soil left to sow, or they wander two tiles from every bed; then it goes back
      in the pack by itself */
-  { const plots=hlBenBeds(map).filter(o=>o.kind==='plot' && !o.gone), open=plots.filter(o=>o.state==='empty');
+  { const plots=hlBenBeds(map).concat(hlBenExtras(map)).filter(o=>o.kind==='plot' && !o.gone), open=plots.filter(o=>o.state==='empty');
     for(const h of heroes()){ if(!(h.seeds>0)) continue;
       const t=heroTile(h), near=plots.some(o=>Math.max(Math.abs(o.tx-t.x),Math.abs(o.ty-t.y))<=2);
       const onBen=plots.length>0 && (open.length===0 || !near);
@@ -30880,6 +30979,18 @@ function drawSkyBow(g,k,pull,bare){                           // opening right: 
   if(!bare){ g.save(); g.translate(p,0); drawSkyArrow(g,0.95); g.restore(); }
   g.globalAlpha*=0.25+0.5*sh; g.fillStyle='#ffffff'; const y=((T*0.2)%18)-9; g.fillRect(1.4-Math.abs(y)*0.12,y,1,1.3); g.restore(); }
 function skyBlade(g,px,py,ang,k){ g.save(); g.translate(px,py); g.rotate(ang+Math.PI/2); drawSkySword(g,k); g.restore(); }
+/* v5.22.0 (Christopher #7): THE SKY TREE SWORD HANGS ON THEIR BACKS whenever it is theirs and not in their hands. */
+function skyBackOn(h){ if(!h || !skySwordOwned() || h.downed || h.swimming || h.invisible) return false;
+  if(h.dispWeapon==='sword' && !h.dispBorrowed) return false;                                 // it is in his hand
+  if(G.state==='ambush' || G.skyRaise || G._skyAway || skyBusy(h)) return false;             // a fight, or the moment it is picked, draws its own
+  if(G.skyLes && G.skyLes.k==='blade' && G.skyLes.ph!=='gather') return false; return true; }
+function skyBack(g,x,y,dir,alpha){ g.save(); if(alpha!=null && alpha<1) g.globalAlpha=alpha;
+  if(dir==='left'){ g.translate(x+11.5,y+3); g.rotate(Math.PI+0.16); }
+  else if(dir==='right'){ g.translate(x+4.5,y+3); g.rotate(Math.PI-0.16); }
+  else { g.translate(x+12.5,y+2.5); g.rotate(Math.PI+0.72); }                                 // hilt over the right shoulder, point by the left hip
+  drawSkySword(g,0.62); g.restore(); }
+const SKY_STOW={ lantern:1, mossmortar:1, shop:1, fishshop:1, sushihut:1, tootbooks:1, wandwhisk:1, hlroom_h4:1 };      // the shops and the inns: it goes on his back at the door
+function skyStowAt(to){ if(!SKY_STOW[to]) return; let n=0; for(const x of heroes()) if(x && x.dispWeapon==='sword' && !x.dispBorrowed){ x.dispWeapon=null; n++; } if(n) try{ syncWeaponButtons(); }catch(e){} }
 function skyBusy(h){ return !!((G.sky && G.sky.who===h.kind) || G.skyRaise); }      // his hands are drawn by skyDrawHero
 function skyDrawHeld(h,x,y){                                 // carried at his side; true if it was one of these
   const l=h.dir==='left'||h.dir==='up', g=ctx;
@@ -30917,9 +31028,18 @@ function sklMe(t){ const L=leadHero(); return {spkr:L.kind==='finn'?'Arlo':'Axel
 function sklLive(k){ const S=G&&G.skyLes; return !!(S && S.k===k && (S.ph==='ring'||S.ph==='waves')); }
 function sklPending(k){ const F=G.flags||{}; return k==='bow' ? (!!F.p2_skyBow && !F.p2_skyVolley) : (!!F.p2_hl_skySword && !F.p2_skyWhirl); }
 function sklMark(x,y,o){ return Object.assign({x,y,up:0,dead:false,fall:0,vx:0,vy:0,sd:(Math.random()*9)|0},o||{}); }
-function sklRing(S){ const C=SKL[S.k], cx=C.spot[0]*TILE+8, cy=C.spot[1]*TILE+9; S.marks=[]; for(let i=0;i<8;i++){ const a=i*0.7854+0.39; S.marks.push(sklMark(cx+Math.cos(a)*C.ring,cy+Math.sin(a)*C.ring*0.82)); } }
+/* v5.22.0 (Christopher #6): THE SKY WHIRL IS TAUGHT ON SIR ALDRIC'S OWN KIT. He pulls his lever, eight wooden runners come
+   up out of the turf like the spokes of a wheel, and what rides them is the first lesson's crates with the faces painted
+   on. A crate that reaches the middle of the wheel has got past. Glide's lesson keeps its straw. */
+const SKL_HUB=13;                                             // where a runner stops, short of the middle
+function sklRailAt(S,i,r){ const C=SKL[S.k], q=S.rails[i]; return [C.spot[0]*TILE+8+Math.cos(q.a)*r, C.spot[1]*TILE+9+Math.sin(q.a)*r*0.82]; }
+function sklRails(S){ const C=SKL[S.k], cx=C.spot[0]*TILE+8, cy=C.spot[1]*TILE+9; S.rails=[]; for(let i=0;i<8;i++){ const a=i*0.7854+0.39; S.rails.push({a, r:Math.max(C.ring+10,sklReach(cx,cy,a,C.far))}); } }
+function sklRing(S){ const C=SKL[S.k], cx=C.spot[0]*TILE+8, cy=C.spot[1]*TILE+9; S.marks=[]; for(let i=0;i<8;i++){ const a=i*0.7854+0.39; S.marks.push(sklMark(cx+Math.cos(a)*C.ring,cy+Math.sin(a)*C.ring*0.82,S.rails?{rail:i,r:C.ring}:null)); } }
 function sklReach(cx,cy,a,far){ let r=24; while(r<far && !tileBlocked(G.map,(cx+Math.cos(a)*(r+8))/TILE|0,(cy+Math.sin(a)*(r+8))/TILE|0)) r+=4; return r; }      // as far out as the open ground goes
 function sklWave(S){ const h=leadHero(), cx=h.x+8, cy=h.y+9, n=SKL_WAVES[S.wave], a0=Math.random()*6.283; S.marks=[]; S.t=0;
+  if(S.rails){ const ix=[0,1,2,3,4,5,6,7]; for(let i=7;i>0;i--){ const j=(Math.random()*(i+1))|0, t=ix[i]; ix[i]=ix[j]; ix[j]=t; }      // each crate on a runner of its own, from the far end
+    for(const i of ix.slice(0,n)){ const q=S.rails[i], p=sklRailAt(S,i,q.r); S.marks.push(sklMark(p[0],p[1],{go:true,rail:i,r:q.r,sp:SKL_PACE*Math.max(0.42,q.r/SKL[S.k].far)})); }
+    fxPop(h.x+8,h.y-16,'Group '+(S.wave+1)+' of '+SKL_WAVES.length,'#ffe39a'); try{ Sound.chime&&Sound.chime(); }catch(e){} return; }
   for(let i=0;i<n;i++){ const a=a0+i/n*6.283, r=sklReach(cx,cy,a,SKL[S.k].far); S.marks.push(sklMark(cx+Math.cos(a)*r,cy+Math.sin(a)*r,{go:true,sp:SKL_PACE*Math.max(0.42,r/SKL[S.k].far)})); }
   fxPop(h.x+8,h.y-16,'Group '+(S.wave+1)+' of '+SKL_WAVES.length,'#ffe39a'); try{ Sound.chime&&Sound.chime(); }catch(e){} }
 function sklHit(m){ if(m.dead) return; m.dead=true; m.fall=0; const S=G.skyLes; if(S) S.down=(S.down|0)+1; try{ fxBurst(m.x,m.y-6,9,['#e6cf95','#c9a86a','#8f939c'],{up:.6,grav:.07,max:24}); Sound.hit&&Sound.hit(); }catch(e){} }
@@ -30942,21 +31062,25 @@ function skyLessonAsk(k){                                     // the talk that s
 function skyLessonWalk(){ if(G.mapName!=='gateway'){ skyLessonTrip(); return; } sfWalkOff(); if(G.sfWalk) G.sfWalk.sky=true; }
 function sfMend(){ const m=G.maps&&G.maps.gateway; if(!m) return; if(m._sfTrack) sfCloseTrack();
   for(const o of m.objects){ if(o._sfFelled){ o.gone=false; o.solid=true; o._sfFelled=false; } if((o.id==='aldric'||o.kind==='bigsword')&&o.gone){ o.gone=false; if(o.kind==='bigsword') o.solid=true; else o.facing='left'; } } }
-function skyLessonTrip(){ chapterCard('A short forest walk later\u2026.', ()=>fadeTo(()=>{ const m=G.maps.swordfield; if(!m) return; G.swordTest=null;
+function skyLessonTrip(){ fadeTo(()=>{ const m=G.maps.swordfield; if(!m) return; G.swordTest=null;      // v5.22.0 (Christopher #5): no black card, only the fade
     sfMend(); G.map=m; G.mapName='swordfield'; const w=SKL.blade.watch; G.finn.x=w[0][0]*TILE; G.finn.y=w[0][1]*TILE; G.bram.x=w[1][0]*TILE; G.bram.y=w[1][1]*TILE; for(const h of heroes()){ h.dir='left'; h.moving=false; }
     for(const o of m.objects) if(o.kind==='swordbox'||o.kind==='swordtrack') o.gone=true;
-    G.userZoom=1; try{ const c=camTarget(); Cam.follow(c.x,c.y,m,true); musicForMap&&musicForMap('swordfield'); setObjective&&setObjective(); }catch(e){} skyLessonStart('blade'); })); }
+    G.userZoom=1; try{ const c=camTarget(); Cam.follow(c.x,c.y,m,true); musicForMap&&musicForMap('swordfield'); setObjective&&setObjective(); }catch(e){} skyLessonStart('blade'); }); }
 function skyLessonStart(k){ const C=SKL[k], o=(G.map.objects||[]).find(q=>q.id===C.id); if(!o || G.mapName!==C.map) return false;
-  skyClear(); G.skyLes={k,o,ph:'gather',t:0,marks:[],wave:0,bop:0,down:0,solid:o.solid}; o.solid=false; G.frozen=true; return true; }
-function skyLessonEnd(){ const S=G.skyLes; if(!S) return; G.skyLes=null; if(S.o){ S.o.solid=S.solid; const C=SKL[S.k]; S.o.px=C.home[0]*TILE; S.o.py=C.home[1]*TILE; S.o.tx=C.home[0]; S.o.ty=C.home[1]; S.o.baseY=S.o.py+16; S.o.walk=0; S.o.facing=C.face; } G.frozen=false; skyClear(); }
+  skyClear(); G.skyLes={k,o,ph:'gather',t:0,marks:[],wave:0,bop:0,down:0,solid:o.solid}; o.solid=false; G.frozen=true; if(k==='blade'){ const lv=sfLever(); if(lv) lv.pulled=false; } return true; }
+function skyLessonEnd(){ const S=G.skyLes; if(!S) return; G.skyLes=null; if(S.k==='blade'){ const lv=sfLever(); if(lv) lv.pulled=false; } if(S.o){ S.o.solid=S.solid; const C=SKL[S.k]; S.o.px=C.home[0]*TILE; S.o.py=C.home[1]*TILE; S.o.tx=C.home[0]; S.o.ty=C.home[1]; S.o.baseY=S.o.py+16; S.o.walk=0; S.o.facing=C.face; } G.frozen=false; skyClear(); }
 function skyLessonTick(){
   const S=G.skyLes; if(!S) return; const k=S.k, C=SKL[k];
   if(G.mapName!==C.map){ skyLessonEnd(); return; }                                      // a door, a stamp: it is over
   for(const m of S.marks){ m.up=Math.min(1,m.up+0.06); if(m.dead) m.fall=Math.min(1,m.fall+0.09); }
   if(Dialogue.active) return; S.t++; const h=leadHero(), f=other(h);
+  if(S.ph==='gather' && k==='blade' && !S.rails){                                       // first, the lever: he turns to it, pulls, and up come the runners
+    S.o.facing='left'; S.o.walk=0; for(const x of [h,f]){ x.dir='left'; x.moving=false; } if(S.t<26) return;
+    const lv=sfLever(); if(lv) lv.pulled=true; sklRails(S); S.t=0; G.shake=3; try{ Sound.hit&&Sound.hit(); }catch(e){} return; }
+  if(S.ph==='gather' && k==='blade' && S.t<30) return;
   if(S.ph==='gather'){ const a=_glideStep(S.o,C.spot[0],C.spot[1],1.5), b=_archStep(h,C.watch[0][0],C.watch[0][1],1.6), c=_archStep(f,C.watch[1][0],C.watch[1][1],1.6);
     if((a&&b&&c)||S.t>420){ S.o.px=C.spot[0]*TILE; S.o.py=C.spot[1]*TILE; S.o.baseY=S.o.py+16; S.o.walk=0; for(const x of [h,f]){ x.dir=k==='bow'?'down':'left'; x.moving=false; } sklRing(S); S.ph='show'; S.t=0; S.a=0; S.next=30;
-      openDialog([sklT(k,k==='bow'?'Straw gargoyles, on every side of me. Now watch.':'Straw gargoyles, all round me. Watch my feet, not the blade.')]); }
+      openDialog([sklT(k,k==='bow'?'Straw gargoyles, on every side of me. Now watch.':'Crate gargoyles, all round me. Watch my feet, not the blade.')]); }
     return; }
   if(S.ph==='show'){                                                                   // the teacher does it, start to finish
     if(S.t<26) return; const cx=S.o.px+8, cy=S.o.py+9; if(S.t===26) try{ Sound.swoosh&&Sound.swoosh(); }catch(e){}
@@ -30975,9 +31099,11 @@ function skyLessonTick(){
     else if(up===8 && !SkyHold && !G.sky && S.t%240===100) fxPop(h.x+8,h.y-16,'Hold '+C.btn+' down!','#eef8f0');
     return; }
   if(S.ph==='waves'){ const cx=h.x+8, cy=h.y+9;
-    for(const m of S.marks){ if(m.dead||S.t<34) continue; const dx=cx-m.x, dy=cy-m.y, d=Math.hypot(dx,dy)||1; m.x+=dx/d*m.sp; m.y+=dy/d*m.sp;
+    for(const m of S.marks){ if(m.dead||S.t<34) continue; let dx=cx-m.x, dy=cy-m.y, d=Math.hypot(dx,dy)||1;
+      if(m.rail!=null){ m.r-=m.sp; const p=sklRailAt(S,m.rail,Math.max(SKL_HUB,m.r)); m.x=p[0]; m.y=p[1]; d=Math.hypot(cx-m.x,cy-m.y); if(m.r<=SKL_HUB) d=0; }      // along its runner, and off the end of it is past him
+      else { m.x+=dx/d*m.sp; m.y+=dy/d*m.sp; }
       if(d<11){ m.dead=true; m.bop=true; S.bop++; fxPop(cx,h.y-14,'Bop!','#ff9a78'); G.shake=Math.max(G.shake||0,2); try{ Sound.kick&&Sound.kick(); }catch(e){} } }
-    if(S.bop>SKL_LET){ S.ph='brief'; G.frozen=true; skyClear(); S.marks=[]; openDialog([sklT(k,k==='bow'?'Too many got through! You held too soon, I think.':'Buried in straw, lad! You spun too soon, I think.'),
+    if(S.bop>SKL_LET){ S.ph='brief'; G.frozen=true; skyClear(); S.marks=[]; openDialog([sklT(k,k==='bow'?'Too many got through! You held too soon, I think.':'Buried in crates, lad! You spun too soon, I think.'),
         Object.assign(sklT(k,'Wait until they are close. Again?'),{opts:[{t:'Again!', fn:()=>{ if(G.skyLes!==S) return; S.ph='waves'; S.wave=0; S.bop=0; G.frozen=false; G.skyRest=0; sklWave(S); }},{t:'Later', fn:()=>skyLessonLeave(S)}]})]); return; }
     if(S.marks.length && S.marks.every(m=>m.dead) && S.t>50){ S.gap=(S.gap|0)+1; if(S.gap<46) return; S.gap=0;
       if(++S.wave<SKL_WAVES.length) sklWave(S); else skyLessonWon(S); }
@@ -31002,6 +31128,14 @@ function drawSkyDummy(m){                                     // a gargoyle of s
   g.fillStyle='#8f939c'; g.beginPath(); g.moveTo(-4,-13); g.lineTo(-10,-17); g.lineTo(-8.6,-11); g.lineTo(-10,-8); g.lineTo(-4,-8.6); g.fill(); g.beginPath(); g.moveTo(4,-13); g.lineTo(10,-17); g.lineTo(8.6,-11); g.lineTo(10,-8); g.lineTo(4,-8.6); g.fill();
   g.fillStyle='#a5a9b2'; g.fillRect(-3.6,-20,7.2,6); g.fillStyle='#8f939c'; g.fillRect(-4.6,-22,1.8,3); g.fillRect(2.8,-22,1.8,3); g.fillStyle='#c43a2e'; g.fillRect(-2.4,-18.4,1.6,1.6); g.fillRect(0.8,-18.4,1.6,1.6); g.fillStyle='#4a4e57'; g.fillRect(-2,-15.8,4,0.9);
   g.restore(); }
+function drawSkyCrate(m){ drawSwordBox(Math.round(m.x-8), Math.round(m.y-9), {rise:m.dead?Math.max(0,m.up*(1-m.fall*1.3)):m.up, off:0, seed:m.sd*7+3}); }      // v5.22.0 (#6): the first lesson's crate, face and all
+function drawSkyRails(){ const S=G.skyLes; if(!S || !S.rails) return; const g=ctx;
+  S.railUp=Math.min(1,(S.railUp||0)+0.04);
+  for(let i=0;i<S.rails.length;i++){ const q=S.rails[i], p0=sklRailAt(S,i,SKL_HUB), p1=sklRailAt(S,i,q.r), len=Math.hypot(p1[0]-p0[0],p1[1]-p0[1])*S.railUp;
+    g.save(); g.translate(p0[0],p0[1]+6); g.rotate(Math.atan2(p1[1]-p0[1],p1[0]-p0[0])-Math.PI/2);
+    g.globalAlpha=.55; g.fillStyle='#4a4436'; g.fillRect(-1,0,2,len); g.fillStyle='#6a6350'; g.fillRect(-1,0,1,len); g.globalAlpha=1;
+    g.fillStyle='#575043'; for(let y=0;y<len;y+=6) g.fillRect(-3,y,6,1);
+    g.restore(); } }
 function drawSkyLesson(front){                                // the teacher's own go at it: the same arc, the same bow
   const S=G.skyLes; if(!S || S.ph!=='show' || S.t<26) return; const g=ctx, h={x:S.o.px,y:S.o.py};
   if(S.k==='blade'){ const keep=G.sky; G.sky={t:Math.min(SKY.T-14,S.t-12),a:S.a}; try{ skyArc(h,front); }finally{ G.sky=keep; } }
@@ -33464,7 +33598,7 @@ function devJumpLongsight(){
   G.finn.x=10*TILE; G.finn.y=13*TILE; G.bram.x=11*TILE; G.bram.y=13*TILE; for(const h of heroes()){ h.dir='up'; h.moving=false; }
   try{ hlCouncilState(m); }catch(e){} try{ syncWeaponButtons(); setObjective(); const c=camTarget(); Cam.follow(c.x,c.y,m,true); saveGame(); }catch(e){}
 }
-const DEV_HL_LONGSIGHT={"flags":{"p2_hl_met":{"warmroost":true,"honeypaw":true,"muddystep":true,"coppergrip":true,"downfeather":true,"strongknot":true,"darkfeather":true},"p2_hl_cgSaid":{"none":true,"rung":true},"p2_hl_inkFan":3,"p2_hl_slip1":true,"p2_hl_knotTold":true,"p2_hl_knotMet":true,"p2_hl_gearAsked":true,"p2_hl_haulRoadKnown":true,"p2_hl_knotSig":"The beam is in. Good hauling.|Word is with Tinker Mo. She will come.|I’ll focus on the rope - you boys sort the cog!","p2_hl_beamCarry":false,"p2_hl_medalFound":true,"p2_hl_clawFound":true,"p2_hl_gearOld":true,"p3_liftOpen":true,"p2_hl_beamInCar":false,"p2_hl_hoistBeam":true,"p2_bananas":3,"p2_hl_moAsked":true,"p2_hl_moSawCog":true,"p2_hl_moPaid":true,"p2_hl_moCalled":true,"p2_hl_moHere":true,"p2_hl_hoistGear":true,"p2_hl_chStrength":true,"p2_hl_flowerPicked":true,"p2_skyFlowers":1,"p2_hl_inkMeet":null,"p2_hl_ascentShown":true,"p2_hl_moGone":true,"p2_hl_slip2":true,"p2_hl_keyTold":true,"p2_hl_keyRecord":true,"p2_hl_keyGreyAsked":true,"p2_hl_keyMuddyAsked":true,"p2_hl_dfN":1,"p2_hl_keyTrust":true,"p2_hl_keyHint":{"downfeather":true},"p2_hl_greyLS":true,"p2_hl_muddyLS":true,"p2_hl_metLongsight":true,"p2_hl_whyNot":true,"p2_hl_lsFollow":false,"p2_hl_halfG":false,"p2_hl_halfGGiven":true,"p2_hl_halfM":false,"p2_hl_halfMGiven":true,"p2_hl_hollowKey":true,"p2_hl_hwOpened":true,"p2_hl_hw":{"A":{"tip":[4,7],"laid":1,"pk":7,"pack":1,"water":1,"lit":0},"B":{"tip":[9,10],"laid":1,"pk":7,"pack":1,"water":1,"lit":0},"C":{"tip":[15,7],"laid":1,"pk":7,"pack":1,"water":1,"lit":0},"can":"finn","enter":1,"seen":1,"soilOnce":1,"carry":null,"liftedOnce":1,"laidOnce":1,"packOnce":1,"stream":1,"fl":1,"canSaid":1,"full":0,"filledOnce":1,"waterOnce":1,"rolled":1,"rolledTo":6,"beam":1,"stoveTold":1,"stove":1},"p2_hl_hwDone":true,"p2_hl_hwTold":true,"p2_hl_chWisdom":true,"p2_hl_summoned":true,"p2_hl_hwSeenLS":true,"p2_hl_clawShown":true,"p2_hl_treeSaid":{"longsight":true},"p2_hl_nominated":true,"p2_hl_seated":true,"p2_hl_support":true,"p2_hl_seedGiven":true,"p2_hl_medals":true,"p2_hl_partEnd":true},"g":{"coins":123},"objs":{"hlground":{"6":{"gone":true,"kind":"hlbeam"},"7":{"gone":true,"kind":"blocker"},"8":{"gone":true,"kind":"blocker"},"9":{"gone":true,"kind":"blocker"},"318":{"solid":false,"gone":true,"kind":"tree"},"319":{"solid":false,"gone":true,"kind":"tree"},"320":{"solid":false,"gone":true,"kind":"tree"},"578":{"interact":null,"kind":"hwskybed"}},"hlroom_h1":{"14":{"facing":"down","_face0":"left","kind":"hlape"}},"hlroom_h7":{"18":{"_face0":"down","kind":"hlape"}},"hlroom_h8":{"2":{"_face0":"right","px":null,"py":null,"walkDraw":false,"busy":false,"carryRope":false,"kind":"hlape"},"22":{"carryCog":false,"px":null,"py":null,"walkDraw":false,"kind":"npc"}},"hlroom_council":{"84":{"px":null,"py":null,"kind":"hlape"},"85":{"px":null,"py":null,"kind":"hlape"},"99":{"solid":false,"baseY":70.4,"facing":"left","px":168,"py":54.4,"kind":"hlape"}},"hlhollow":{"11":{"gone":true,"kind":"hwprop"},"12":{"lit":true,"kind":"pipetorch"},"13":{"lit":true,"kind":"pipetorch"},"14":{"gone":false,"kind":"hwprop"},"15":{"solid":false,"gone":true,"kind":"hwprop"},"18":{"tx":16,"ty":1,"baseY":32,"propped":true,"kind":"hwprop"},"19":{"tx":17,"ty":1,"kind":"blocker"},"20":{"tx":6,"rolled":true,"rollX":0,"kind":"boulder"},"21":{"solid":false,"gone":true,"kind":"boulder"},"22":{"solid":false,"gone":true,"kind":"boulder"},"23":{"solid":false,"gone":true,"kind":"boulder"},"24":{"solid":false,"gone":true,"kind":"boulder"},"25":{"solid":false,"gone":true,"kind":"boulder"},"26":{"solid":false,"gone":true,"kind":"boulder"},"27":{"solid":false,"gone":true,"kind":"boulder"},"28":{"solid":false,"gone":true,"kind":"boulder"},"29":{"solid":false,"gone":true,"kind":"boulder"},"30":{"solid":false,"gone":true,"kind":"boulder"},"31":{"dug":true,"kind":"hwgrit"},"32":{"dug":true,"kind":"hwgrit"},"33":{"dug":true,"kind":"hwgrit"},"34":{"dug":true,"kind":"hwgrit"},"35":{"dug":true,"kind":"hwgrit"},"36":{"dug":true,"kind":"hwgrit"},"37":{"dug":true,"kind":"hwgrit"},"38":{"dug":true,"kind":"hwgrit"},"39":{"dug":true,"kind":"hwgrit"},"40":{"dug":true,"kind":"hwgrit"},"41":{"dug":true,"kind":"hwgrit"},"42":{"dug":true,"kind":"hwgrit"}}}};   /* @@RECORDED-L@@ by longcap.js - do not edit by hand */
+const DEV_HL_LONGSIGHT={"flags":{"p2_hl_met":{"warmroost":true,"honeypaw":true,"muddystep":true,"coppergrip":true,"downfeather":true,"strongknot":true,"darkfeather":true},"p2_hl_cgSaid":{"none":true,"rung":true},"p2_hl_inkFan":3,"p2_hl_slip1":true,"p2_hl_knotTold":true,"p2_hl_knotMet":true,"p2_hl_gearAsked":true,"p2_hl_haulRoadKnown":true,"p2_hl_knotSig":"The beam is in. Good hauling.|Word is with Tinker Mo. She will come.|I’ll focus on the rope - you boys sort the cog!","p2_hl_beamCarry":false,"p2_hl_medalFound":true,"p2_hl_clawFound":true,"p2_hl_gearOld":true,"p3_liftOpen":true,"p2_hl_beamInCar":false,"p2_hl_hoistBeam":true,"p2_bananas":3,"p2_hl_moAsked":true,"p2_hl_moSawCog":true,"p2_hl_moPaid":true,"p2_hl_moCalled":true,"p2_hl_moHere":true,"p2_hl_hoistGear":true,"p2_hl_chStrength":true,"p2_hl_flowerPicked":true,"p2_skyFlowers":1,"p2_hl_inkMeet":null,"p2_hl_ascentShown":true,"p2_hl_moGone":true,"p2_hl_slip2":true,"p2_hl_keyTold":true,"p2_hl_keyRecord":true,"p2_hl_keyGreyAsked":true,"p2_hl_keyMuddyAsked":true,"p2_hl_dfN":1,"p2_hl_keyTrust":true,"p2_hl_keyHint":{"downfeather":true},"p2_hl_greyLS":true,"p2_hl_muddyLS":true,"p2_hl_metLongsight":true,"p2_hl_whyNot":true,"p2_hl_lsFollow":false,"p2_hl_halfG":false,"p2_hl_halfGGiven":true,"p2_hl_halfM":false,"p2_hl_halfMGiven":true,"p2_hl_hollowKey":true,"p2_hl_hwOpened":true,"p2_hl_hw":{"A":{"tip":[4,7],"laid":1,"pk":7,"pack":1,"water":1,"lit":0},"B":{"tip":[9,10],"laid":1,"pk":7,"pack":1,"water":1,"lit":0},"C":{"tip":[15,7],"laid":1,"pk":7,"pack":1,"water":1,"lit":0},"can":"finn","enter":1,"seen":1,"soilOnce":1,"carry":null,"liftedOnce":1,"laidOnce":1,"packOnce":1,"stream":1,"fl":1,"canSaid":1,"full":0,"filledOnce":1,"waterOnce":1,"rolled":1,"rolledTo":6,"beam":1,"stoveTold":1,"stove":1},"p2_hl_hwDone":true,"p2_hl_hwTold":true,"p2_hl_chWisdom":true,"p2_hl_summoned":true,"p2_hl_hwSeenLS":true,"p2_hl_clawShown":true,"p2_hl_treeSaid":{"longsight":true},"p2_hl_nominated":true,"p2_hl_seated":true,"p2_hl_support":true,"p2_hl_seedGiven":true,"p2_hl_medals":true,"p2_hl_partEnd":true},"g":{"coins":123},"objs":{"hlground":{"6":{"gone":true,"kind":"hlbeam"},"7":{"gone":true,"kind":"blocker"},"8":{"gone":true,"kind":"blocker"},"9":{"gone":true,"kind":"blocker"},"318":{"solid":false,"gone":true,"kind":"tree"},"319":{"solid":false,"gone":true,"kind":"tree"},"320":{"solid":false,"gone":true,"kind":"tree"},"578":{"interact":null,"kind":"hwskybed"},"587":{"k":1,"px":304,"kind":"hlape"},"588":{"k":1,"px":384,"kind":"hlape"}},"hlroom_h1":{"14":{"facing":"down","_face0":"left","kind":"hlape"}},"hlroom_h7":{"18":{"_face0":"down","kind":"hlape"}},"hlroom_h8":{"2":{"_face0":"right","px":null,"py":null,"walkDraw":false,"busy":false,"carryRope":false,"kind":"hlape"},"22":{"carryCog":false,"px":null,"py":null,"walkDraw":false,"kind":"npc"}},"hlroom_council":{"84":{"px":null,"py":null,"kind":"hlape"},"85":{"px":null,"py":null,"kind":"hlape"},"99":{"solid":false,"baseY":70.4,"facing":"left","px":168,"py":54.4,"kind":"hlape"}},"hlhollow":{"11":{"gone":true,"kind":"hwprop"},"12":{"lit":true,"kind":"pipetorch"},"13":{"lit":true,"kind":"pipetorch"},"14":{"gone":false,"kind":"hwprop"},"15":{"solid":false,"gone":true,"kind":"hwprop"},"18":{"tx":16,"ty":1,"baseY":32,"propped":true,"kind":"hwprop"},"19":{"tx":17,"ty":1,"kind":"blocker"},"20":{"tx":6,"rolled":true,"rollX":0,"kind":"boulder"},"21":{"solid":false,"gone":true,"kind":"boulder"},"22":{"solid":false,"gone":true,"kind":"boulder"},"23":{"solid":false,"gone":true,"kind":"boulder"},"24":{"solid":false,"gone":true,"kind":"boulder"},"25":{"solid":false,"gone":true,"kind":"boulder"},"26":{"solid":false,"gone":true,"kind":"boulder"},"27":{"solid":false,"gone":true,"kind":"boulder"},"28":{"solid":false,"gone":true,"kind":"boulder"},"29":{"solid":false,"gone":true,"kind":"boulder"},"30":{"solid":false,"gone":true,"kind":"boulder"},"31":{"dug":true,"kind":"hwgrit"},"32":{"dug":true,"kind":"hwgrit"},"33":{"dug":true,"kind":"hwgrit"},"34":{"dug":true,"kind":"hwgrit"},"35":{"dug":true,"kind":"hwgrit"},"36":{"dug":true,"kind":"hwgrit"},"37":{"dug":true,"kind":"hwgrit"},"38":{"dug":true,"kind":"hwgrit"},"39":{"dug":true,"kind":"hwgrit"},"40":{"dug":true,"kind":"hwgrit"},"41":{"dug":true,"kind":"hwgrit"},"42":{"dug":true,"kind":"hwgrit"}}}};   /* @@RECORDED-L@@ by longcap.js - do not edit by hand */
 function devJumpRenownDone(recordOnly){
   try{ Sound.init(); if(Sound.ctx && Sound.ctx.state!=='running' && Sound.ctx.resume) Sound.ctx.resume();
        __audioUnlocked=true; Music.build&&Music.build(); Music.load&&Music.load(); }catch(e){}
@@ -33485,7 +33619,7 @@ function devJumpRenownDone(recordOnly){
     if(el.btnChallenges) el.btnChallenges.style.display='flex';
     try{ saveGame(); }catch(e){} setObjective&&setObjective(); }
 }
-const DEV_HL_RENOWN={"flags":{"p2_hasVoucher":false,"hasHighMap":true,"p2_hl_arrived":true,"p2_hl_clerkMet":true,"p2_hl_oakTold":true,"p2_hl_lawRumour":true,"p2_hl_lawRead":true,"p2_hl_lawBook":false,"p2_hl_registered":true,"p2_hl_demoAsked":true,"p2_hl_hailed":true,"p2_hl_met":{"warmroost":true,"honeypaw":true,"muddystep":true,"coppergrip":true,"downfeather":true},"p2_hl_praise":{"warmroost":true,"honeypaw":true},"p2_hl_lsAsked":true,"p2_hl_hpTold":true,"p2_hl_msTold":true,"p2_hl_cgSaid":{"none":true},"p2_hl_eggN":3,"p2_hl_egg":true,"p2_hl_dfTold":true,"p2_hl_hpEggSeen":true,"p2_hl_benMet":true,"p2_hl_benStep":true,"p2_hl_benGumAsked":true,"p2_hl_benCleared":true,"p2_hl_benDug":true,"p2_gwSeeds":8,"p2_hl_benSown":true,"p2_hl_gum":true,"p2_hl_draughtItem":false,"p2_hl_draught":true,"p2_hl_practice":1,"p2_hl_spitBest":14.6,"p2_hl_rung":true,"p2_apeSpit":1,"p2_hl_chRenown":true,"p2_hl_inkFan":1,"p2_hl_haulRoadSeen":true},"g":{"coins":143},"objs":{"hlground":{"6":{"solid":false,"gone":false,"carried":false,"kind":"hlbeam"},"7":{"solid":false,"gone":false,"kind":"blocker"},"8":{"solid":false,"gone":false,"kind":"blocker"},"9":{"solid":false,"gone":false,"kind":"blocker"},"175":{"solid":false,"gone":true,"kind":"tree"},"176":{"solid":false,"gone":true,"kind":"tree"},"177":{"solid":false,"gone":true,"kind":"tree"},"188":{"solid":false,"gone":true,"kind":"tree"},"189":{"solid":false,"gone":true,"kind":"tree"},"190":{"solid":false,"gone":true,"kind":"tree"},"191":{"solid":false,"gone":true,"kind":"tree"},"206":{"solid":false,"gone":true,"kind":"tree"},"207":{"solid":false,"gone":true,"kind":"tree"},"208":{"solid":false,"gone":true,"kind":"tree"},"570":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"571":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"572":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"573":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"574":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"575":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"576":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"577":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"578":{"interact":null,"kind":"hwskybed"},"579":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"580":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"581":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"582":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"587":{"px":320,"py":192,"kind":"hlape"},"588":{"px":384,"py":192,"kind":"hlape"}},"hlroom_h2":{"2":{"facing":"down","_face0":"right","kind":"hlape"},"5":{"vhidden":false,"gone":true,"kind":"hlapespit"}},"hlroom_h3":{"20":{"_face0":"down","kind":"hlape"}},"hlroom_h4":{"32":{"facing":"down","_face0":"left","kind":"hlape"}},"hlroom_h5":{"2":{"_face0":"down","kind":"hlape"}},"hlroom_h6":{"34":{"_face0":"up","px":32,"py":48,"_homeX":32,"_homeY":48,"_route":null,"holdTube":false,"kind":"hlape"}},"hlroom_council":{"94":{"facing":"down","vhidden":false,"_face0":"left","kind":"hlape"},"99":{"tx":17,"ty":13,"baseY":224,"facing":"up","throne":false,"px":null,"py":null,"kind":"hlape"},"100":{"tx":8,"ty":4,"baseY":80,"facing":"down","px":null,"py":null,"_face0":"down","kind":"hlape"},"101":{"tx":13,"ty":4,"baseY":80,"facing":"down","px":null,"py":null,"kind":"hlape"}}}};   /* @@RECORDED@@ by renowncap.js - do not edit by hand */
+const DEV_HL_RENOWN={"flags":{"p2_hasVoucher":false,"hasHighMap":true,"p2_hl_arrived":true,"p2_hl_clerkMet":true,"p2_hl_oakTold":true,"p2_hl_lawRumour":true,"p2_hl_lawRead":true,"p2_hl_lawBook":false,"p2_hl_registered":true,"p2_hl_demoAsked":true,"p2_hl_hailed":true,"p2_hl_met":{"warmroost":true,"honeypaw":true,"muddystep":true,"coppergrip":true,"downfeather":true},"p2_hl_praise":{"warmroost":true,"honeypaw":true},"p2_hl_lsAsked":true,"p2_hl_hpTold":true,"p2_hl_msTold":true,"p2_hl_cgSaid":{"none":true},"p2_hl_eggN":3,"p2_hl_egg":true,"p2_hl_dfTold":true,"p2_hl_hpEggSeen":true,"p2_hl_benMet":true,"p2_hl_benStep":true,"p2_hl_benGumAsked":true,"p2_hl_benCleared":true,"p2_hl_benDug":true,"p2_gwSeeds":8,"p2_hl_benSown":true,"p2_hl_gum":true,"p2_hl_draughtItem":false,"p2_hl_draught":true,"p2_hl_practice":1,"p2_hl_spitBest":14.6,"p2_hl_rung":true,"p2_apeSpit":1,"p2_hl_chRenown":true,"p2_hl_inkFan":1,"p2_hl_haulRoadSeen":true},"g":{"coins":143},"objs":{"hlground":{"6":{"solid":false,"gone":false,"carried":false,"kind":"hlbeam"},"7":{"solid":false,"gone":false,"kind":"blocker"},"8":{"solid":false,"gone":false,"kind":"blocker"},"9":{"solid":false,"gone":false,"kind":"blocker"},"188":{"solid":false,"gone":true,"kind":"tree"},"189":{"solid":false,"gone":true,"kind":"tree"},"190":{"solid":false,"gone":true,"kind":"tree"},"191":{"solid":false,"gone":true,"kind":"tree"},"206":{"solid":false,"gone":true,"kind":"tree"},"207":{"solid":false,"gone":true,"kind":"tree"},"208":{"solid":false,"gone":true,"kind":"tree"},"222":{"solid":false,"gone":true,"kind":"tree"},"223":{"solid":false,"gone":true,"kind":"tree"},"224":{"solid":false,"gone":true,"kind":"tree"},"570":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"571":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"572":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"573":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"574":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"575":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"576":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"577":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"578":{"interact":null,"kind":"hwskybed"},"579":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"580":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"581":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"582":{"kind":"plot","state":"seeded","interact":"plot","vhidden":false,"crop":null,"growEnd":0,"dug":true},"587":{"px":320,"py":192,"kind":"hlape"},"588":{"px":368,"py":192,"kind":"hlape"}},"hlroom_h2":{"2":{"facing":"down","_face0":"right","kind":"hlape"},"5":{"vhidden":false,"gone":true,"kind":"hlapespit"}},"hlroom_h3":{"20":{"_face0":"down","kind":"hlape"}},"hlroom_h4":{"32":{"facing":"down","_face0":"left","kind":"hlape"}},"hlroom_h5":{"2":{"_face0":"down","kind":"hlape"}},"hlroom_h6":{"34":{"_face0":"up","px":32,"py":48,"_homeX":32,"_homeY":48,"_route":null,"holdTube":false,"kind":"hlape"}},"hlroom_council":{"94":{"facing":"down","vhidden":false,"_face0":"left","kind":"hlape"},"99":{"tx":17,"ty":13,"baseY":224,"facing":"up","throne":false,"px":null,"py":null,"kind":"hlape"},"100":{"tx":8,"ty":4,"baseY":80,"facing":"down","px":null,"py":null,"_face0":"down","kind":"hlape"},"101":{"tx":13,"ty":4,"baseY":80,"facing":"down","px":null,"py":null,"kind":"hlape"}}}};   /* @@RECORDED@@ by renowncap.js - do not edit by hand */
 /* v5.9.4: the TEST WAY IN to Part 3. There is no road to the village in the game itself - nothing
    anywhere carries a door to 'highline', and harness.js holds that shut - so while it is being
    built this menu link is the only way to stand on it. It drops the boys on the lift platform
