@@ -2534,7 +2534,7 @@ console.log('ALL v4.9.4 CHECKS PASSED (Lv1 badge \u2192 Rusty + read-all-books +
 
     // v5.7.14b: potion colours, Moss & Mortar's zoom, and the rod away from the water
     { const src=require('fs').readFileSync('game.js','utf8');
-      assert(/POTION_COL=\{ quickpower:'#5ad86a', strongpower:'#e2483a', maxpower:'#4aa8f0', heart:'#ff5f93' \}/.test(src),'green, red and blue potions');   // RECONCILED (v5.22.0) #9: and a pink one out of Toot's book
+      assert(/POTION_COL=\{ quickpower:'#5ad86a', strongpower:'#e2483a', maxpower:'#4aa8f0', heart:'#ff5f93', greatheart:'#b46cf0' \}/.test(src),'green, red and blue potions');   // RECONCILED (v5.22.0) #9: and a pink one out of Toot's book; RECONCILED (v5.23.0): and a purple one out of the witch's
       assert(/function potionIcon\(pid\)/.test(src),'they share one flask icon');
       for(const p of ['quickpower','strongpower','maxpower'])
         assert(src.indexOf("emoji:potionIcon('"+p+"')")>0,'...'+p+' uses it');

@@ -18862,6 +18862,7 @@ function actionLabelFor(h){
     if(o.interact==='bin') return 'GIVE';
     if(o.interact==='hlSpitPool') return 'LOOK';   // v5.12.2 #1: the flask does the collecting
     if(o.interact==='hlEgg') return (G.flags&&G.flags.p2_hl_egg)?'LOOK':'PICK';   // v5.10.6 (Christopher #5)
+    if(o.interact==='witchBook') return (G.flags&&G.flags.p2_bookGreat)?'':'PICK';   // v5.23.0
     if(o.interact==='hlPay') return ((G.coins||0)>0)?'PAY':'LOOK';                // v5.10.9 (Christopher #7)
     if(o.interact==='hlPitchPot'||o.interact==='hlHen') return 'LOOK';   // v5.9.10 (QA M5): the pitch pot and the wild hen   // v5.9.10 (QA B1): the ape spit on the boards - it had a handler and NO BUTTON, and the potion was unreachable
     if(o.interact==='lookSword'||o.interact==='lookShelf'||o.interact==='lookBook'||o.interact==='lookJokes'||o.interact==='lookTears'||o.interact==='lookMirror'||o.interact==='lookOwl'||o.interact==='lookBookstore'||o.interact==='lookBow'||o.interact==='lookRecv') return 'LOOK';
@@ -20175,6 +20176,9 @@ function doInteract(h,o){
       return; }
     openDialog([{spkr:nm,cls:h.kind,text:'\u201c'+(o.bookText||'\u2026')+'\u201d'}]); return; }
   if(o.interact==='lookJokes'){ readJokeBook(o.bookText); return; }   // only reachable from a pre-4.9.11 save; no longer gated
+  if(o.interact==='witchBook'){ const F=G.flags; if(F.p2_bookGreat) return; F.p2_bookGreat=true; F.canCombine=true;      // v5.23.0: her book, to be read from the pack
+    try{ Sound.chime&&Sound.chime(); checkChallengeProgress&&checkChallengeProgress(); updateStats&&updateStats(); saveGame(); }catch(e){}
+    openDialog([{spkr:'Arlo',cls:'finn',text:'A potion book! She left it open for somebody.'}]); return; }
   if(o.interact==='lookTears'){ const nm=h.kind==='finn'?'Arlo':'Axel';
     openDialog([{spkr:nm,cls:h.kind,text:G.flags.p2_flaskTears?'The owl tears are safely in our flask now.':(G.flags.p2_hasFlask?'Shimmering owl tears! Let\u2019s USE our empty flask to catch them.':'Shimmering owl tears\u2026 if only we had something to catch them in.')}]); return; }
   if(o.interact==='bookvoucher'){ const nm=h.kind==='finn'?'Arlo':'Axel';
@@ -21116,6 +21120,11 @@ function doTalk(o,h){ const F=G.flags;
   }
   if(G.skyLes && o.id===SKL[G.skyLes.k].id){ openDialog([sklT(G.skyLes.k,'Eyes on the straw, not on me!')]); return; }      // v5.16.0
   if(o.id==='toot' && G.flags.p2_potionLicence && !G.flags.p2_bookHeart && !G._tootUsual){ tootPotionBook(()=>{ G._tootUsual=true; try{ doTalk(o,h); }finally{ G._tootUsual=false; } }); return; }   // v5.22.0 (Christopher #9): the potion book, if they ask for it - before the rumours, or he would never be asked
+  if(o.id==='bard' && G.flags.p2_heartUp && !G._bardUsual){ bardLegend(()=>{ G._bardUsual=true; try{ doTalk(o,h); }finally{ G._bardUsual=false; } }); return; }      // v5.23.0 (Christopher): once the first heart potion is drunk, he has a legend to sing - asked for before the rumours, or it never would be
+  if(o.id==='aldric' && G.flags.p2_heartUp && !G.flags.p2_aldBardTale && !G.skyLes && !G.swordTest){ G.flags.p2_aldBardTale=true;      // v5.23.0 (Christopher): his words, and the boys' (his line is over fourteen words, so it takes two boxes)
+    openDialog([{spkr:h.kind==='finn'?'Arlo':'Axel',cls:h.kind,text:'Sir Aldric! We\u2019ve made a potion to make ourselves stronger!'},
+                {spkr:'Sir Aldric',cls:'',text:'Not bad. You know I once heard the bard at the Lantern Inn'},
+                {spkr:'Sir Aldric',cls:'',text:'tell a tale of something similar.'}], ()=>{ try{ saveGame(); }catch(e){} }); return; }
   if(frTalk(o,h)) return;                              // v5.16.0 (Christopher): the forest talks
   if(o.kind==='hlape' && hlTalkNpc(o)) return;          // v5.9.10 (phone QA P1): the High Line's own, spoken to on the TALK button - hlSay() holds every line, and the ascent cue rides on hlTalkNpc exactly as before
   if(o.id==='fkprince'){
@@ -22562,7 +22571,7 @@ function gameOver(){ /* no combat in Part 1 */ }
 /* ============================================================================
    UI, DIALOGUE, RENDER, LOOP, INIT
    ============================================================================ */
-const GAME_VERSION='5.22.2';   // set this to match the Release Title on GitHub for each release
+const GAME_VERSION='5.23.0';   // set this to match the Release Title on GitHub for each release
 const el={};
 ['objText','objective','objHint','modePill','dialog','dlgSpkr','dlgText','dlgNext','toast','toastBig','toastSmall',
  'flash','filmCap','overlay','titleCard','panelCard','controlsCard','btnMenu','btnContinue','btnStart','btnPart2','btnSettings','backFromControls','chapterCard','chapterText',
@@ -22885,7 +22894,7 @@ function areaOf(name){ if(!name) return null;                             // whi
   if(name==='gateway'||name==='lantern'||name==='mossmortar'||name==='wandwhisk'||name==='visitor'||name==='gwtower'||name==='cave') return 'gateway';   // v5.17.1: the Olde Cave is the Gateway's - it had Owl Town's map and notepad
   if(name==='owltown'||name==='tootbooks') return 'owltown';
   if(name==='highline'||name==='hlground'||name==='hlcave'||name==='hlhollow'||name.indexOf('hlroom_')===0) return 'highline';   // v5.10.17: the Hollow belonged to no area - its notepad and map were the Gateway's
-  if(name==='fishlake'||name==='fishshop'||name==='sushihut'||name==='fktower') return 'fishlake';
+  if(name==='fishlake'||name==='fishshop'||name==='sushihut'||name==='fktower'||name==='witchcave') return 'fishlake';
   if(name==='highline') return 'highline';
   return null; }
 function autoOpenAreaMap(){ const na=areaOf(G.map&&G.map.name);            // just track the current area; the map no longer auto-pops on an area change (the map icon is always there to tap)
@@ -23091,6 +23100,9 @@ function itemAdd(id,delta){    // adjust the owned count (shovel is a tool, neve
   else if(id==='stamp'){ G.flags.p2_stamps=Math.max(0,(G.flags.p2_stamps||0)+delta); }
   else if(id==='skyflower'){ G.flags.p2_skyFlowers=Math.max(0,(G.flags.p2_skyFlowers||0)+delta); }
   else if(id==='apespit'){ G.flags.p2_apeSpit=Math.max(0,(G.flags.p2_apeSpit||0)+delta); }
+  else if(id==='mushroom'){ G.flags.p2_mushrooms=Math.max(0,(G.flags.p2_mushrooms||0)+delta); }      // v5.23.0: the three things for the Great Heart Potion
+  else if(id==='fireflyglow'){ G.flags.p2_fireflyGlow=Math.max(0,(G.flags.p2_fireflyGlow||0)+delta); }
+  else if(id==='morningdew'){ G.flags.p2_morningDew=Math.max(0,(G.flags.p2_morningDew||0)+delta); }
   else if(id==='owlfeather'){ G.flags.p2_owlFeather=Math.max(0,(G.flags.p2_owlFeather||0)+delta); }
   else if(id==='maki'){ G.flags.p2_maki=Math.max(0,(G.flags.p2_maki||0)+delta); }            // v5.22.0: both go into the Big Heart Potion
   else if(id==='banana'){ G.flags.p2_bananas=Math.max(0,(G.flags.p2_bananas||0)+delta); }
@@ -23125,10 +23137,15 @@ const RECIPES=[
      names no village and nobody. */
   { id:'heart', card:'p2_bookHeart', book:'The Little Book of Brews', name:'Big Heart Potion', emoji:'\u2697\uFE0F',
     desc:'Mix pond water with an owl feather, maki rolls and a banana. One extra heart each',
-    need:[ {id:'pondwater', n:1}, {id:'owlfeather', n:1}, {id:'maki', n:1}, {id:'banana', n:1} ] }
+    need:[ {id:'pondwater', n:1}, {id:'owlfeather', n:1}, {id:'maki', n:1}, {id:'banana', n:1} ] },
+  /* v5.23.0 (Christopher): the second book - the old witch's, in her cave at Fish King Lake. A FURTHER heart, out of three
+     things the boys have to catch: a giggling mushroom, a firefly's glow and a drop of morning dew. */
+  { id:'greatheart', card:'p2_bookGreat', book:'The Witch\u2019s Book of Brews', name:'Great Heart Potion', emoji:'\u2697\uFE0F',
+    desc:'Mix a giggling mushroom with firefly glow and morning dew. One more heart each',
+    need:[ {id:'mushroom', n:1}, {id:'fireflyglow', n:1}, {id:'morningdew', n:1} ] }
 ];
-const POTION_COL={ quickpower:'#5ad86a', strongpower:'#e2483a', maxpower:'#4aa8f0', heart:'#ff5f93' };   // v5.7.14: green, red, blue \u2014 the same liquid the boys hand Bramble (v5.22.0: and pink)
-const POTION_LIT={ quickpower:'#9bf0a6', strongpower:'#ff8a72', maxpower:'#9ad2ff', heart:'#ffc2d6' };
+const POTION_COL={ quickpower:'#5ad86a', strongpower:'#e2483a', maxpower:'#4aa8f0', heart:'#ff5f93', greatheart:'#b46cf0' };   // v5.7.14: green, red, blue \u2014 the same liquid the boys hand Bramble (v5.22.0: and pink)
+const POTION_LIT={ quickpower:'#9bf0a6', strongpower:'#ff8a72', maxpower:'#9ad2ff', heart:'#ffc2d6', greatheart:'#e3c4ff' };
 function potionIcon(pid){                                        // a conical flask of bubbling potion, drawn inline so the colour can vary
   const c=POTION_COL[pid]||'#5ad86a', l=POTION_LIT[pid]||'#9bf0a6';
   return '<svg viewBox="0 0 16 16" width="15" height="15" style="vertical-align:-3px" aria-hidden="true">'+
@@ -23239,7 +23256,8 @@ function bowmanBadgeIcon(lv){                                    // v5.8.6 (#11)
 const POTION_META={ quickpower:{name:'Quicker Power Potion', emoji:potionIcon('quickpower')},
                     strongpower:{name:'Stronger Power Potion', emoji:potionIcon('strongpower')},
                     maxpower:{name:'Maximum Power Potion', emoji:potionIcon('maxpower')},
-                    heart:{name:'Big Heart Potion', emoji:potionIcon('heart')} };
+                    heart:{name:'Big Heart Potion', emoji:potionIcon('heart')},
+                    greatheart:{name:'Great Heart Potion', emoji:potionIcon('greatheart')} };
 function recipeById(id){ return RECIPES.find(r=>r.id===id); }
 function hasRecipeCard(r){ return !!(G.flags && G.flags[r.card]); }
 function hasTearRecipe(){ return RECIPES.some(r=>hasRecipeCard(r) && r.need.some(ing=> ing.id==='owltears' || (ing.any&&ing.any.indexOf('owltears')>=0))); }
@@ -23270,13 +23288,13 @@ function _bramble(){ const m=G.map; return (m&&m.objects)?m.objects.find(o=>o.id
 function _pendingPotion(){ const p=G.potions||{};                                 // 5.5.9: whichever brew is waiting on Bramble
   for(const k of ['maxpower','strongpower','quickpower']) if(p[k]>0) return k; return null; }
 function potionApproved(pid){ const F=G.flags||{};                                // 5.5.9 fix: EACH brew needs its own sign-off
-  if(pid==='heart') return true;                                                   // v5.22.0: brewed by licensed potion-makers - nobody signs it off
+  if(pid==='heart' || pid==='greatheart') return true;                                                   // v5.22.0: brewed by licensed potion-makers - nobody signs it off
   pid=pid||_pendingPotion(); if(!pid) return !!F.p2_potionApproved;
   return !!(F.p2_potionOK && F.p2_potionOK[pid]); }
 function brambleApprovePotion(pid){
   if(G.brambleSeq) return;
   pid=pid||_pendingPotion()||'quickpower';
-  if(pid==='heart' || ((G.flags||{}).p2_potionOK||{})[pid]){ mortarGreet(false); return; }   // v5.22.0: one he has already passed, or never needs to - he just talks
+  if(pid==='heart' || pid==='greatheart' || ((G.flags||{}).p2_potionOK||{})[pid]){ mortarGreet(false); return; }   // v5.22.0: one he has already passed, or never needs to - he just talks
   G._potionForApproval=pid;                                           // v5.8.3: told outright, so the flask he carries is the colour they handed him
   const br=_bramble();
   if(!br){ swapRecipeToStrongPower(); return; }                         // no Bramble on this map: just do the swap
@@ -23369,23 +23387,29 @@ function swapRecipeToStrongPower(){
 }
 /* v5.22.0 (Christopher #9): THE BIG HEART POTION. The first one drunk gives each boy one more heart for good; any after
    that fills every heart they have. */
-function useHeartPotion(){ const F=G.flags; if(!(G.potions&&G.potions.heart>0)) return;
-  G.potions.heart=Math.max(0,(G.potions.heart||0)-1); const first=!F.p2_heartUp; F.p2_heartUp=true;
-  for(const x of heroes()){ if(first) x.max=Math.max(4,(x.max||3)+1); x.hearts=x.max; x.downed=false; x.downT=0;
-    try{ fxBurst(x.x+8,x.y+2,14,['#ff5f93','#ffc2d6','#ffffff'],{up:.7,grav:.02,max:40}); }catch(e){} }
+function heartMaxNow(){ const F=G.flags||{}; return 3+(F.p2_heartUp?1:0)+(F.p2_heartUp2?1:0); }      // v5.23.0: three, and one for each heart potion ever drunk
+function useHeartPotion(pid){ const F=G.flags; pid=pid||'heart'; const great=pid==='greatheart', flag=great?'p2_heartUp2':'p2_heartUp'; if(!(G.potions&&G.potions[pid]>0)) return;
+  G.potions[pid]=Math.max(0,(G.potions[pid]||0)-1); const first=!F[flag]; F[flag]=true; const n=heartMaxNow();
+  for(const x of heroes()){ if(first) x.max=Math.max(x.max||3,n); x.hearts=x.max; x.downed=false; x.downT=0;
+    try{ fxBurst(x.x+8,x.y+2,14,[POTION_COL[pid],POTION_LIT[pid],'#ffffff'],{up:.7,grav:.02,max:40}); }catch(e){} }
   try{ Sound.celebrate&&Sound.celebrate(); updateStats&&updateStats(); saveGame(); }catch(e){}
-  openDialog(first ? [{spkr:'Axel',cls:'bram',text:'An extra heart each! I feel enormous.'},{spkr:'Arlo',cls:'finn',text:'Four hearts. Lord Gargoyle will not like that.'}]
-                   : [{spkr:'Arlo',cls:'finn',text:'Every heart full again!'}]); }
+  openDialog(!first ? [{spkr:'Arlo',cls:'finn',text:'Every heart full again!'}]
+           : great ? [{spkr:'Axel',cls:'bram',text:'Five hearts! I could carry the whole forest.'}]
+                   : [{spkr:'Axel',cls:'bram',text:'An extra heart each! I feel enormous.'},{spkr:'Arlo',cls:'finn',text:'Four hearts. Lord Gargoyle will not like that.'}]); }
 /* Toot keeps the one potion book in Owl Town, and hands it over when the boys ask. */
-function tootPotionBook(usual){ const F=G.flags;
+const TOOT_BOOK_COST=10;
+function tootPotionBook(usual){ const F=G.flags;      // v5.23.0 (Christopher): he SELLS it, ten coins, and says nothing of what is in it - the boys read it from their pack
   openDialog([{spkr:'Toot',cls:'',text:'Hello again, my young friends! What can I find you?', opts:[
     {t:'Do you have a potion book?', fn:()=>{ openDialog([
         {spkr:'Toot',cls:'',text:'A potion book? I have exactly one, my dears.'},
         {spkr:'Toot',cls:'',text:'The Little Book of Brews. Do mind the sticky pages.'},
-        {spkr:'Toot',cls:'',text:'Page one is the Big Heart Potion. One extra heart each!'},
-        {spkr:'Axel',cls:'bram',text:'An extra heart? We need that!'},
-        {spkr:'Toot',cls:'',text:'It wants something from all four villages. Happy hunting!'}],
-      ()=>{ F.p2_bookHeart=true; F.canCombine=true; try{ Sound.chime&&Sound.chime(); }catch(e){} showRecipeCard('heart',()=>{ try{ checkChallengeProgress&&checkChallengeProgress(); updateStats&&updateStats(); setObjective&&setObjective(); saveGame(); }catch(e){} }); }); }},
+        {spkr:'Toot',cls:'',text:'Ten coins and it is yours.', opts:[
+          {t:'Buy it for '+TOOT_BOOK_COST+' coins', fn:()=>{
+            if((G.coins||0)<TOOT_BOOK_COST){ openDialog([{spkr:'Toot',cls:'',text:'Oh dear, not enough coins. I shall keep it for you.'}]); return; }
+            G.coins-=TOOT_BOOK_COST; F.p2_bookHeart=true; F.canCombine=true;
+            try{ Sound.coin&&Sound.coin(); checkChallengeProgress&&checkChallengeProgress(); updateStats&&updateStats(); setObjective&&setObjective(); saveGame(); }catch(e){}
+            openDialog([{spkr:'Toot',cls:'',text:'Splendid! Open it from your pack to read it.'}]); }},
+          {t:'Not today', fn:()=>{}}]}]); }},
     {t:'Just saying hello', fn:()=>{ usual&&usual(); }}]}]); }
 /* v5.22.1 (Christopher): OWL FEATHERS DRIFT DOWN IN OWL TOWN, now and then. One at a time, somewhere the boys can walk to: the
    first a little while after they arrive, the next a good while after the last was picked up or blew away, so there is one
@@ -23456,7 +23480,7 @@ function doCombine(){ const sel=packCombineSel||{};
     else if(id==='pondwater'){ G.flags.p2_flaskPond=false; G.flags.p2_hasFlask=true; }          // likewise the pond/lake-water one
     else itemAdd(id,-ing.n); }
   G.potions=G.potions||{}; G.potions[made.id]=(G.potions[made.id]||0)+1;
-  if(made.id!=='heart') G.flags.p2_potionApproved=false;                                    // brewed, but Bramble hasn't signed it off yet (v5.22.0: a book potion needs nobody's say-so)
+  if(!made.book) G.flags.p2_potionApproved=false;                                    // brewed, but Bramble hasn't signed it off yet (v5.22.0: a book potion needs nobody's say-so)
   packCombineSel={}; Sound.jingle&&Sound.jingle(); Sound.celebrate&&Sound.celebrate();
   updateStats&&updateStats(); saveGame&&saveGame(); closePack();
   const h=leadHero()||G.finn, nm=(h&&h.kind==='finn')?'Arlo':'Axel';
@@ -23518,6 +23542,9 @@ function packCatalog(){
   if((F.p2_skyFlowers||0)>0) list.push({id:'skyflower',name:'Sky Tree Flower',emoji:'\uD83C\uDF3A',n:F.p2_skyFlowers,acts:[]});
   if((F.p2_apeSpit||0)>0) list.push({id:'apespit',name:'Ape Spit',emoji:'\uD83E\uDDEA',n:F.p2_apeSpit,acts:[]});
   if(F.p2_hl_gum && !F.p2_hl_draughtItem && !F.p2_hl_draught) list.push({id:'treegum',name:'Fresh Tree Gum',emoji:'\uD83C\uDF6F',n:1,acts:[]});   // v5.12.2: Old Ben's, for Honeypaw
+  if(F.p2_mushrooms>0) list.push({id:'mushroom',name:'Giggling Mushroom',emoji:'\uD83C\uDF44',n:F.p2_mushrooms,acts:[]});      // v5.23.0
+  if(F.p2_fireflyGlow>0) list.push({id:'fireflyglow',name:'Firefly Glow',emoji:'\u2728',n:F.p2_fireflyGlow,acts:[]});
+  if(F.p2_morningDew>0) list.push({id:'morningdew',name:'Morning Dew',emoji:'\uD83D\uDCA7',n:F.p2_morningDew,acts:[]});
   if(F.p2_owlFeather>0) list.push({id:'owlfeather',name:'Owl Feather',emoji:'\uD83E\uDEB6',n:F.p2_owlFeather,acts:[]});   // v5.22.0 (#9), v5.22.1: one that drifted down in Owl Town
   if(F.p2_hasCrown) list.push({id:'crown',name:'Flower Crown',emoji:'\uD83C\uDF38',n:1,acts:['use']});   // #4 (5.5.8): USE to wear / take off
   if(F.p2_hasFlask){ if(F.p2_flaskPond) list.push({id:'pondwater',name:'Flask of Water',emoji:'\uD83D\uDCA7',n:1,acts:['use']});   // 14: filled at the Gateway pond (v5.7.12: USE it anywhere to tip out and refill)
@@ -23667,7 +23694,7 @@ function packDo(){
   if(a==='use' && id==='sketchbook'){ closePack(); DP_bookOpen(); return; }                           // v5.12.1 (Christopher #6): the sketchbook, latest page first
   if(a==='use' && id==='tridentmap'){ closePack(); openTridentMap(); return; }                        // #5: read the prince's trident map
   if(a==='use' && id.indexOf('recipe:')===0){ closePack(); showRecipeCard(id.slice(7)); return; }   // read a stored recipe card
-  if(a==='use' && id==='potion:heart'){ closePack(); useHeartPotion(); return; }                     // v5.22.0 (#9)
+  if(a==='use' && (id==='potion:heart' || id==='potion:greatheart')){ closePack(); useHeartPotion(id.slice(7)); return; }                     // v5.22.0 (#9)
   if(a==='use' && id.indexOf('potion:')===0){ closePack(); if(potionApproved(id.slice(7))) usePotionLevelUp(id.slice(7)); else potionTakeToBramble(); return; }   // drink it once Bramble has signed it off
   if(a==='use' && id.indexOf('costume:')===0){ closePack(); wearOwnedCostume(id.slice(8)); return; }   // wear a bought outfit
   if(a==='use' && id==='gwseeds'){ useGwSeeds(); return; }        // Gateway: take out the seeds to sow on mud
@@ -24945,6 +24972,7 @@ function render(){
   if(map.name.indexOf('hlroom_')===0) hlHallAway(map);      // v5.13.1 (Christopher #3): the huts empty while the village is at the Great Hall
   if(map.name==='hlroom_council'){ hlCouncilState(map); drawCouncilRoom(); }   // v64: the chamber - dais, chair, claimants and the twenty; P7 shows the ceremony three
   else if(map.name==='hlcave') drawHlCave();                 // v5.15.2
+  else if(map.name==='witchcave'){ drawHlCave(); drawWitchCave(); }      // v5.23.0: the same rock, and her things in it
   else if(map.name==='hlhollow') drawHollow();               // v5.13.0: the Founders' Hollow - floor, beds, channel, roots
   else if(map.name==='hlroom_h5'){ drawNestwarden(); hlNurseryState(map); }   // v5.10.1 (Christopher #5): the babies and their toys; v5.10.9 (#6): the hug
   else if(map.name==='hlroom_h6') hlKitchenState(map);
@@ -25053,7 +25081,7 @@ function render(){
       case 'hlapespit':drawApeSpitPool(sx,sy,o);break;
       case 'hwprop':drawHwProp(sx,sy,o);break;                 // v5.13.0: the Founders' Hollow
       case 'hwskybed':drawHwSkyBed(sx,sy,o);break;             // v5.13.0: the first Sky Tree seed, in Old Ben's garden
-      case 'stool':drawStool(sx,sy);break; case 'stage':drawStage(sx,sy,o);break; case 'tallcupboard':drawTallCupboard(sx,sy,o);break; case 'cauldron':drawCauldron(sx,sy,o);break; case 'foldcounter':drawFoldCounter(sx,sy,o);break; case 'bookshelf':drawBookshelf(sx,sy,o);break; case 'bookcupboard':drawBookcupboard(sx,sy,o);break; case 'bookbox':drawBookbox(sx,sy,o);break; case 'bookpile':drawBookpile(sx,sy,o);break; case 'hanglantern':drawHangLantern(sx,sy,o);break; case 'walllamp':drawWallLamp(sx,sy,o);break; case 'bowrack':drawBowRack(sx,sy,o);break; case 'oweartears':drawOwlTears(sx,sy,o);break; case 'owlfeather':drawOwlFeather(sx,sy,o);break; case 'bard':drawBard(sx,sy,o);break; case 'dog':drawDog((o.px!=null?Math.round(o.px):sx),(o.py!=null?Math.round(o.py):sy),o);break;
+      case 'stool':drawStool(sx,sy);break; case 'stage':drawStage(sx,sy,o);break; case 'tallcupboard':drawTallCupboard(sx,sy,o);break; case 'cauldron':drawCauldron(sx,sy,o);break; case 'foldcounter':drawFoldCounter(sx,sy,o);break; case 'bookshelf':drawBookshelf(sx,sy,o);break; case 'bookcupboard':drawBookcupboard(sx,sy,o);break; case 'bookbox':drawBookbox(sx,sy,o);break; case 'bookpile':drawBookpile(sx,sy,o);break; case 'hanglantern':drawHangLantern(sx,sy,o);break; case 'walllamp':drawWallLamp(sx,sy,o);break; case 'bowrack':drawBowRack(sx,sy,o);break; case 'witchstand':drawWitchStand(sx,sy,o);break; case 'oweartears':drawOwlTears(sx,sy,o);break; case 'owlfeather':drawOwlFeather(sx,sy,o);break; case 'bard':drawBard(sx,sy,o);break; case 'dog':drawDog((o.px!=null?Math.round(o.px):sx),(o.py!=null?Math.round(o.py):sy),o);break;
       case 'innbar':drawInnBar(sx,sy,o);break; case 'innhearth':drawInnHearth(sx,sy,o);break; case 'armchair':drawArmchair(sx,sy);break;
       case 'innrug':drawInnRug(sx,sy,o);break; case 'longtable':drawLongTable(sx,sy,o);break; case 'innbench':drawInnBench(sx,sy,o);break;
       case 'stove':drawStove(sx,sy);break; case 'worktop':drawWorktop(sx,sy,o);break;
@@ -25180,7 +25208,8 @@ function render(){
   if(map.name==='fishlake') drawLakeCritters();        // dragonflies, butterflies & birds over the lake
   drawLightWave();
   if(map.name==='hlroom_h8'){ try{ drawHlPlayOver(ctx); }catch(e){} }      // v5.14.7
-  if(map.name==='hlcave'){ try{ drawHlCaveOver(); }catch(e){} }             // v5.15.2
+  if(map.name==='hlcave' || map.name==='witchcave'){ try{ drawHlCaveOver(); }catch(e){} }             // v5.15.2
+  try{ if(map.name==='hlground'){ drawMush(ctx); drawDew(ctx); } else if(map.name==='gateway') drawFireflies(ctx); else if(map.name==='fishlake') drawWitchGleam(ctx); }catch(e){}      // v5.23.0
   if(G.hlDoor){ try{ drawHlKeyScene(ctx); }catch(e){} }                    // v5.15.0
   if(_tkAt.length){ const S=(map.name==='gwtower'||map.name==='fktower'||map.name==='hlroom_h1')?2:1;
     for(const it of list){ if(it.h&&!it.h.hidden) talkHead(it.h.x+8,it.h.y+15,28,S,1); else if(it.o&&!it.o.hidden&&(it.o.kind==='npc'||TALK_TOP[it.o.kind])) talkHead((it.o.px!=null?it.o.px:it.o.tx*TILE)+8,(it.o.py!=null?it.o.py:it.o.ty*TILE)+15,talkTop(it.o),(it.o.kind==='hlape'&&S===2)?2:1); } }
@@ -26141,6 +26170,7 @@ function loop(){
       if(G.map.name==='gateway'){ try{ updateGatewayWanderers(G.map); updateGatewayGarden(G.map); updateGatewayDeer(); }catch(e){ if(!G._gwErr){ G._gwErr=true; try{ console.error('gateway update error',e); }catch(_){} } } }
       if(G.map.name==='lantern'){ try{ updateInn(G.map); }catch(e){} }
       if(G.map.name==='mossmortar'){ try{ updateMossMortar(G.map); }catch(e){} }
+      try{ whimTick(G.map); }catch(e){}                                                                    // v5.23.0: dew, mushrooms, fireflies, and the way in to the witch's cave
       if(G.map.name==='owltown'){ try{ owlFeatherTick(G.map); }catch(e){} } else if(G._ofMap) G._ofMap=null;      // v5.22.1: a feather drifts down now and then
       if(G.map.name==='hlground'){ try{ hlGroundFrame(G.map); }catch(e){} hlBananaSpin(); }
       /* v5.10.15 (Christopher #2): the nursery's football sat where it was kicked. The ball's
@@ -26335,7 +26365,7 @@ function applySave(s){
   G.flowerCols=Array.isArray(s.flowerCols)?s.flowerCols.slice():[]; G.crops=s.crops||{}; G.potions=s.potions||{}; G.shopBought=s.shopBought||{};
   const applyH=(h,p)=>{ if(!p) return; for(const k in p) h[k]=p[k]; h.carrying=null; h.carryMap=null; };
   applyH(G.bram,s.bram); applyH(G.finn,s.finn);
-  if(G.flags.p2_heartUp) for(const h of [G.bram,G.finn]) if(h && !(h.max>=4)) h.max=4;      // v5.22.0 (#9): the Big Heart Potion's extra heart is for keeps
+  { const n=heartMaxNow(); for(const h of [G.bram,G.finn]) if(h && !(h.max>=n)) h.max=n; }      // v5.22.0 (#9): the Big Heart Potion's extra heart is for keeps
   // the game auto-saves on every screen-lock / app-switch, so a save can capture a hero mid-animation.
   // resume in a clean, controllable standing state so the boys are never frozen on Continue.
   for(const h of [G.bram,G.finn]){
@@ -30380,6 +30410,7 @@ function drawHoistHouse(){
   try{ drawHlPinned(); }catch(e){}   // v5.12.1 (Christopher #6): a drawing PINNED UP from the sketchbook, on the north wall over the bench
 }
 function buildHlRooms(){ const out={}; for(const h of HL_NODES) if(!h.lift) out['hlroom_'+h.id]=buildHlRoom(h);
+  out.witchcave=buildWitchCave();                   // v5.23.0 (Christopher): the old witch's, behind the trees on the west shore of Fish King Lake
   out.hlcave=buildHlCave();                         // v5.15.2 (Christopher): the secret one, past the west end of the old haul road
   out.hlhollow=buildHollow();                       // v5.9.9: the Wisdom Trial, under the Council tree
   out.hlroom_ben=buildBenHut();                     // v5.11.1: Old Ben's, on the forest floor
@@ -31275,6 +31306,114 @@ function frTalk(o,h){                                          // true if this t
    there is a cave under the hanging leaves, with a chest nobody has opened: fifty coins.
    ============================================================================ */
 const HLC={w:12, h:8, door:[11,4], chest:[3,3]};
+/* ============================ v5.23.0 (Christopher): THE WITCH'S CAVE, AND THREE THINGS TO CATCH ============================
+   The bard at the Lantern sings of a kind old witch of Fish King Lake once the boys have drunk the Big Heart Potion (Sir
+   Aldric points them at him). Her cave is behind the tree line on the lake's west shore: walk on into the trees at WCV.at,
+   as at the High Line's secret cave, and nothing on the lake map is changed. Her book is the Great Heart Potion. */
+const WCV={ w:12, h:8, door:[11,4], stand:[3,3], at:[4,18] };
+function buildWitchCave(){
+  const m=newMap('witchcave',WCV.w,WCV.h,'path');
+  m.rect(0,0,11,0,'wall'); m.rect(0,7,11,7,'wall'); m.rect(0,0,0,7,'wall'); m.rect(11,0,11,7,'wall'); m.rect(1,1,10,1,'wall');
+  for(const [x,y] of [[1,2],[1,5],[1,6],[2,6],[9,2],[10,2],[10,6],[5,2]]) m.set(x,y,'wall');
+  m.set(WCV.door[0],WCV.door[1],'path'); const d=addDoor(m,WCV.door[0],WCV.door[1],'fishlake',WCV.at[0],WCV.at[1]); d.exit=true; d.noDraw=true;
+  m.obj('witchstand',WCV.stand[0],WCV.stand[1],{interact:'witchBook',solid:true,baseY:(WCV.stand[1]+1)*TILE});
+  m.obj('cauldron',6,3,{solid:true,cold:true,baseY:4*TILE});
+  m.spawn.bram=tilepx(9,4); m.spawn.finn=tilepx(10,4); bakeMap(m); return m;
+}
+function witchCaveWatch(){ const F=G.flags, h=leadHero(), W=WCV; if(!h || G.state!=='play' || G.frozen || Dialogue.active || !G.maps.witchcave) return;
+  if(h.x>(W.at[0]+1.5)*TILE) G._wcArm=true;
+  const ty=(h.y+13)/TILE|0, on=h.x<=W.at[0]*TILE+6 && ty===W.at[1] && (h.inX||0)<-0.35 && G._wcArm!==false;
+  G._wcT=on?(G._wcT||0)+1:0; if(G._wcT<14) return; G._wcT=0; G._wcArm=false;
+  const go=()=>{ F.p2_witchCave=true; try{ enterDoor({to:'witchcave', sx:W.door[0]-1, sy:W.door[1]}); }catch(e){} };
+  if(F.p2_witchCave){ go(); return; }
+  openDialog([{spkr:h.kind==='finn'?'Arlo':'Axel',cls:h.kind,text:F.p2_witchLegend?'The witch\u2019s cave! The legend was true!':'Hang on, there is a secret cave!'}], go); }
+function whimGleam(g,gx,gy,T,ph){ const p=((T+(ph||0))%70)/70, a=p<0.3?Math.sin(p/0.3*Math.PI):0; if(a<=0.02) return;
+  g.save(); g.globalAlpha=a; g.fillStyle='#ffffff'; g.fillRect(gx-3,gy-0.5,6,1); g.fillRect(gx-0.5,gy-3,1,6); g.fillStyle='#fff3b0'; g.fillRect(gx-1,gy-1,2,2); g.restore(); }
+function drawWitchGleam(g){ const F=G.flags||{}; if(!F.p2_witchLegend || F.p2_witchCave) return; const T=G.time||0, x=(WCV.at[0]-1)*TILE+8, y=WCV.at[1]*TILE;      // the tree to walk into, once they know to look
+  whimGleam(g,x-2,y-6,T,0); whimGleam(g,x+4,y+4,T,35); }
+function drawWitchCave(){ const g=ctx, T=G.time||0;                 // a shelf of jars along the back wall, and a rug: somebody kind lived here
+  g.fillStyle='rgba(120,70,150,.28)'; g.beginPath(); g.ellipse(6*TILE+8,5*TILE+6,30,9,0,0,6.283); g.fill(); g.strokeStyle='rgba(230,200,255,.35)'; g.lineWidth=1; g.beginPath(); g.ellipse(6*TILE+8,5*TILE+6,24,6,0,0,6.283); g.stroke();
+  g.fillStyle='#5a4632'; g.fillRect(6*TILE+2,TILE+9,3*TILE-4,2); g.fillStyle='#6e5942'; g.fillRect(6*TILE+2,TILE+9,3*TILE-4,1);
+  const jar=['#7fd6a0','#f0b45a','#b48cf0','#6fc3e8','#f08ca0'];
+  for(let i=0;i<5;i++){ const x=6*TILE+5+i*8, y=TILE+3; g.fillStyle='rgba(235,245,255,.55)'; g.fillRect(x,y,5,6); g.fillStyle=jar[i]; g.fillRect(x,y+2+(i%2),5,4-(i%2)); g.fillStyle='#8a7654'; g.fillRect(x+1,y-1,3,1); }
+  whimGleam(g,6*TILE+8+16,TILE+4,T,20); }
+function drawWitchStand(sx,sy,o){ const g=ctx, by=sy+TILE, T=G.time||0, has=!(G.flags&&G.flags.p2_bookGreat);
+  g.fillStyle='rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(sx+8,by-1,6,2,0,0,6.283); g.fill();
+  g.fillStyle='#4e3b28'; g.fillRect(sx+7,by-10,2,9); g.fillRect(sx+4,by-2,8,2); g.fillStyle='#6e5942'; g.fillRect(sx+2,by-13,12,3); g.fillStyle='#8a7654'; g.fillRect(sx+2,by-13,12,1);
+  if(has){ g.fillStyle='#5b3a7a'; g.fillRect(sx+2,by-16,12,3); g.fillStyle='#f4ecd8'; g.fillRect(sx+3,by-17,5,3); g.fillRect(sx+8,by-17,5,3); g.fillStyle='#b9a47c'; g.fillRect(sx+7.5,by-17,1,3); whimGleam(g,sx+11,by-18,T,0); } }
+/* The bard's legend: a song, a couplet to a pair of boxes. */
+function bardLegend(usual){ const F=G.flags, B=(t)=>({spkr:'Bard',cls:'',text:t});
+  openDialog([{spkr:'Bard',cls:'',text:'Requests? I take them gladly, and then I play this one anyway. \u266A', opts:[
+    {t:'Do you know any legends?', fn:()=>{ openDialog([
+        B('A legend? Then listen, and hear my song. \u266A'),
+        B('By Fish King Lake, where the tall trees lean,'), B('lived a kind old witch whom few had seen.'),
+        B('She stirred her pot, and she brewed with care,'), B('a heart for the brave, and enough to share.'),
+        B('Her cave still hides on the western shore,'), B('where the trees stand thick, and there is no door.'),
+        B('Walk on, walk in, where the leaves hang low,'), B('and her book still waits, for those who know. \u266A')],
+      ()=>{ F.p2_witchLegend=true; try{ checkChallengeProgress&&checkChallengeProgress(); setObjective&&setObjective(); saveGame(); }catch(e){} }); }},
+    {t:'Just listening', fn:()=>{ usual&&usual(); }}]}]); }
+/* ---- three things to catch, for potion-makers only (so nothing new turns up in the middle of the trials) ---- */
+function whimOn(){ const F=G.flags||{}; return !!F.p2_potionLicence && !G.frozen && !G.skyLes && !G.hlLift && !G.hlRide; }
+function whimNear(x,y,r){ for(const h of heroes()) if(h && !h.downed && Math.hypot(h.x+8-x,h.y+10-y)<r) return h; return null; }
+function whimGot(id,label,x,y,col){ itemAdd(id,1); try{ Sound.pickup(); fxPop(x,y,'+1 '+label,col); updateStats&&updateStats(); saveGame(); }catch(e){} }
+function whimTick(m){ if(!m) return; const n=m.name;
+  if(n==='fishlake'){ witchCaveWatch(); return; }
+  if(n==='hlground'){ dewTick(m); mushTick(m); } else { if(G._dewMap) G._dewMap=null; if(G._mushMap) G._mushMap=null; }
+  if(n==='gateway') flyTick(m); }
+/* MORNING DEW: now and then a drop sparkles on one of the beds at Old Ben's (a planted one if there is one). Walk onto it. */
+const DEW={ first:[20*60,50*60], gap:[60*60,120*60], stay:120*60, reach:12 };
+function dewTick(m){ if(!whimOn()) return; const C=DEW, rnd=r=>(r[0]+Math.random()*(r[1]-r[0]))|0, d=G._dew;
+  if(G._dewMap!==m){ G._dewMap=m; if(!d) G._dewT=rnd(C.first); }
+  if(d){ const x=d.tx*TILE+8, y=d.ty*TILE+8; if(whimNear(x,y+2,C.reach)){ G._dew=null; G._dewT=rnd(C.gap); whimGot('morningdew','Morning Dew',x,y-6,'#9adfff'); return; }
+    if(--d.life<=0){ G._dew=null; G._dewT=rnd(C.gap); } return; }
+  if(--G._dewT>0) return;
+  const beds=hlBenBeds(m).concat(hlBenExtras(m)).filter(o=>o.kind==='plot'&&!o.gone), grow=beds.filter(o=>o.state!=='empty'), pool=grow.length?grow:beds;
+  if(!pool.length){ G._dewT=300; return; }
+  const o=pool[(Math.random()*pool.length)|0]; G._dew={tx:o.tx,ty:o.ty,life:C.stay}; G._dewT=rnd(C.gap); }
+function drawDew(g){ const d=G._dew; if(!d) return; const T=G.time||0, x=d.tx*TILE+8, y=d.ty*TILE+6+Math.sin(T*0.06)*0.6;
+  g.fillStyle='#9adfff'; g.beginPath(); g.moveTo(x,y-4.5); g.quadraticCurveTo(x+3.6,y+1,x,y+3); g.quadraticCurveTo(x-3.6,y+1,x,y-4.5); g.fill();
+  g.fillStyle='#e8f8ff'; g.fillRect(x-1.5,y-1,1,2); whimGleam(g,x+3,y-4,T,0); }
+/* THE MUSHROOM RING: now and then five mushrooms come up on the forest floor. One of them giggles, and hops away from
+   whichever boy comes close, a little slower than they walk. Run into it. */
+const MUSH={ first:[25*60,60*60], gap:[70*60,140*60], stay:150*60, see:4*16, scare:3*16, speed:0.8, reach:10 };
+function mushTick(m){ if(!whimOn()) return; const C=MUSH, rnd=r=>(r[0]+Math.random()*(r[1]-r[0]))|0, R=G._mush;
+  if(G._mushMap!==m){ G._mushMap=m; if(!R) G._mushT=rnd(C.first); }
+  if(R){ if(!R.caught){ mushRun(m,R); if(mushCatch(R)) return; } if(--R.life<=0){ G._mush=null; G._mushT=rnd(C.gap); } return; }
+  if(--G._mushT>0) return;
+  const t=owlFeatherSpot(m,leadHero()); if(!t){ G._mushT=120; return; }
+  G._mush={cx:t[0]*TILE+8, cy:t[1]*TILE+10, px:t[0]*TILE, py:t[1]*TILE, life:C.stay, said:false, caught:false, run:false}; G._mushT=rnd(C.gap); }
+function mushRun(m,R){ const C=MUSH; let near=null, nd=1e9; for(const h of heroes()){ if(!h||h.downed) continue; const d=Math.hypot(h.x-R.px,h.y-R.py); if(d<nd){ nd=d; near=h; } }
+  R.run=!!(near && nd<C.scare); if(!R.run) return; const a=Math.atan2(R.py-near.y,R.px-near.x);
+  for(const da of [0,0.6,-0.6,1.2,-1.2,1.9,-1.9]){ const nx=R.px+Math.cos(a+da)*C.speed, ny=R.py+Math.sin(a+da)*C.speed; if(owlFeatherOpen(m,null,nx,ny)){ R.px=nx; R.py=ny; return; } } }
+function mushCatch(R){ const C=MUSH, x=R.px+8, y=R.py+11, lead=leadHero();
+  if(!R.said && lead && Math.hypot(lead.x+8-x,lead.y+10-y)<C.see){ R.said=true; openDialog([{spkr:lead.kind==='finn'?'Arlo':'Axel',cls:lead.kind,text:'That mushroom is giggling! Quick, after it!'}]); return true; }
+  if(whimNear(x,y,C.reach)){ R.caught=true; R.life=Math.min(R.life,240); whimGot('mushroom','Giggling Mushroom',x,R.py,'#ff9ec4'); return true; }
+  return false; }
+function drawOneMush(g,x,y,cap,sc){ g.fillStyle='rgba(0,0,0,.16)'; g.beginPath(); g.ellipse(x,y+1,4*sc,1.3*sc,0,0,6.283); g.fill();
+  g.fillStyle='#f4ecd8'; g.fillRect(x-1.5*sc,y-4*sc,3*sc,5*sc); g.fillStyle=cap; g.beginPath(); g.ellipse(x,y-4*sc,4.5*sc,3*sc,0,Math.PI,6.283); g.fill(); g.fillRect(x-4.5*sc,y-4.2*sc,9*sc,1.2*sc);
+  g.fillStyle='#ffffff'; g.fillRect(x-2.5*sc,y-6*sc,1.2*sc,1.2*sc); g.fillRect(x+1.2*sc,y-5.4*sc,1.2*sc,1.2*sc); }
+function drawMush(g){ const R=G._mush; if(!R) return; const T=G.time||0;
+  for(let i=1;i<5;i++){ const a=i*1.2566-1.5708; drawOneMush(g,R.cx+Math.cos(a)*10,R.cy+Math.sin(a)*6,'#c8553d',0.8); }
+  if(R.caught) return;
+  const hop=R.run?Math.abs(Math.sin(T*0.35))*4:Math.abs(Math.sin(T*0.12))*1.2, x=R.px+8+(R.run?0:Math.sin(T*0.5)*0.7), y=R.py+13-hop;      // it shakes with giggling, and bounds when it runs
+  drawOneMush(g,x,y,'#ff7fb0',1); g.fillStyle='#3a2a2a'; g.fillRect(x-1.5,y-2.5,1,1); g.fillRect(x+0.8,y-2.5,1,1); g.fillRect(x-1,y-1,2,0.8); whimGleam(g,x+4,y-8,T,0); }
+/* FIREFLIES: a few of them over the Gateway pond, out of reach - until Arlo's light is on, when they come to him. The one
+   he touches leaves its glow and is away for a minute. */
+const FLY={ n:4, back:60*60, see:4*16, pull:6*16, reach:9, speed:0.75, shy:5*60 };
+function flyHome(m){ if(m._flyHome!==undefined) return m._flyHome; let sx=0, sy=0, n=0; for(let y=0;y<m.h;y++) for(let x=0;x<m.w;x++) if(/^(water|lake|lakedeep)$/.test(''+m.g[y][x])){ sx+=x; sy+=y; n++; }
+  return (m._flyHome=n?{x:sx/n*TILE+8,y:sy/n*TILE+8}:null); }
+function flyIdle(H,f,T){ return [H.x+Math.cos(T*0.011+f.i*1.7)*(10+f.i*4), H.y-4+Math.sin(T*0.017+f.i*2.3)*(7+f.i*2)]; }
+function flyTick(m){ if(!whimOn()) return; const C=FLY, H=flyHome(m); if(!H) return; const T=G.time||0, F=G.flags, a=G.finn, lit=!!(a && a.powT>0 && !a.downed);
+  if(!G._fly){ G._fly=[]; for(let i=0;i<C.n;i++){ const f={i,out:0}, p=flyIdle(H,f,T); f.x=p[0]; f.y=p[1]; G._fly.push(f); } }
+  if(G._flyShy>0) G._flyShy--;                                    // one caught, and the rest keep their distance for a few seconds
+  for(const f of G._fly){ const p=flyIdle(H,f,T); if(f.out>0){ if(--f.out===0){ f.x=p[0]; f.y=p[1]; } continue; }
+    const drawn=lit && !(G._flyShy>0) && Math.hypot(a.x+8-f.x,a.y+6-f.y)<C.pull, tx=drawn?a.x+8:p[0], ty=drawn?a.y+6:p[1], dx=tx-f.x, dy=ty-f.y, d=Math.hypot(dx,dy)||1, s=Math.min(d,drawn?C.speed:1.3); f.x+=dx/d*s; f.y+=dy/d*s; f.to=drawn;
+    if(drawn && Math.hypot(a.x+8-f.x,a.y+6-f.y)<C.reach){ f.out=C.back; G._flyShy=C.shy; whimGot('fireflyglow','Firefly Glow',f.x,f.y-8,'#f6ff8a'); return; } }
+  if(!F.p2_fireflySeen){ const l=leadHero(); if(l && G._fly.some(f=>!f.out && Math.hypot(l.x+8-f.x,l.y+6-f.y)<C.see)){ F.p2_fireflySeen=true; openDialog([{spkr:'Arlo',cls:'finn',text:'Fireflies! They like my light.'}]); } } }
+function drawFireflies(g){ const L=G._fly; if(!L || !whimOn()) return; const T=G.time||0;
+  for(const f of L){ if(f.out>0) continue; const tw=0.55+0.45*Math.sin(T*0.13+f.i*2.1);
+    g.fillStyle='rgba(246,255,138,'+(0.3*tw).toFixed(3)+')'; g.beginPath(); g.arc(f.x,f.y,6,0,6.283); g.fill(); g.fillStyle='rgba(255,255,170,'+(0.45*tw).toFixed(3)+')'; g.beginPath(); g.arc(f.x,f.y,3,0,6.283); g.fill();
+    g.fillStyle='rgba(250,255,190,'+(0.5+0.5*tw).toFixed(3)+')'; g.fillRect(f.x-1,f.y-1,2,2); } }
 function buildHlCave(){
   const m=newMap('hlcave',HLC.w,HLC.h,'path');
   m.rect(0,0,11,0,'wall'); m.rect(0,7,11,7,'wall'); m.rect(0,0,0,7,'wall'); m.rect(11,0,11,7,'wall'); m.rect(1,1,10,1,'wall');
