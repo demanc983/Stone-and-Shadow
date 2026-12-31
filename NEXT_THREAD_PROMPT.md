@@ -1,6 +1,6 @@
-# NEXT THREAD — Light & Stone, after v5.22.1
+# NEXT THREAD — Light & Stone, after v5.22.2
 
-Read this first, then `HANDOVER.md` (newest sections at the bottom: **v5.22.1**, **v5.22.0**, **v5.21.2**, **v5.19.2**, **v5.19.1**, **v5.15.4**, **v5.15.3**, **v5.15.2**, **v5.15.1**, **v5.15.0**, **v5.14.7**, **v5.14.6**, **v5.14.5**, **v5.14.4**, **v5.14.3**, **v5.14.2**, **v5.14.1**, **v5.14.0**, then v5.13.x and
+Read this first, then `HANDOVER.md` (newest sections at the bottom: **v5.22.2**, **v5.22.1**, **v5.22.0**, **v5.21.2**, **v5.19.2**, **v5.19.1**, **v5.15.4**, **v5.15.3**, **v5.15.2**, **v5.15.1**, **v5.15.0**, **v5.14.7**, **v5.14.6**, **v5.14.5**, **v5.14.4**, **v5.14.3**, **v5.14.2**, **v5.14.1**, **v5.14.0**, then v5.13.x and
 back). Parts 1 and 2 live on GitHub. **Part 3 is worked on from a private zip Christopher keeps** (`light-and-stone-part3.zip`; ask him for it) with its own prompt inside.
 
 ## Where everything is
@@ -66,7 +66,8 @@ Splice: replace the inner text of the ONE `<script>` containing `const GAME_VERS
 `'\n'+game.js.strip('\n')+'\n'`; then `node build_tsx.js` (reads index.html) and
 `node --check engine_check.js`.
 
-## Live build: v5.22.1 (30 Dec 2026)
+## Live build: v5.22.2 (31 Dec 2026)
+v5.22.2: the owl feather blows about in gusts, gleams, is called out by the lead boy and is caught by running into it.
 v5.22.1: owl feathers drift down at random in Owl Town; the Big Heart Potion page says "pond water".
 v5.22.0: ten changes from the first Part 3 play test (lift guards, garden a row down, the boys' own beds, Sky Whirl on runners, sword on their backs, potions GIVEN, Potion Licence, Toot's potion book and the Big Heart Potion).
 v5.21.2: Testing locked by a code; `part3.html`.

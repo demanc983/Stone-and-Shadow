@@ -1948,3 +1948,13 @@ Not done on a real iPhone. Still open: Christopher's approval of the Part 3 bann
 - **Feathers fall at random in Owl Town** (Christopher: enough for one to be found, never one always there, never several). `owlFeatherTick(m)` runs every play frame in `owltown`; leaving the map clears `G._ofMap`. `OWL_FEATHER`: first one 15 to 40 s after walking in, the next 45 to 100 s after the last was picked up or blew away, each lies 150 s. One object, reused. `owlFeatherSpot()` is a walk-outwards search from the lead boy (4 to 16 steps), so it is always somewhere they can reach, never on an object (the gateways on the map's edge are covered by their own exit objects, which is what keeps it out of them). It cannot be picked until it lands (`fall` 1 to 0, `interact` set on landing). No book or flag gates it. Nothing is saved and no builder makes it.
 - The book page says "Mix pond water with an owl feather, maki rolls and a banana. One extra heart each". No village and nobody is named (his words: just say pond water).
 - Tests: `v51014check.js` 3,119; 22 mutants labelled 5.22.1 plus the 5.22.0 feather and heart ones, all killed.
+
+## v5.22.2 (31 Dec 2026) - the wind has the feather
+Christopher: it should blow about so the boys have to catch it, the boy in front says "Look an owl feather, let's catch it!" (his words, used exactly) within a few tiles, and it gleams.
+- Once landed, `owlFeatherBlow(m,o)` moves it in gusts (`OWL_FEATHER.gust/rest/speed`, top speed 0.95 against the boys' 1.08) using `o.px/o.py`; it slides along walls and turns back in a corner (`owlFeatherOpen`), and keeps `tx/ty/baseY` in step.
+- `owlFeatherCatch(o)`: the lead boy within `see` (4 tiles) says the line once per feather (`o.said`); EITHER boy within `reach` (11px) catches it. There is no PICK any more (`pickFeather` is gone).
+- `drawOwlFeather` adds the gleam (a star that winks for the first 0.3 of every 70 frames) and lifts and tumbles the feather during a gust.
+- `owlFeatherTick` does nothing while `G.frozen` or `G.skyLes`.
+- The 5.22.1 timings (first, gap, stay) are unchanged.
+- Tests: `v51014check.js` 3,135; 33 mutants labelled 5.22.2, all killed. The suite's three 1,500-sample spot sweeps add about 8 s to a run.
+

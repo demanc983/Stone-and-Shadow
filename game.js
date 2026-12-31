@@ -18839,7 +18839,6 @@ function actionLabelFor(h){
     if(o.interact==='bin') return 'GIVE';
     if(o.interact==='hlSpitPool') return 'LOOK';   // v5.12.2 #1: the flask does the collecting
     if(o.interact==='hlEgg') return (G.flags&&G.flags.p2_hl_egg)?'LOOK':'PICK';   // v5.10.6 (Christopher #5)
-    if(o.interact==='pickFeather') return 'PICK';                                // v5.22.0 (#9)
     if(o.interact==='hlPay') return ((G.coins||0)>0)?'PAY':'LOOK';                // v5.10.9 (Christopher #7)
     if(o.interact==='hlPitchPot'||o.interact==='hlHen') return 'LOOK';   // v5.9.10 (QA M5): the pitch pot and the wild hen   // v5.9.10 (QA B1): the ape spit on the boards - it had a handler and NO BUTTON, and the potion was unreachable
     if(o.interact==='lookSword'||o.interact==='lookShelf'||o.interact==='lookBook'||o.interact==='lookJokes'||o.interact==='lookTears'||o.interact==='lookMirror'||o.interact==='lookOwl'||o.interact==='lookBookstore'||o.interact==='lookBow'||o.interact==='lookRecv') return 'LOOK';
@@ -20153,8 +20152,6 @@ function doInteract(h,o){
       return; }
     openDialog([{spkr:nm,cls:h.kind,text:'\u201c'+(o.bookText||'\u2026')+'\u201d'}]); return; }
   if(o.interact==='lookJokes'){ readJokeBook(o.bookText); return; }   // only reachable from a pre-4.9.11 save; no longer gated
-  if(o.interact==='pickFeather'){ o.gone=true; o.interact=null; G.flags.p2_owlFeather=(G.flags.p2_owlFeather||0)+1;      // v5.22.0 (#9): an owl feather for the Big Heart Potion
-    try{ Sound.pickup(); fxPop(o.tx*TILE+8,o.ty*TILE,'+1 Owl Feather','#f4ecd8'); updateStats&&updateStats(); saveGame(); }catch(e){} return; }
   if(o.interact==='lookTears'){ const nm=h.kind==='finn'?'Arlo':'Axel';
     openDialog([{spkr:nm,cls:h.kind,text:G.flags.p2_flaskTears?'The owl tears are safely in our flask now.':(G.flags.p2_hasFlask?'Shimmering owl tears! Let\u2019s USE our empty flask to catch them.':'Shimmering owl tears\u2026 if only we had something to catch them in.')}]); return; }
   if(o.interact==='bookvoucher'){ const nm=h.kind==='finn'?'Arlo':'Axel';
@@ -22542,7 +22539,7 @@ function gameOver(){ /* no combat in Part 1 */ }
 /* ============================================================================
    UI, DIALOGUE, RENDER, LOOP, INIT
    ============================================================================ */
-const GAME_VERSION='5.22.1';   // set this to match the Release Title on GitHub for each release
+const GAME_VERSION='5.22.2';   // set this to match the Release Title on GitHub for each release
 const el={};
 ['objText','objective','objHint','modePill','dialog','dlgSpkr','dlgText','dlgNext','toast','toastBig','toastSmall',
  'flash','filmCap','overlay','titleCard','panelCard','controlsCard','btnMenu','btnContinue','btnStart','btnPart2','btnSettings','backFromControls','chapterCard','chapterText',
@@ -23370,27 +23367,47 @@ function tootPotionBook(usual){ const F=G.flags;
 /* v5.22.1 (Christopher): OWL FEATHERS DRIFT DOWN IN OWL TOWN, now and then. One at a time, somewhere the boys can walk to: the
    first a little while after they arrive, the next a good while after the last was picked up or blew away, so there is one
    to be found but never one always lying there, and never two. Nothing about it is saved, and no builder makes it. */
-const OWL_FEATHER={ first:[15*60,40*60], gap:[45*60,100*60], stay:150*60, near:4, far:16 };
+/* v5.22.2 (Christopher): and the wind has it. Once down it is blown about the town in gusts, a little slower than the boys
+   walk, resting between them; it is CAUGHT by running into it, not picked. When they come within a few tiles the boy in
+   front says so (once for each feather), and it gleams so that it can be told from the snow and the flowers. */
+const OWL_FEATHER={ first:[15*60,40*60], gap:[45*60,100*60], stay:150*60, near:4, far:16, gust:[25,55], rest:[30,80], speed:[0.55,0.95], see:4*16, reach:11 };
+function owlFeatherOpen(m,o,x,y){ const tx=Math.floor((x+8)/TILE), ty=Math.floor((y+12)/TILE); return !tileBlocked(m,tx,ty) && !m.objects.some(q=>q!==o&&!q.gone&&q.tx===tx&&q.ty===ty); }
+function owlFeatherBlow(m,o){ const C=OWL_FEATHER, rnd=r=>r[0]+Math.random()*(r[1]-r[0]);
+  if(--o.gt<=0){ if(o.sp>0){ o.sp=0; o.gt=rnd(C.rest)|0; } else { o.sp=rnd(C.speed); o.ga=Math.random()*6.283; o.gt=rnd(C.gust)|0; o.g0=o.gt; } }
+  if(!(o.sp>0)) return;
+  const k=Math.sin(Math.PI*Math.min(1,Math.max(0,1-o.gt/o.g0)))*0.6+0.4, nx=o.px+Math.cos(o.ga)*o.sp*k, ny=o.py+Math.sin(o.ga)*o.sp*k;      // a gust swells and dies
+  if(owlFeatherOpen(m,o,nx,ny)){ o.px=nx; o.py=ny; } else if(owlFeatherOpen(m,o,nx,o.py)){ o.px=nx; o.ga=-o.ga; } else if(owlFeatherOpen(m,o,o.px,ny)){ o.py=ny; o.ga=Math.PI-o.ga; } else o.ga+=Math.PI;      // it slides along a wall, or turns back
+  o.tx=Math.floor((o.px+8)/TILE); o.ty=Math.floor((o.py+12)/TILE); o.baseY=o.py+15; }
+function owlFeatherCatch(o){ const C=OWL_FEATHER, cx=o.px+8, cy=o.py+11, lead=leadHero();
+  if(!o.said && lead && Math.hypot(lead.x+8-cx,lead.y+10-cy)<C.see){ o.said=true;
+    openDialog([{spkr:lead.kind==='finn'?'Arlo':'Axel',cls:lead.kind,text:'Look an owl feather, let\u2019s catch it!'}]); return true; }
+  for(const h of heroes()){ if(!h || h.downed || Math.hypot(h.x+8-cx,h.y+10-cy)>=C.reach) continue;
+    o.gone=true; G.flags.p2_owlFeather=(G.flags.p2_owlFeather||0)+1;
+    try{ Sound.pickup(); fxPop(cx,o.py,'+1 Owl Feather','#f4ecd8'); updateStats&&updateStats(); saveGame(); }catch(e){} return true; }
+  return false; }
 function owlFeatherSpot(m,h){ const C=OWL_FEATHER, sx=((h.x+8)/TILE)|0, sy=((h.y+12)/TILE)|0, seen=new Set([sx+','+sy]), q=[[sx,sy,0]], out=[];
   while(q.length){ const [x,y,d]=q.shift();
     if(d>=C.near && !m.objects.some(o=>!o.gone&&o.tx===x&&o.ty===y)) out.push([x,y]);
     if(d>=C.far) continue;
     for(const [ax,ay] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx=x+ax, ny=y+ay, k=nx+','+ny; if(seen.has(k) || tileBlocked(m,nx,ny)) continue; seen.add(k); q.push([nx,ny,d+1]); } }
   return out.length ? out[(Math.random()*out.length)|0] : null; }
-function owlFeatherTick(m){ if(!m || m.name!=='owltown') return; const C=OWL_FEATHER, rnd=r=>(r[0]+Math.random()*(r[1]-r[0]))|0;
+function owlFeatherTick(m){ if(!m || m.name!=='owltown') return; if(G.frozen || G.skyLes) return; /* not in the middle of a scene or Glide's lesson */ const C=OWL_FEATHER, rnd=r=>(r[0]+Math.random()*(r[1]-r[0]))|0;
   let o=m.objects.find(q=>q.kind==='owlfeather'); const lying=!!(o && !o.gone);
   if(G._ofMap!==m){ G._ofMap=m; if(!lying) G._ofT=rnd(C.first); }                         // just walked into town
-  if(lying){ if(o.fall>0){ o.fall=Math.max(0,o.fall-1/70); if(!o.fall) o.interact='pickFeather'; } if(--o.life<=0){ o.gone=true; G._ofT=rnd(C.gap); } return; }
+  if(lying){ if(o.fall>0) o.fall=Math.max(0,o.fall-1/70); else { owlFeatherBlow(m,o); if(owlFeatherCatch(o)) return; }
+    if(--o.life<=0){ o.gone=true; G._ofT=rnd(C.gap); } return; }
   if(--G._ofT>0) return;
   const t=owlFeatherSpot(m,leadHero()); if(!t){ G._ofT=120; return; }
   if(!o) o=m.obj('owlfeather',t[0],t[1],{solid:false});
-  o.gone=false; o.tx=t[0]; o.ty=t[1]; o.baseY=t[1]*TILE+15; o.fall=1; o.interact=null; o.life=C.stay; G._ofT=rnd(C.gap); }
+  o.gone=false; o.tx=t[0]; o.ty=t[1]; o.px=t[0]*TILE; o.py=t[1]*TILE; o.baseY=o.py+15; o.fall=1; o.interact=null; o.said=false; o.sp=0; o.gt=20; o.life=C.stay; G._ofT=rnd(C.gap); }
 function drawOwlFeather(sx,sy,o){ const g=ctx, T=(G&&G.time)||0, f=(o&&o.fall)||0; g.save();
   if(!f){ g.fillStyle='rgba(0,0,0,.16)'; g.beginPath(); g.ellipse(sx+9,sy+14,5,1.6,0,0,6.283); g.fill(); }
-  g.translate(sx+8+Math.sin(f*9)*6, sy+11-f*46+(f?0:Math.sin(T*0.07)*0.8)); g.rotate(-0.7+Math.sin(f*7)*0.5);
+  { const mv=(o&&o.sp>0&&!f)?1:0; g.translate(sx+8+Math.sin(f*9)*6, sy+11-f*46+(f?0:Math.sin(T*0.07)*0.8)-mv*(2+Math.abs(Math.sin(T*0.2))*3)); g.rotate(-0.7+Math.sin(f*7)*0.5+mv*Math.sin(T*0.25)*0.6); }      // a gust lifts and tumbles it
   g.fillStyle='#f4ecd8'; g.beginPath(); g.ellipse(0,-1,2.4,6,0,0,6.283); g.fill();
   g.fillStyle='#b9a47c'; g.beginPath(); g.ellipse(0,-5,1.6,2.2,0,0,6.283); g.fill();
-  g.fillStyle='#8a7654'; g.fillRect(-0.5,-6,1,13); g.restore(); }
+  g.fillStyle='#8a7654'; g.fillRect(-0.5,-6,1,13); g.restore();
+  { const p=(T%70)/70, a=p<0.3?Math.sin(p/0.3*Math.PI):0; if(a>0.02){ const gx=sx+8+Math.sin(f*9)*6+2, gy=sy+7-f*46;      // the gleam: a small star that winks
+      g.save(); g.globalAlpha=a; g.fillStyle='#ffffff'; g.fillRect(gx-3,gy-0.5,6,1); g.fillRect(gx-0.5,gy-3,1,6); g.fillStyle='#fff3b0'; g.fillRect(gx-1,gy-1,2,2); g.restore(); } } }
 function usePotionLevelUp(pid){ const F=G.flags; pid=pid||'quickpower';                          // drink an approved potion: the cave-style level-up cinematic
   if(!(G.potions&&G.potions[pid]>0)){ potionTakeToBramble(); return; }
   G.potions[pid]=Math.max(0,(G.potions[pid]||0)-1);
