@@ -11037,6 +11037,9 @@ let bg=null;function room(){const[o,c]=mk(RW,240+OY),{R,E}=pen(c,0,OY);
  // round floor
  for(let y=100;y<240;y++)for(let x=0;x<RW;x++){const u=(x-X0)/rad(x),v=(y-176)/62;if(y>=wb(x)&&(y<176||u*u+v*v<1.18)){const r=Math.sqrt(u*u+v*v),ring=Math.floor(r*9);R(x,y,1,1,(r*9)%1<.07?'#5b3f28':hashi(ring,Math.floor(Math.atan2(v,u)*(4+ring*2)))<.5?'#8a6438':'#94703f')}}
  for(let y=176;y<240;y++)for(let x=0;x<RW;x++){const u=(x-X0)/rad(x),v=(y-176)/62;if(u*u+v*v>=1.18)R(x,y,1,1,'#1d1310')}
+ // the ring of flagstones the rug lies on: the crown stair's stones are twenty-six of these
+ for(let y=100;y<240;y++)for(let x=0;x<RW;x++){const u=(x-X0)/rad(x),v=(y-176)/62;if(!(y>=wb(x)&&(y<176||u*u+v*v<1.18)))continue;const ex=(x-X0)/118,ey=(y-190)/43,e=Math.sqrt(ex*ex+ey*ey);if(e<.9||e>1.27)continue;const d=((Math.atan2(ey,ex)*180/Math.PI-68.5)%360+360)%360,fi=Math.floor(d/13),j=d%13;
+  R(x,y,1,1,e>1.245?'#3a3444':e>1.225?'#6f687e':j<.8||j>12.4?'#4f4960':e<1.02&&e>1?'#c9c3d6':hashi(fi,Math.floor(e*14))<.18?'#8a8398':fi%3?'#a39cb2':'#aea7bc')}
  // the great round rug: midnight blue, gold rings, a compass of feathers
  const ru=(q,k)=>E(X0,190,Math.round(118*q),Math.round(43*q),k);ru(1,'#1c1622');ru(.985,'#d0a648');ru(.955,'#6e2434');ru(.86,'#d0a648');ru(.84,'#8a3040');ru(.6,'#c79a5c');ru(.585,'#6e2434');for(let i=0;i<32;i++){const a=i/32*6.283;R(X0+Math.cos(a)*107-1,190+Math.sin(a)*39,3,1,'#e8c878')}for(let i=0;i<20;i++){const a=i/20*6.283;for(let q=.62;q<.8;q+=.03)R(X0+Math.cos(a)*118*q,190+Math.sin(a)*43*q,2,1,'#c06a5c')}
  return o}
@@ -11074,7 +11077,7 @@ const up1=i=>{const u=(mend-i/NS*.74)/.26;return u<0?0:u>1?1:u*u*(3-2*u)};
 const slab=(c,x,y,w,gl,i)=>{const{R}=pen(c,x,y),h=w>>1;if(gl>0){c.save();c.globalAlpha*=gl;R(-h-2,-4,w+4,9,'#3f7fa8');R(-h-1,-5,w+2,11,'#3f7fa8');R(-h-1,-4,w+2,9,'#9fe4ff');c.restore()}
  R(-h,-3,w,4,i%3?'#aaa3b8':'#b6afc2');R(-h+1,-4,w-2,1,'#ddd7e6');R(-h,-3,1,3,'#d0cada');R(-h,1,w,3,'#6f687e');R(-h+1,4,w-2,1,'#3a3444');R(h-1-(w%2?0:1),-2,1,3,'#8a8398');const q=Math.floor(hashi(i,3)*(w-7));R(-h+2+q,-2,3,1,'#8a8398');R(-h+4+q,-1,2,1,'#8a8398');if(i%4===1){R(-h+1,-4,4,1,'#6f9a54');R(-h,-3,2,2,'#5d8547')}if(i%5===2)R(h-5,1,3,1,'#6f9a54')};
 // flush with the floor, or the hollow it leaves behind
-const flat=(c,S,i,u)=>{const{R}=pen(c,S.gx,S.gy),h=S.w>>1;if(u>0){R(-h,-2,S.w,5,'#1a100a');R(-h,-2,S.w,1,'#4a301c');R(-h+1,-1,S.w-2,1,'#0c0706');return}c.save();c.globalAlpha=ease(shine);const g=.6+.4*Math.sin(t/16+i*.7);R(-h-1,-3,S.w+2,7,'#3f7fa8');R(-h,-2,S.w,5,'#a49db2');R(-h,-2,S.w,1,'#ddd7e6');R(-h,2,S.w,1,'#6f687e');c.globalAlpha*=.35*g;R(-h,-2,S.w,5,'#9fe4ff');c.restore()};
+const flat=(c,S,i,u)=>{const{R}=pen(c,S.gx,S.gy),h=S.w>>1;if(u>0){R(-h,-2,S.w,5,'#2b2636');R(-h,-2,S.w,1,'#1a1622');R(-h,-1,1,4,'#1a1622');R(-h+1,2,S.w-1,1,'#4f4960');return}c.save();c.globalAlpha=ease(shine);const g=.6+.4*Math.sin(t/16+i*.7);R(-h-1,-3,S.w+2,7,'#3f7fa8');R(-h,-2,S.w,5,'#a49db2');R(-h,-2,S.w,1,'#ddd7e6');R(-h,2,S.w,1,'#6f687e');c.globalAlpha*=.35*g;R(-h,-2,S.w,5,'#9fe4ff');c.restore()};
 const floorStones=(c,back)=>{if(shine>0)ST.forEach((S,i)=>{if(S.back===back)flat(c,S,i,up1(i))})};
 const airStones=c=>{ST.forEach((S,i)=>{const u=up1(i);if(u<=0)return;const e=u,x=S.gx+(S.x-S.gx)*e,y=S.gy+(S.y-S.gy)*e+(u<1?Math.sin(t/3+i)*.8:Math.round(Math.sin(t/45+i*.6)*.6)),r=O().done?((t/5-i)%(NS+14)):-1;c.save();if(S.f>.84)c.globalAlpha=Math.max(.12,1-(S.f-.84)*5.4);if(S.z<120&&u>.3){c.save();c.globalAlpha=.16*(1-S.z/140);c.fillStyle='#000';c.beginPath();c.ellipse(S.x,S.y+S.z,S.w/2,2.5,0,0,7);c.fill();c.restore()}slab(c,x,y,S.w,u<1?.95:r>=0&&r<3?.8-r*.2:.22,i);c.restore()})};
 // where a boy is on the climb: m counts steps, below 0 he is still walking to the first one
@@ -11122,7 +11125,7 @@ const B=[
 ['','',{lit:1,ring:1,done:1,climb:1,auto:400}],
 ['','',{lit:1,ring:1,done:1,climb:2,end:1}]];
 let bt=0,ct=0,n=0,hold=0,holding=false,shine=0,mend=0,lamp=1,tale=0,day=1,cam=0,zoom=0;const O=()=>B[n][2]||{};const bp={lx:144,ly:206,ax:176,ay:208};
-const PUT=o=>{hold=0;if(o.arrive)ct=0;if(o.lit)shine=1;else if(!o.hold)shine=0;if(o.done)mend=1};const CANGO=(k,x,y)=>{const X=(k==='a'?bp.lx:bp.ax)+x,Y=(k==='a'?bp.ly:bp.ay)+y;return((X-160)/112)**2+((Y-192)/38)**2<1&&Y>172};
+const PUT=o=>{hold=0;if(o.arrive)ct=0;if(o.lit)shine=1;else if(!o.hold)shine=0;if(o.done)mend=1};const CANGO=(k,x,y)=>{const X=(k==='a'?bp.lx:bp.ax)+x,Y=(k==='a'?bp.ly:bp.ay)+y;return((X-160)/136)**2+((Y-190)/47)**2<1&&Y>172&&Y<234};
 // ==== joins the picture-by-picture scenes to the game's own controls
 const HK={glow:'a',shine:'a',solid:'a',wake:'a',stone:'x',toss:'x',find:'x'},HT={glow:'Press POWER to use your amulet',shine:'Press WAVE to push the light out',solid:'HOLD POWER to send out a Light Wave',wake:'HOLD POWER to send out a Light Wave',stone:'Press CALL to ask the stones',toss:'HOLD POWER to throw them',find:'HOLD POWER to call the stone'},NMX={a:'Arlo',x:'Axel'};
 let lead='a',phase='',pt=0,van2=0,big2=0,hcd=0,wv2=0,ended=0;let glo=0,gle=0,glt=0;const W2={a:[0,0],x:[0,0]};
