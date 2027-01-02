@@ -1,6 +1,6 @@
-# NEXT THREAD — Light & Stone, after v5.23.0
+# NEXT THREAD — Light & Stone, after v5.24.0
 
-Read this first, then `HANDOVER.md` (newest sections at the bottom: **v5.23.0**, **v5.22.2**, **v5.22.1**, **v5.22.0**, **v5.21.2**, **v5.19.2**, **v5.19.1**, **v5.15.4**, **v5.15.3**, **v5.15.2**, **v5.15.1**, **v5.15.0**, **v5.14.7**, **v5.14.6**, **v5.14.5**, **v5.14.4**, **v5.14.3**, **v5.14.2**, **v5.14.1**, **v5.14.0**, then v5.13.x and
+Read this first, then `HANDOVER.md` (newest sections at the bottom: **v5.24.0**, **v5.23.0**, **v5.22.2**, **v5.22.1**, **v5.22.0**, **v5.21.2**, **v5.19.2**, **v5.19.1**, **v5.15.4**, **v5.15.3**, **v5.15.2**, **v5.15.1**, **v5.15.0**, **v5.14.7**, **v5.14.6**, **v5.14.5**, **v5.14.4**, **v5.14.3**, **v5.14.2**, **v5.14.1**, **v5.14.0**, then v5.13.x and
 back). Parts 1 and 2 live on GitHub. **Part 3 is worked on from a private zip Christopher keeps** (`light-and-stone-part3.zip`; ask him for it) with its own prompt inside.
 
 ## Where everything is
@@ -66,7 +66,9 @@ Splice: replace the inner text of the ONE `<script>` containing `const GAME_VERS
 `'\n'+game.js.strip('\n')+'\n'`; then `node build_tsx.js` (reads index.html) and
 `node --check engine_check.js`.
 
-## Live build: v5.23.0 (31 Dec 2026)
+## Live build: v5.24.0 (2 Jan 2027)
+v5.24.0: sideways on a phone the buttons clear the picture and the coin, map, backpack and notepad sit in the side panel; unseen Arlo can LOOK at a deer; beds with nothing to do give no button; Slip always has a puddle; the road ambush falls halfway along the last stretch of road. Part 3 test page rebuilt with his twenty points (see the Part 3 handover).
+
 v5.23.0: the witch's cave at Fish King Lake, the bard's legend, the Great Heart Potion (five hearts), Toot sells his book for 10 coins, books are read from the pack, and morning dew, a giggling mushroom ring and fireflies to catch.
 v5.22.2: the owl feather blows about in gusts, gleams, is called out by the lead boy and is caught by running into it.
 v5.22.1: owl feathers drift down at random in Owl Town; the Big Heart Potion page says "pond water".

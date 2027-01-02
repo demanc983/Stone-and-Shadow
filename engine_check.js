@@ -2905,6 +2905,13 @@ function updateGatewayDeer(){                              // a stag and a doe g
     }
   }
 }
+/* v5.24.0 (Christopher): while he is unseen Arlo can walk right up to one, and LOOK at it */
+const DEER_LOOK=30;
+function deerLookNear(h){ if(!h || h.kind!=='finn' || !h.invisible || h.downed || !G.map || G.map.name!=='gateway' || !G._deer) return null;
+  let best=null, bd=DEER_LOOK; for(const d of G._deer){ if(d.st!=='walk'&&d.st!=='graze') continue; const dd=Math.hypot((h.x+8)-d.x,(h.y+8)-d.y); if(dd<bd){ bd=dd; best=d; } }
+  return best; }
+function deerLook(d){ d.st='graze'; d.gz=Math.max(d.gz||0,240); d.walking=false;      // it goes on grazing while he looks
+  openDialog([{spkr:'Arlo',cls:'finn',text:'Wow, it\u2019s majestic!'}]); }
 function drawGatewayDeer(){
   if(!G._deer) return; const T=(G&&G.time)||0;
   for(const d of G._deer){
@@ -10318,6 +10325,7 @@ function hlSlipLeave(after){
 function drawSlipShowered(sx,sy,o){
   /* v5.10.13 (Christopher): Slip, wearing the Pike Prince's portable shower - a little rose on a
      stalk over her head, raining on her the whole time, because a fish out of water needs one */
+  slipPuddle(sx+8, sy+TILE-0.5, (o&&o.showerT!=null)?o.showerT:((G&&G.time)||0));      // v5.24.0 (Christopher): always, wherever she stands or walks
   drawSlip(sx,sy,o);
   /* v5.12.2 (Christopher #2): the rose sits HIGHER - clear above her head, where a shower goes,
      on a taller stalk - and the water is a proper animated fall: eight drops on their own
@@ -10334,8 +10342,13 @@ function drawSlipShowered(sx,sy,o){
   for(let i=0;i<8;i++){ const ph=((T*0.45)+i*1.7)%fall; g.fillRect(cx-4.5+i*1.25, top+1+ph, 1, 2.2); }   // the drops, falling
   g.fillStyle='rgba(190,225,255,.75)';
   for(let i=0;i<3;i++){ const k=((T*0.25)+i*2.3)%6; g.fillRect(cx-5+i*4+k*0.3, headTop-1-k*0.5, 1, 1); }   // the splash off her head
-  g.fillStyle='rgba(150,205,255,.35)'; g.fillRect(cx-5, sy+TILE-1, 10, 1);      // and the wet boards under her
 }
+const SLIP_PUDDLE={rx:8.5,ry:2.8};
+function slipPuddle(cx,y,T){ const g=ctx, P=SLIP_PUDDLE, r=((T*0.05)%1+1)%1; g.save();
+  g.fillStyle='rgba(120,185,240,.55)'; g.beginPath(); g.ellipse(cx,y,P.rx,P.ry,0,0,6.283); g.fill();                  // the water
+  g.fillStyle='rgba(196,228,255,.6)'; g.beginPath(); g.ellipse(cx-1.5,y-0.5,P.rx*0.5,P.ry*0.42,0,0,6.283); g.fill();  // the shine on it
+  g.strokeStyle='rgba(222,240,255,'+(0.75*(1-r)).toFixed(3)+')'; g.lineWidth=0.8; g.beginPath(); g.ellipse(cx,y,2+r*(P.rx-2.5),0.7+r*(P.ry-1),0,0,6.283); g.stroke();   // a ring, as each drop lands
+  g.restore(); }
 function lxNpcHere(){
   /* whoever the lead boy is stood beside: the nearest solid within arm's reach of his feet */
   if(!LXM || !LXM.solids || LX_MAP!=='village') return null;
@@ -18763,6 +18776,7 @@ function actionLabelFor(h){
   { const q=hlSkyTouch(h); if(q) return q.act; }                                        // v5.15.2: the seed, in one of Old Ben's beds
   if(!h) return 'ACT';
   if(hlLsDoorHeld()) return '';                                   // the door waits for Longsight
+  if(deerLookNear(h)) return 'LOOK';                              // v5.24.0
   /* v5.8.7 (#15): the Seal challenge. The button used to stay hidden until POWER was pressed,
      because nothing here claimed it - so the sword had no button the moment the crates flew. */
   if(G.swing) return (G.swing.ph==='ready'||G.swing.ph==='go'||G.swing.ph==='move') ? 'TAP' : '';   // v5.12.3b: the bars - the button is the tap, and it must be THERE
@@ -18880,8 +18894,8 @@ function actionLabelFor(h){
     if(o.interact==='getcan') return o.held?'ACT':((allotmentNoPlant()&&allotmentNoWater())?'':'CAN');
     if(o.interact==='plot'){
       if(o.state==='grown') return 'PICK';
-      if(o.state==='empty') return h.seeds>0?'PLANT':'ACT';
-      if(o.state==='seeded') return h.can?'WATER':'ACT';
+      if(o.state==='empty') return h.seeds>0?'PLANT':'';        // v5.24.0 (Christopher): nothing to do, so no button
+      if(o.state==='seeded') return h.can?'WATER':'';
       return '';                                                 // a shoot still growing \u2014 nothing to do here
     }
     if(o.interact==='pickflower') return o.take?'TAKE':'PICK';
@@ -19271,6 +19285,7 @@ function onAction(h){
   if(h.downed) return;
   if(hlSkyBedAct(h)) return;                              // v5.15.2
   if(G.arrival) return;                                 // the boys are on rails during the arrival cutscene
+  { const dr=deerLookNear(h); if(dr){ deerLook(dr); return; } }   // v5.24.0
   if(h.hen){ hlFarmHenPutDown(h); return; }             // v5.12.3b (Christopher): the hen goes down where he faces
   if(G.mapName==='hlroom_h3'){ const fh=hlFarmHenNear(h); if(fh){ hlFarmHenPickUp(h,fh); return; } }
   if(G.spitGauge){ spitLaunch(); return; }              // v5.9.14 (Christopher #12): the running needle owns the button
@@ -22547,7 +22562,7 @@ function gameOver(){ /* no combat in Part 1 */ }
 /* ============================================================================
    UI, DIALOGUE, RENDER, LOOP, INIT
    ============================================================================ */
-const GAME_VERSION='5.23.0';   // set this to match the Release Title on GitHub for each release
+const GAME_VERSION='5.24.0';   // set this to match the Release Title on GitHub for each release
 const el={};
 ['objText','objective','objHint','modePill','dialog','dlgSpkr','dlgText','dlgNext','toast','toastBig','toastSmall',
  'flash','filmCap','overlay','titleCard','panelCard','controlsCard','btnMenu','btnContinue','btnStart','btnPart2','btnSettings','backFromControls','chapterCard','chapterText',
@@ -32469,16 +32484,16 @@ const OW=(function(){
     // v5.1.1: labels are no longer baked in — drawn crisp in screen space in render()
     return d; }
   /* ---- runtime state ---- */
-  let baked=null, mode='idle', cur=0, fromN=0, toN=0, p=0, plan=[], dest=0, distAcc=0, faceLeft=true, lastT=0, arrivedFrom=null, banner=null;
+  let baked=null, mode='idle', cur=0, fromN=0, toN=0, p=0, plan=[], dest=0, distAcc=0, faceLeft=true, lastT=0, arrivedFrom=null, banner=null, mid=null, midAsked=false;
   function ensure(){ if(baked) return true;
     try{ const c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
       const d=bakePixels(); const img=new ImageData(d,W,H); g.putImageData(img,0,0); baked=c; return true;
     }catch(e){ baked=null; return false; } }
   function seen(id){ return !!(G&&G.flags&&G.flags['p2_seen_'+id]); }
   function dragonLocked(){ return !(seen('owltown')&&seen('highline')&&seen('fishlake')); }
-  function enter(nodeId){ ensure(); mode='idle'; cur=IDXo[nodeId]!=null?IDXo[nodeId]:IDXo.gateway; dest=cur; plan=[]; banner=null; lastT=0;
+  function enter(nodeId){ ensure(); mid=null; midAsked=false; mode='idle'; cur=IDXo[nodeId]!=null?IDXo[nodeId]:IDXo.gateway; dest=cur; plan=[]; banner=null; lastT=0;
     G.owNode=NODES[cur].id; G.state='overworld'; if(G.flags) G.flags['p2_seen_'+NODES[cur].id]=true; }
-  function boyPos(){ if(mode==='idle'){ const n=NODES[cur]; return {x:n.x,y:n.y}; } const a=NODES[fromN],b=NODES[toN]; return {x:a.x+(b.x-a.x)*p,y:a.y+(b.y-a.y)*p}; }
+  function boyPos(){ if(mid) return {x:mid.x,y:mid.y}; if(mode==='idle'){ const n=NODES[cur]; return {x:n.x,y:n.y}; } const a=NODES[fromN],b=NODES[toN]; return {x:a.x+(b.x-a.x)*p,y:a.y+(b.y-a.y)*p}; }
   function showBanner(t1,t2){ banner={t1,t2,until:performance.now()+2800}; }
   function highOpen(){ const F=(G&&G.flags)||{}; return !!F.p2_ot_westOpen; }   // v5.17.0 (Christopher): the road is OPEN, to everybody - the West Gate is its only lock
   function goTo(dst){
@@ -32494,24 +32509,32 @@ const OW=(function(){
     if(!isFinite(pathTo((mode==='idle')?cur:toN,dst).cost)){
       openDialog([{spkr:NODES[dst].name,cls:'',text:'There\u2019s no way through just yet.'}]); return; }
     if(mode==='idle'){ if(dst===cur){ arrive(); return; } const {path}=pathTo(cur,dst); if(path.length<2)return;
-      fromN=path[0]; toN=path[1]; p=0; plan=path.slice(2); dest=dst; mode='move'; banner=null; }
+      fromN=path[0]; toN=path[1]; p=0; plan=path.slice(2); dest=dst; mode='move'; banner=null; mid=null; midAsked=false; }
     else { if(dst===dest)return; const contP=pathTo(toN,dst),revP=pathTo(fromN,dst),len=DIST(fromN,toN);
       if((1-p)*len+contP.cost <= p*len+revP.cost){ plan=contP.path.slice(1); dest=dst; }
       else { const nf=toN,nt=fromN; p=1-p; fromN=nf; toN=nt; plan=revP.path.slice(1); dest=dst; } banner=null; } }
+  /* v5.24.0 (Christopher): the raid falls on the boys about HALFWAY along the last stretch of road, so its card comes up
+     while the two little figures are still out in the forest, not once they are stood on the town. It is asked once a
+     trip, at the halfway mark. The trip is ended first, exactly as an arrival ends it - the boys DO finish at that town,
+     win or retreat - and `mid` keeps the figures drawn where they were caught for as long as the map is still showing.
+     v5.8.7: Rusty warns them the roads are thick with raiding parties, so the FIRST trip after the West Gate opens is
+     certain. p2_ambFirstDue is a save flag, so it survives a reload and is spent exactly once; after that it is the
+     usual one-in-three. */
+  const MID_AT=0.5, MID_HOLD=120;
+  function midHold(){ const bp=boyPos(), n=NODES[toN]; mid={x:bp.x,y:bp.y,t:MID_HOLD}; mode='idle'; cur=toN; fromN=toN; p=0; plan=[]; arrivedFrom=null;
+    if(G.flags) G.flags['p2_seen_'+n.id]=true; G.owNode=n.id; G._owFrom=(NODES[fromN]&&NODES[fromN].id)||null; }
+  function roadAmbush(){ const cur_=toN, from=fromN, n=NODES[cur_];
+    const enterable=(n.id==='gateway'||n.id==='owltown'||(n.id==='fishlake'&&lakeBuilt())||(n.id==='highline'&&highOpen()));
+    const F_=G.flags||{};
+    const ambDue = !!F_._devAmbushAlways || !!F_.p2_ambFirstDue || Math.random()<0.30;
+    if(enterable && ambReady() && NODES[from] && from!==cur_ && ambDue){   // v5.7.2/5.7.4: a forest-road ambush
+      if(F_.p2_ambFirstDue){ F_.p2_ambFirstDue=false; try{ saveGame&&saveGame(); }catch(e){} }
+      const a=NODES[from], b=NODES[cur_], dx=b.x-a.x, dy=b.y-a.y;
+      const dir = Math.abs(dx)>=Math.abs(dy) ? (dx<0?'w':'e') : (dy<0?'n':'s');
+      midHold(); ambStart(dir, n.id, (NODES[from]&&NODES[from].id)||null); return true; }   // v5.8.7: pass the origin, for a retreat
+    return false; }
   function arrive(){ const n=NODES[cur]; if(G.flags) G.flags['p2_seen_'+n.id]=true; G.owNode=n.id;
     G._owFrom=(NODES[fromN]&&NODES[fromN].id)||null;                          // v5.6.1: which road brought them here
-    { const enterable=(n.id==='gateway'||n.id==='owltown'||(n.id==='fishlake'&&lakeBuilt())||(n.id==='highline'&&highOpen()));
-      const from=(arrivedFrom!=null)?arrivedFrom:fromN;                              // v5.7.4: the node they actually set out from
-      /* v5.8.7: Rusty warns them the roads are thick with raiding parties, so the FIRST trip
-         after the West Gate opens is certain. p2_ambFirstDue is a save flag, so it survives a
-         reload and is spent exactly once; after that it is the usual one-in-three. */
-      const F_=G.flags||{};
-      const ambDue = !!F_._devAmbushAlways || !!F_.p2_ambFirstDue || Math.random()<0.30;
-      if(enterable && ambReady() && NODES[from] && from!==cur && ambDue){   // v5.7.2/5.7.4: a forest-road ambush
-        if(F_.p2_ambFirstDue){ F_.p2_ambFirstDue=false; try{ saveGame&&saveGame(); }catch(e){} }
-        const a=NODES[from], b=NODES[cur], dx=b.x-a.x, dy=b.y-a.y;
-        const dir = Math.abs(dx)>=Math.abs(dy) ? (dx<0?'w':'e') : (dy<0?'n':'s');
-        arrivedFrom=null; ambStart(dir, n.id, (NODES[from]&&NODES[from].id)||null); return; } }   // v5.8.7: pass the origin, for a retreat
     if(n.id==='gateway'){ enterArea('gateway'); return; }
     if(n.id==='owltown'){ enterArea('owltown'); return; }
     if(n.id==='highline'){ if(highOpen()){ enterArea('highline'); return; }
@@ -32550,7 +32573,9 @@ const OW=(function(){
   function update(){ const now=performance.now(); if(!lastT)lastT=now; const dt=Math.min(0.05,(now-lastT)/1000); lastT=now;
     if(mode==='move'){ const len=DIST(fromN,toN)||1; p+=SPEED*dt/len; distAcc+=SPEED*dt;
       const a=NODES[fromN],b=NODES[toN]; if(Math.abs(b.x-a.x)>0.4) faceLeft=(b.x-a.x)<0;
+      if(!plan.length && !midAsked && p>=MID_AT && p<1){ midAsked=true; if(roadAmbush()) return; }      // v5.24.0
       if(p>=1){ const _pf=fromN; p=0; fromN=toN; if(plan.length){ toN=plan.shift(); } else { mode='idle'; cur=toN; arrivedFrom=_pf; arrive(); } } }
+    if(mid && --mid.t<=0) mid=null;                                                                     // v5.24.0: the map is still up long after the card should have covered it - let them stand on the town
     if(banner && now>banner.until) banner=null; }
   function miniBoy(sx,sy,S,kit,fl,fr){ const P=(dx,dy,w,h,col)=>{ ctx.fillStyle=col; ctx.fillRect(sx+(fl?-(dx+w):dx)*S, sy+dy*S, w*S, h*S); };
     ctx.fillStyle='rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(sx+0.5*S, sy+3.4*S, 2.2*S, 1.0*S, 0,0,7); ctx.fill();
@@ -32609,7 +32634,7 @@ const OW=(function(){
       const dx=bx-n.x,dy=by-(n.y-4),d2=dx*dx+dy*dy; if(d2<bd){bd=d2;best=i;} }
     if(best>=0) goTo(best); }
   return { enter, update, render, tap, ensure, goTo, pathTo, dragonLocked, enterArea, IDX:IDXo, NODES,
-    _state(){ return {mode,cur,dest,plan:plan.slice(),p:+p.toFixed(3)}; } };
+    _state(){ return {mode,cur,dest,plan:plan.slice(),p:+p.toFixed(3),mid:mid?{x:mid.x,y:mid.y,t:mid.t}:null,asked:midAsked,bp:boyPos()}; } };
 })();
 /* Each town gate points at a realm. Walk out of it and the boys set off for that realm on their own —
    the player can still tap any other node on the forest map to change their minds mid-stride. */
@@ -34110,6 +34135,10 @@ function showEnd(title,sub,btnLabel){
 function hideEnd(){ const c=document.getElementById('endCard'); if(c)c.style.display='none'; { const cf=document.getElementById('endConfetti'); if(cf&&cf.remove) cf.remove(); } const _t=document.querySelector('.tablet'); if(_t)_t.style.display='none'; el.overlay.classList.add('hidden'); el.titleCard.style.display=''; { const tr=document.getElementById('topRight'); if(tr) tr.style.display=''; } }
 
 /* ---- canvas fit (portrait fits the scene; landscape fills the screen, recomputed on rotate) ---- */
+/* v5.24.0 (Christopher): sideways on a phone the picture is 4:3 in the middle and there is a dark panel either side of it.
+   The buttons and the icons belong IN the right-hand panel, so the stylesheet is told how wide that panel is. */
+const SIDE_ROOM=126;                                   // three icons in a row, and a little air
+function sidePanelW(vw,vh){ return Math.max(0,(vw-vh*4/3)/2); }
 function fitCanvas(){
   const coarse = ('ontouchstart' in window) || (navigator.maxTouchPoints>0);
   const vw=window.innerWidth, vh=window.innerHeight;
@@ -34118,11 +34147,12 @@ function fitCanvas(){
     // landscape on a phone/tablet: CSS (object-fit:contain) scales the whole scene to fit the screen,
     // with the d-pad, buttons and dialogue floating over it. Nothing is cropped (side bars if very wide).
     document.body.classList.add('landFill');
+    { const sw=sidePanelW(vw,vh); document.body.style.setProperty('--sideW',sw.toFixed(1)+'px'); document.body.classList.toggle('sideRoom',sw>=SIDE_ROOM); }   // v5.24.0
     document.body.classList.remove('hudBand');   // the canvas fills the view: no dead band, so the icons go back to the corner column
     canvas.style.width=''; canvas.style.height='';
     return;
   }
-  document.body.classList.remove('landFill');
+  document.body.classList.remove('landFill'); document.body.classList.remove('sideRoom');
   const hud=document.getElementById('hud');
   const hudH = (hud && document.body.classList.contains('playing')) ? hud.offsetHeight : 0;
   // portrait keeps a control band under the scene

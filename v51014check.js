@@ -4213,5 +4213,87 @@ console.log('--- v5.15.1 ---');
     Math.random=rr; }
   global.setTimeout=rt; T.G.state='play'; T.G.frozen=false; }
 
+/* ============================ v5.24.0: sideways buttons, the deer, idle beds, Slip's puddle, and the raid halfway along the road ============================ */
+{ let F; const flush=()=>{ let n=0; while(T.G.state==='dialog'&&n++<60) T.Dialogue.advance(); if(T.Dialogue.active) T.Dialogue.close(); T.G.state='play'; };
+  const rt=global.setTimeout, q=[]; global.setTimeout=(f)=>{ q.push(f); return 0; }; const run=()=>{ let n=0; while(q.length&&n++<40) q.shift()(); };
+  const DOC=(fn)=>{ const R=[]; global.__REC=R; try{ fn(); }catch(e){ R.push(['ERR',String(e)]); } global.__REC=null; return R; };
+  const pagesNow=()=>T.Dialogue.active?T.Dialogue.pages.slice():[];
+  const start=()=>{ T.startGame(2); run(); T.devJumpLessons(); run(); if(T.Dialogue.active) flush(); F=T.G.flags; const v=T.Input.touch.vec; v.x=0; v.y=0; };
+  const at=(m,x,y)=>{ T.setLXM(null); T.G.map=T.G.maps[m]; T.G.mapName=m; T.G.state='play'; T.G.frozen=false; T.Dialogue.active=false; T.G.active='finn'; const h=T.G.finn; h.x=x*16; h.y=y*16; h.invisible=false; h.seeds=0; h.can=false; h.powT=0; T.G.bram.x=h.x+16; T.G.bram.y=h.y; T.skyClear(); return h; };
+  start();
+  /* ---- 17: a bed with nothing to do on it has no button ---- */
+  { let beds=0, bad=[]; for(const mn of Object.keys(T.G.maps)){ const m=T.G.maps[mn]; if(!m||!m.objects) continue; const pl=m.objects.filter(o=>o.interact==='plot'&&!o.gone); if(!pl.length) continue;
+      for(const o of pl){ const st0=o.state, cr=o.crop; o.state='empty'; o.crop=null; const h=at(mn,o.tx,o.ty); h.dir='down'; beds++; const l0=T.actionLabelFor(h); o.state='seeded'; const l1=T.actionLabelFor(h); if(l0==='ACT'||l1==='ACT') bad.push(mn+':'+o.tx+','+o.ty+':'+l0+'/'+l1); o.state=st0; o.crop=cr; } }
+    ok(beds>=20 && !bad.length, 'V524 BED: no bed anywhere in the game offers a bare ACT ('+beds+' beds; '+bad.slice(0,4).join(' ')+')');
+    const gw=T.G.maps.gateway, o=gw.objects.find(x=>x.interact==='plot'&&x.gw&&!gw.objects.some(f=>f.interact==='pickflower'&&!f.gone&&Math.abs(f.tx-x.tx)<=2&&Math.abs(f.ty-x.ty)<=2)); const all=gw.objects.filter(x=>x.interact==='plot'), sv=all.map(x=>[x.state,x.crop]); all.forEach(x=>{ x.state='empty'; x.crop=null; }); const h=at('gateway',o.tx,o.ty); const s0=o.state, c0=o.crop;
+    { const l=T.actionLabelFor(h); ok(l==='', 'V524 BED: the Gateway mud patch, empty-handed: no button ('+l+')'); } h.seeds=3; ok(T.actionLabelFor(h)==='PLANT', 'V524 BED: ...with seeds it is PLANT');
+    h.seeds=0; all.forEach(x=>{ x.state='seeded'; }); ok(T.actionLabelFor(h)==='', 'V524 BED: a sown bed and no can: no button'); h.can=true; { const l=T.actionLabelFor(h); ok(l==='WATER', 'V524 BED: ...with the can it is WATER ('+l+')'); } h.can=false;
+    all.forEach(x=>{ x.state='grown'; x.crop='carrot'; }); ok(T.actionLabelFor(h)==='PICK', 'V524 BED: a grown one is still PICK'); o.state=s0; o.crop=c0; all.forEach((x,i)=>{ x.state=sv[i][0]; x.crop=sv[i][1]; }); }
+  /* ---- 16: unseen, Arlo can LOOK at a deer ---- */
+  { const h=at('gateway',10,10); T.G._deer=null; T.updateGatewayDeer(); const D=T.G._deer, d=D[0], far=D[1]; far.x=h.x+8+400; far.y=h.y+8; far.st='walk';
+    const put=(dx)=>{ d.x=h.x+8+dx; d.y=h.y+8; d.st='walk'; d.gz=0; d.petCd=999; };
+    put(24); ok(T.deerLookNear(h)===null && T.actionLabelFor(h)!=='LOOK', 'V524 DEER: seen, he gets no LOOK');
+    h.invisible=true; ok(T.deerLookNear(h)===d && T.actionLabelFor(h)==='LOOK', 'V524 DEER: unseen and close, the button says LOOK');
+    put(T.DEER_LOOK+1); ok(T.deerLookNear(h)===null && T.actionLabelFor(h)!=='LOOK', 'V524 DEER: ...but not from further off'); put(T.DEER_LOOK-1); ok(T.deerLookNear(h)===d, 'V524 DEER: ...right up to the edge of reach');
+    put(20); d.st='flee'; ok(T.deerLookNear(h)===null, 'V524 DEER: a bolting one cannot be looked at'); d.st='graze'; ok(T.deerLookNear(h)===d, 'V524 DEER: a grazing one can');
+    far.x=h.x+8-10; far.y=h.y+8; ok(T.deerLookNear(h)===far, 'V524 DEER: the nearer of the two'); far.x=h.x+8-26; ok(T.deerLookNear(h)===d, 'V524 DEER: ...whichever way round they come'); far.x=h.x+8+400;
+    h.downed=true; ok(T.deerLookNear(h)===null, 'V524 DEER: not while he is down'); h.downed=false;
+    ok(T.deerLookNear(T.G.bram)===null, 'V524 DEER: it is Arlo\u2019s to do, not Axel\u2019s'); { const b=T.G.bram, k=b.invisible; b.invisible=true; b.x=h.x; b.y=h.y; ok(T.deerLookNear(b)===null, 'V524 DEER: ...whatever Axel is'); b.invisible=k; b.x=h.x+16; }
+    T.G.map=T.G.maps.owltown; ok(T.deerLookNear(h)===null, 'V524 DEER: only at the Gateway'); T.G.map=T.G.maps.gateway;
+    put(20); d.st='walk'; T.onAction(h); { const p=pagesNow(); ok(p.length===1 && p[0].spkr==='Arlo' && p[0].cls==='finn' && p[0].text==='Wow, it\u2019s majestic!', 'V524 DEER: he says so, in a box of his own ('+(p[0]&&p[0].text)+')'); ok(d.st==='graze' && d.gz>=240 && d.walking===false, 'V524 DEER: and it goes on grazing while he looks'); flush(); }
+    h.invisible=false; put(20); d.st='walk'; T.Dialogue.active=false; T.onAction(h); ok(!pagesNow().some(p=>/majestic/.test(p.text)), 'V524 DEER: seen, pressing does not say it'); flush(); T.G._deer=null; }
+  /* ---- 7: Slip always has a little puddle at her feet ---- */
+  { const P=T.SLIP_PUDDLE, isP=(r)=>r[0]==='ellipse'&&r[4]===P.rx&&r[5]===P.ry, ell=(R)=>R.filter(r=>r[0]==='ellipse');
+    for(const [nm,o] of [['walking',{leaving:true,walkT:3,facing:'left',showerT:7}],['walking the other way',{leaving:true,walkT:9,facing:'right',showerT:40}],['standing',{showerT:12}]]){
+      const R=DOC(()=>T.drawSlipShowered(32,48,o)), i=R.findIndex(isP), body=R.findIndex((r,j)=>j>i&&r[0]==='fillRect');
+      ok(!R.some(r=>r[0]==='ERR') && i>=0 && R[i][2]===40 && Math.abs(R[i][3]-(48+16-0.5))<1e-6, 'V524 SLIP: a puddle at her feet, '+nm);
+      ok(i>=0 && i<R.findIndex(r=>r[0]==='ellipse'&&!isP(r)&&r[4]===6) , 'V524 SLIP: ...under her, drawn before she is, '+nm);
+      ok(!R.some(r=>r[0]==='fillRect'&&r[4]===10&&r[5]===1&&r[3]===48+16-1), 'V524 SLIP: ...and not the old thin line across her feet, '+nm); }
+    const ring=(T_)=>{ const R=DOC(()=>T.slipPuddle(40,60,T_)); const e=ell(R); return e[e.length-1]; }; const a=ring(2), b=ring(12);
+    ok(a[4]<b[4] && a[5]<b[5] && b[4]<=P.rx && b[5]<=P.ry, 'V524 SLIP: a ring spreads out across it as each drop lands, and stays inside it');
+    ok(DOC(()=>T.slipPuddle(40,60,5)).filter(r=>r[0]==='save'||r[0]==='restore').length===2, 'V524 SLIP: and it leaves the pen as it found it'); }
+  /* ---- 1: sideways on a phone ---- */
+  { ok(Math.abs(T.sidePanelW(852,393)-164)<0.01 && T.sidePanelW(393,852)===0 && Math.abs(T.sidePanelW(667,375)-83.5)<0.01, 'V524 SIDE: the panel beside the picture is measured');
+    ok(T.SIDE_ROOM===126, 'V524 SIDE: three icons in a row need 126px of it');
+    has("    { const sw=sidePanelW(vw,vh); document.body.style.setProperty('--sideW',sw.toFixed(1)+'px'); document.body.classList.toggle('sideRoom',sw>=SIDE_ROOM); }", 'V524 SIDE: and the stylesheet is told, every time the screen is fitted', 1);
+    has("  document.body.classList.remove('landFill'); document.body.classList.remove('sideRoom');", 'V524 SIDE: ...and untold when it is upright again', 1);
+    const css=require('fs').readFileSync(__dirname+'/index.html','utf8'), i0=css.indexOf('@media (max-height:480px) and (orientation:landscape){'), blk=css.slice(i0, css.indexOf('/* landscape (touch): the whole scene is shown',i0));
+    const cell=(id)=>{ const m=new RegExp('body\\.landFill\\.playing #'+id+'\\{grid-column:(\\d);grid-row:(\\d);\\}').exec(blk); return m?m[1]+','+m[2]:''; };
+    ok(i0>0 && cell('coinChip')==='1,1' && cell('btnMenu')==='3,1', 'V524 SIDE: the coin is top left of the panel, the menu keeps the corner');
+    ok(cell('btnMap')==='1,2' && cell('btnPack')==='2,2' && cell('btnChallenges')==='3,2', 'V524 SIDE: map, backpack, notepad in a row under it, left to right');
+    ok(/body\.landFill\.playing #topRight\{display:grid;grid-template-columns:repeat\(3,34px\);grid-auto-rows:34px;gap:5px;/.test(blk) && !/direction:rtl/.test(blk), 'V524 SIDE: three across, two rows');
+    ok(/body\.landFill\.playing\.sideRoom #topRight\{right:auto;left:calc\(100% - var\(--sideW,0px\) \+ 8px\);\}/.test(blk), 'V524 SIDE: starting at the edge of the picture when there is room');
+    const m=/body\.landFill \.pad\.right\{right:clamp\((\d+)px,calc\(var\(--sideW,174px\) - (\d+)px\),(\d+)px\);\}/.exec(blk), mg=/body\.landFill \.abtn\{margin:4px (\d+)px\}/.exec(blk), sw=/\.abtn\.sw\{width:(\d+)px/.exec(blk), ac=/\.abtn\.act\{width:(\d+)px/.exec(blk);
+    ok(m&&mg&&sw&&ac, 'V524 SIDE: the cluster\u2019s place is worked out from the panel');
+    if(m&&mg&&sw&&ac){ const W=(+sw[1])+2*(+mg[1])+(+ac[1])+2*(+mg[1]), lo=+m[1], k=+m[2], hi=+m[3]; let bad=[];
+      for(const [vw,vh] of [[852,393],[844,390],[932,430],[896,414],[926,428]]){ const S=T.sidePanelW(vw,vh), r=Math.max(lo,Math.min(hi,S-k)), left=vw-r-W, edge=vw/2+vh*2/3; if(left<edge+2 || r<2) bad.push(vw+'x'+vh+':'+left+'<'+edge); }
+      ok(!bad.length && W===154, 'V524 SIDE: BLADE, BOW and SWITCH stay off the picture on every notch-size phone, with ACT showing ('+W+'px; '+bad.join(' ')+')');
+      ok(lo===2 && hi===12, 'V524 SIDE: never nearer the glass than 2px, never further in than it used to be'); } }
+  /* ---- 15: the raid falls halfway along the last stretch of road ---- */
+  { const g=T.G, OW=T.OW, N=OW.NODES, mr=Math.random, pf=globalThis.performance; let tk=1e12; Object.defineProperty(globalThis,'performance',{value:{now:()=>(tk+=40)},configurable:true,writable:true});
+    const setOut=(to)=>{ T.Dialogue.active=false; T.setLXM(null); g.ambush=null; g.map=g.maps.owltown; g.mapName='owltown'; g.state='play'; F.p2_ot_westOpen=true; delete F._devAmbushAlways; T.enterOverworld('owltown','south'); run(); T.Dialogue.active=false; OW.goTo(OW.IDX[to]); };
+    const frac=(st)=>{ const A=N.find(n=>n.id===g.ambush.from), B=N[OW.IDX[g.ambush.dest]], L=Math.hypot(B.x-A.x,B.y-A.y); return Math.hypot(st.bp.x-A.x,st.bp.y-A.y)/L; };
+    /* the first trip after the warning: certain */
+    F.p2_ambFirstDue=true; Math.random=()=>0.99; setOut('gateway'); F.p2_seen_gateway=false; ok(OW._state().mode==='move' && !OW._state().asked && !OW._state().mid, 'V524 ROAD: they set out, and nothing is asked yet');
+    let n=0, early=false, legs=0, lastPlan=-1; while(n++<4000 && g.state==='overworld' && !g.ambush){ const s0=OW._state(); if(s0.plan.length!==lastPlan){ legs++; lastPlan=s0.plan.length; } if(s0.plan.length>0 && s0.asked) early=true; OW.update(); run(); }
+    { const st=OW._state(); ok(!!g.ambush && g.state==='ambush' && g.ambush.dest==='gateway', 'V524 ROAD: the raid falls on the way ('+g.state+')'); ok(!early && legs>=2, 'V524 ROAD: ...never before the last stretch of a road with a bend in it ('+legs+' stretches)');
+      const f=g.ambush?frac(st):-1; ok(f>=0.5 && f<0.6, 'V524 ROAD: about HALFWAY along it ('+f.toFixed(3)+')'); ok(!!st.mid && st.bp.x===st.mid.x && st.bp.y===st.mid.y, 'V524 ROAD: and the two little figures are still drawn out on the road');
+      ok(st.mode==='idle' && st.cur===OW.IDX.gateway && st.plan.length===0 && g.owNode==='gateway' && F.p2_seen_gateway===true, 'V524 ROAD: the trip itself is over, as an arrival ends it'); ok(F.p2_ambFirstDue===false, 'V524 ROAD: the certain one is spent');
+      ok(g.ambush && g.ambush.from!=='gateway' && !!N.find(x=>x.id===g.ambush.from), 'V524 ROAD: a retreat still knows the stretch they were on ('+(g.ambush&&g.ambush.from)+')');
+      const t0=st.mid.t; ok(t0>=60, 'V524 ROAD: (held long enough for the card to cover the map: '+t0+' frames)'); for(let i=0;i<t0-1;i++) OW.update(); ok(!!OW._state().mid, 'V524 ROAD: they are held there while the card comes up'); OW.update(); { const s2=OW._state(), B=N[OW.IDX.gateway]; ok(!s2.mid && s2.bp.x===B.x && s2.bp.y===B.y, 'V524 ROAD: and if the map is somehow still up, they stand on the town'); } }
+    /* no raid: the whole road, asked once */
+    g.ambush=null; let asks=0; Math.random=()=>{ asks++; return 0.99; }; F.p2_ambFirstDue=false; setOut('gateway'); asks=0; n=0; let amb=false; while(n++<4000 && g.state==='overworld'){ OW.update(); run(); if(g.ambush) amb=true; }
+    ok(!amb && g.mapName==='gateway' && g.state==='play', 'V524 ROAD: no raid, and they walk in at the Gateway ('+g.mapName+' '+g.state+')'); ok(asks===1, 'V524 ROAD: the dice are thrown once a trip ('+asks+')');
+    /* one in three */
+    g.ambush=null; Math.random=()=>0.29; setOut('gateway'); n=0; while(n++<4000 && g.state==='overworld' && !g.ambush){ OW.update(); run(); } ok(!!g.ambush, 'V524 ROAD: under three in ten, it comes');
+    g.ambush=null; Math.random=()=>0.31; setOut('gateway'); n=0; while(n++<4000 && g.state==='overworld' && !g.ambush){ OW.update(); run(); } ok(!g.ambush && g.mapName==='gateway', 'V524 ROAD: over it, it does not');
+    /* not before the West Gate */
+    g.ambush=null; Math.random=()=>0; F.p2_ot_westOpen=false; T.Dialogue.active=false; T.setLXM(null); g.map=g.maps.owltown; g.mapName='owltown'; g.state='play'; T.enterOverworld('owltown','south'); run(); OW.goTo(OW.IDX.gateway); n=0; while(n++<4000 && g.state==='overworld' && !g.ambush){ OW.update(); run(); }
+    ok(!g.ambush && g.mapName==='gateway', 'V524 ROAD: and never before the West Gate is open'); F.p2_ot_westOpen=true;
+    /* a new trip starts clean */
+    g.ambush=null; Math.random=()=>0; setOut('gateway'); n=0; while(n++<4000 && !g.ambush){ OW.update(); run(); } ok(!!OW._state().mid && OW._state().asked, 'V524 ROAD: (caught again)'); g.ambush=null; g.state='play'; T.enterOverworld('gateway'); run(); ok(!OW._state().mid && !OW._state().asked, 'V524 ROAD: opening the map again forgets where they were caught'); setOut('gateway'); n=0; while(n++<4000 && !g.ambush){ OW.update(); run(); } ok(!!OW._state().mid, 'V524 ROAD: (and again)'); g.ambush=null; OW.goTo(OW.IDX.owltown); { const s3=OW._state(); ok(!s3.mid && !s3.asked && s3.mode==='move', 'V524 ROAD: setting out again from there starts a new trip, with its own throw of the dice'); } g.state='play'; T.enterOverworld('gateway'); run(); ok(!OW._state().mid && !OW._state().asked, 'V524 ROAD: opening the map afresh forgets where they were caught');
+    g.ambush=null; Math.random=mr; Object.defineProperty(globalThis,'performance',{value:pf,configurable:true,writable:true}); T.setLXM(null); g.map=g.maps.gateway; g.mapName='gateway'; g.state='play'; T.Dialogue.active=false; }
+  global.setTimeout=rt; T.G.state='play'; T.G.frozen=false; }
+
 console.log('v51014check: '+pass+' passed, '+failN+' failed'+(skipped?', '+skipped+' layout checks left to the gate':''));
 if(failN) process.exit(1);

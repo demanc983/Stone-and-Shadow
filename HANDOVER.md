@@ -1972,3 +1972,15 @@ Christopher's design, wording approved or written by him except where noted.
 - Humming stones are waiting for Stone Call (Part 3), at his choice.
 - Tests: `v51014check.js` 3,224; 97 mutants labelled 5.23.0 and 9 re-aimed, all killed.
 
+## v5.24.0 (2 Jan 2027) - sideways buttons, the deer, idle beds, Slip's puddle, and the raid that falls halfway
+
+Christopher's list of twenty (2 Jan). Five of them are the live game; the rest are Part 3 (see the Part 3 handover).
+
+- **Sideways on a phone (his point 1).** BLADE, BOW and SWITCH lay across the right edge of the picture whenever ACT was showing. `fitCanvas` now sets `--sideW` (the width of the dark panel beside the 4:3 picture, `sidePanelW`) and the class `sideRoom` (panel >= `SIDE_ROOM` 126px). In the short-landscape block of the stylesheet: `.pad.right{right:clamp(2px,calc(var(--sideW) - 160px),12px)}` and `.abtn{margin:4px 2px}` (cluster 154px wide with ACT showing), so the cluster clears the picture on every notch-size iPhone (852x393: left edge 694, picture ends 688). On an SE-size phone (667x375, panel 83px) it cannot fit and still overlaps. The icons are a 3-column grid that starts at the picture's edge: coin top left, menu top right, then map, backpack, notepad in a row under.
+- **The deer (16).** `deerLookNear(h)`: Arlo only, unseen, at the Gateway, a walking or grazing deer within `DEER_LOOK` 30px. The button says LOOK; `deerLook` says "Wow, it's majestic!" (his words) and the deer goes on grazing.
+- **Beds (17).** An empty bed with no seeds in hand, and a sown bed with no can, now give NO button (they gave a bare ACT). One line each in `actionLabelFor`; it covers every bed in the game (home allotment, Gateway mud patch, Sue's, Old Ben's). Pressing on a keyboard still gives the "Get seeds first" pop.
+- **Slip (7).** `slipPuddle` draws a little puddle with a spreading ring UNDER her, before she is drawn, wherever `drawSlipShowered` is used. The old thin wet line over her feet is gone.
+- **The road ambush (15).** The dice are thrown once a trip, at the halfway mark (`MID_AT` 0.5) of the LAST stretch of road, in `roadAmbush()` (inside `OW`); `arrive()` no longer throws them. `midHold()` ends the trip exactly as an arrival does (cur, owNode, p2_seen) and keeps the two figures drawn where they were caught (`mid`, `MID_HOLD` 120 frames, cleared by `enter()` and by a new trip). `OW._state()` now also gives `mid`, `asked`, `bp`. Part 3's `p3.py` hooks its two road scenes into the same place.
+- Tests: `v51014check.js` 3,288; 56 mutants labelled 5.24.0, all killed. The stylesheet rules are read from `index.html` by the suite (mutants cannot reach them).
+- Not tested on a real iPhone.
+
